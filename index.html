@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mesa de cartas</title>
+<title>Psicotarot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
@@ -301,7 +301,13 @@ button.icon{padding:9px 10px}
 .micbtn.small .mico{width:22px; height:22px}
 .reading.nomic ~ .rd-overlay .micbtn.small, .rd-overlay.nomic .micbtn.small{display:none}
 .rd-status{min-height:1.2em}
+.rd-sub{margin:-6px 0 0; text-align:center; font-size:15px; line-height:1.45; color:rgba(255,255,255,.72); text-wrap:balance}
+.rd-sub[hidden]{display:none}
 .rd-overlay button[hidden]{display:none}
+.wave.small{height:34px; justify-content:center; gap:4px}
+.wave.small i{height:calc(var(--h)*30px); background:#5D5A8C}
+.rd-overlay.nomic .wave.small{display:none}
+body.rd-listening .wave i{background:#C9C5F2}
 .rd-related{position:fixed; inset:0; z-index:7; pointer-events:none}
 .rd-expand{position:fixed; inset:0; z-index:9; pointer-events:none}
 .rd-expand[hidden]{display:none}
@@ -717,9 +723,10 @@ button.icon{padding:9px 10px}
     <div class="rd-log" id="rdLog" aria-live="polite"></div>
     <div class="rd-box" id="rdSetup">
       <h2 class="rd-title" id="rdTitle">¿Qué querés preguntarle a las cartas?</h2>
+      <p class="rd-sub" id="rdSub">Preguntá sobre vos: lo que sentís, pensás o hacés. Las cartas no hablan de otras personas ni adivinan el futuro.</p>
       <div class="rd-count" id="rdN" role="group" aria-label="Cantidad de cartas"><button data-n="1" aria-pressed="false">1 carta</button><button data-n="3" aria-pressed="true">3 cartas</button><button data-n="5" aria-pressed="false">5 cartas</button></div>
       <div class="wavemic"><div class="wave" aria-hidden="true"><i style="--h:0.9;--d:0.0s"></i><i style="--h:0.6;--d:0.07s"></i><i style="--h:0.5;--d:0.14s"></i><i style="--h:0.25;--d:0.21000000000000002s"></i><i style="--h:0.9;--d:0.28s"></i><i style="--h:0.45;--d:0.35000000000000003s"></i><i style="--h:0.3;--d:0.42000000000000004s"></i><i style="--h:0.75;--d:0.49000000000000005s"></i><i style="--h:0.5;--d:0.56s"></i><i style="--h:0.35;--d:0.6300000000000001s"></i><i style="--h:0.8;--d:0.7000000000000001s"></i><i style="--h:0.55;--d:0.77s"></i><i style="--h:0.85;--d:0.8400000000000001s"></i><i style="--h:0.4;--d:0.9100000000000001s"></i><i style="--h:0.7;--d:0.9800000000000001s"></i><i style="--h:0.3;--d:1.05s"></i><i style="--h:0.85;--d:0.020000000000000018s"></i><i style="--h:0.95;--d:0.09000000000000008s"></i><i style="--h:0.45;--d:0.16000000000000014s"></i><i style="--h:0.35;--d:0.22999999999999998s"></i><i style="--h:0.6;--d:0.30000000000000004s"></i><i style="--h:0.5;--d:0.3700000000000001s"></i><i style="--h:0.3;--d:0.43999999999999995s"></i><i style="--h:0.7;--d:0.51s"></i><i style="--h:0.55;--d:0.5800000000000001s"></i><i style="--h:0.3;--d:0.6500000000000001s"></i><i style="--h:0.8;--d:0.7200000000000002s"></i><i style="--h:0.6;--d:0.79s"></i><i style="--h:0.4;--d:0.8600000000000001s"></i><i style="--h:0.75;--d:0.9300000000000002s"></i><i style="--h:0.5;--d:1.0s"></i><i style="--h:0.3;--d:1.0700000000000003s"></i><i style="--h:0.65;--d:0.040000000000000036s"></i><i style="--h:0.85;--d:0.10999999999999988s"></i><i style="--h:0.95;--d:0.18000000000000016s"></i><i style="--h:0.9;--d:0.25s"></i><i style="--h:0.6;--d:0.3200000000000003s"></i><i style="--h:0.85;--d:0.3900000000000001s"></i><i style="--h:0.9;--d:0.45999999999999996s"></i><i style="--h:0.6;--d:0.5300000000000002s"></i><i style="--h:0.95;--d:0.6000000000000001s"></i><i style="--h:0.55;--d:0.6699999999999999s"></i></div><button class="micbtn" id="rdMic" aria-label="Dictar la pregunta" title="Dictar la pregunta"><svg viewBox="0 0 24 24" aria-hidden="true" class="mico"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button></div>
-      <textarea id="rdQ" rows="1" placeholder="Pulsá para responder o tipeá tu pregunta acá"></textarea>
+      <textarea id="rdQ" rows="1" placeholder="Por ejemplo: ¿por qué me cuesta poner límites?"></textarea>
       <div class="rd-btns one"><button id="rdGo" class="rd-primary rd-gold">Comenzar tirada</button></div>
     </div>
     <div class="rd-box" id="rdReply" hidden>
@@ -746,11 +753,9 @@ button.icon{padding:9px 10px}
     <button class="rd-ico rd-x" id="rwClose" aria-label="Cerrar">✕</button>
     <h2 class="rd-title" id="rwTitle">Te doy la bienvenida a la mesa</h2>
     <p class="rd-lead">Antes de tirar las cartas, contame cómo te llamás.</p>
-    <div class="rd-namerow"><input id="rdName" class="rd-input" placeholder="Escribí o decí tu nombre" maxlength="40" autocomplete="given-name" autofocus><button id="rdNameMic" class="micbtn small" aria-label="Decir tu nombre" title="Decir tu nombre"><svg viewBox="0 0 24 24" aria-hidden="true" class="mico"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button></div>
-    <div class="rd-micperm">
-      <button id="rdMicOn" class="rd-ghost">Activar el micrófono</button>
-      <p class="rd-note rd-status" id="rdMicState">Así podés hablarle a la mesa en lugar de escribir.</p>
-    </div>
+    <input id="rdName" class="rd-input" placeholder="Decí tu nombre" maxlength="40" autocomplete="given-name" autofocus>
+    <div class="wave small" aria-hidden="true"><i style="--h:0.5"></i><i style="--h:0.7"></i><i style="--h:0.4"></i><i style="--h:0.9"></i><i style="--h:0.6"></i><i style="--h:0.8"></i><i style="--h:0.45"></i><i style="--h:1"></i><i style="--h:0.65"></i><i style="--h:0.85"></i><i style="--h:0.5"></i><i style="--h:0.95"></i><i style="--h:0.7"></i><i style="--h:0.55"></i><i style="--h:0.9"></i><i style="--h:0.6"></i><i style="--h:1"></i><i style="--h:0.75"></i><i style="--h:0.5"></i><i style="--h:0.85"></i><i style="--h:0.65"></i><i style="--h:0.95"></i><i style="--h:0.45"></i><i style="--h:0.8"></i><i style="--h:0.6"></i><i style="--h:0.9"></i><i style="--h:0.5"></i><i style="--h:0.7"></i></div>
+    <p class="rd-note rd-status" id="rdMicState"></p>
     <button id="rdStartBtn" class="rd-primary">Comenzar</button>
   </div>
 </div>
@@ -1455,8 +1460,8 @@ async function setSharedBack(blob){
 let allCards = [], deck = [], hand = [], table = [];
 // versión exportada: fuera del visor de Claude no existe window.claude; los datos y modelos se leen de carpetas junto al HTML
 const STANDALONE = !window.claude;
-let ASSET_MAP = {};
-const blobURL = id => STANDALONE ? 'data/' + (ASSET_MAP[id] || ('assets/' + id)) : '/_blob/' + id;
+let ASSET_MAP = {}, DATA_BASE = 'data/';
+const blobURL = id => STANDALONE ? DATA_BASE + (ASSET_MAP[id] || ('assets/' + id + '.jpg')) : '/_blob/' + id;
 
 /* ---------- mazo conectado a la base «Mazo · fuente de verdad» ---------- */
 let baseMode = false;
@@ -1635,7 +1640,12 @@ async function loadBase(){
   let src = null;
   if (STANDALONE){
     // datos exportados desde la mesa publicada (data/mazo.json + data/assets/)
-    try { const r = await fetch('data/mazo.json', {cache:'no-cache'}); if (r.ok){ src = await r.json(); ASSET_MAP = src.assets || {}; } } catch(e){}
+    // busca los datos exportados; tolera que el zip se haya descomprimido dentro de una subcarpeta o en la raíz
+    for (const base of ['data/', 'data/mesa-datos/', 'mesa-datos/', '']){
+      try { const r = await fetch(base + 'mazo.json', {cache:'no-cache'}); if (r.ok){ src = await r.json(); ASSET_MAP = src.assets || {}; DATA_BASE = base; break; } } catch(e){}
+    }
+    if (!src) setTimeout(() => toast('Faltan las imágenes de las cartas: no encontré data/mazo.json en el sitio.'), 2500);
+    else { const first = Object.values(ASSET_MAP)[0]; if (first) fetch(DATA_BASE + first, {method:'HEAD'}).then(r => { if (!r.ok) toast('Encontré data/mazo.json pero no las imágenes: falta la carpeta data/assets.'); }).catch(() => {}); }
   }
   if (!src) try { src = await dbGet('base-json'); } catch(e){}
   if (!src || !Array.isArray(src.cartas) || !src.cartas.length) src = BASE_SNAPSHOT;
@@ -4177,16 +4187,19 @@ async function micEnable(){
 function micStop(){ if (MIC.stream) MIC.stream.getTracks().forEach(t => t.stop()); MIC.stream = null; MIC.an = null; }
 // las barras siguen el volumen real del micrófono
 function rdWaveLoop(){
-  const open = !rdEl.hidden;
+  const wel = document.getElementById('rdWelcome'), open = !rdEl.hidden || (wel && !wel.hidden);
   if (!open){ RD.waveRaf = 0; return; }
   RD.waveRaf = requestAnimationFrame(rdWaveLoop);
-  const bars = rdEl.querySelectorAll('.rd-box:not([hidden]) .wave i'); if (!bars.length) return;
+  const groups = [...document.querySelectorAll('#reading:not([hidden]) .rd-box:not([hidden]) .wave, #rdWelcome:not([hidden]) .wave')];
+  if (!groups.length) return;
   if (MIC.an) MIC.an.getByteFrequencyData(MIC.data);
-  const half = bars.length/2;
-  bars.forEach((b, i) => {
-    let v = 1;
-    if (MIC.an){ const bin = 2 + Math.floor(Math.abs(i + .5 - half)/half*34); v = .18 + Math.min(1, MIC.data[bin]/200)*1.0; }
-    b.style.transform = `scaleY(${v.toFixed(3)})`;
+  groups.forEach(g => {
+    const bars = g.children, half = bars.length/2;
+    for (let i = 0; i < bars.length; i++){
+      let v = 1;
+      if (MIC.an){ const bin = 2 + Math.floor(Math.abs(i + .5 - half)/half*34); v = .16 + Math.min(1, MIC.data[bin]/190)*1.0; }
+      bars[i].style.transform = `scaleY(${v.toFixed(3)})`;
+    }
   });
 }
 
@@ -4394,7 +4407,7 @@ function twAll(el){
 }
 function rdSyncVoice(){ const b = $('#rdVoice'); b.classList.toggle('off', !RD.voice); b.setAttribute('aria-pressed', String(RD.voice)); }
 rdSyncVoice();
-const RD_HELLO = '¿Qué querés preguntarle a las cartas?';
+const RD_HELLO = '¿Qué querés preguntarle a las cartas sobre vos?';
 try { RD.name = localStorage.getItem('mesa-rd-nombre') || ''; } catch(e){ RD.name = ''; }
 function rdGreet(){
   if (RD.busy || RD.cards.length) return;
@@ -4415,45 +4428,37 @@ function rdShowPanel(){ const tt = $('#rdTitle'); if (!tt.hidden){ RD.twEnd = pe
 // cuando la ventana de pregunta cambia de alto, la cámara reacomoda la mesa justo encima
 if (window.ResizeObserver) new ResizeObserver(() => { if (TIR.on) defaultCam(); }).observe(rdEl);
 function rdMicState(){
-  const b = $('#rdMicOn'), st = $('#rdMicState');
-  $('#rdWelcome').classList.toggle('nomic', !!(RD.noMic || RD.micBlocked || !SR));
-  if (MIC.stream){ b.hidden = true; if (!rdRec) st.textContent = 'Micrófono activo: tocá el botón del micrófono y decí tu nombre.'; }
-  else if (RD.noMic){ b.hidden = true; st.textContent = 'No encontré un micrófono en este equipo: podés escribir tus respuestas.'; }
-  else if (RD.micBlocked){ b.hidden = true; st.textContent = 'Esta vista no da acceso al micrófono. ' + rdDictHint(); }
-  else { b.hidden = false; b.disabled = false; b.classList.remove('on'); b.textContent = 'Activar el micrófono'; st.textContent = 'Así podés hablarle a la mesa en lugar de escribir.'; }
+  const st = $('#rdMicState'), nm = $('#rdName'), can = !!(MIC.stream && SR && !RD.noMic && !RD.micBlocked);
+  $('#rdWelcome').classList.toggle('nomic', !can);
+  nm.placeholder = can ? 'Decí tu nombre' : 'Escribí tu nombre';
+  if (!can) st.textContent = '';
+  else if (!rdRec && !nm.value) st.textContent = RD.speaking ? '' : 'Te escucho…';
 }
 function rdShowWelcome(){
-  const nm = $('#rdName'); nm.value = RD.name || ''; rdMicState(); $('#rdWelcome').hidden = false;
+  const nm = $('#rdName'); nm.value = RD.name || ''; $('#rdWelcome').hidden = false;
   nm.focus(); requestAnimationFrame(() => { nm.focus(); nm.select(); }); setTimeout(() => nm.focus(), 120);
-  // la mesa da la bienvenida en voz alta; recién cuando termina de hablar se pone a escuchar tu nombre
-  if (RD.voice){
-    RD.onSpeakEnd = rdAutoMicName;
-    rdSpeak('Te doy la bienvenida a la mesa. Antes de tirar las cartas, contame cómo te llamás.');
-    setTimeout(() => { if (RD.onSpeakEnd === rdAutoMicName){ RD.onSpeakEnd = null; rdAutoMicName(); } }, 9000);
-  } else rdAutoMicName();
-}
-// si el navegador ya tiene permiso para el micrófono, la mesa escucha tu nombre sin que toques nada
-async function rdAutoMicName(){
-  if (!MIC.stream){
-    try { const st = await navigator.permissions.query({name:'microphone'}); if (st.state !== 'granted') return; } catch(e){ return; }
-    if (!(await micEnable())) return;
-  }
+  if (!RD.waveRaf) RD.waveRaf = requestAnimationFrame(rdWaveLoop);
   rdMicState();
-  if (!rdRec && !$('#rdName').value && !$('#rdWelcome').hidden) rdListen($('#rdName'), $('#rdNameMic'));
+  // el permiso del micrófono se pide de una; mientras la mesa da la bienvenida no escucha, y después escucha sola
+  micEnable().then(() => { rdMicState(); autoListen(nm); });
+  const hello = () => rdSpeak('Te doy la bienvenida a la mesa. Antes de tirar las cartas, contame cómo te llamás.');
+  if (RD.acted) hello();
+  else addEventListener('pointerdown', () => { if (!$('#rdWelcome').hidden && !nm.value.trim()) hello(); }, {once:true});
 }
-$('#rdMicOn').addEventListener('click', async () => { $('#rdMicOn').textContent = 'Esperando permiso…'; await micEnable(); rdMicState(); $('#rdName').focus(); if (MIC.stream && !$('#rdName').value) rdListen($('#rdName'), $('#rdNameMic')); });
+addEventListener('pointerdown', () => RD.acted = true, {capture:true});
+addEventListener('keydown', () => RD.acted = true, {capture:true});
+// si el navegador ya tiene permiso para el micrófono, la mesa escucha tu nombre sin que toques nada
 $('#rdName').addEventListener('keydown', () => { if (rdRec) rdRec.stop(); });
-$('#rdNameMic').addEventListener('click', e => { $('#rdName').focus(); rdListen($('#rdName'), e.currentTarget); });
 function rdWelcomeDone(){
-  if (rdRec) rdRec.stop();
+  AUTO.target = null; if (rdRec) rdRec.stop();
   RD.name = $('#rdName').value.replace(/[.,;:!?¡¿]/g, '').trim().slice(0, 40);
   try { localStorage.setItem('mesa-rd-nombre', RD.name); } catch(e){}
-  $('#rdWelcome').hidden = true; rdShowPanel(); rdGreet(); setTimeout(() => $('#rdQ').focus(), 50);
+  $('#rdWelcome').hidden = true; rdShowPanel(); rdGreet(); setTimeout(() => $('#rdQ').focus(), 50); autoListen($('#rdQ'));
 }
 $('#rdStartBtn').addEventListener('click', rdWelcomeDone);
 $('#rdName').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); rdWelcomeDone(); } });
 $('#rwClose').addEventListener('click', () => rdClose());
-function rdClose(){ rdRelatedClear(); rdEl.hidden = true; $('#rdWelcome').hidden = true; $('#rdResult').hidden = true; $('#btnReading').setAttribute('aria-expanded', 'false'); rdStopVoice(); if (RD.ctl) RD.ctl.abort(); if (rdRec) rdRec.stop(); micStop(); exitTirada(); }
+function rdClose(){ AUTO.target = null; rdRelatedClear(); rdEl.hidden = true; $('#rdWelcome').hidden = true; $('#rdResult').hidden = true; $('#btnReading').setAttribute('aria-expanded', 'false'); rdStopVoice(); if (RD.ctl) RD.ctl.abort(); if (rdRec) rdRec.stop(); micStop(); exitTirada(); }
 $('#rdGear').addEventListener('click', () => { const st = $('#rdSettings'); st.hidden = !st.hidden; $('#rdGear').setAttribute('aria-expanded', String(!st.hidden)); });
 $('#rdEndClose').addEventListener('click', () => rdClose());
 
@@ -4470,33 +4475,61 @@ const SR_ERR = {'no-speech':'No escuché nada. Tocá el micrófono y probá de n
   'network':'El dictado necesita internet y no pudo conectarse. Probá de nuevo o escribí.', 'language-not-supported':'Tu navegador no dicta en español de Argentina.',
   'service-not-allowed':'Tu navegador no permite dictar en esta página. Podés escribir.'};
 function rdStatus(target, msg){ if (target && target.id === 'rdName') $('#rdMicState').textContent = msg; }
-async function rdListen(target, btn, lang = 'es-AR'){
+['#rdName', '#rdQ', '#rdA'].forEach(sel => document.querySelector(sel).addEventListener('keydown', e => { if (e.key.length === 1 || e.key === 'Backspace'){ e.currentTarget.dataset.typed = '1'; if (rdRec) rdRec.stop(); } }));
+// escucha siempre el campo activo (nombre, pregunta o respuesta). Se pausa mientras la mesa habla
+// y vuelve a escuchar sola. Decir «listo» al final envía el texto.
+const AUTO = {target:null};
+const MIC_BTN = {rdQ:'#rdMic', rdA:'#rdMic2'};
+function autoListen(target){ AUTO.target = target; if (target) delete target.dataset.typed; setTimeout(autoKick, 250); }
+function autoStop(){ AUTO.target = null; if (rdRec) rdRec.stop(); }
+function autoKick(){
+  const t = AUTO.target;
+  if (!t || rdRec || !SR || !MIC.stream || RD.speaking || t.dataset.typed === '1' || !t.isConnected || t.closest('[hidden]')) return;
+  rdListen(t);
+}
+const SUBMIT_WORD = /\s*\b(listo|lista|comenzar|empezar)\s*[.!]?\s*$/i;
+function autoSubmit(target){
+  if (target.id === 'rdName') rdWelcomeDone();
+  else if (target.id === 'rdQ') rdStart();
+  else if (target.id === 'rdA') rdAnswer(false);
+}
+async function rdListen(target, btnIn, lang = 'es-AR'){
   if (rdRec){ rdRec.stop(); return; }
-  if (!SR){ target.focus(); rdStatus(target, 'Este navegador no permite dictar: probá con Chrome, Edge o Safari, o escribí.'); return toast(rdDictHint()); }
+  if (!SR){ rdStatus(target, ''); return; }
   if (RD.micBlocked){ target.focus(); return toast(rdDictHint()); }
-  if (!MIC.stream && !(await micEnable())){ target.focus(); return toast(rdDictHint()); }
-  rdStopVoice();   // si la mesa estaba hablando, se calla para escucharte
+  if (!MIC.stream && !(await micEnable())) return;
+  const btn = btnIn || (MIC_BTN[target.id] && $(MIC_BTN[target.id])) || null;
   const r = rdRec = new SR(); r.lang = lang; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
   const quiet = ms => { clearTimeout(RD.srT); RD.srT = setTimeout(() => { try { r.stop(); } catch(e){} }, ms); };
-  quiet(12000);
-  let heard = false, retry = false;
-  r.onstart = () => rdStatus(target, 'Te escucho… decí tu nombre.');
-  const base = target.value.trim() ? target.value.trim() + ' ' : '';
-  btn.classList.add('rec'); rdEl.classList.add('listening');
-  r.onresult = e => { let t = ''; for (const res of e.results) t += res[0].transcript; target.value = base + t; heard = true; quiet(2600); };
+  quiet(15000);
+  let heard = false, retry = false, submit = false;
+  // el nombre se reemplaza en cada intento; la pregunta y las respuestas se van sumando
+  const base = target.id === 'rdName' ? '' : (target.value.trim() ? target.value.trim() + ' ' : '');
+  r.onstart = () => { rdStatus(target, 'Te escucho…'); if (btn) btn.classList.add('rec'); document.body.classList.add('rd-listening'); rdEl.classList.add('listening'); };
+  r.onresult = e => {
+    let t = '', fin = true;
+    for (const res of e.results){ t += res[0].transcript; if (!res.isFinal) fin = false; }
+    if (fin && SUBMIT_WORD.test(t)){ t = t.replace(SUBMIT_WORD, ''); submit = true; try { r.stop(); } catch(err){} }
+    target.value = (base + t).trim(); heard = true; quiet(2600);
+    target.dispatchEvent(new Event('input'));
+  };
   r.onerror = e => {
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){ RD.micBlocked = true; rdMicUI(); toast('Esta vista no da acceso al micrófono. Usá el dictado de tu sistema: te dejo cómo, debajo del cuadro de texto.'); }
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){ RD.micBlocked = true; AUTO.target = null; rdMicUI(); rdMicState(); }
     else if (e.error === 'language-not-supported' && lang !== 'es-ES') retry = true;
-    else if (e.error !== 'aborted'){ rdStatus(target, SR_ERR[e.error] || 'No te escuché bien. Probá de nuevo o escribí.'); if (target.id !== 'rdName' && e.error !== 'no-speech') toast(SR_ERR[e.error] || 'No te escuché bien. Probá de nuevo o escribí.'); }
+    else if (e.error === 'audio-capture'){ RD.noMic = true; AUTO.target = null; rdMicUI(); rdMicState(); }
+    else if (e.error === 'network'){ rdStatus(target, SR_ERR.network); AUTO.target = null; }
   };
   r.onend = () => {
-    clearTimeout(RD.srT); btn.classList.remove('rec'); rdEl.classList.remove('listening'); rdRec = null;
-    if (retry) return rdListen(target, btn, 'es-ES');   // algunos navegadores no tienen español de Argentina
-    if (target.id === 'rdName') rdStatus(target, heard && target.value.trim() ? 'Listo. Tocá «Comenzar» o apretá Enter.' : $('#rdMicState').textContent);
+    clearTimeout(RD.srT); if (btn) btn.classList.remove('rec'); document.body.classList.remove('rd-listening'); rdEl.classList.remove('listening'); rdRec = null;
+    if (retry) return rdListen(target, btnIn, 'es-ES');   // algunos navegadores no tienen español de Argentina
+    if (target.id === 'rdName' && heard && target.value.trim()) rdStatus(target, 'Listo. Decí «comenzar» o tocá el botón.');
+    if (submit && target.value.trim()) return autoSubmit(target);
+    setTimeout(autoKick, 350);
   };
-  try { r.start(); } catch(e){ btn.classList.remove('rec'); rdRec = null; }
+  try { r.start(); } catch(e){ if (btn) btn.classList.remove('rec'); rdRec = null; }
 }
-$('#rdMic').addEventListener('click', e => rdListen($('#rdQ'), e.currentTarget));
+$('#rdMic').addEventListener('click', () => rdMicToggle($('#rdQ')));
+function rdMicToggle(t){ if (rdRec && AUTO.target === t){ AUTO.target = null; rdRec.stop(); } else { if (rdRec) rdRec.stop(); autoListen(t); } }
 // el visor no le da micrófono a la página: en ese caso se ofrece el dictado del sistema operativo, que escribe directo en el cuadro
 function rdDictHint(){
   const ua = navigator.userAgent;
@@ -4523,7 +4556,7 @@ rdMicUI();
     RD.noMic = !ds.some(d => d.kind === 'audioinput'); rdMicUI();
   } catch(e){}
 })();
-$('#rdMic2').addEventListener('click', e => rdListen($('#rdA'), e.currentTarget));
+$('#rdMic2').addEventListener('click', () => rdMicToggle($('#rdA')));
 const VOICE_GOOD = /natural|neural|online|premium|enhanced|mejorad|google/i;
 function rdVoices(){
   const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
@@ -4555,7 +4588,9 @@ $('#rdVoiceSel').addEventListener('change', e => { try { localStorage.setItem('m
 $('#rdTest').addEventListener('click', () => rdSpeak('Hola. ¿Qué querés preguntarle a la mesa?'));
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
 function rdDuck(on){
-  rdEl.classList.toggle('speaking', on);
+  rdEl.classList.toggle('speaking', on); RD.speaking = on;
+  if (on && rdRec) rdRec.stop();
+  if (!on) setTimeout(autoKick, 400);
   if (!on && RD.onSpeakEnd){ const f = RD.onSpeakEnd; RD.onSpeakEnd = null; setTimeout(f, 250); }
   if (!Music.out || !Music.playing || !Sfx.ctx) return;
   const t = Sfx.ctx.currentTime; Music.out.gain.cancelScheduledValues(t); Music.out.gain.setValueAtTime(Music.out.gain.value, t);
@@ -4693,6 +4728,7 @@ function rdPrompt(last, cands){
 Hablás en español rioplatense (voseo), con calidez y claridad, en frases cortas que suenen bien leídas en voz alta. No uses listas, emojis ni markdown. No des diagnósticos ni indicaciones médicas o terapéuticas. Si la persona expresa riesgo de hacerse daño o de dañar a otros, dejá la tirada de lado, respondé con cuidado y sugerile hablar ya con alguien de confianza o con una línea de ayuda de su país.
 
 ${RD.name ? `La persona se llama ${RD.name}: podés nombrarla alguna vez, sin abusar.\n` : ''}Pregunta de la persona: «${RD.q}»
+La tirada es sobre la persona misma. Si la pregunta es sobre otra persona («¿qué piensa él de mí?») o pide adivinar el futuro, no respondas eso: reorientala con cuidado hacia lo que la persona siente, piensa, necesita o puede hacer.
 Tirada de ${RD.n} carta${RD.n > 1 ? 's' : ''}. Posiciones: ${RD_ROLES[RD.n].join(', ')}.
 ${RD.cards.length ? 'Cartas que salieron hasta ahora:\n' + RD.cards.map(rdBrief).join('\n') : 'Todavía no salió ninguna carta.'}
 ${RD.cards.length > 1 ? 'Vínculos entre estas cartas en el mazo:\n' + rdLinks() : ''}
@@ -4784,6 +4820,21 @@ async function rdAsk(prompt){
     try { return await RD.sample.json(prompt, {modelTier:'quick', signal:RD.ctl.signal, cache:false}); }
     catch(e){ if (e && e.code === 'cancelled') throw e; if (RD_ERR[e && e.code]) rdMsg('wait', RD_ERR[e.code]); return null; }
   }
+  if (RD.api){
+    // versión publicada: la lectura pasa por la función del sitio (/api/lectura), que llama a Claude con la clave guardada en Vercel
+    RD.ctl = new AbortController();
+    try {
+      const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt}), signal:RD.ctl.signal});
+      if (r.ok) return await r.json();
+      if (r.status === 429) rdMsg('wait', 'La mesa está recibiendo muchas consultas. Esperá un momento y seguí.');
+      else if (!RD.apiErr){
+        // se muestra una vez por tirada el motivo que devolvió la IA (clave inválida, sin crédito, modelo inexistente…)
+        RD.apiErr = true; const j = await r.json().catch(() => ({}));
+        RD.notice = `La IA no respondió (${j.message || 'error ' + r.status}). Las cartas se leen con su propio texto`; rdMsg('wait', RD.notice);
+      }
+    } catch(e){ if (e && e.name === 'AbortError') throw {code:'cancelled'}; console.warn('api/lectura', e); }
+    return null;
+  }
   if (RD.ollama){
     try {
       const r = await fetch(OLLAMA + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
@@ -4815,18 +4866,27 @@ const RD_ERR = {not_granted:'Para leer las cartas, la mesa necesita tu permiso p
 // --- flujo de la tirada ---
 async function rdStart(){
   const q = $('#rdQ').value.trim();
+  if (q) AUTO.target = null;
   if (!q) return toast('Escribí o dictá tu pregunta primero.');
   if (RD.busy) return;
   if (rdRec) rdRec.stop();
-  RD.q = q; RD.cards = []; RD.answers = []; RD.reads = []; RD.ext = {}; RD.final = null; RD.step = 0; rdLog.innerHTML = '';
+  RD.notice = ''; RD.q = q; RD.cards = []; RD.answers = []; RD.reads = []; RD.ext = {}; RD.final = null; RD.step = 0; rdLog.innerHTML = '';
   rdSpeak('Muy bien. Barajo y saco la primera carta.');
   $('#rdSetup').hidden = true; $('#rdEnd').hidden = true;
-  $('#rdTitle').hidden = true;
+  $('#rdTitle').hidden = true; $('#rdSub').hidden = true;
   closeDetail(); collect();
   if (RD.sample === undefined){ try { RD.sample = window.claude && claude.use ? await claude.use('sample') : null; } catch(e){ RD.sample = null; } }
-  if (!RD.sample && STANDALONE && RD.ollama === undefined) RD.ollama = await ollamaDetect();
-  if (!RD.sample && RD.ollama) rdMsg('wait', `Leyendo con el modelo local «${RD.ollama}»`);
-  else if (!RD.sample) rdMsg('wait', STANDALONE ? 'No encontré un modelo local (Ollama): la mesa va a leer cada carta con su propio texto' : 'La lectura con IA no está disponible en esta vista: la mesa va a leer cada carta con su propio texto');
+  if (!RD.sample && STANDALONE && RD.api !== true){
+    RD.apiWhy = ''; RD.apiErr = false;
+    try {
+      const r = await fetch('api/lectura', {cache:'no-store'});
+      if (!r.ok) RD.apiWhy = 'no encontré la función api/lectura en el sitio (revisá que la carpeta api esté subida)';
+      else { const j = await r.json(); RD.api = !!j.configured; if (!RD.api) RD.apiWhy = 'falta la clave ANTHROPIC_API_KEY en Vercel, o falta hacer Redeploy después de cargarla'; }
+    } catch(e){ RD.api = false; RD.apiWhy = 'no pude conectarme con la función api/lectura'; }
+  }
+  if (!RD.sample && STANDALONE && !RD.api && RD.ollama === undefined) RD.ollama = await ollamaDetect();
+  if (!RD.sample && !RD.api && RD.ollama) rdMsg('wait', `Leyendo con el modelo local «${RD.ollama}»`);
+  else if (!RD.sample && !RD.api) RD.notice = (STANDALONE ? `Lectura sin IA: ${RD.apiWhy || 'no hay un modelo disponible'}. La mesa va a leer cada carta con su propio texto` : 'La lectura con IA no está disponible en esta vista: la mesa va a leer cada carta con su propio texto'); rdMsg('wait', RD.notice);
   await sleep(700);
   rdNext();
 }
@@ -4836,6 +4896,7 @@ async function rdNext(){
   // cada carta tiene su propia ventana: se limpia lo anterior y queda la pregunta como referencia
   rdLog.innerHTML = ''; RD.twEnd = 0; rdLog.classList.remove('swap'); void rdLog.offsetWidth; rdLog.classList.add('swap');
   rdMsg('me ctx', esc(RD.q));
+  if (RD.notice) rdMsg('wait', RD.notice);   // el motivo de la lectura sin IA queda visible en cada carta
   const last = RD.cards.length + 1 >= RD.n, cands = rdCandidates(pool);
   const wait = rdMsg('wait', RD.cards.length ? 'La mesa está eligiendo la próxima carta' : 'La mesa está buscando la carta de tu pregunta');
   RD.busy = true;
@@ -4852,7 +4913,7 @@ async function rdNext(){
     const fl = document.querySelector(`#rdRelated .rel-card[data-uid="${c.data.uid}"]`);
     if (fl){ fl.style.opacity = 0; setTimeout(() => { fl.remove(); rdRelatedLayout(); }, 700); }
     // si la IA eligió una carta que no estaba entre las candidatas, se pide la lectura de la que eligió la mesa
-    if (!res && (RD.sample || RD.ollama)) res = await rdAsk(rdPrompt(last));
+    if (!res && (RD.sample || RD.api || RD.ollama)) res = await rdAsk(rdPrompt(last));
   } catch(e){ wait.remove(); RD.busy = false; return; }
   if (!res || typeof res.lectura !== 'string') res = rdFallback(c, last);
   wait.remove(); RD.busy = false;
@@ -4866,7 +4927,7 @@ async function rdNext(){
   if (last){ RD.final = res; rdSpeak(speak); return rdFinish(); }
   rdSpeak(speak);
   RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?';
-  $('#rdA').value = ''; $('#rdReply').hidden = false; $('#rdA').focus();
+  $('#rdA').value = ''; $('#rdReply').hidden = false; $('#rdA').focus(); autoListen($('#rdA'));
 }
 // --- cartas relacionadas con lo que respondiste: conceptos vecinos que amplían la lectura ---
 const relBacks = {};
@@ -4926,7 +4987,7 @@ addEventListener('resize', () => rdRelatedLayout());
 if (window.ResizeObserver) new ResizeObserver(() => rdRelatedLayout()).observe(rdEl);
 function rdAnswer(skip){
   if (RD.busy) return;
-  if (rdRec) rdRec.stop();
+  AUTO.target = null; if (rdRec) rdRec.stop();
   const a = skip ? '' : $('#rdA').value.trim();
   const rel = a ? rdRelatedPick(a) : [];
   if (rel.length) rdRelatedShow(rel); else rdRelatedClear();
@@ -4954,7 +5015,7 @@ $('#rdShowRes').addEventListener('click', rdShowResult);
 $('#rsClose').addEventListener('click', () => rdClose());
 $('#rsX').addEventListener('click', () => rdClose());
 $('#rsNew').addEventListener('click', () => { $('#rdResult').hidden = true; rdShowPanel(); rdNewTirada(); });
-function rdNewTirada(){ rdStopVoice(); rdRelatedClear(); RD.ext = {}; $('#rdTitle').hidden = false; drawTiradaFelt(RD.n); setTirLayout(RD.n, false); RD.cards = []; rdLog.innerHTML = ''; $('#rdEnd').hidden = true; $('#rdSetup').hidden = false; $('#rdQ').value = ''; $('#rdQ').focus(); collect(); rdGreet(); }
+function rdNewTirada(){ rdStopVoice(); rdRelatedClear(); RD.ext = {}; $('#rdSub').hidden = false; $('#rdTitle').hidden = false; drawTiradaFelt(RD.n); setTirLayout(RD.n, false); RD.cards = []; rdLog.innerHTML = ''; $('#rdEnd').hidden = true; $('#rdSetup').hidden = false; $('#rdQ').value = ''; $('#rdQ').focus(); collect(); rdGreet(); autoListen($('#rdQ')); }
 
 (async () => {
   try { await Promise.all([document.fonts.load('400 92px "Young Serif"'), document.fonts.load('600 20px Figtree')]); } catch(e){}
@@ -4970,6 +5031,9 @@ function rdNewTirada(){ rdStopVoice(); rdRelatedClear(); RD.ext = {}; $('#rdTitl
   syncSource();
   updateStatus();
   requestAnimationFrame(frame);
+  // la tirada es la pantalla principal: la mesa libre queda detrás, a un clic de «Volver a la mesa»
+  $('#hint').classList.add('hidden');
+  setTimeout(() => rdOpen(), 350);
 })();
 })();
 </script>
