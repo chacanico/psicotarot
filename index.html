@@ -437,6 +437,14 @@ body.rd-listening .wave i{background:#C9C5F2}
   .rd-scroll{padding:6px 18px 20px}
   .msg{font-size:16px}
 }
+.diag{position:fixed; left:12px; bottom:calc(env(safe-area-inset-bottom,0px) + 40px); z-index:13; display:flex; flex-direction:column; gap:5px; pointer-events:none}
+.diag span{display:flex; align-items:center; gap:6px; font:500 11.5px/1 "Figtree", system-ui, sans-serif; color:rgba(255,255,255,.85); background:rgba(0,0,0,.55); padding:6px 9px; border-radius:6px; max-width:min(70vw, 420px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.diag b{font-weight:700; color:#fff}
+.diag em{font-style:normal; overflow:hidden; text-overflow:ellipsis}
+.diag i{width:7px; height:7px; border-radius:50%; flex:none; background:#888}
+.diag .ok i{background:#5BE38B} .diag .warn i{background:#F2C14E} .diag .err i{background:#FF5A5A} .diag .off i{background:#777}
+.diag .busy i{animation:dgpulse .8s ease-in-out infinite alternate}
+@keyframes dgpulse{to{opacity:.25}}
 .fps{position:fixed; left:12px; bottom:calc(env(safe-area-inset-bottom,0px) + 10px); z-index:4; font:500 12px/1 "Figtree", system-ui, sans-serif; color:#fff; background:rgba(0,0,0,.55); padding:6px 9px; border-radius:6px; pointer-events:none; font-variant-numeric:tabular-nums}
 .detail.deckinfo .dactions{display:none}
 #dMove, #dEditBtn{display:none !important}
@@ -707,6 +715,7 @@ body.rd-listening .wave i{background:#C9C5F2}
 </aside>
 
 <div class="fps" id="fps" aria-hidden="true"></div>
+<div class="diag" id="diag" aria-hidden="true"><span id="dgAI"><i></i><b>IA</b> <em></em></span><span id="dgVoz"><i></i><b>Voz</b> <em></em></span></div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   <div class="rd-badge" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="rays" d="M32 1v9M32 54v9M13.5 8.5l4.5 6.5M50.5 8.5L46 15M13.5 55.5l4.5-6.5M50.5 55.5L46 49M4 20l7 3.5M60 20l-7 3.5M4 44l7-3.5M60 44l-7-3.5"/><path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z" fill="url(#eyeSclera)" stroke="none"/><g clip-path="url(#eyeClip)"><g class="eyeg"><circle cx="32" cy="32" r="9.6" fill="url(#eyeIris)" stroke="none"/><g class="fibers"><path d="M32 32L41.40 32.00"/><path d="M32 32L41.08 34.43"/><path d="M32 32L40.14 36.70"/><path d="M32 32L38.65 38.65"/><path d="M32 32L36.70 40.14"/><path d="M32 32L34.43 41.08"/><path d="M32 32L32.00 41.40"/><path d="M32 32L29.57 41.08"/><path d="M32 32L27.30 40.14"/><path d="M32 32L25.35 38.65"/><path d="M32 32L23.86 36.70"/><path d="M32 32L22.92 34.43"/><path d="M32 32L22.60 32.00"/><path d="M32 32L22.92 29.57"/><path d="M32 32L23.86 27.30"/><path d="M32 32L25.35 25.35"/><path d="M32 32L27.30 23.86"/><path d="M32 32L29.57 22.92"/><path d="M32 32L32.00 22.60"/><path d="M32 32L34.43 22.92"/><path d="M32 32L36.70 23.86"/><path d="M32 32L38.65 25.35"/><path d="M32 32L40.14 27.30"/><path d="M32 32L41.08 29.57"/></g><circle cx="32" cy="32" r="9.6" fill="none" stroke="#0B1722" stroke-width="1.3"/><circle class="pupil" cx="32" cy="32" r="3.9" fill="#04070B" stroke="none"/></g><circle cx="28.6" cy="28.4" r="1.9" fill="#fff" opacity=".92" stroke="none"/><circle cx="35.2" cy="35" r=".9" fill="#fff" opacity=".55" stroke="none"/><rect x="0" y="0" width="64" height="64" fill="url(#eyeShade)" stroke="none"/><rect class="lid" x="0" y="14" width="64" height="36" fill="url(#eyeLid)" stroke="none"/></g><path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z" fill="none"/><path class="lash" d="M9.5 29.5c6-7 13.5-10.6 22.5-10.6s16.5 3.6 22.5 10.6" fill="none" stroke-width="3"/></svg></div>
   <div class="rd-tools">
@@ -4220,6 +4229,52 @@ function rdFit(now){
 new MutationObserver(() => rdFit()).observe(document.getElementById('reading'), {childList:true, subtree:true, attributes:true, attributeFilter:['hidden']});
 addEventListener('resize', () => rdFit());
 
+/* ---------- indicadores temporales: conexión del modelo y de la voz ---------- */
+async function dgDetect(){
+  if (!STANDALONE){ try { RD.sample = window.claude && claude.use ? await claude.use('sample') : null; } catch(e){ RD.sample = null; } return; }
+  try {
+    const r = await fetch('api/lectura', {cache:'no-store'});
+    if (!r.ok){ RD.apiWhy = 'no encontré la función api/lectura en el sitio (revisá que la carpeta api esté subida)'; RD.apiInfo = {err:'sin función api/lectura (404)'}; return; }
+    const j = await r.json(); RD.api = !!j.configured;
+    RD.apiInfo = j.configured ? {prov:j.proveedor, model:j.modelo} : {err:'falta la clave en Vercel'};
+    if (!RD.api) RD.apiWhy = 'falta la clave de la IA en Vercel, o falta hacer Redeploy después de cargarla';
+  } catch(e){ RD.apiInfo = {err:'sin conexión con api/lectura'}; }
+  if (!RD.api && RD.ollama === undefined){ RD.ollama = await ollamaDetect(); }
+}
+function dgSet(id, cls, text, title){
+  const el = document.getElementById(id); if (!el) return;
+  el.className = cls; const em = el.querySelector('em'); if (em.textContent !== text) em.textContent = text; el.title = title || text;
+}
+function dgUpdate(){
+  // IA que redacta
+  let cls = 'off', txt = 'sin detectar';
+  const prov = {openai:'OpenAI', anthropic:'Anthropic'};
+  if (RD.sample){ cls = 'ok'; txt = 'Claude (tu cuenta en Claude.ai)'; }
+  else if (RD.api && RD.apiInfo){ cls = 'ok'; txt = `${prov[RD.apiInfo.prov] || 'API'} · ${RD.apiInfo.model || '?'}`; }
+  else if (RD.ollama){ cls = 'ok'; txt = `Ollama · ${RD.ollama}`; }
+  else if (RD.apiInfo && RD.apiInfo.err){ cls = 'err'; txt = `sin IA: ${RD.apiInfo.err}`; }
+  else if (RD.sample === null || RD.api === false){ cls = 'err'; txt = 'sin IA (texto de la carta)'; }
+  if (IND.ai === 'busy') cls += ' busy';
+  if (IND.ai === 'err' && RD.notice){ cls = 'err'; txt = RD.notice.replace(/^La IA no respondió \(|\)\. Las cartas.*$/g, ''); }
+  dgSet('dgAI', cls, txt);
+  // voz que habla
+  let vc = 'off', vt = 'apagada';
+  if (RD.voice){
+    if (piperWanted() && PIPER.sess){ vc = 'ok'; vt = 'Daniela (neuronal, local)'; }
+    else {
+      const v = window.speechSynthesis ? rdVoicePick() : null;
+      const name = v ? v.name.replace(/^Microsoft |^Google /, '').slice(0, 40) : 'sin voces';
+      if (piperWanted() && PIPER.ready){ vc = 'warn'; vt = `cargando Daniela… mientras tanto: ${name}`; }
+      else if (piperWanted()){ vc = 'warn'; vt = `navegador · ${name} (Daniela no disponible)`; }
+      else { vc = v ? 'ok' : 'err'; vt = `navegador · ${name}`; }
+    }
+    if (RD.speaking) vc += ' busy';
+  }
+  dgSet('dgVoz', vc, vt);
+}
+setInterval(dgUpdate, 400);
+setTimeout(dgDetect, 600);
+
 /* ---------- mesa de tirada ---------- */
 const TIR = {on:false, t:0, tex:null, cv:null, prev:null};
 // el ancho de la mesa se ajusta a la tirada: mazo a la izquierda, una marca por carta y margen a los costados
@@ -4737,7 +4792,7 @@ ${cands ? `\nCandidatas para la carta ${idx+1} (posición «${role}»):\n${candL
 ${last ? 'Es la última carta: además escribí un cierre que integre toda la tirada y deje a la persona con un panorama claro. Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' : 'Después hacé UNA pregunta breve y concreta a la persona, inspirada en esta carta, que ayude a orientar la próxima.'}
 
 Respondé SOLO con JSON válido, sin texto antes ni después:
-{${cands ? '"id": "el id exacto de la carta elegida", ' : ''}"lectura": "2 a 4 frases, máximo 70 palabras", "pregunta": ${last ? 'null' : '"una pregunta breve"'}, "cierre": ${last ? '"3 a 5 frases, máximo 90 palabras"' : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}}`;
+{${cands ? '"id": "el id exacto de la carta elegida", ' : ''}"lectura": "2 a 4 frases afirmativas, máximo 70 palabras, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", "pregunta": ${last ? 'null' : '"una pregunta breve"'}, "cierre": ${last ? '"3 a 5 frases, máximo 90 palabras"' : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}}`;
 }
 // --- azar con criterio: candidatas según la pregunta, la posición y los vínculos ---
 const RD_STOP = new Set('a al algo alguien algun alguna ante antes asi como con contra cual cuando de del desde donde dos el ella ellos en entre era es esa ese eso esta este esto estoy fue hace hacer hay la las le les lo los mas me mi mis mucho muy nada ni no nos o otra otro para pero poco por porque que quien se ser si sin sobre solo son su sus tan tanto te tengo tener tiene todo tu tus un una uno unos y ya yo vos sos estas queres quiero puedo hago siento siempre nunca cosa cosas vez veces cuesta cuestan'.split(' '));
@@ -4814,7 +4869,33 @@ function rdWeightedPick(cands){
   for (let k = 0; k < pickFrom.length; k++){ r -= w[k]; if (r <= 0) return pickFrom[k].c; }
   return pickFrom[0].c;
 }
+// si la IA igual repite (o casi repite) la pregunta al final de la lectura, se quita de la lectura
+function rdDedupe(res){
+  if (!res || !res.pregunta || typeof res.lectura !== 'string') return res;
+  const n = t => rdNorm(t).replace(/[¿?¡!.,;:«»"“”]/g, '').replace(/\s+/g, ' ').trim();
+  const q = n(res.pregunta), qt = new Set(q.split(' ').filter(w => w.length > 3));
+  const parts = res.lectura.match(/[^.!?¿¡]+[.!?]+|[¿¡][^?!]+[?!]+|[^.!?¿¡]+$/g) || [res.lectura];
+  const kept = parts.filter(part => {
+    const pn = n(part); if (!pn) return false;
+    if (pn.includes(q) || (pn.length > 12 && q.includes(pn))) return false;
+    if (/[?]\s*$/.test(part.trim())){
+      const pt = pn.split(' ').filter(w => w.length > 3);
+      if (pt.filter(w => qt.has(w)).length / Math.max(1, Math.min(pt.length, qt.size)) >= .5) return false;
+    }
+    return true;
+  });
+  const out = kept.join(' ').replace(/\s+/g, ' ').trim();
+  if (out) res.lectura = out;
+  return res;
+}
+// indicadores temporales de prueba: qué IA redacta y qué voz habla
+const IND = {ai:'idle'};
 async function rdAsk(prompt){
+  IND.ai = 'busy';
+  try { const r = await rdAskRaw(prompt); IND.ai = r ? 'ok' : 'err'; return r; }
+  catch(e){ IND.ai = 'idle'; throw e; }
+}
+async function rdAskRaw(prompt){
   if (RD.sample){
     RD.ctl = new AbortController();
     try { return await RD.sample.json(prompt, {modelTier:'quick', signal:RD.ctl.signal, cache:false}); }
@@ -4916,6 +4997,7 @@ async function rdNext(){
     if (!res && (RD.sample || RD.api || RD.ollama)) res = await rdAsk(rdPrompt(last));
   } catch(e){ wait.remove(); RD.busy = false; return; }
   if (!res || typeof res.lectura !== 'string') res = rdFallback(c, last);
+  rdDedupe(res);
   wait.remove(); RD.busy = false;
   const cat = catById(c.data.cat);
   const box = rdMsg('mesa', `<span class="cardchip"><i style="background:${cat.id ? cat.edge : '#fff'}"></i>${esc(cardName(c))}</span><span class="tx"></span>`);
