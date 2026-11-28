@@ -91,7 +91,7 @@ module.exports = async (req, res) => {
 
   if (req.method === 'GET') {
     const test = req.query ? req.query.test : new URL(req.url, 'http://x').searchParams.get('test');
-    if (!test) return res.status(200).json({ ok: true, configured: !!p });
+    if (!test) return res.status(200).json({ ok: true, configured: !!p, proveedor: p, modelo: p ? model(p) : null });
     if (!p) return res.status(200).json({ ok: false, problema: 'No hay ninguna clave cargada. Agregá OPENAI_API_KEY (o ANTHROPIC_API_KEY) en Vercel → Settings → Environment Variables y hacé Redeploy.' });
     const t = await callAI(p, 'Respondé solo con este JSON: {"lectura": "ok"}');
     return res.status(200).json(t.ok
