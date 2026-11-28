@@ -266,7 +266,7 @@ button.icon{padding:9px 10px}
 .dcatdesc[hidden]{display:none}
 .tip{position:fixed; z-index:9; pointer-events:none; background:#000; color:#fff; font:500 13px/1.2 "Figtree", system-ui, sans-serif; padding:6px 9px; border-radius:6px; white-space:nowrap; transform:translate(14px, 16px)}
 .tip[hidden]{display:none}
-.reading{position:fixed; z-index:8; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+.reading{position:fixed; z-index:8; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom,0px) + 14px); padding-top:44px !important;
   width:min(480px, calc(100% - 40px)); max-height:min(66%, calc(100% - 140px)); display:flex; flex-direction:column;
   background:#1B1A47; color:#fff; border-radius:30px; box-shadow:0 26px 70px rgba(0,0,0,.5); padding-top:46px;
   font-family:"Source Serif 4", Georgia, "Times New Roman", serif}
@@ -294,6 +294,16 @@ button.icon{padding:9px 10px}
 @keyframes sunspin{to{transform:rotate(360deg)}}
 @keyframes sunpulse{50%{transform:scale(1.08); opacity:.8}}
 #rdStartBtn{padding:21px 12px; font-size:19px}
+.oracle{position:fixed; left:50%; top:calc(env(safe-area-inset-top,0px) + 74px); z-index:6; transform:translateX(-50%); pointer-events:auto;
+  animation:oraclefloat 7s ease-in-out infinite; filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}
+.oracle[hidden]{display:none}
+.oracle .rd-badge{position:relative; left:auto; top:auto; transform:none; width:96px; height:96px}
+.oracle .rd-badge svg{width:70px; height:70px}
+.oracle .rd-badge::before{inset:-60px} .oracle .rd-badge::after{inset:-34px}
+.oracle.speaking .rd-badge{animation:badgeglow 2.4s ease-in-out infinite}
+@keyframes oraclefloat{0%,100%{translate:0 0; rotate:-1.5deg} 50%{translate:0 -9px; rotate:1.5deg}}
+.rd-overlay:not([hidden]) ~ .oracle{opacity:0; pointer-events:none}
+.oracle{transition:opacity .6s}
 .rd-namerow{position:relative}
 .rd-namerow .rd-input{width:100%; box-sizing:border-box; padding-right:62px}
 .micbtn.small{left:auto; right:8px; transform:translate(0,-50%); width:44px; height:44px; box-shadow:0 4px 10px rgba(0,0,0,.35)}
@@ -717,7 +727,7 @@ body.rd-listening .wave i{background:#C9C5F2}
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag" aria-hidden="true"><span id="dgAI"><i></i><b>IA</b> <em></em></span><span id="dgVoz"><i></i><b>Voz</b> <em></em></span></div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
-  <div class="rd-badge" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="rays" d="M32 1v9M32 54v9M13.5 8.5l4.5 6.5M50.5 8.5L46 15M13.5 55.5l4.5-6.5M50.5 55.5L46 49M4 20l7 3.5M60 20l-7 3.5M4 44l7-3.5M60 44l-7-3.5"/><path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z" fill="url(#eyeSclera)" stroke="none"/><g clip-path="url(#eyeClip)"><g class="eyeg"><circle cx="32" cy="32" r="9.6" fill="url(#eyeIris)" stroke="none"/><g class="fibers"><path d="M32 32L41.40 32.00"/><path d="M32 32L41.08 34.43"/><path d="M32 32L40.14 36.70"/><path d="M32 32L38.65 38.65"/><path d="M32 32L36.70 40.14"/><path d="M32 32L34.43 41.08"/><path d="M32 32L32.00 41.40"/><path d="M32 32L29.57 41.08"/><path d="M32 32L27.30 40.14"/><path d="M32 32L25.35 38.65"/><path d="M32 32L23.86 36.70"/><path d="M32 32L22.92 34.43"/><path d="M32 32L22.60 32.00"/><path d="M32 32L22.92 29.57"/><path d="M32 32L23.86 27.30"/><path d="M32 32L25.35 25.35"/><path d="M32 32L27.30 23.86"/><path d="M32 32L29.57 22.92"/><path d="M32 32L32.00 22.60"/><path d="M32 32L34.43 22.92"/><path d="M32 32L36.70 23.86"/><path d="M32 32L38.65 25.35"/><path d="M32 32L40.14 27.30"/><path d="M32 32L41.08 29.57"/></g><circle cx="32" cy="32" r="9.6" fill="none" stroke="#0B1722" stroke-width="1.3"/><circle class="pupil" cx="32" cy="32" r="3.9" fill="#04070B" stroke="none"/></g><circle cx="28.6" cy="28.4" r="1.9" fill="#fff" opacity=".92" stroke="none"/><circle cx="35.2" cy="35" r=".9" fill="#fff" opacity=".55" stroke="none"/><rect x="0" y="0" width="64" height="64" fill="url(#eyeShade)" stroke="none"/><rect class="lid" x="0" y="14" width="64" height="36" fill="url(#eyeLid)" stroke="none"/></g><path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z" fill="none"/><path class="lash" d="M9.5 29.5c6-7 13.5-10.6 22.5-10.6s16.5 3.6 22.5 10.6" fill="none" stroke-width="3"/></svg></div>
+  
   <div class="rd-tools">
     <button id="rdVoice" class="rd-ico" aria-pressed="true" aria-label="Leer en voz alta" title="Leer en voz alta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/><path class="slash" d="M3 3l18 18"/></svg></button>
     <button id="rdGear" class="rd-ico" aria-expanded="false" aria-controls="rdSettings" aria-label="Ajustes de la tirada" title="Ajustes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
@@ -754,6 +764,7 @@ body.rd-listening .wave i{background:#C9C5F2}
   <clipPath id="eyeClip"><path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z"/></clipPath>
 </defs></svg>
 <div class="tip" id="tip" hidden></div>
+<div class="oracle" id="oracle" hidden><div class="rd-badge" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="rays" d="M32 1v9M32 54v9M13.5 8.5l4.5 6.5M50.5 8.5L46 15M13.5 55.5l4.5-6.5M50.5 55.5L46 49M4 20l7 3.5M60 20l-7 3.5M4 44l7-3.5M60 44l-7-3.5"/><path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z" fill="url(#eyeSclera)" stroke="none"/><g clip-path="url(#eyeClip)"><g class="eyeg"><circle cx="32" cy="32" r="9.6" fill="url(#eyeIris)" stroke="none"/><g class="fibers"><path d="M32 32L41.40 32.00"/><path d="M32 32L41.08 34.43"/><path d="M32 32L40.14 36.70"/><path d="M32 32L38.65 38.65"/><path d="M32 32L36.70 40.14"/><path d="M32 32L34.43 41.08"/><path d="M32 32L32.00 41.40"/><path d="M32 32L29.57 41.08"/><path d="M32 32L27.30 40.14"/><path d="M32 32L25.35 38.65"/><path d="M32 32L23.86 36.70"/><path d="M32 32L22.92 34.43"/><path d="M32 32L22.60 32.00"/><path d="M32 32L22.92 29.57"/><path d="M32 32L23.86 27.30"/><path d="M32 32L25.35 25.35"/><path d="M32 32L27.30 23.86"/><path d="M32 32L29.57 22.92"/><path d="M32 32L32.00 22.60"/><path d="M32 32L34.43 22.92"/><path d="M32 32L36.70 23.86"/><path d="M32 32L38.65 25.35"/><path d="M32 32L40.14 27.30"/><path d="M32 32L41.08 29.57"/></g><circle cx="32" cy="32" r="9.6" fill="none" stroke="#0B1722" stroke-width="1.3"/><circle class="pupil" cx="32" cy="32" r="3.9" fill="#04070B" stroke="none"/></g><circle cx="28.6" cy="28.4" r="1.9" fill="#fff" opacity=".92" stroke="none"/><circle cx="35.2" cy="35" r=".9" fill="#fff" opacity=".55" stroke="none"/><rect x="0" y="0" width="64" height="64" fill="url(#eyeShade)" stroke="none"/><rect class="lid" x="0" y="14" width="64" height="36" fill="url(#eyeLid)" stroke="none"/></g><path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z" fill="none"/><path class="lash" d="M9.5 29.5c6-7 13.5-10.6 22.5-10.6s16.5 3.6 22.5 10.6" fill="none" stroke-width="3"/></svg></div></div>
 <div class="rd-related" id="rdRelated" aria-live="polite"></div>
 <div class="rd-expand" id="rdExpandBtns" hidden></div>
 <div class="rd-overlay" id="rdWelcome" hidden role="dialog" aria-labelledby="rwTitle">
@@ -846,7 +857,7 @@ const Sfx = {
 const CW = 1.2;            // ancho de carta
 let RATIO = 12/7;          // alto / ancho (tarot por defecto)
 let CH = CW*RATIO;
-const T = 0.014;           // grosor
+const T = 0.0052;          // grosor: menor que el paso del mazo, así los cuerpos de las cartas no se interpenetran
 const DECK = V(0, 0, -0.4);
 const HAND_LINE = 2.85;
 const HAND_MAX = 5;
@@ -865,7 +876,7 @@ const canvasEl = renderer.domElement;
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(36, 1, 1, 160);
 const camTarget = V(0, 0, -1.3);
 const camOffset = V(0, 10.8, 8.5);
 
@@ -1796,9 +1807,9 @@ function makeCard(data){
   if (!data.effect) data.effect = cat.effect || 'ninguno';
   const body = new THREE.Mesh(geo.body, edgeMatFor(cat)); body.castShadow = true; body.receiveShadow = true;
   const back = new THREE.Mesh(geo.plane, data.backMat || (data.backTex ? cardMat(data.backTex) : sharedBackMat));
-  back.rotation.x = -Math.PI/2; back.position.y = T/2 + .0004; back.receiveShadow = true;
+  back.rotation.x = -Math.PI/2; back.position.y = T/2 + .0002; back.receiveShadow = true;
   const front = new THREE.Mesh(geo.plane, frontMat(data.frontTex, data.finish));
-  front.rotation.x = Math.PI/2; front.position.y = -T/2 - .0004; front.receiveShadow = true;
+  front.rotation.x = Math.PI/2; front.position.y = -T/2 - .0002; front.receiveShadow = true;
   g.add(body, back, front);
   const shadow = new THREE.Mesh(geo.shadowPlane, new THREE.MeshBasicMaterial({map:geo.shadowTex, transparent:true, depthWrite:false, opacity:0,
     polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1}));
@@ -2324,8 +2335,8 @@ function sat(A, B){
 function restY(card, x, z){
   let y = T/2 + .006;
   const A = foot(V(x,0,z), V(card.faceUp ? Math.PI : 0, card.yaw, 0));
-  for (const o of table){ if (o !== card && sat(A, footOf(o))) y = Math.max(y, restYOf(o) + T*1.05); }
-  allDecks().forEach(d => { const top = topOf(d); if (top && top !== card && sat(A, footOf(top))) y = Math.max(y, posIn(d, d.cards.length-1).y + T*1.05); });
+  for (const o of table){ if (o !== card && sat(A, footOf(o))) y = Math.max(y, restYOf(o) + T + .0035); }
+  allDecks().forEach(d => { const top = topOf(d); if (top && top !== card && sat(A, footOf(top))) y = Math.max(y, posIn(d, d.cards.length-1).y + T + .0035); });
   return y;
 }
 function isTopCard(c){
@@ -3881,8 +3892,9 @@ function defaultCam(){
     // la mesa queda arriba y centrada; el diálogo ocupa la mitad de abajo
     const dir = camOffset.clone().normalize(), tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
     // la mesa ocupa el espacio libre entre la barra de arriba y la ventana de pregunta, y se adapta a su alto
-    const rp = document.getElementById('reading'), p = rp && !rp.hidden && rp.offsetHeight ? Math.min(.72, (rp.offsetHeight + 34 + 52)/innerHeight) : .45;
-    const t = 84/innerHeight, avail = Math.max(.22, 1 - p - t);
+    const rp = document.getElementById('reading'), p = rp && !rp.hidden && rp.offsetHeight ? Math.min(.72, (rp.offsetHeight + 30)/innerHeight) : .45;
+    // arriba queda lugar para el ojo del oráculo, que mira desde detrás de la mesa
+    const t = 168/innerHeight, avail = Math.max(.2, 1 - p - t);
     // antes de tirar se ve la mesa entera; después, la cámara encuadra solo las cartas que salieron (el mazo puede quedar afuera)
     let fw = TIR.tw, fd = TIR.td, fx = 0, fz = TIR_CZ;
     const fb = typeof rdFocusBox === 'function' ? rdFocusBox() : null;
@@ -4220,7 +4232,7 @@ function rdFit(now){
     if (rdEl.hidden) return;
     const sc = $('#rdScroll'), st = $('#rdSettings');
     const maxH = Math.min(innerHeight*.66, innerHeight - 140);
-    const need = 46 + (st && !st.hidden ? st.offsetHeight + 8 : 0) + sc.scrollHeight;
+    const need = 44 + (st && !st.hidden ? st.offsetHeight + 8 : 0) + sc.scrollHeight;
     if (now === true) rdEl.style.transition = 'none';
     rdEl.style.height = Math.round(Math.min(maxH, need)) + 'px';
     if (now === true){ void rdEl.offsetWidth; rdEl.style.transition = ''; }
@@ -4316,7 +4328,7 @@ function drawTiradaFelt(n){
 }
 function enterTirada(){
   if (TIR.on) return;
-  TIR.on = true; TIR.prev = {...groupCfg}; updateStatus();
+  TIR.on = true; TIR.prev = {...groupCfg}; updateStatus(); document.getElementById('oracle').hidden = false;
   closeDetail(); collect(); drawTiradaFelt(RD.n);
   groupCfg = {mode:'single', sel:groupCfg.sel};
   setTirLayout(RD.n, false);
@@ -4324,7 +4336,7 @@ function enterTirada(){
 }
 function exitTirada(){
   if (!TIR.on) return;
-  TIR.on = false; closeDetail(); collect(); updateStatus();
+  TIR.on = false; closeDetail(); collect(); updateStatus(); document.getElementById('oracle').hidden = true;
   if (TIR.prev) groupCfg = TIR.prev;
   DECK.copy(MAIN_DECK); defaultCam();
   setTimeout(() => applyGroups(true), 650);
@@ -4643,7 +4655,7 @@ $('#rdVoiceSel').addEventListener('change', e => { try { localStorage.setItem('m
 $('#rdTest').addEventListener('click', () => rdSpeak('Hola. ¿Qué querés preguntarle a la mesa?'));
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
 function rdDuck(on){
-  rdEl.classList.toggle('speaking', on); RD.speaking = on;
+  rdEl.classList.toggle('speaking', on); document.getElementById('oracle').classList.toggle('speaking', on); RD.speaking = on;
   if (on && rdRec) rdRec.stop();
   if (!on) setTimeout(autoKick, 400);
   if (!on && RD.onSpeakEnd){ const f = RD.onSpeakEnd; RD.onSpeakEnd = null; setTimeout(f, 250); }
