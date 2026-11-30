@@ -97,10 +97,17 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   y «Preparando la mesa»; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra «Comenzar»
   (el toque habilita el audio para que el oráculo hable desde el saludo). Mesa clásica y exploración
   están en el menú.
-- Pasos: `immWelcome` → `immAskName` → `immGreet` → `immQuestion` → `rdStart` → `immFan` (abanico de
-  cartas boca abajo, candidatas de `rdCandidates` + comodines) → tocás una (`immPick`) → `rdNext(carta)`
-  lee esa carta → `immCard` con la pregunta de la mesa → respuesta → abanico otra vez → …
-  `IMM.mode`: boot / ask / pick / read. Al elegir, `immCam` se aleja para que entren fila y abanico.
+- Pasos: `immWelcome` → `immAskName` → `immGreet` → `immQuestion` (`immFanIntro`: abanico al azar boca
+  arriba que se da vuelta escalonado y se mezcla) → `rdStart` → `immFan` (se vuelve a mezclar con las
+  candidatas de `rdCandidates` + comodines) → tocás una (`immPick`) → `rdNext(carta)` lee esa carta →
+  `immCard` con la pregunta de la mesa → respuesta → abanico otra vez → …
+  `IMM.mode`: boot / ask / pick / read. `IMM.fanTok` cancela mezclas viejas.
+- Abanico (`immFanSpots`): flota a `IMM_FAN_Y` sobre la mesa, centrado en pantalla, calculado desde la
+  cámara destino; en celular las cartas se achican (`g.scale`). `immFanSwap` cambia cartas boca abajo
+  sin que se note (comparten dorso). Hover levanta la carta (`immFanHover`); sin carteles de mazo.
+  Con cartas en la mesa, la fila sube, queda detrás de un velo (`immVeil`) y con frentes desenfocados
+  (`immBlur`, hay que llamarlo con `false` antes de limpiar `RD.cards`). Lugares punteados solo en escritorio.
+- El oráculo nombra la carta con frases que varían (`rdIntro`), salvo que la lectura ya la nombre.
   `immText` cambia cada texto con desvanecido + desenfoque; la lectura aparece letra por letra (`twAll`).
 - Los campos `#rdName`, `#rdQ`, `#rdA` se mueven a `#immIn` y conservan dictado y Enter.
   La onda aparece solo cuando la mesa espera tu respuesta (`immInput(id)`).
@@ -112,12 +119,15 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Textos de preguntas y lecturas: aparecen palabra por palabra desde un desenfoque (`immWords`). Lo que
   dice la voz espera (`.hold`) a que empiece a sonar (`immRelease` en `rdDuck(true)`) y va a ~3 palabras/s.
 - Mientras el oráculo habla o está por hablar (`RD.speakPending`) no se escucha y la onda se oculta.
-- Cierre: tras la última carta, solo su lectura y «¿Querés que te dé la lectura final?» con opciones Sí / No (sí → lectura final
-  en letra más grande, con voz; no → «¿Querés tirar de nuevo?»: sí → nueva tirada, no → vuelve a la
-  mesa). `IMM.yn` marca qué sí/no se espera; `immYN` interpreta la respuesta.
-- Barra: «Comenzar de nuevo» y la música (botón y pista se mueven desde la barra clásica y vuelven al salir).
-- La mesa nunca avanza sola: la voz de OpenAI marca «hablando» hasta el último tramo, y `sttJunk`
-  descarta ruido, transcripciones vacías y el eco de lo que acaba de decir la mesa.
+- Cierre: tras la última carta, solo su lectura y «¿Querés que te dé la lectura final?»; cuando el oráculo
+  termina de preguntar aparecen «Dame mi lectura final» (lectura final en letra más grande, con voz) y
+  «Comenzar de nuevo» (nueva tirada). `IMM.yn` marca qué sí/no se espera; `immYN` interpreta la respuesta.
+- Barra: «Comenzar de nuevo», la nota musical (menú `#immSnd`: música y pista, voz y cuál, efectos; la pista
+  y la voz se mueven desde la vista clásica y vuelven al salir) y el menú (mesa clásica, explorar).
+- Cielo: estrellas con `starTex` (nítidas); `skyFx` dibuja cada tanto una constelación o una estrella fugaz.
+- La mesa nunca avanza sola: la voz de OpenAI marca «hablando» hasta el último tramo, y `sttJunk(text, campo)`
+  descarta ruido, muletillas, alucinaciones típicas de la transcripción, el eco de la mesa y respuestas
+  demasiado cortas (pregunta: 3 palabras o más). `cloudListen` exige ~0,5 s de voz por encima del ruido.
 - Celular (< 760 px): las cartas se solapan (`tirStep`), la onda y las opciones se anclan abajo en `dvh`
   (alto visible real), se ocultan los indicadores IA/Voz/fps; el campo no se enfoca solo; tocar la onda pasa a escribir.
 - Durante la tirada las cartas no se arrastran ni vuelven a la mano con doble clic.
