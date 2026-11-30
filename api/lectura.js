@@ -20,7 +20,7 @@ export default async function handler(req, res) {
 
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-  const prompt = String((body && body.prompt) || '').slice(0, 24000);
+  const prompt = String((body && body.prompt) || '').slice(0, 60000);
   if (!prompt) return res.status(400).json({ message: 'falta el prompt' });
   // solo se aceptan los modelos de la lista
   const model = MODELOS.some(m => m.id === (body && body.model)) ? body.model : POR_DEFECTO;

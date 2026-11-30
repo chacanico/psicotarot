@@ -94,21 +94,31 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `t` ojo arriba + lugares I-II-III, `s` ojo al costado del texto de la carta. `immEye()` mueve el
   ojo existente (`#oracle`) con variables CSS `--ex/--ey/--es`.
 - Arranque: la página abre directo en la tirada (la mesa clásica no se ve). `immBoot` muestra el ojo
-  y «Preparando la mesa»; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra «Comenzar»
-  (el toque habilita el audio para que el oráculo hable desde el saludo). Mesa clásica y exploración
+  y «Preparando la mesa»; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra la presentación
+  del oráculo con «Comenzar» (el toque habilita el audio y el oráculo la dice en voz alta). Mesa clásica y exploración
   están en el menú.
 - Pasos: `immWelcome` (única bienvenida) → `immAskName` → `immGreet(nombre)` = `immQuestion(nombre)` («Hola, X.
   Preguntale…»; `immRowIntro`: fila de lado a lado, boca arriba, ±2° y alturas desparejas, que se da vuelta
   como dominó) → `rdStart` (capa `q`: la pregunta sola al centro, escena desenfocada con `body.imm-q`, espera
-  la voz y ~4 s) → `immFan` (la fila se junta y se abre en abanico con las candidatas de `rdCandidates` + comodines) → tocás una (`immPick`) → `rdNext(carta)` lee esa carta →
+  la voz y ~4 s) → `immFan` (la fila se junta y se abre en abanico; sus cartas son **simbólicas**, al azar) → tocás una (`immPick`) →
+  `rdNext(null, tocada)`: la IA elige la carta entre **todo el mazo que queda** (`rdDeckCands` + `rdDeckLine`, una línea
+  por carta) y esa carta toma el lugar de la tocada (boca abajo comparten dorso); sin IA, `rdCandidates` por palabras →
   `immCard` con la pregunta de la mesa → respuesta → abanico otra vez → …
   `IMM.mode`: boot / ask / pick / read. `IMM.fanTok` cancela mezclas viejas.
 - Abanico (`immFanSpots`): flota a `IMM_FAN_Y` sobre la mesa, centrado en pantalla, calculado desde la
   cámara destino; en celular las cartas se achican (`g.scale`). `immFanSwap` cambia cartas boca abajo
   sin que se note (comparten dorso). Hover levanta la carta (`immFanHover`); sin carteles de mazo.
-  Con cartas en la mesa, la fila sube, queda detrás de un velo (`immVeil`) y con frentes desenfocados
-  (`immBlur`, hay que llamarlo con `false` antes de limpiar `RD.cards`). Lugares punteados solo en escritorio y recién desde
+  Con cartas en la mesa, la fila sube y todo lo de atrás (cartas, lugares, cielo) se desenfoca como una lente:
+  `renderScene` dibuja la escena sin el abanico a ¼ de resolución, la desenfoca (`dofPass`, gaussiano separable) y pone
+  el abanico nítido encima (capa 1). `immBlur(on)` solo prende `IMM.veil`; el contenido de las cartas no se toca.
+  Cada carta del abanico sombrea a la de abajo (`IMM.fanSet` en el bucle de sombras) para que no se fundan los bordes. Lugares punteados solo en escritorio y recién desde
   que se elige la primera carta (`immPick` prende `IMM.slots`). Pasar por el abanico suena (`Sfx.fanHover`).
+- Grupo de cartas siempre centrado: `tirXs()` da las posiciones para `IMM.cnt` lugares (las apoyadas, más la
+  próxima mientras elegís) y `immRelayout` corre las apoyadas y sus ampliaciones. Usar `tirXs()`, no `TIR_X(RD.n)`.
+- Oráculo: se mueve con el volumen de su voz (`voxOut` mide la voz de OpenAI/Piper; con la del navegador se imita;
+  `immVoxLoop` → `--vx`). Mientras te escucha (`body.rd-listening`) el ojo se vuelve oreja (`svg.ear`).
+- Preguntas de la mesa: el prompt pide variar el ángulo entre los conceptos del mazo y preguntar por el cuerpo
+  solo si la carta o la persona lo traen. «Ampliar» (ícono de ojo) aparece recién cuando el oráculo deja de hablar.
 - El oráculo nombra la carta con frases que varían (`rdIntro`), salvo que la lectura ya la nombre.
   `immText` cambia cada texto con desvanecido + desenfoque; la lectura aparece letra por letra (`twAll`).
 - Los campos `#rdName`, `#rdQ`, `#rdA` se mueven a `#immIn` y conservan dictado y Enter.
@@ -122,12 +132,15 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   dice la voz espera (`.hold`) a que empiece a sonar (`immRelease` en `rdDuck(true)`) y va a ~3 palabras/s.
 - Mientras el oráculo habla o está por hablar (`RD.speakPending`) no se escucha y la onda se oculta.
 - Cierre: tras la última carta, solo su lectura y «¿Querés que te dé la lectura final?»; cuando el oráculo
-  termina de preguntar aparecen «Dame mi lectura final» (lectura final en letra más grande, con voz) y
+  termina de preguntar aparecen «Dame mi lectura final» (lectura final en letra más grande, con voz, más 1 a 3
+  cartas «Para llevar a la práctica» que la IA elige con la última carta, campo `practicas`; `immPractices` las
+  apoya debajo de las cartas; sin IA, las más cercanas de Prácticas/Recursos/Capacidades/Actitudes) y
   «Comenzar de nuevo» (nueva tirada). `IMM.yn` marca qué sí/no se espera; `immYN` interpreta la respuesta.
 - Barra: «Comenzar de nuevo», la nota musical (menú `#immSnd`: música y pista, voz y cuál, efectos; la pista
   y la voz se mueven desde la vista clásica y vuelven al salir) y el menú (mesa clásica, explorar).
 - Luz: `immLight` (puntual, grande y suave, arriba de las cartas) solo en la tirada; baja la aspereza de los
-  dorsos (`IMM_GLOSS`, vuelve sola al salir) para que se vean brillo y relieve del papel.
+  dorsos (`IMM_GLOSS`, vuelve sola al salir) para que se vean brillo y relieve del papel. El dorso por defecto
+  (`defaultBackCanvas`) es liso, sin puntillado, con un ojito al centro.
 - Cielo: estrellas con `starTex` (nítidas); `skyFx` dibuja cada tanto una constelación o una estrella fugaz.
 - La mesa nunca avanza sola: la voz de OpenAI marca «hablando» hasta el último tramo, y `sttJunk(text, campo)`
   descarta ruido, muletillas, alucinaciones típicas de la transcripción, el eco de la mesa y respuestas
@@ -144,7 +157,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 1. `claude.use('sample')` si existe `window.claude`.
 2. `api/lectura` (GET devuelve `{configured, modelo, modelos}`; POST `{prompt, model}` → JSON).
    Modelos permitidos: lista `MODELOS` en `api/lectura.js`; default por `MODELO_IA` o Sonnet.
-   Claude debe responder **solo JSON**; la función extrae el primer `{…}`.
+   Claude debe responder **solo JSON**; la función extrae el primer `{…}`. El prompt se corta a 60 000
+   caracteres (en la tirada va el mazo entero, ~24 000).
 3. Ollama local (`ollamaDetect`), si está corriendo.
 4. Sin IA: cada carta se lee con su propio texto.
 
