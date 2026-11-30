@@ -38,6 +38,7 @@ models/               voz Piper «Daniela» es_AR (.onnx + .onnx.json); si falta
 data/mazo.json        mazo exportado de la mesa de Claude (07/11), con efecto/acabado por carta y
                       categoría; "assets" mapea id de imagen → data/assets/<id>.jpg
 data/assets/          imágenes de frentes y dorsos, <id>.jpg (las que usa la versión publicada)
+ui/oraculo.glb        el oráculo 3D (triángulo, ojo, halo, órbita, 12 rayos; sin animaciones ni párpados)
 .claude/launch.json   servidor "mesa" para el navegador integrado de Claude
 LEEME.md              instrucciones para el usuario final (uso local y publicación)
 lectura.js            copia vieja en la raíz (la función real es api/lectura.js)
@@ -135,6 +136,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   think (medita: ojo entornado, anillos punteados que giran, órbita rápida; mientras la IA trabaja `OR.work`, se
   transcribe `OR.stt` o hay un aviso de espera), surprise (al tocarlo o elegir carta); `.glad` con `oracleMood`.
   Los avisos de espera hablan en primera persona («Estoy leyendo tu carta») y van debajo del oráculo.
+- Oráculo 3D (por defecto; `mesa-oraculo` = '3d'|'2d'; se elige en «Oráculo» abajo o en el menú de la tirada):
+  `or3Load` carga `ui/oraculo.glb` con GLTFLoader (jsDelivr, three@0.128.0) en un renderer propio, transparente,
+  dentro de `#oracle` (`canvas.or3`). Suma párpados (dos casquetes), entorno cálido (PMREM) y brillo selectivo con
+  sprites aditivos. `or3Tick` (desde `oracleTick`) interpola la emoción (`OR3_EMO`: idle, happy, curious, thinking,
+  surprised, sad, empathetic, calm) con anticipación y squash & stretch; las elige sola según el estado o fijadas con
+  `window.setEmotion(e)` / `Oraculo.setEmotion` (`'auto'` devuelve el control). Si no carga, queda el 2D.
 - Oráculo: se mueve con el volumen de su voz (`voxOut` mide la voz de OpenAI/Piper; con la del navegador se imita;
   `immVoxLoop` → `--vx`). Mientras te escucha (`body.rd-listening`) aparece un globito con una oreja (`.oracle-bubble`);
   el ojo no cambia. Con el cursor encima se cierra; al tocarlo rebota como goma (`.jelly` + `Sfx.boing`).
