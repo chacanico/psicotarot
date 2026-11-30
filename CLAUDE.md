@@ -101,6 +101,15 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - 3D: se esconden felt/slab/borde/brillo; el mazo queda fuera de cuadro (las cartas llegan
   volando); `immSlots` son los lugares punteados; `immCam` es una cámara casi cenital; el cielo
   (`env.sky`) gira 90° para no mostrar el polo de la esfera.
+- Con micrófono se ve solo la onda (el campo recibe el dictado pero no se muestra); sin micrófono,
+  o si tocás una tecla, la onda se reemplaza por el campo de texto (`.nomic` / `.typing`).
+- Textos de preguntas y lecturas: aparecen palabra por palabra desde un desenfoque (`immWords`).
+- Cierre: tras la última carta, solo su lectura y «¿Querés que te dé el resumen final?» (sí → resumen
+  en letra más grande, con voz; no → «¿Querés tirar de nuevo?»: sí → nueva tirada, no → vuelve a la
+  mesa). `IMM.yn` marca qué sí/no se espera; `immYN` interpreta la respuesta.
+- Barra: «Comenzar de nuevo» y la música (botón y pista se mueven desde la barra clásica y vuelven al salir).
+- La mesa nunca avanza sola: la voz de OpenAI marca «hablando» hasta el último tramo, y `sttJunk`
+  descarta ruido, transcripciones vacías y el eco de lo que acaba de decir la mesa.
 - Fuera de la tirada, la mesa clásica sigue igual. El panel viejo (`#reading`, `#rdWelcome`,
   `#rdResult`) queda en el HTML pero no se muestra en este modo.
 
