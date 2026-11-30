@@ -93,8 +93,14 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Estado `IMM` (junto a `TIR`). `IMM.l` es la disposición: `c1`/`c2` ojo grande al centro,
   `t` ojo arriba + lugares I-II-III, `s` ojo al costado del texto de la carta. `immEye()` mueve el
   ojo existente (`#oracle`) con variables CSS `--ex/--ey/--es`.
-- Pasos: `immWelcome` → `immAskName` → `immGreet` → `immQuestion` → `rdStart`/`rdNext` →
-  `immCard` (con la pregunta de la mesa) → … → última carta con cierre y enlaces.
+- Arranque: la página abre directo en la tirada (la mesa clásica no se ve). `immBoot` muestra el ojo
+  y «Preparando la mesa»; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra «Comenzar»
+  (el toque habilita el audio para que el oráculo hable desde el saludo). Mesa clásica y exploración
+  están en el menú.
+- Pasos: `immWelcome` → `immAskName` → `immGreet` → `immQuestion` → `rdStart` → `immFan` (abanico de
+  cartas boca abajo, candidatas de `rdCandidates` + comodines) → tocás una (`immPick`) → `rdNext(carta)`
+  lee esa carta → `immCard` con la pregunta de la mesa → respuesta → abanico otra vez → …
+  `IMM.mode`: boot / ask / pick / read. Al elegir, `immCam` se aleja para que entren fila y abanico.
   `immText` cambia cada texto con desvanecido + desenfoque; la lectura aparece letra por letra (`twAll`).
 - Los campos `#rdName`, `#rdQ`, `#rdA` se mueven a `#immIn` y conservan dictado y Enter.
   La onda aparece solo cuando la mesa espera tu respuesta (`immInput(id)`).
@@ -103,15 +109,17 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   (`env.sky`) gira 90° para no mostrar el polo de la esfera.
 - Con micrófono se ve solo la onda (el campo recibe el dictado pero no se muestra); sin micrófono,
   o si tocás una tecla, la onda se reemplaza por el campo de texto (`.nomic` / `.typing`).
-- Textos de preguntas y lecturas: aparecen palabra por palabra desde un desenfoque (`immWords`).
-- Cierre: tras la última carta, solo su lectura y «¿Querés que te dé la lectura final?» (sí → lectura final
+- Textos de preguntas y lecturas: aparecen palabra por palabra desde un desenfoque (`immWords`). Lo que
+  dice la voz espera (`.hold`) a que empiece a sonar (`immRelease` en `rdDuck(true)`) y va a ~3 palabras/s.
+- Mientras el oráculo habla o está por hablar (`RD.speakPending`) no se escucha y la onda se oculta.
+- Cierre: tras la última carta, solo su lectura y «¿Querés que te dé la lectura final?» con opciones Sí / No (sí → lectura final
   en letra más grande, con voz; no → «¿Querés tirar de nuevo?»: sí → nueva tirada, no → vuelve a la
   mesa). `IMM.yn` marca qué sí/no se espera; `immYN` interpreta la respuesta.
 - Barra: «Comenzar de nuevo» y la música (botón y pista se mueven desde la barra clásica y vuelven al salir).
 - La mesa nunca avanza sola: la voz de OpenAI marca «hablando» hasta el último tramo, y `sttJunk`
   descarta ruido, transcripciones vacías y el eco de lo que acaba de decir la mesa.
-- Celular (< 760 px): las cartas se solapan apenas (`tirStep`) y no se dibujan los lugares punteados;
-  el campo no se enfoca solo (no abre el teclado); tocar la onda pasa a escribir.
+- Celular (< 760 px): las cartas se solapan (`tirStep`), la onda y las opciones se anclan abajo en `dvh`
+  (alto visible real), se ocultan los indicadores IA/Voz/fps; el campo no se enfoca solo; tocar la onda pasa a escribir.
 - Durante la tirada las cartas no se arrastran ni vuelven a la mano con doble clic.
 - «Comenzar de nuevo» pide confirmación en la misma barra.
 - Fuera de la tirada, la mesa clásica sigue igual. El panel viejo (`#reading`, `#rdWelcome`,

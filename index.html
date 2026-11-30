@@ -620,12 +620,12 @@ body.imm-on .bar, body.imm-on #reading, body.imm-on .rd-overlay, body.imm-on .rd
   position:fixed; inset:0; z-index:8; pointer-events:none; color:#fff; font-family:"IM Fell DW Pica", "Young Serif", Georgia, serif; font-weight:400; opacity:0; transition:opacity .9s ease}
 .imm[hidden]{display:none}
 body.imm-on .imm{opacity:1}
-.imm-nav{position:absolute; left:0; right:0; top:env(safe-area-inset-top,0px); height:clamp(52px, 6vh, 92px); display:flex; align-items:center; justify-content:space-between; padding:0 clamp(16px, 1.6vw, 32px)}
-.imm-brand{font-size:clamp(18px, 2.1vh, 32px); letter-spacing:-.01em; color:rgba(255,255,255,.4)}
+.imm-nav{position:absolute; left:0; right:0; top:env(safe-area-inset-top,0px); height:clamp(52px, 6dvh, 92px); display:flex; align-items:center; justify-content:space-between; padding:0 clamp(16px, 1.6vw, 32px)}
+.imm-brand{font-size:clamp(18px, 2.1dvh, 32px); letter-spacing:-.01em; color:rgba(255,255,255,.4)}
 .imm-menu-btn{pointer-events:auto; width:40px; height:40px; margin-right:-8px; display:grid; place-items:center; background:none; border:0; padding:0; cursor:pointer; opacity:.75; transition:opacity .3s}
 .imm-menu-btn:hover, .imm-menu-btn:focus-visible{opacity:1; outline:none}
 .imm-menu-btn img{width:24px; height:24px; display:block}
-.imm-menu{position:absolute; right:clamp(16px, 1.6vw, 32px); top:clamp(52px, 6vh, 92px); pointer-events:auto; display:flex; flex-direction:column; align-items:flex-end; gap:10px; font-size:clamp(17px, 2vh, 26px); transition:opacity .4s, transform .4s}
+.imm-menu{position:absolute; right:clamp(16px, 1.6vw, 32px); top:clamp(52px, 6dvh, 92px); pointer-events:auto; display:flex; flex-direction:column; align-items:flex-end; gap:10px; font-size:clamp(17px, 2dvh, 26px); transition:opacity .4s, transform .4s}
 .imm-menu[hidden]{display:flex; opacity:0; transform:translateY(-6px); pointer-events:none; visibility:hidden}
 .imm-menu select{background:transparent; color:rgba(255,255,255,.7); border:0; border-bottom:1px solid rgba(255,255,255,.2); font:inherit; font-size:.8em; max-width:min(70vw, 320px); text-align:right; padding:2px 0; cursor:pointer}
 .imm-menu select option{color:#111}
@@ -636,43 +636,48 @@ body.imm-on .imm{opacity:1}
 .imm-x.out, .imm-y.out{opacity:0; filter:blur(10px); transform:translateY(-10px)}
 .imm-x:empty, .imm-y:empty{opacity:0}
 /* título y ejemplo van juntos: el ejemplo siempre queda debajo, ocupe el título una o dos líneas */
-.imm-head{position:absolute; left:0; right:0; margin-inline:auto; width:var(--w); top:62.8vh; display:flex; flex-direction:column; align-items:center; gap:clamp(2px, .6vh, 12px); text-align:center; transition:top 1.1s var(--ease)}
+.imm-head{position:absolute; left:0; right:0; margin-inline:auto; width:var(--w); top:62.8dvh; display:flex; flex-direction:column; align-items:center; gap:clamp(2px, .6dvh, 12px); text-align:center; transition:top 1.1s var(--ease)}
 .imm-y{transition:opacity .7s ease, filter .7s ease, transform .7s ease}
-.imm-title{margin:0; font-weight:400; font-size:clamp(26px, min(3.65vh, 2.75vw), 64px); line-height:1.3; letter-spacing:-.01em}
-.imm-sub{margin:0; font-size:clamp(16px, min(2.1vh, 1.56vw), 32px); line-height:1.6; color:rgba(255,255,255,.4)}
-.imm-lead{top:13.7vh; font-size:clamp(17px, min(2.15vh, 1.6vw), 32px); line-height:1.3; letter-spacing:-.01em}
+.imm-title{margin:0; font-weight:400; font-size:clamp(26px, min(3.65dvh, 2.75vw), 64px); line-height:1.3; letter-spacing:-.01em}
+.imm-sub{margin:0; font-size:clamp(16px, min(2.1dvh, 1.56vw), 32px); line-height:1.6; color:rgba(255,255,255,.4)}
+.imm-lead{top:13.7dvh; font-size:clamp(17px, min(2.15dvh, 1.6vw), 32px); line-height:1.3; letter-spacing:-.01em}
 .imm-lead b{font-weight:400; color:#fff}
 .imm-lead .dim{color:rgba(255,255,255,.6)}
 .imm-lead .q, .imm-lead .cierre, .imm-lead .note{display:block; margin-top:1.3em}
 .imm-lead .note{font-size:.7em; color:rgba(255,255,255,.4)}
-.imm-lead.big{font-size:clamp(20px, min(2.8vh, 2.1vw), 42px); line-height:1.35}
+.imm-lead.big{font-size:clamp(20px, min(2.8dvh, 2.1vw), 42px); line-height:1.35}
 /* las palabras aparecen de a una, desde un desenfoque */
-.imw{display:inline-block; opacity:0; filter:blur(8px); transform:translateY(.12em); animation:imwIn 1s cubic-bezier(.2,.6,.2,1) forwards}
+.imw{display:inline-block; opacity:0; filter:blur(10px); transform:translateY(.12em); animation:imwIn 1.6s cubic-bezier(.2,.6,.2,1) forwards}
+.hold .imw{animation-play-state:paused}
 @keyframes imwIn{to{opacity:1; filter:blur(0); transform:none}}
 .imm-ico{width:.82em; height:.82em; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; vertical-align:-.1em; margin-right:.4em; flex:none}
 .imm-link{display:inline-flex; align-items:center}
 .imm-link[hidden]{display:none}
+.imm-opt{opacity:.8; font-size:1.15em; padding:4px 14px; border-bottom:1px solid rgba(255,255,255,.25)}
+.imm-opt:hover, .imm-opt:focus-visible{opacity:1; border-bottom-color:rgba(255,255,255,.7)}
 .imm-right{display:flex; align-items:center; gap:clamp(10px, 1.4vw, 22px); pointer-events:auto}
-.imm-restart{font-size:clamp(15px, 1.8vh, 24px)}
-.imm-confirm{font-size:clamp(15px, 1.8vh, 24px); color:rgba(255,255,255,.75); display:inline-flex; align-items:center; gap:.6em; white-space:nowrap}
+.imm-restart{font-size:clamp(15px, 1.8dvh, 24px)}
+.imm-confirm{font-size:clamp(15px, 1.8dvh, 24px); color:rgba(255,255,255,.75); display:inline-flex; align-items:center; gap:.6em; white-space:nowrap}
 .imm-confirm[hidden]{display:none}
 .imm-confirm .imm-link{opacity:.8; text-decoration:underline; text-underline-offset:3px}
 .imm-nav #btnMusic{background:none; border:0; box-shadow:none; color:#fff; opacity:.7; width:36px; height:36px; padding:0; display:grid; place-items:center}
 .imm-nav #btnMusic:hover{opacity:1; background:none}
 .imm-nav .trk{background:none; border:0; box-shadow:none; width:auto; min-width:0; padding:0}
 .imm-nav .trk select{width:auto !important; max-width:7.5em}
-.imm-nav .trk select{background:transparent; color:rgba(255,255,255,.7); border:0; font:400 clamp(15px, 1.8vh, 24px) "IM Fell DW Pica", Georgia, serif; cursor:pointer; padding:0 2px}
+.imm-nav .trk select{background:transparent; color:rgba(255,255,255,.7); border:0; font:400 clamp(15px, 1.8dvh, 24px) "IM Fell DW Pica", Georgia, serif; cursor:pointer; padding:0 2px}
 .imm-nav .trk select option{color:#111}
 @media (max-width:760px){ .imm-restart span, .imm-nav .trk{display:none} }
-.imm-wait{top:91vh; margin-block:0; font-size:clamp(15px, min(1.9vh, 1.4vw), 28px); color:rgba(255,255,255,.4)}
+.imm-wait{top:91dvh; margin-block:0; font-size:clamp(15px, min(1.9dvh, 1.4vw), 28px); color:rgba(255,255,255,.4)}
 .imm-wait:not(:empty)::after{content:""; display:inline-block; width:1.2em; text-align:left; animation:immDots 1.4s steps(4) infinite}
 @keyframes immDots{0%{content:""} 25%{content:"."} 50%{content:".."} 75%{content:"..."}}
-.imm-ask{top:78.8vh; display:flex; flex-direction:column; gap:.4em; font-size:clamp(16px, min(2.1vh, 1.56vw), 32px); line-height:1.6}
+.imm-ask{top:78.8dvh; display:flex; flex-direction:column; gap:.4em; font-size:clamp(16px, min(2.1dvh, 1.56vw), 32px); line-height:1.6}
 .imm-ask small{font-size:1em}
 .imm-ask span{font-size:1.5em; line-height:1.3; color:rgba(255,255,255,.6)}
-.imm-ans{top:81vh; display:flex; flex-direction:column; align-items:center; gap:clamp(6px, 1vh, 16px)}
+.imm-ans{top:81dvh; display:flex; flex-direction:column; align-items:center; gap:clamp(6px, 1dvh, 16px)}
 .imm-ans.off{opacity:0; filter:blur(10px); pointer-events:none}
-.imm-wave{pointer-events:auto; cursor:text; display:flex; align-items:center; gap:2px; height:clamp(44px, 5.5vh, 85px); filter:blur(clamp(3px, .36vh, 5.5px)); opacity:.32; transition:opacity .25s}
+.imm-ans .imm-wave, .imm-ans .imm-status{transition:opacity .5s}
+.imm-ans.mute .imm-wave, .imm-ans.mute .imm-status{opacity:0 !important}
+.imm-wave{pointer-events:auto; cursor:text; display:flex; align-items:center; gap:2px; height:clamp(44px, 5.5dvh, 85px); filter:blur(clamp(3px, .36dvh, 5.5px)); opacity:.32; transition:opacity .25s}
 .imm-wave i{width:4px; height:4px; border-radius:16px; background:#fff; transition:transform .09s linear}
 .imm-in{pointer-events:auto; width:100%; display:flex; flex-direction:column; align-items:center}
 .imm .imm-in textarea, .imm .imm-in input{display:block; width:100%; max-width:100%; margin:0; padding:0; border:0; border-radius:0; outline:none; box-shadow:none; background:transparent; color:#fff;
@@ -683,29 +688,32 @@ body.imm-on .imm{opacity:1}
 /* con micrófono se ve solo la onda: el campo existe (recibe el dictado) pero no se muestra */
 .imm-ans:not(.nomic):not(.typing) .imm-in textarea, .imm-ans:not(.nomic):not(.typing) .imm-in input{position:absolute; opacity:0; pointer-events:none; height:1px; overflow:hidden}
 .imm-ans.nomic .imm-in ::placeholder, .imm-ans.typing .imm-in ::placeholder{color:rgba(255,255,255,.35); font-style:normal}
-.imm .imm-in #rdName{font-size:clamp(30px, min(4.2vh, 3.1vw), 64px); line-height:1.6}
-.imm .imm-in #rdQ, .imm .imm-in #rdA{font-size:clamp(19px, min(2.6vh, 2vw), 40px); line-height:1.35; color:rgba(255,255,255,.85)}
-.imm-status{order:-1; margin:0; min-height:1.4em; font-size:clamp(13px, 1.6vh, 22px); color:rgba(255,255,255,.4)}
-.imm-end{top:82vh; display:flex; justify-content:center; gap:2.2em; font-size:clamp(17px, min(2.1vh, 1.6vw), 32px)}
+.imm .imm-in #rdName{font-size:clamp(30px, min(4.2dvh, 3.1vw), 64px); line-height:1.6}
+.imm .imm-in #rdQ, .imm .imm-in #rdA{font-size:clamp(19px, min(2.6dvh, 2vw), 40px); line-height:1.35; color:rgba(255,255,255,.85)}
+.imm-status{order:-1; margin:0; min-height:1.4em; font-size:clamp(13px, 1.6dvh, 22px); color:rgba(255,255,255,.4)}
+.imm-end{top:82dvh; display:flex; justify-content:center; gap:2.2em; font-size:clamp(17px, min(2.1dvh, 1.6vw), 32px)}
 /* dónde flota cada cosa en cada paso */
-.imm[data-l="c2"] .imm-head{top:69.5vh}
-.imm[data-l="c2"] .imm-ans{top:75vh}
-.imm[data-l="t"] .imm-head{top:26.4vh}
-.imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:13.7vh; left:39.3vw; right:auto; margin:0; width:min(44vw, 900px); text-align:left}
-body.imm-on .oracle{left:var(--ex, 50vw); top:var(--ey, 44vh); transform:translate(-50%, -50%) scale(var(--es, 2)); pointer-events:none;
+.imm[data-l="c2"] .imm-head{top:69.5dvh}
+.imm[data-l="c1"] .imm-wait, .imm[data-l="c1"] .imm-end{top:66dvh}
+.imm[data-l="c2"] .imm-ans{top:75dvh}
+.imm[data-l="t"] .imm-head{top:26.4dvh}
+.imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:13.7dvh; left:39.3vw; right:auto; margin:0; width:min(44vw, 900px); text-align:left}
+body.imm-on .oracle{left:var(--ex, 50vw); top:var(--ey, 44dvh); transform:translate(-50%, -50%) scale(var(--es, 2)); pointer-events:none;
   transition:left 1.2s cubic-bezier(.65,0,.25,1), top 1.2s cubic-bezier(.65,0,.25,1), transform 1.2s cubic-bezier(.65,0,.25,1), opacity .6s}
 body.imm-on .rd-expand button{transform:translate(-50%, 0); background:none; border:0; box-shadow:none; padding:6px 10px; color:#fff; opacity:.3;
-  font:400 clamp(16px, min(2.1vh, 1.56vw), 32px)/1.6 "IM Fell DW Pica", Georgia, serif; transition:opacity .3s}
+  font:400 clamp(16px, min(2.1dvh, 1.56vw), 32px)/1.6 "IM Fell DW Pica", Georgia, serif; transition:opacity .3s}
 body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible{background:none; opacity:.8; outline:none}
-.imm.ext .imm-ans, .imm.ext .imm-end{top:87vh}
+.imm.ext .imm-ans, .imm.ext .imm-end{top:87dvh}
 @media (max-width:760px){
-  .imm.imm.ext .imm-ans, .imm.imm.ext .imm-end{top:88vh}
-  .imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:12.5vh; left:0; right:0; margin-inline:auto; width:90vw; text-align:center}
+  .imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:12.5dvh; left:0; right:0; margin-inline:auto; width:90vw; text-align:center}
   .imm[data-l="s"] .imm-lead{font-size:15px; line-height:1.32}
   .imm[data-l="s"] .imm-lead.big{font-size:18px}
-  .imm-ans, .imm[data-l="t"] .imm-ans, .imm[data-l="s"] .imm-ans{top:82vh}
-  .imm[data-l="t"] .imm-ask{top:76vh}
-  .imm-end{top:83vh}
+  .imm-ans, .imm[data-l="t"] .imm-ans, .imm[data-l="s"] .imm-ans{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 7dvh)}
+  .imm[data-l="t"] .imm-ask{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 6dvh)}
+  .imm-end, .imm.imm.ext .imm-end{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 7dvh)}
+  .imm.imm.ext .imm-ans{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 4dvh)}
+  body.imm-on .diag, body.imm-on .fps{display:none}
+  body.imm-on .appver{bottom:calc(env(safe-area-inset-bottom,0px) + 2px); font-size:9px; opacity:.6}
   .imm .imm-in #rdName{font-size:26px}
   .imm .imm-in #rdQ, .imm .imm-in #rdA{font-size:16px}
   .imm-ask span{font-size:1.15em}
@@ -871,7 +879,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·5</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·6</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -939,7 +947,8 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
   <div class="imm-nav"><span class="imm-brand">Psicotarot</span><div class="imm-right" id="immRight"><button class="imm-link imm-restart" id="immRestart" aria-label="Comenzar de nuevo"><svg class="imm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Comenzar de nuevo</span></button><span class="imm-confirm" id="immRestartQ" hidden>¿Empezar de nuevo? <button class="imm-link" data-a="si">Sí</button> <button class="imm-link" data-a="no">No</button></span><button class="imm-menu-btn" id="immMenuBtn" aria-label="Menú de la tirada" aria-expanded="false" aria-controls="immMenu"><img src="ui/menu.svg" width="24" height="24" alt=""></button></div></div>
   <div class="imm-menu" id="immMenu" hidden>
     <button class="imm-link" id="immVoice"></button>
-    <button class="imm-link" id="immExit">Volver a la mesa</button>
+    <button class="imm-link" id="immExit">Mesa clásica</button>
+    <button class="imm-link" id="immExplore">Explorar el mazo</button>
   </div>
   <div class="imm-head"><h2 class="imm-y imm-title" id="immTitle"></h2><p class="imm-y imm-sub" id="immSub"></p></div>
   <div class="imm-x imm-lead" id="immLead" aria-live="polite"></div>
@@ -2726,8 +2735,9 @@ canvasEl.addEventListener('pointerdown', e => {
   if (!c){ closeDetail(); return; }
   if (paintMode){ paintCard(c); return; }
   if (!detailEl.hidden) closeDetail();
+  if (IMM.on && IMM.mode === 'pick' && (IMM.fan || []).includes(c)){ immPick(c); return; }
   if (c.state === 'deck'){ if (!TIR.on) draw(deckOf(c)); return; }
-  if (IMM.on) return;   // en la tirada las cartas quedan quietas en su lugar
+  if (IMM.on){ if (IMM.mode === 'pick' && (IMM.fan || []).includes(c)) immPick(c); return; }   // en la tirada las cartas quedan quietas; solo se elige del abanico
   drag = {card:c, sx:e.clientX, sy:e.clientY, moved:false, target:c.g.position.clone(), last:null};
   if (e.pointerType !== 'mouse') drag.lp = setTimeout(() => { if (drag && !drag.moved){ const k = drag.card; drag = null; openDetail(k); } }, 520);
   canvasEl.setPointerCapture(e.pointerId);
@@ -4949,7 +4959,7 @@ const TIR_CZ = -4.4, TIR_PAD = 1.15, TIR_GAP = 1.4, TIR_STEP = 1.42, MAIN_DECK =
 // cada carta principal puede tener hasta 2 ampliaciones, que se apoyan encima corridas medio cuerpo hacia abajo
 const EXT_MAX = 2, EXT_SHIFT = CH*.5, TIR_ROWZ = TIR_CZ - EXT_SHIFT;
 // en celular, durante la tirada, las cartas se solapan apenas para verse más grandes
-const tirStep = () => (typeof IMM !== 'undefined' && IMM.on && innerWidth < 760) ? CW*.76 : TIR_STEP;
+const tirStep = () => (typeof IMM !== 'undefined' && IMM.on && innerWidth < 760) ? CW*.64 : TIR_STEP;
 function tirLayout(n){
   const TIR_STEP = tirStep();
   const w = TIR_PAD*2 + CW + TIR_GAP + (n-1)*TIR_STEP + CW, d = CH + EXT_MAX*EXT_SHIFT + 2*1.25;
@@ -5044,7 +5054,7 @@ function rdFocusBox(){
 }
 function rdExpandUI(){
   const box = document.getElementById('rdExpandBtns'); if (!box) return;
-  const show = TIR.on && RD.cards && RD.cards.length && (IMM.on || !rdEl.hidden) && TIR.t > .95;
+  const show = TIR.on && RD.cards && RD.cards.length && (IMM.on ? IMM.mode !== 'pick' : !rdEl.hidden) && TIR.t > .95;
   box.hidden = !show; if (!show) return;
   const xs = TIR_X(RD.n);
   RD.cards.forEach((c, i) => {
@@ -5224,7 +5234,7 @@ function autoListen(target){ AUTO.target = target; if (target) delete target.dat
 function autoStop(){ AUTO.target = null; if (rdRec) rdRec.stop(); }
 function autoKick(){
   const t = AUTO.target;
-  if (!t || rdRec || (!SR && !STT.ok) || !MIC.stream || RD.speaking || t.dataset.typed === '1' || !t.isConnected || t.closest('[hidden]')) return;
+  if (!t || rdRec || (!SR && !STT.ok) || !MIC.stream || RD.speaking || RD.speakPending || t.dataset.typed === '1' || !t.isConnected || t.closest('[hidden]')) return;
   rdListen(t);
 }
 const SUBMIT_WORD = /\s*\b(listo|lista|comenzar|empezar)\s*[.!]?\s*$/i;
@@ -5401,6 +5411,7 @@ $('#rdVoiceSel').addEventListener('change', e => { try { localStorage.setItem('m
 $('#rdTest').addEventListener('click', () => rdSpeak('Hola. ¿Qué querés preguntarle a la mesa?'));
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
 function rdDuck(on){
+  RD.speakPending = false; clearTimeout(RD.spT); if (on) immRelease();
   rdEl.classList.toggle('speaking', on); document.getElementById('oracle').classList.toggle('speaking', on); RD.speaking = on;
   if (on && rdRec) rdRec.stop();
   if (!on) setTimeout(autoKick, 400);
@@ -5446,6 +5457,8 @@ async function oaiSpeak(text){
 function rdSpeak(text){
   RD.lastSaid = text || '';
   if (!RD.voice || !text) return;
+  // «por hablar»: desde que se pide la voz hasta que empieza a sonar (la de OpenAI tarda un poco)
+  RD.speakPending = true; clearTimeout(RD.spT); RD.spT = setTimeout(() => { RD.speakPending = false; autoKick(); immRelease(); }, 8000);
   if (oaiWanted() && OAI.ok !== false){ oaiSpeak(text).then(ok => { if (!ok) rdBrowserSpeak(text); }); return; }
   if (piperWanted()){
     // si Daniela todavía se está cargando, la mesa no espera: dice esto con la voz del navegador
@@ -5590,7 +5603,7 @@ ${RD.cards.length ? 'Cartas que salieron hasta ahora:\n' + RD.cards.map(rdBrief)
 ${RD.cards.length > 1 ? 'Vínculos entre estas cartas en el mazo:\n' + rdLinks() : ''}
 ${conv ? 'Conversación hasta ahora:\n' + conv : ''}
 ${cands ? `\nCandidatas para la carta ${idx+1} (posición «${role}»):\n${candList}\n\n${choose}\nDespués interpretá la carta elegida en su posición.` : `\nInterpretá la carta ${idx+1} en su posición.`} Relacionala con la pregunta, con lo que respondió la persona y con las cartas anteriores (usá los vínculos si los hay).
-${last ? 'Es la última carta: además escribí un cierre que integre toda la tirada y deje a la persona con un panorama claro. Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' : 'Después hacé UNA pregunta breve y concreta a la persona que conecte esta carta con los temas de las otras cartas candidatas (emociones, sensaciones del cuerpo, pensamientos, vínculos, necesidades o prácticas), para que su respuesta ayude a elegir la próxima carta. Nada de preguntas de logística o anecdóticas (cuándo, dónde, qué día, en qué momento de la semana).'}
+${last ? 'Es la última carta: además escribí un cierre que integre toda la tirada y deje a la persona con un panorama claro. Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' : 'Después hacé UNA pregunta breve y concreta a la persona que conecte esta carta con otros temas posibles del mazo (emociones, sensaciones del cuerpo, pensamientos, vínculos, necesidades o prácticas), para que su respuesta ayude a orientar la próxima carta. Nada de preguntas de logística o anecdóticas (cuándo, dónde, qué día, en qué momento de la semana).'}
 
 Respondé SOLO con JSON válido, sin texto antes ni después:
 {${cands ? '"id": "el id exacto de la carta elegida", ' : ''}"lectura": "2 o 3 frases afirmativas, máximo 45 palabras, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", "pregunta": ${last ? 'null' : '"una pregunta breve"'}, "cierre": ${last ? '"3 o 4 frases, máximo 70 palabras"' : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}}`;
@@ -5774,9 +5787,10 @@ async function rdStart(){
   if (!RD.sample && !RD.api && RD.ollama) rdMsg('wait', `Leyendo con el modelo local «${RD.ollama}»`);
   else if (!RD.sample && !RD.api) RD.notice = (STANDALONE ? `Lectura sin IA: ${RD.apiWhy || 'no hay un modelo disponible'}. La mesa va a leer cada carta con su propio texto` : 'La lectura con IA no está disponible en esta vista: la mesa va a leer cada carta con su propio texto'); rdMsg('wait', RD.notice);
   await sleep(700);
+  if (IMM.on) return immFan();
   rdNext();
 }
-async function rdNext(){
+async function rdNext(forced){
   const pool = allDecks().flatMap(d => d.cards);
   if (!pool.length){ if (IMM.on){ immInput(null); immSet({lead:'No quedan cartas en los mazos.', end:true}); return; } rdMsg('mesa', 'No quedan cartas en los mazos.'); return rdFinish(); }
   if (!IMM.on){
@@ -5786,14 +5800,18 @@ async function rdNext(){
     if (RD.notice) rdMsg('wait', RD.notice);
   }   // el motivo de la lectura sin IA queda visible en cada carta
   const last = RD.cards.length + 1 >= RD.n, cands = rdCandidates(pool), gen = RD.gen || 0;
-  const wait = rdMsg('wait', RD.cards.length ? 'La mesa está eligiendo la próxima carta' : 'La mesa está buscando la carta de tu pregunta');
+  const wait = rdMsg('wait', forced ? 'La mesa está leyendo tu carta' : RD.cards.length ? 'La mesa está eligiendo la próxima carta' : 'La mesa está buscando la carta de tu pregunta');
   RD.busy = true;
   let res = null, c = null;
   try {
-    res = await rdAsk(rdPrompt(last, cands));
-    if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; }
-    const chosen = res && res.id && cands.find(t => t.c.data.uid === String(res.id).trim());
-    if (chosen) c = chosen.c; else { c = rdWeightedPick(cands) || pool[Math.floor(Math.random()*pool.length)]; res = null; }
+    // la carta que elegiste del abanico es la que se lee; sin elección, la elige la mesa entre las candidatas
+    if (forced) c = forced;
+    else {
+      res = await rdAsk(rdPrompt(last, cands));
+      if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; }
+      const chosen = res && res.id && cands.find(t => t.c.data.uid === String(res.id).trim());
+      if (chosen) c = chosen.c; else { c = rdWeightedPick(cands) || pool[Math.floor(Math.random()*pool.length)]; res = null; }
+    }
     allDecks().forEach(d => { const k = d.cards.indexOf(c); if (k >= 0) d.cards.splice(k, 1); });
     c.dk = null; ensureFront(c); c.faceUp = true; c.yaw = 0; c.rev = 0;
     placeTable(c, TIR_X(RD.n)[RD.step], TIR_ROWZ, {dur:900, arc:1.5}); Sfx.slide(); Sfx.place(.85*SPEED); updateStatus();
@@ -5802,17 +5820,17 @@ async function rdNext(){
     const fl = document.querySelector(`#rdRelated .rel-card[data-uid="${c.data.uid}"]`);
     if (fl){ fl.style.opacity = 0; setTimeout(() => { fl.remove(); rdRelatedLayout(); }, 700); }
     // si la IA eligió una carta que no estaba entre las candidatas, se pide la lectura de la que eligió la mesa
-    if (!res && (RD.sample || RD.api || RD.ollama)) res = await rdAsk(rdPrompt(last));
+    if (!res && (RD.sample || RD.api || RD.ollama)){ res = await rdAsk(rdPrompt(last)); if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; } }
   } catch(e){ wait.remove(); RD.busy = false; return; }
   if (!res || typeof res.lectura !== 'string') res = rdFallback(c, last);
   rdDedupe(res);
   wait.remove(); RD.busy = false;
   if (IMM.on){
     RD.reads.push({c, role:RD_ROLES[RD.n][RD.cards.length - 1], lectura:res.lectura});
-    if (last){ RD.final = res; IMM.yn = 'resumen'; RD.pending = '¿Querés que te dé la lectura final?'; immCard(c, res.lectura, RD.pending, ''); rdSpeak(res.lectura + ' ' + RD.pending); return; }
+    if (last){ RD.final = res; IMM.yn = 'resumen'; RD.pending = '¿Querés que te dé la lectura final?'; rdSpeak(res.lectura + ' ' + RD.pending); immCard(c, res.lectura, RD.pending, '', true); return; }
     RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?';
-    immCard(c, res.lectura, RD.pending, '');
     rdSpeak([res.lectura, res.pregunta].filter(Boolean).join(' '));
+    immCard(c, res.lectura, RD.pending, '');
     return;
   }
   const cat = catById(c.data.cat);
@@ -5895,7 +5913,7 @@ function rdAnswer(skip){
   if (rel.length) rdRelatedShow(rel); else rdRelatedClear();
   RD.answers.push({q:RD.pending, a, rel:rel.map(cardName).join(', ')});
   $('#rdReply').hidden = true; RD.step++; rdStopVoice();
-  if (IMM.on){ immInput(null); immSet({lead:''}); }
+  if (IMM.on){ immInput(null); immSet({lead:''}); return immFan(); }
   rdNext();
 }
 function rdFinish(){ if (IMM.on) return; $('#rdReply').hidden = true; $('#rdEnd').hidden = false; }
@@ -5941,6 +5959,7 @@ function immRestartAsk(on){
 $('#immRestartQ').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; immRestartAsk(false); if (a.dataset.a === 'si') rdNewTirada(); });
 function immOn(){
   if (IMM.on) return;
+  IMM.mode = IMM.mode === 'boot' ? 'boot' : 'ask';
   IMM.on = true; IMM.seq++; IMM.yn = null; document.body.classList.add('imm-on'); $('#imm').hidden = false; immMenu(false);
   $('#immRight').insertBefore(IMM_MUS.btn, $('#immMenuBtn')); $('#immRight').insertBefore(IMM_MUS.trk, $('#immMenuBtn'));
   ['#immTitle', '#immSub', '#immLead', '#immWait', '#immAsk', '#immEnd'].forEach(s => { $(s).innerHTML = ''; $(s).classList.remove('out'); });
@@ -5966,35 +5985,45 @@ function immEye(){
 }
 addEventListener('resize', () => { if (IMM.on) immEye(); });
 // cambia un texto flotante: el anterior se desvanece desenfocándose y el nuevo aparece en su lugar
+function immRelease(){ document.querySelectorAll('#imm .hold').forEach(e => e.classList.remove('hold')); }
 function immWords(el){
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let i = 0;
+  const per = el.classList.contains('hold') ? 330 : 85;   // con voz, ~3 palabras por segundo; sin voz, rápido
   while (walker.nextNode()) if (!walker.currentNode.parentElement.closest('svg, button')) nodes.push(walker.currentNode);
   nodes.forEach(n => {
     const frag = document.createDocumentFragment();
     n.textContent.split(/(\s+)/).forEach(w => {
       if (!w) return;
       if (/^\s+$/.test(w)){ frag.appendChild(document.createTextNode(w)); return; }
-      const sp = document.createElement('span'); sp.className = 'imw'; sp.textContent = w; sp.style.animationDelay = Math.min(i++*70, 9000) + 'ms'; frag.appendChild(sp);
+      const sp = document.createElement('span'); sp.className = 'imw'; sp.textContent = w; sp.style.animationDelay = Math.min(i++*per, 40000) + 'ms'; frag.appendChild(sp);
     });
     n.replaceWith(frag);
   });
 }
-function immText(el, html, words, big){
+function immText(el, html, words, big, say){
   if (el.dataset.v === html && big === undefined) return;
   el.dataset.v = html;
-  const put = () => { if (el.dataset.v !== html) return; el.innerHTML = html; if (big !== undefined) el.classList.toggle('big', !!big); if (words && html) immWords(el); requestAnimationFrame(() => el.classList.remove('out')); };
+  const put = () => { if (el.dataset.v !== html) return; el.innerHTML = html; if (big !== undefined) el.classList.toggle('big', !!big);
+    // si la mesa va a decirlo en voz alta, las palabras esperan a que empiece a sonar
+    const hold = say && RD.voice && (RD.speakPending || IMM.sayNext) && !RD.speaking; el.classList.toggle('hold', !!hold);
+    if (hold) setTimeout(() => el.classList.remove('hold'), 6000);
+    if (words && html) immWords(el); requestAnimationFrame(() => el.classList.remove('out')); };
   if (!el.innerHTML){ el.classList.add('out'); requestAnimationFrame(put); return; }
   el.classList.add('out'); setTimeout(put, 650);
 }
 function immSet(o){
-  if ('title' in o) immText($('#immTitle'), o.title, true);
+  IMM.sayNext = !!o.say;
+  if ('title' in o) immText($('#immTitle'), o.title, true, undefined, o.say);
   if ('sub' in o) immText($('#immSub'), o.sub, true);
-  if ('lead' in o) immText($('#immLead'), o.lead, true, !!o.big);
+  if ('lead' in o) immText($('#immLead'), o.lead, true, !!o.big, o.say);
   if ('wait' in o) immText($('#immWait'), o.wait);
   if ('ask' in o) immText($('#immAsk'), o.ask, true);
-  if ('end' in o) immText($('#immEnd'), o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button><button class="imm-link" data-a="exit">${IMM_ICO.mesa}Volver a la mesa</button>` : '');
+  if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? '<button class="imm-link imm-opt" data-a="si">Sí</button><button class="imm-link imm-opt" data-a="no">No</button>'
+    : o.end === 'start' ? '<button class="imm-link imm-opt" data-a="start">Comenzar</button>'
+    : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button><button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>` : '');
 }
-$('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'new') rdNewTirada(); else rdClose(); });
+$('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'start') immStart(); else if (a === 'new') rdNewTirada(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
 var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
 function immMicSync(){
@@ -6035,36 +6064,79 @@ function immSay(text){ if (RD.acted) rdSpeak(text); else addEventListener('point
 // pasos
 function immWelcome(){
   IMM.slots = false; immInput(null); immLayout('c1');
-  immSet({title:'Soy el oráculo.<br>Te doy la bienvenida a la mesa', sub:'', lead:'', wait:'', ask:'', end:false});
   immSay('Soy el oráculo. Te doy la bienvenida a la mesa.');
+  immSet({title:'Soy el oráculo.<br>Te doy la bienvenida a la mesa', sub:'', lead:'', wait:'', ask:'', end:false, say:true});
   micEnable().then(() => rdMicState());   // el permiso del micrófono se pide una sola vez, al empezar
   immAfterSpeech(() => RD.name ? immGreet(RD.name) : immAskName(), 3200);
 }
 function immAskName(){
-  immLayout('c2'); immSet({title:'Decime tu nombre'});
-  $('#rdName').value = ''; immInput('rdName'); immSay('Decime tu nombre.');
+  immLayout('c2'); immSay('Decime tu nombre.'); immSet({title:'Decime tu nombre', say:true});
+  $('#rdName').value = ''; immInput('rdName');
 }
 function immGreet(name){
   immInput(null); immLayout('c2');
   const t = name ? `Te doy la bienvenida, ${name}.` : 'Te doy la bienvenida.';
-  immSet({title:esc(t)}); immSay(t);
+  immSay(t); immSet({title:esc(t), say:true});
   immAfterSpeech(immQuestion, 2200);
 }
 function immQuestion(){
-  IMM.slots = true; immLayout('t'); defaultCam();
-  immSet({title:'Preguntale a las cartas algo sobre vos', sub:'Ej: ¿por qué me cuesta poner límites?', lead:'', wait:'', ask:'', end:false});
-  $('#rdQ').value = ''; immInput('rdQ'); immSay('Preguntale a las cartas algo sobre vos.');
+  IMM.mode = 'ask'; immLayout('t'); defaultCam();
+  immSay('Preguntale a las cartas algo sobre vos.');
+  immSet({title:'Preguntale a las cartas algo sobre vos', sub:'Ej: ¿por qué me cuesta poner límites?', lead:'', wait:'', ask:'', end:false, say:true});
+  $('#rdQ').value = ''; immInput('rdQ');
 }
+// abanico: una fila levemente curva de cartas boca abajo, debajo de la fila de la tirada; tocás una y esa se lee
+const immFanZ = () => TIR_ROWZ + CH*1.15;
+function immFan(){
+  const pool = allDecks().flatMap(d => d.cards);
+  if (!pool.length){ immInput(null); immSet({lead:'No quedan cartas en los mazos.', end:true}); return; }
+  const narrow = innerWidth < 760, K = Math.min(pool.length, narrow ? 9 : 13), fan = [];
+  // las cartas del abanico son las que tienen que ver con tu pregunta y tus respuestas, más algún comodín
+  for (const t of rdCandidates(pool)){ if (!fan.includes(t.c)) fan.push(t.c); if (fan.length >= K) break; }
+  while (fan.length < K){ const c = pool[Math.floor(Math.random()*pool.length)]; if (!fan.includes(c)) fan.push(c); }
+  for (let j = fan.length - 1; j > 0; j--){ const r = Math.floor(Math.random()*(j + 1)); [fan[j], fan[r]] = [fan[r], fan[j]]; }
+  IMM.fan = fan; IMM.mode = 'pick';
+  const xs = TIR_X(RD.n), cx = (xs[0] + xs[xs.length - 1])/2, step = CW*(narrow ? .36 : .52), z0 = immFanZ(), half = (fan.length - 1)/2 || 1;
+  fan.forEach((c, k) => {
+    const t = (k - half)/half; c.faceUp = false;
+    moveTo(c, V(cx + t*half*step, .03 + k*.012, z0 + t*t*CH*.14), V(0, -t*.18, 0), {dur:750, delay:k*45, arc:.5});
+  });
+  Sfx.slide();
+  immLayout('t'); immInput(null); defaultCam();
+  if (!RD.cards.length) immSay('Elegí una carta.');
+  immSet({title:'Elegí una carta', sub:'', lead:'', ask:'', wait:'', end:false, say:!RD.cards.length});
+}
+function immPick(c){
+  if (IMM.mode !== 'pick' || RD.busy) return;
+  IMM.mode = 'read';
+  (IMM.fan || []).forEach((o, i) => { if (o !== c) moveTo(o, V(DECK.x, .01*i, DECK.z), V(0, 0, 0), {dur:700, delay:i*20}); });
+  IMM.fan = [];
+  moveTo(c, c.g.position.clone().add(V(0, .6, -.15)), V(0, 0, 0), {dur:380}); Sfx.flip();
+  immSet({title:''}); defaultCam();
+  rdNext(c);
+}
+// arranque: la mesa espera a que esté todo listo y a que toques «Comenzar» (así el navegador deja hablar al oráculo)
+function immBoot(){
+  immOn(); IMM.mode = 'boot'; document.getElementById('oracle').hidden = false; immLayout('c1');
+  immSet({title:'', wait:'Preparando la mesa'});
+}
+async function immReady(){
+  const t0 = performance.now();
+  while (performance.now() - t0 < 6000 && STANDALONE && (!STT.checked || OAI.ok === undefined)) await sleep(150);
+  if (IMM.mode !== 'boot') return;
+  immSet({wait:'', end:'start'});
+}
+function immStart(){ if (IMM.mode !== 'boot') return; IMM.mode = 'ask'; RD.acted = true; Sfx.init(); immSet({end:false}); rdOpen(); }
 function immLeadHTML(c, lectura, q, cierre){
   // la lectura sin IA ya empieza nombrando la carta («Salió…»): en ese caso no se repite el nombre
   const named = /^sali[oó]\s/i.test(lectura.trim()) || lectura.trim().toLowerCase().startsWith(cardName(c).toLowerCase());
   return (named ? '' : `<b>${esc(cardName(c))}.</b> `) + `<span class="dim">${esc(lectura)}</span>` + (q ? `<span class="q">${esc(q)}</span>` : '')
     + (cierre ? `<span class="cierre dim">${esc(cierre)}</span>` : '') + (RD.notice ? `<span class="note">${esc(RD.notice)}</span>` : '');
 }
-function immCard(c, lectura, q, cierre){
+function immCard(c, lectura, q, cierre, yn){
   immLayout('s');
-  immSet({title:'', sub:'', ask:'', wait:'', lead:immLeadHTML(c, lectura, q, cierre), end:!q});
-  if (q){ $('#rdA').value = ''; immInput('rdA'); } else immInput(null);
+  immSet({title:'', sub:'', ask:'', wait:'', lead:immLeadHTML(c, lectura, q, cierre), end:yn ? 'yn' : !q, say:true});
+  if (q && !yn){ $('#rdA').value = ''; immInput('rdA'); } else immInput(null);
 }
 // después de la última carta: ¿lectura final? y, si no, ¿otra tirada?
 function immYN(a){
@@ -6074,13 +6146,13 @@ function immYN(a){
   return null;
 }
 function immAskYN(q){
-  RD.pending = q; immLayout('s'); immSet({lead:`<span class="q" style="margin-top:0">${esc(q)}</span>`, end:false});
-  $('#rdA').value = ''; immInput('rdA'); rdSpeak(q);
+  RD.pending = q; immLayout('s'); rdSpeak(q); immSet({lead:`<span class="q" style="margin-top:0">${esc(q)}</span>`, end:'yn', say:true});
+  immInput(null);
 }
 function immYesNo(a){
   AUTO.target = null; if (rdRec) rdRec.stop();
   const v = immYN(a);
-  if (v === null){ $('#rdA').value = ''; immInput('rdA'); setTimeout(() => $('#immStatus').textContent = 'Decí sí o no', 120); return; }
+  if (v === null) return;
   if (IMM.yn === 'resumen'){
     if (v) return immSummary();
     IMM.yn = 'otra'; return immAskYN('¿Querés tirar de nuevo?');
@@ -6091,8 +6163,7 @@ function immYesNo(a){
 function immSummary(){
   IMM.yn = null; immInput(null);
   const f = RD.final || {}, text = f.cierre || `Las cartas que salieron fueron ${RD.cards.map(cardName).join(', ')}.`;
-  immSet({lead:esc(text), big:true, end:true});
-  rdSpeak(text);
+  rdSpeak(text); immSet({lead:esc(text), big:true, end:true, say:true});
 }
 // escribir es la alternativa: si tocás una tecla, el texto va al campo activo y la mesa deja de escuchar
 addEventListener('keydown', e => {
@@ -6114,7 +6185,8 @@ $('#immWave').addEventListener('click', () => {
 function immWaveLoop(){
   if (!IMM.on){ IMM.waveRaf = 0; return; }
   IMM.waveRaf = requestAnimationFrame(immWaveLoop);
-  if (!IMM.input) return;
+  const mute = !!(RD.speaking || RD.speakPending); $('#immAns').classList.toggle('mute', mute);
+  if (!IMM.input || mute) return;
   const w = $('#immWave'), bars = w.children, n = bars.length, half = n/2, t = performance.now()/1000;
   if (MIC.an) MIC.an.getByteFrequencyData(MIC.data);
   let lvl = 0;
@@ -6154,10 +6226,18 @@ function immSlotsUpdate(dt){
 function immCam(){
   const xs = TIR_X(RD.n), cx = (xs[0] + xs[xs.length - 1])/2, rowW = xs[xs.length - 1] - xs[0] + CW;
   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), narrow = innerWidth < 760;
+  if (IMM.mode === 'pick'){
+    const fz = immFanZ(), K = (IMM.fan || []).length || 9, fanW = (K - 1)*CW*(narrow ? .36 : .52) + CW*1.4;
+    const z0 = TIR_ROWZ - CH/2, z1 = fz + CH/2 + CH*.14, Dp = z1 - z0, fr = narrow ? .6 : .64, tp = narrow ? .34 : .33;
+    const dp = Math.max(Dp/(2*tf*fr), Math.max(rowW, fanW)/(2*tf*camera.aspect*.94))*zoomF;
+    const dirp = V(0, 1, .14).normalize(), vhp = 2*tf*dp, upp = V(0, 0, -1).addScaledVector(dirp, dirp.z).normalize();
+    cam.glook.set(cx, 0, (z0 + z1)/2).addScaledVector(upp, (tp + fr/2 - .5)*vhp); cam.gpos.copy(cam.glook).addScaledVector(dirp, dp);
+    $('#imm').classList.remove('ext'); return;
+  }
   // con ampliaciones (cartas apoyadas debajo) la cámara se aleja para que todo entre en la franja media
   const ext = Math.max(0, ...Object.values(RD.ext || {}).map(l => l.length)), D = CH + ext*EXT_SHIFT;
   // frac: alto que ocupa todo lo apoyado (fila + ampliaciones); top: dónde empieza. Ambos como fracción de la pantalla
-  const frac = narrow ? (ext ? .33 : .27) : (ext ? .37 : .314), top = narrow ? .45 : .418;
+  const frac = narrow ? (ext ? .36 : .32) : (ext ? .37 : .314), top = narrow ? .42 : .418;
   const dist = Math.max(D/(2*tf*frac), rowW/(2*tf*camera.aspect*(narrow ? .96 : .8)))*zoomF;
   $('#imm').classList.toggle('ext', ext > 0);   // la onda y los enlaces bajan para dejar lugar a «Ampliar otra»
   const dir = V(0, 1, .14).normalize(), vh = 2*tf*dist;
@@ -6171,7 +6251,9 @@ function immVoiceLabel(){ $('#immVoice').textContent = RD.voice ? 'Silenciar la 
 $('#immMenuBtn').addEventListener('click', e => { e.stopPropagation(); immMenu($('#immMenu').hidden); });
 $('#immVoice').addEventListener('click', () => { $('#rdVoice').click(); immVoiceLabel(); });
 $('#immExit').addEventListener('click', () => { immMenu(false); rdClose(); });
+$('#immExplore').addEventListener('click', () => { immMenu(false); rdClose(); setTimeout(() => { if (!EXP.on) expEnter(); }, 400); });
 addEventListener('pointerdown', e => { if (IMM.on && !e.target.closest('#immMenu, #immMenuBtn')) immMenu(false); });
+immBoot();
 
 (async () => {
   try { await Promise.all([document.fonts.load('400 92px "Young Serif"'), document.fonts.load('600 20px Figtree'), document.fonts.load('400 34px "IM Fell DW Pica"')]); } catch(e){}
@@ -6180,16 +6262,19 @@ addEventListener('pointerdown', e => { if (IMM.on && !e.target.closest('#immMenu
   drawFelt(); drawWood();
   try { const b = await dbGet('tableImg'); if (b) await setTableImage(b); } catch(e){}
   let ok = false;
-  if (getSource() === 'base'){ ok = await loadBase(); if (ok) toast(`Mazo de la base: ${deck.length} cartas.`); }
+  if (getSource() === 'base'){ ok = await loadBase(); if (ok && !IMM.on) toast(`Mazo de la base: ${deck.length} cartas.`); }
   if (!ok){ ok = await restore(); if (ok) toast(`Tu mazo de ${deck.length} cartas está listo.`); }
   if (!ok) await buildDemo();
   loadGroupCfg(); applyGroups(false);
   syncSource();
   updateStatus();
+  // la tirada arranca directo: la mesa clásica no se llega a ver
+  enterTirada(); TIR.t = 1; defaultCam(); cam.pos.copy(cam.gpos); cam.look.copy(cam.glook); camera.position.copy(cam.pos); camera.lookAt(cam.look);
+  if (env.sky) env.sky.rotation.x = -Math.PI/2;
   requestAnimationFrame(frame);
   // la tirada es la pantalla principal: la mesa libre queda detrás, a un clic de «Volver a la mesa»
   $('#hint').classList.add('hidden');
-  setTimeout(() => rdOpen(), 350);
+  immReady();
 })();
 })();
 </script>
