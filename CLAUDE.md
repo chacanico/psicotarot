@@ -108,7 +108,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   por carta) y esa carta toma el lugar de la tocada (boca abajo comparten dorso); sin IA, `rdCandidates` por palabras →
   `immCard` (solo la lectura, con voz) → «Seguir» (tocándolo o diciéndolo; `IMM.yn = 'seguir'`, `immContinue`) →
   `immAskNext` (capa `a`: la pregunta de la mesa sola, grande y centrada, escena desenfocada) → respuesta → abanico…
-  En los pasos con opciones (Seguir, sí/no) la mesa escucha pero no muestra la onda ni «Te escucho» (`.imm.seg`).
+  En los pasos con opciones (Seguir, sí/no) la mesa escucha pero no muestra la onda ni «Te escucho» (`.imm.seg`);
+  ahí «ok», «dale», «sí», «listo», «seguí» valen (`IMM_GO` en `sttJunk`) y `cloudListen` acepta palabras cortas (`conf`).
+  La pregunta de la mesa trae 2 o 3 ejemplos (`ejemplos` → `RD.pendingEx`), chiquitos y tenues, sin voz.
+  Después de la primera pregunta el oráculo hace un comentario corto (`rdQuip`); la invitación a la lectura final
+  rota entre varias frases (`rdFinalQ`).
   Si respondés con una pregunta (`rdIsQuestion`), `immNoQuestions` dice con calma que las preguntas las hace el oráculo.
   `IMM.mode`: boot / ask / pick / read. `IMM.fanTok` cancela mezclas viejas.
 - Abanico (`immFanSpots`): flota a `IMM_FAN_Y` sobre la mesa, centrado en pantalla, calculado desde la
@@ -120,11 +124,15 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Cada carta del abanico sombrea a la de abajo (`IMM.fanSet` en el bucle de sombras) para que no se fundan los bordes. Los lugares punteados (`immSlots`) quedan apagados. Pasar por el abanico suena (`Sfx.fanHover`).
 - Grupo de cartas siempre centrado: `tirXs()` da las posiciones para `IMM.cnt` lugares (las apoyadas, más la
   próxima mientras elegís) y `immRelayout` corre las apoyadas y sus ampliaciones. Usar `tirXs()`, no `TIR_X(RD.n)`.
+- Oráculo (`#oracle`, SVG `.or`): triángulo con un ojo, halo, rayos y una órbita con dos esferas que pasan por
+  delante y por detrás (`oracleTick`, cada cuadro). Gesto por `data-mood`: idle, speak (la boca sigue `--vx`), listen
+  (se inclina, ojo grande, ondas que laten con tu voz `--mx` y globito con oreja), think (mira hacia arriba, la órbita
+  acelera; IA o voz en camino), surprise (al tocarlo o elegir carta); `.glad` (ojos sonrientes) con `oracleMood`.
 - Oráculo: se mueve con el volumen de su voz (`voxOut` mide la voz de OpenAI/Piper; con la del navegador se imita;
   `immVoxLoop` → `--vx`). Mientras te escucha (`body.rd-listening`) aparece un globito con una oreja (`.oracle-bubble`);
   el ojo no cambia. Con el cursor encima se cierra; al tocarlo rebota como goma (`.jelly` + `Sfx.boing`).
-- Parallax: en la tirada la cámara se corre apenas según el cursor (`PAR`, en el bucle de cámara) y sigue mirando
-  al mismo punto. Hover del abanico: la carta se desliza hacia afuera, a la misma altura (no pasa sobre la vecina).
+- Parallax: en la tirada la cámara se traslada apenas según el cursor (`PAR`; se corren juntas la posición y el
+  punto de mira, no gira) y las estrellas se desplazan en capas (`PAR_U` en el shader de `ambMat`). Hover del abanico: la carta se desliza hacia afuera, a la misma altura (no pasa sobre la vecina).
 - La lectura (capa `s`, escritorio) queda centrada en altura con el ojo (`translate:0 -50%`) y crece para los dos lados.
 - Preguntas de la mesa: el prompt pide variar el ángulo entre los conceptos del mazo y preguntar por el cuerpo
   solo si la carta o la persona lo traen, y elegir cartas proporcionadas (sin subir la intensidad).
