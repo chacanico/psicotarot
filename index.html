@@ -476,6 +476,8 @@ body.rd-listening .wave i{background:#C9C5F2}
   display:flex; flex-direction:column; gap:1px; padding:6px; background:rgba(16,15,36,.97); color:#fff; border:1px solid rgba(255,255,255,.12); border-radius:12px;
   box-shadow:0 18px 40px rgba(0,0,0,.5); font:500 13px/1.3 "Figtree", system-ui, sans-serif}
 .dgmenu[hidden]{display:none}
+.appver{position:fixed; right:calc(env(safe-area-inset-right,0px) + 12px); bottom:calc(env(safe-area-inset-bottom,0px) + 10px); z-index:4; pointer-events:none; user-select:text;
+  font:500 11px/1 "Figtree", system-ui, sans-serif; letter-spacing:.03em; font-variant-numeric:tabular-nums; color:rgba(255,255,255,.7); background:rgba(0,0,0,.45); padding:5px 8px; border-radius:6px}
 .dgmenu .h{margin:0; padding:8px 10px 4px; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:rgba(255,255,255,.55)}
 .dgmenu .note{margin:2px 10px 6px; font-size:12px; line-height:1.4; color:rgba(255,255,255,.62)}
 .dgmenu button{display:flex; gap:8px; align-items:baseline; width:100%; text-align:left; padding:8px 10px; border:0; border-radius:8px; background:transparent; color:#fff; font:inherit; cursor:pointer}
@@ -767,6 +769,8 @@ body.rd-listening .wave i{background:#C9C5F2}
 
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
+<!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.29·7</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1843,6 +1847,8 @@ async function attachBaseFronts(files){
 }
 let layer = 0, busy = false, demo = true, hoverHand = null, drag = null, lastTap = {card:null, t:0};
 const EXP = {on:false, tx:0, tz:0, dist:14, press:null, tap:{c:null, t:0}, core:[], labels:[], glow:null, sig:'', bb:null, done:false};
+// estado de las voces de OpenAI: va acá arriba porque la ventana de la tirada lo consulta apenas abre la página
+const OAI = {ok:undefined, voces:[], err:''};
 
 function makeCard(data){
   const g = new THREE.Group();
@@ -4697,7 +4703,9 @@ addEventListener('resize', () => rdFit());
 
 /* ---------- indicadores temporales: conexión del modelo y de la voz ---------- */
 async function dgDetect(){
-  if (!STANDALONE){ try { RD.sample = window.claude && claude.use ? await claude.use('sample') : null; } catch(e){ RD.sample = null; } return; }
+  // dentro de Claude, la lectura usa la cuenta de quien mira; se prueba primero aunque window.claude haya llegado tarde
+  if (window.claude && typeof claude.use === 'function'){ try { RD.sample = await claude.use('sample'); } catch(e){ RD.sample = null; } if (RD.sample || !STANDALONE) return; }
+  else if (!STANDALONE){ RD.sample = null; return; }
   try {
     const r = await fetch('api/lectura', {cache:'no-store'});
     if (!r.ok){ RD.apiWhy = 'no encontré la función api/lectura en el sitio (revisá que la carpeta api esté subida)'; RD.apiInfo = {err:'sin función api/lectura (404)'}; return; }
@@ -4706,6 +4714,7 @@ async function dgDetect(){
     if (!RD.api) RD.apiWhy = 'falta la clave de la IA en Vercel, o falta hacer Redeploy después de cargarla';
   } catch(e){ RD.apiInfo = {err:'sin conexión con api/lectura'}; }
   if (!RD.api && RD.ollama === undefined){ RD.ollama = await ollamaDetect(); }
+  oaiDetect();
 }
 function dgSet(id, cls, text, title){
   const el = document.getElementById(id); if (!el) return;
@@ -4732,11 +4741,18 @@ function dgUpdate(){
   // voz que habla
   let vc = 'off', vt = 'apagada';
   if (RD.voice){
-    if (piperWanted() && PIPER.sess){ vc = 'ok'; vt = 'Daniela (neuronal, local)'; }
+    if (oaiWanted()){
+      const v = OAI.voces.find(x => x.id === oaiWanted());
+      if (OAI.err){ vc = 'err'; vt = `OpenAI no respondió: ${OAI.err} · se usa el navegador`; }
+      else if (OAI.ok === false){ vc = 'err'; vt = 'OpenAI no disponible (falta api/voz o la clave) · se usa el navegador'; }
+      else { vc = OAI.ok ? 'ok' : 'warn'; vt = `OpenAI · ${v ? v.nombre : oaiWanted()} (voz generada por IA)`; }
+    }
+    else if (piperWanted() && PIPER.sess){ vc = 'ok'; vt = 'Daniela (neuronal, local)'; }
     else {
       const v = window.speechSynthesis ? rdVoicePick() : null;
       const name = v ? v.name.replace(/^Microsoft |^Google /, '').slice(0, 40) : 'sin voces';
       if (piperWanted() && PIPER.ready){ vc = 'warn'; vt = `cargando Daniela… mientras tanto: ${name}`; }
+      else if (piperWanted() && PIPER.err){ vc = 'err'; vt = `Daniela no cargó: ${PIPER.err}`; }
       else if (piperWanted()){ vc = 'warn'; vt = `navegador · ${name} (Daniela no disponible)`; }
       else { vc = v ? 'ok' : 'err'; vt = `navegador · ${name}`; }
     }
@@ -4746,6 +4762,7 @@ function dgUpdate(){
 }
 setInterval(dgUpdate, 400);
 setTimeout(dgDetect, 600);
+setTimeout(() => oaiDetect(), 900);
 // --- elegir modelo de IA y voz desde los indicadores de abajo ---
 const IA_FALLBACK = [{id:'claude-haiku-5-5', nombre:'Claude Haiku 5.5', nota:'rápido'}, {id:'claude-sonnet-5-5', nombre:'Claude Sonnet 5.5', nota:'equilibrado'}, {id:'claude-opus-5-5', nombre:'Claude Opus 5.5', nota:'más profundo y más lento'}];
 function iaPref(){ try { return JSON.parse(localStorage.getItem('mesa-ia')) || {kind:'auto'}; } catch(e){ return {kind:'auto'}; } }
@@ -4774,7 +4791,17 @@ function dgMenuOpen(kind){
     const auto = STANDALONE ? '__auto__' : '';
     h += '<p class="h">Voz que lee</p>';
     h += item('__off__', 'Apagada', '', !RD.voice);
-    if (STANDALONE) h += item('__piper__', 'Daniela', 'voz neuronal es-AR', RD.voice && (saved === '' || saved === '__piper__'));
+    if (STANDALONE){
+      const st = PIPER.sess ? `lista · desde ${PIPER.src || 'models'}` : PIPER.ready ? 'cargando…' : PIPER.err ? 'no cargó' : 'voz neuronal es-AR';
+      h += item('__piper__', 'Daniela', st, RD.voice && (saved === '' || saved === '__piper__'));
+      if (PIPER.err) h += `<p class="note">${esc(PIPER.err)}</p>` + item('__retry__', 'Reintentar cargar Daniela', '', false);
+    }
+    if (STANDALONE && OAI.ok){
+      h += '<p class="h">OpenAI · voz generada por IA</p>';
+      OAI.voces.forEach(x => h += item('oai:' + x.id, x.nombre, x.nota || '', RD.voice && saved === 'oai:' + x.id));
+      if (OAI.err) h += `<p class="note">${esc(OAI.err)}</p>`;
+      h += '<p class="h">Navegador</p>';
+    } else if (STANDALONE && OAI.ok === false) h += '<p class="note">Las voces de OpenAI aparecen cuando están subidas api/voz.js y la clave OPENAI_API_KEY en Vercel.</p>';
     h += item(auto, 'Automática del navegador', '', RD.voice && saved === auto);
     rdVoices().forEach(v => h += item(v.name, v.name.replace(/^Microsoft |^Google /, ''), v.lang, RD.voice && saved === v.name));
   }
@@ -4789,7 +4816,8 @@ $('#dgMenu').addEventListener('click', e => {
   if (m.dataset.kind === 'ai'){
     if (v === 'off') setIaPref({kind:'off'}); else if (v === 'ollama') setIaPref({kind:'ollama'}); else if (v.startsWith('api:')) setIaPref({kind:'api', model:v.slice(4)}); else setIaPref({kind:'auto'});
   } else {
-    if (v === '__off__'){ RD.voice = false; rdStopVoice(); }
+    if (v === '__retry__'){ PIPER.err = ''; PIPER.ready = null; RD.voice = true; try { localStorage.setItem('mesa-rd-voice', '__piper__'); } catch(err){} piperLoad().then(ok => { if (ok) rdSpeak('Hola. Ahora habla Daniela.'); }); }
+    else if (v === '__off__'){ RD.voice = false; rdStopVoice(); }
     else { RD.voice = true; try { localStorage.setItem('mesa-rd-voice', v); } catch(err){} const sel = $('#rdVoiceSel'); if (sel) sel.value = v; rdSpeak('Hola. Así suena la mesa.'); }
     rdSyncVoice(); try { localStorage.setItem('mesa-rd-voz', RD.voice ? '1' : '0'); } catch(err){}
   }
@@ -5150,7 +5178,7 @@ function rdVoicePick(){
 function rdFillVoices(){
   const sel = $('#rdVoiceSel'), list = rdVoices();
   let saved = ''; try { saved = localStorage.getItem('mesa-rd-voice') || ''; } catch(e){}
-  sel.innerHTML = (STANDALONE ? `<option value="__piper__" ${saved === '' || saved === '__piper__' ? 'selected' : ''}>Daniela · voz neuronal es-AR ★</option>` : '') + `<option value="${STANDALONE ? '__auto__' : ''}">Automática del navegador</option>` + list.map(v => `<option value="${esc(v.name)}" ${v.name === saved ? 'selected' : ''}>${esc(v.name)} · ${esc(v.lang)}${VOICE_GOOD.test(v.name) ? ' ★' : ''}</option>`).join('');
+  sel.innerHTML = (STANDALONE ? `<option value="__piper__" ${saved === '' || saved === '__piper__' ? 'selected' : ''}>Daniela · voz neuronal es-AR ★</option>` : '') + `<option value="${STANDALONE ? '__auto__' : ''}">Automática del navegador</option>` + list.map(v => `<option value="${esc(v.name)}" ${v.name === saved ? 'selected' : ''}>${esc(v.name)} · ${esc(v.lang)}${VOICE_GOOD.test(v.name) ? ' ★' : ''}</option>`).join('') + (OAI.ok ? OAI.voces.map(x => `<option value="oai:${esc(x.id)}" ${saved === 'oai:' + x.id ? 'selected' : ''}>OpenAI · ${esc(x.nombre)}</option>`).join('') : '');
   const tip = $('#rdVoiceTip'), ua = navigator.userAgent, hasGood = STANDALONE || list.some(v => VOICE_GOOD.test(v.name) && !/google/i.test(v.name));
   let t = '';
   if (!hasGood){
@@ -5175,8 +5203,40 @@ function rdDuck(on){
   const t = Sfx.ctx.currentTime; Music.out.gain.cancelScheduledValues(t); Music.out.gain.setValueAtTime(Music.out.gain.value, t);
   Music.out.gain.linearRampToValueAtTime(on ? .14 : .55, t + .6);
 }
+// --- voces de OpenAI: la función api/voz del sitio genera el audio con la clave guardada en Vercel ---
+function oaiWanted(){ let v = ''; try { v = localStorage.getItem('mesa-rd-voice') || ''; } catch(e){} return STANDALONE && v.startsWith('oai:') ? v.slice(4) : ''; }
+async function oaiDetect(){
+  if (!STANDALONE || OAI.ok !== undefined) return;
+  try { const r = await fetch('api/voz', {cache:'no-store'}); const j = r.ok ? await r.json() : {}; OAI.ok = !!j.configured; OAI.voces = Array.isArray(j.voces) ? j.voces : []; }
+  catch(e){ OAI.ok = false; }
+}
+// junta frases cortas en tramos de hasta ~220 caracteres: menos pedidos y una entonación más natural
+function oaiChunks(text){
+  const parts = (String(text).match(/[^.!?¿¡]+[.!?]*|[¿¡][^?!]+[?!]/g) || [text]).map(t => t.trim()).filter(Boolean), out = [];
+  parts.forEach(p => { if (out.length && (out[out.length-1] + ' ' + p).length <= 220) out[out.length-1] += ' ' + p; else out.push(p); });
+  return out;
+}
+async function oaiSpeak(text){
+  piperStop(); const tok = PIPER.token, voz = oaiWanted();
+  Sfx.init(); const ctx = Sfx.ctx; if (!ctx || !voz) return false;
+  // se piden todos los tramos a la vez y se reproducen en orden apenas llega cada uno
+  const reqs = oaiChunks(text).map(t => fetch('api/voz', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:t, voice:voz})})
+    .then(async r => { if (!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(j.message || 'error ' + r.status); } return ctx.decodeAudioData(await r.arrayBuffer()); }));
+  let at = ctx.currentTime + .05, said = 0;
+  for (const p of reqs){
+    let buf; try { buf = await p; } catch(e){ console.warn('OpenAI voz', e); OAI.err = String(e.message || e).slice(0, 160); if (!said){ rdDuck(false); return false; } break; }
+    if (tok !== PIPER.token) return true;
+    if (!said) rdDuck(true);
+    said++; OAI.err = '';
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+    at = Math.max(at, ctx.currentTime + .02); src.start(at); at += buf.duration + .08; PIPER.sources.push(src);
+    src.onended = () => { if (tok === PIPER.token && src === PIPER.sources[PIPER.sources.length-1]) rdDuck(false); };
+  }
+  return true;
+}
 function rdSpeak(text){
   if (!RD.voice || !text) return;
+  if (oaiWanted() && OAI.ok !== false){ oaiSpeak(text).then(ok => { if (!ok) rdBrowserSpeak(text); }); return; }
   if (piperWanted()){
     // si Daniela todavía se está cargando, la mesa no espera: dice esto con la voz del navegador
     if (PIPER.sess){ piperSpeak(text).then(ok => { if (!ok) rdBrowserSpeak(text); }); return; }
@@ -5220,26 +5280,34 @@ function piperLoad(){
     ort.env.wasm.wasmPaths = new URL('vendor/ort/', location.href).href;
     // con el servidor incluido (aislamiento COOP/COEP) la voz usa varios núcleos; sin él, uno solo
     ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(8, navigator.hardwareConcurrency || 4) : 1;
-    let buf = null;
+    // cada fuente se prueba por separado: si una falla (por ejemplo, un archivo de Git LFS que llegó como puntero de texto), se pasa a la siguiente
+    const why = [];
     for (const src of PIPER_SOURCES){
+      const where = src.startsWith('http') ? 'Hugging Face' : src;
       try {
-        const rc = await fetch(src + '.json'); if (!rc.ok) continue;
+        const rc = await fetch(src + '.json'); if (!rc.ok){ why.push(`${where}: falta el .json (${rc.status})`); continue; }
         const cfg = await rc.json();
         // el modelo queda guardado en el navegador: las próximas visitas no lo vuelven a descargar
-        let cache = null, rm = null;
-        try { cache = await caches.open('mesa-voz-v1'); rm = await cache.match(src); } catch(e){}
-        if (!rm){
-          if (src.startsWith('http')) tip.textContent = 'Descargando la voz de Daniela (114 MB, solo la primera vez)…';
-          rm = await fetch(src); if (!rm.ok) continue;
-          if (cache) try { await cache.put(src, rm.clone()); } catch(e){}
+        let cache = null, buf = null;
+        try { cache = await caches.open('mesa-voz-v1'); const rm = await cache.match(src); if (rm) buf = await rm.arrayBuffer(); } catch(e){}
+        // un modelo de pocos KB no es la voz: se descarta, aunque haya quedado guardado de una visita anterior
+        if (buf && buf.byteLength < 5e6){ buf = null; try { await cache.delete(src); } catch(e){} }
+        if (!buf){
+          tip.textContent = src.startsWith('http') ? 'Descargando la voz de Daniela (114 MB, solo la primera vez)…' : 'Cargando la voz de Daniela…';
+          const r = await fetch(src); if (!r.ok){ why.push(`${where}: ${r.status}`); continue; }
+          buf = await r.clone().arrayBuffer();
+          if (buf.byteLength < 5e6){ why.push(`${where}: llegó un archivo de ${Math.round(buf.byteLength/1024)} KB en vez del modelo (¿Git LFS?)`); continue; }
+          if (cache) try { await cache.put(src, r); } catch(e){}
         }
-        PIPER.cfg = cfg; buf = await rm.arrayBuffer(); break;
-      } catch(e){}
+        PIPER.sess = await ort.InferenceSession.create(buf, {executionProviders:['wasm']});
+        PIPER.cfg = cfg; PIPER.src = where; break;
+      } catch(e){ why.push(`${where}: ${(e && e.message) || e}`); }
     }
-    if (!buf) throw new Error('voz no encontrada');
-    PIPER.sess = await ort.InferenceSession.create(buf, {executionProviders:['wasm']});
-    tip.hidden = true; return true;
-  })().catch(e => { console.warn('Piper', e); PIPER.ready = null; tip.textContent = 'No se encontró la voz de Daniela en la carpeta models: se usa la voz del navegador.'; tip.hidden = false; return false; });
+    if (!PIPER.sess) throw new Error(why.join(' · ') || 'voz no encontrada');
+    // prueba de punta a punta: si el fonetizador no anda, mejor saberlo ahora que quedarse en silencio
+    await piperSynth('Hola.');
+    PIPER.err = ''; tip.hidden = true; return true;
+  })().catch(e => { console.warn('Piper', e); PIPER.ready = null; PIPER.sess = null; PIPER.err = (e instanceof Event ? 'no encontré los archivos de vendor/ort o vendor/piper en el sitio' : String((e && e.message) || e)).slice(0, 220); tip.textContent = `No pude cargar la voz de Daniela (${PIPER.err}). Se usa la voz del navegador.`; tip.hidden = false; return false; });
   return PIPER.ready;
 }
 function piperPhonemes(text){
@@ -5267,9 +5335,9 @@ async function piperSpeak(text){
   if (!(await piperLoad()) || tok !== PIPER.token) return false;
   Sfx.init(); const ctx = Sfx.ctx; if (!ctx) return false;
   const parts = (String(text).match(/[^.!?¿¡]+[.!?]*|[¿¡][^?!]+[?!]/g) || [text]).map(t => t.trim()).filter(Boolean);
-  let at = ctx.currentTime + .05; rdDuck(true);
+  let at = ctx.currentTime + .05, said = 0; rdDuck(true);
   for (const part of parts){
-    let pcm; try { pcm = await piperSynth(part); } catch(e){ console.warn(e); continue; }
+    let pcm; try { pcm = await piperSynth(part); said++; } catch(e){ console.warn(e); PIPER.err = 'falló al sintetizar: ' + String((e && e.message) || e).slice(0, 160); if (!said){ rdDuck(false); return false; } continue; }
     if (tok !== PIPER.token) return true;
     const b = ctx.createBuffer(1, pcm.length, PIPER.cfg.audio.sample_rate); b.copyToChannel(pcm, 0);
     const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
