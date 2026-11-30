@@ -108,6 +108,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   por carta) y esa carta toma el lugar de la tocada (boca abajo comparten dorso); sin IA, `rdCandidates` por palabras →
   `immCard` (solo la lectura, con voz) → «Seguir» (tocándolo o diciéndolo; `IMM.yn = 'seguir'`, `immContinue`) →
   `immAskNext` (capa `a`: la pregunta de la mesa sola, grande y centrada, escena desenfocada) → respuesta → abanico…
+  En los pasos con opciones (Seguir, sí/no) la mesa escucha pero no muestra la onda ni «Te escucho» (`.imm.seg`).
   Si respondés con una pregunta (`rdIsQuestion`), `immNoQuestions` dice con calma que las preguntas las hace el oráculo.
   `IMM.mode`: boot / ask / pick / read. `IMM.fanTok` cancela mezclas viejas.
 - Abanico (`immFanSpots`): flota a `IMM_FAN_Y` sobre la mesa, centrado en pantalla, calculado desde la
@@ -120,11 +121,17 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Grupo de cartas siempre centrado: `tirXs()` da las posiciones para `IMM.cnt` lugares (las apoyadas, más la
   próxima mientras elegís) y `immRelayout` corre las apoyadas y sus ampliaciones. Usar `tirXs()`, no `TIR_X(RD.n)`.
 - Oráculo: se mueve con el volumen de su voz (`voxOut` mide la voz de OpenAI/Piper; con la del navegador se imita;
-  `immVoxLoop` → `--vx`). Mientras te escucha (`body.rd-listening`) el ojo se vuelve oreja (`svg.ear`).
+  `immVoxLoop` → `--vx`). Mientras te escucha (`body.rd-listening`) aparece un globito con una oreja (`.oracle-bubble`);
+  el ojo no cambia. Con el cursor encima se cierra; al tocarlo rebota como goma (`.jelly` + `Sfx.boing`).
+- Parallax: en la tirada la cámara se corre apenas según el cursor (`PAR`, en el bucle de cámara) y sigue mirando
+  al mismo punto. Hover del abanico: la carta se desliza hacia afuera, a la misma altura (no pasa sobre la vecina).
+- La lectura (capa `s`, escritorio) queda centrada en altura con el ojo (`translate:0 -50%`) y crece para los dos lados.
 - Preguntas de la mesa: el prompt pide variar el ángulo entre los conceptos del mazo y preguntar por el cuerpo
   solo si la carta o la persona lo traen, y elegir cartas proporcionadas (sin subir la intensidad).
   «Ampliar» (ícono de ojo, pegado a la carta) aparece recién cuando el oráculo deja de hablar; elige entre todo el
   mazo priorizando conceptos (las prácticas quedan para el final) y renueva la pregunta de la mesa (`pregunta`).
+- La IA tiene prohibido ubicar cartas («debajo», «arriba»: van una al lado de la otra) e inventar personas que
+  la persona no nombró.
 - Durante la tirada no hay efectos por categoría (`fxUpdate`) ni hilos entre cartas (`linkUpdate`, `hlUpdate`).
 - El oráculo nombra la carta con frases que varían (`rdIntro`), salvo que la lectura ya la nombre.
   `immText` cambia cada texto con desvanecido + desenfoque; la lectura aparece letra por letra (`twAll`).
@@ -139,10 +146,14 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   dice la voz espera (`.hold`) a que empiece a sonar (`immRelease` en `rdDuck(true)`) y va a ~3 palabras/s.
 - Mientras el oráculo habla o está por hablar (`RD.speakPending`) no se escucha y la onda se oculta.
 - Cierre: tras la última carta, solo su lectura y «¿Querés que te dé la lectura final?»; cuando el oráculo
-  termina de preguntar aparecen «Dame mi lectura final» (lectura final en letra más grande, con voz, más 1 a 3
-  cartas «Para llevar a la práctica» que la IA elige con la última carta, campo `practicas`; `immPractices` las
-  apoya debajo de las cartas; sin IA, las más cercanas de Prácticas/Recursos/Capacidades/Actitudes) y
-  «Comenzar de nuevo» (nueva tirada). `IMM.yn` marca qué sí/no se espera; `immYN` interpreta la respuesta.
+  termina de preguntar aparecen «Dame mi lectura final» y «Comenzar de nuevo». La lectura final va en dos
+  momentos: `immSummary` (la lectura de las cartas) y, si hay prácticas, `immAskPractices` («¿Querés que te
+  recomiende algunas prácticas?», capa `a`, `IMM.yn = 'practicas'`) → `immShowPractices`: de 1 a 3 cartas (campo
+  `practicas` de la IA con la última carta; 3 solo si todas suman; sin IA, `immPracticeList` por palabras) que
+  flotan aparte y centradas (`immPlacePractices`, `IMM.prac`), delante de la tirada desenfocada, sin alinearse con
+  ninguna carta. «Comenzar de nuevo» en el sí/no de la lectura final empieza otra tirada.
+  `IMM.yn` marca qué respuesta se espera (resumen / practicas / seguir); `immYN` interpreta sí o no.
+- Exploración: cada categoría tiene un área de luz suave de su color (`expArea`) que abarca sus cartas y su nombre.
 - Barra: «Comenzar de nuevo», la nota musical (menú `#immSnd`: música y pista, voz y cuál, efectos; la pista
   y la voz se mueven desde la vista clásica y vuelven al salir) y el menú (mesa clásica, explorar).
 - Luz: `immLight` (puntual, grande y suave, arriba de las cartas) solo en la tirada; baja la aspereza de los
@@ -172,7 +183,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 ### Voz — orden de preferencia
 
 1. OpenAI vía `api/voz` (GET `{configured, voces}`; POST `{text, voice}` → MP3, máx. 1500
-   caracteres por pedido; el front parte el texto en trozos). Tono por `VOZ_TONO`.
+   caracteres por pedido; el front parte el texto en trozos, el primero de una sola frase para arrancar antes).
+   Tono por `VOZ_TONO`. Es la voz por defecto cuando `api/voz` está configurada (`rdVoiceKey`: sin elección →
+   `oai:coral`). `oaiPrefetch` pide el audio antes de usarlo (`OAI_CACHE`): saludo, «Decime tu nombre», la lectura
+   precalculada (`rdPrefetch`) y su pregunta, la lectura final y las prácticas.
 2. Piper «Daniela» local (solo exportada): `vendor/ort` + `vendor/piper` + `models/` o Hugging Face.
    Necesita los encabezados COOP/COEP para usar varios hilos.
 3. `speechSynthesis` del navegador.

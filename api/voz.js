@@ -18,7 +18,7 @@ const VOCES = [
 ];
 // cómo tiene que sonar la mesa: se puede cambiar con la variable VOZ_TONO en Vercel
 const TONO = process.env.VOZ_TONO ||
-  'Voz cálida y serena, con un ritmo natural de conversación: fluida, ni lenta ni apurada, sin pausas largas entre frases. ' +
+  'Voz cálida y serena, con un ritmo ágil y fluido, algo más rápido que una charla tranquila, sin pausas largas entre frases. ' +
   'Español rioplatense de Argentina, con voseo y entonación suave. ' +
   'Tono íntimo y cercano, como alguien que acompaña una lectura de cartas, sin dramatismo ni exageración.';
 
