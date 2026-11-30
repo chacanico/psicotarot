@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "mesa", "runtimeExecutable": "python3", "runtimeArgs": ["servidor.py", "8080", "--sin-navegador"], "port": 8080 }
+  ]
+}

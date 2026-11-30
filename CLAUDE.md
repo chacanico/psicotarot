@@ -1,0 +1,123 @@
+# Psicotarot · Mesa de cartas
+
+Mesa de cartas 3D para tiradas de reflexión personal (no predicción ni diagnóstico). Todo el front
+vive en un solo `index.html`; la IA y la voz en la nube pasan por dos funciones de Vercel.
+Idioma del producto, del código comentado y de las respuestas: español rioplatense, con voseo.
+
+## Reglas (obligatorias en cada cambio)
+
+1. **Subí la versión.** Todo cambio, por chico que sea, sube el número del div `#appVer` en
+   `index.html` (buscá `id="appVer"`). Formato: `vAAAA.MM.DD·N`.
+   - Mismo día que la versión actual → sumá 1 a `N` (`v2026.11.29·7` → `v2026.11.29·8`).
+   - Otro día → fecha de hoy y `N` vuelve a 1 (`v2026.11.30·1`).
+   - Sirve para comparar la mesa publicada en Claude con la de Vercel: si no se sube, no se sabe
+     qué versión está corriendo.
+2. **Probá la página antes de dar un cambio por terminado.** No alcanza con que el código "se vea
+   bien". Mínimo:
+   - Levantá el servidor local (ver abajo) y abrí `http://localhost:8080` en el navegador.
+   - Consola sin errores nuevos; la escena 3D carga y se ven las cartas.
+   - Ejercitá lo que tocaste (barajar, robar, dar vuelta, tirada guiada, voz, menú, etc.).
+   - Confirmá que el `#appVer` que se ve en pantalla es el nuevo (si no, es caché).
+   - Si el cambio toca `api/`, probalo con `vercel dev` (el servidor de Python no corre funciones).
+   - Si algo no se pudo probar, decilo explícitamente al cerrar.
+
+## Estructura
+
+```
+index.html            toda la app: HTML + CSS + JS (~5700 líneas, ~600 KB)
+api/lectura.js        función Vercel: lectura de la tirada con Claude (ANTHROPIC_API_KEY)
+api/voz.js            función Vercel: texto a voz con OpenAI gpt-4o-mini-tts (OPENAI_API_KEY)
+vercel.json, _headers encabezados COOP/COEP (para que la voz local use varios hilos)
+servidor.py           servidor local con esos mismos encabezados (puerto 8080)
+Iniciar mesa (*.command|.bat)  doble clic → python3 servidor.py
+vendor/ort/           onnxruntime-web (wasm) para la voz neuronal local
+vendor/piper/         piper_phonemize (js/wasm/data)
+vendor/three.min.js   copia local de three.js (hoy index.html usa la de cdnjs, ver abajo)
+models/               voz Piper «Daniela» es_AR (.onnx + .onnx.json); si falta, baja de Hugging Face
+data/mazo.json        mazo exportado de la mesa de Claude (07/11), con efecto/acabado por carta y
+                      categoría; "assets" mapea id de imagen → data/assets/<id>.jpg
+data/assets/          imágenes de frentes y dorsos, <id>.jpg (las que usa la versión publicada)
+.claude/launch.json   servidor "mesa" para el navegador integrado de Claude
+LEEME.md              instrucciones para el usuario final (uso local y publicación)
+lectura.js            copia vieja en la raíz (la función real es api/lectura.js)
+files.zip             copia vieja de index.html + lectura.js (28/11); no se usa
+assets/               respaldo local, fuera de git: mazo viejo (03/11), zips y png originales
+```
+
+Al editar data/mazo.json, nunca perder los campos efecto, acabado, efectoColor ni dorso.modo.
+
+### GitHub y publicación
+
+- Repo: https://github.com/chacanico/psicotarot (rama `main`). Es la fuente de la versión publicada.
+- `.gitignore` deja afuera `assets/`, los `.zip`, `models/*.onnx` (>100 MB) y `.env*`.
+- Publicación en Vercel: proyecto `psicotarot` → https://psicotarot.vercel.app.
+- Commit y push solo cuando el usuario lo pide.
+
+### index.html
+
+- three.js **r128** desde `https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`.
+  No usar APIs de versiones posteriores (p. ej. `outputColorSpace`, `SRGBColorSpace`): en r128 es
+  `texture.encoding = THREE.sRGBEncoding`.
+- Un `<script id="base-data" type="application/json">` trae una copia del mazo (`BASE_SNAPSHOT`,
+  sin imágenes) como último recurso.
+- El JS está dividido en secciones marcadas con `/* ---------- nombre ---------- */`. Las
+  principales, en orden: sonido, renderer/escena, mesa, escenarios, categorías/acabados, geometría
+  y texturas de cartas, estado, mazo/base de datos (`loadBase`, `connectDb`), efectos por
+  categoría, hilos de luz entre cartas vinculadas, animación, acciones (barajar, robar, jugar),
+  puntero, carga de archivos, música generativa, editor de cartas, persistencia, cámara, detalle
+  de carta, explorar el mazo, micrófono, indicadores de IA/voz (`#diag`), tirada guiada, voz
+  (dictado, OpenAI, Piper), azar con criterio y flujo de la tirada.
+- Persistencia solo en el navegador: IndexedDB `mesa-cartas` (`dbGet`/`dbSet`) y claves
+  `localStorage` con prefijo `mesa-`.
+
+### Dos entornos: dentro de Claude y "exportada"
+
+`STANDALONE = !window.claude` decide el comportamiento:
+
+- **Dentro de Claude** (artifact publicado): datos e imágenes vía `window.claude` y `/_blob/<id>`;
+  la lectura usa `claude.use('sample')`.
+- **Exportada** (local o Vercel): las cartas se buscan en `data/mazo.json` (también tolera
+  `data/mesa-datos/`, `mesa-datos/` y la raíz); las imágenes en `data/assets/`.
+
+Cualquier cambio tiene que funcionar en los dos, o declarar en cuál no.
+
+### Lectura (IA) — orden de preferencia
+
+1. `claude.use('sample')` si existe `window.claude`.
+2. `api/lectura` (GET devuelve `{configured, modelo, modelos}`; POST `{prompt, model}` → JSON).
+   Modelos permitidos: lista `MODELOS` en `api/lectura.js`; default por `MODELO_IA` o Sonnet.
+   Claude debe responder **solo JSON**; la función extrae el primer `{…}`.
+3. Ollama local (`ollamaDetect`), si está corriendo.
+4. Sin IA: cada carta se lee con su propio texto.
+
+### Voz — orden de preferencia
+
+1. OpenAI vía `api/voz` (GET `{configured, voces}`; POST `{text, voice}` → MP3, máx. 1500
+   caracteres por pedido; el front parte el texto en trozos). Tono por `VOZ_TONO`.
+2. Piper «Daniela» local (solo exportada): `vendor/ort` + `vendor/piper` + `models/` o Hugging Face.
+   Necesita los encabezados COOP/COEP para usar varios hilos.
+3. `speechSynthesis` del navegador.
+
+## Correr y probar
+
+```bash
+python3 servidor.py 8080 --sin-navegador # http://localhost:8080 (sin funciones de api/)
+```
+
+```bash
+vercel dev                              # con api/; necesita las claves en el entorno de Vercel
+```
+
+No abrir `index.html` con doble clic (`file://`): fallan fetch, wasm y encabezados.
+
+Variables en Vercel: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, opcionales `MODELO_IA` y `VOZ_TONO`.
+Nunca escribir claves en el repo ni en `index.html`.
+
+## Cuidados
+
+- `index.html` es enorme y tiene líneas muy largas: editá con reemplazos exactos y acotados, nunca
+  reescribiendo el archivo entero.
+- Si se cambia el contrato de `api/lectura` o `api/voz`, actualizar los dos lados (función y
+  `index.html`) en el mismo cambio.
+- El texto visible del producto aclara que las lecturas son para reflexionar, no predicciones ni
+  diagnósticos; no contradecirlo.
