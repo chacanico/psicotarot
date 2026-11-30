@@ -726,8 +726,12 @@ body.imm-on .oracle .rd-badge{pointer-events:auto; cursor:pointer}
 @keyframes orFloat{50%{transform:translateY(-2.5px)}}
 .or .halo{fill:none; stroke:url(#orGold); stroke-width:1.7; opacity:.8; filter:drop-shadow(0 0 3px rgba(255,200,100,.8))}
 .or .rays line{stroke:#F8CB6B; stroke-width:2.2; stroke-linecap:round; opacity:calc(.5 + var(--vx, 0)*.5); filter:drop-shadow(0 0 2px rgba(255,200,100,.9))}
-.or .orbit path{fill:none; stroke:url(#orGold); stroke-width:2.2; opacity:.9}
-.or .ball{fill:url(#orGold)}
+/* la órbita y sus esferas tienen luz y sombra: adelante brillan y proyectan sombra; atrás se oscurecen y se desenfocan */
+.or .orbit path{fill:none; stroke-width:2.2; stroke-linecap:round}
+.or .orb-back{stroke:url(#orRingBack); opacity:.6; filter:url(#orSoft)}
+.or .orb-front{stroke:url(#orRingFront); filter:url(#orDrop)}
+.or .ball.front{fill:url(#orBall); filter:url(#orDrop)}
+.or .ball.back{fill:url(#orBallDim); filter:url(#orSoft)}
 .or .tri{transform-origin:60px 70px; transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
 .or .tri-out{fill:url(#orGold); stroke:url(#orGold); stroke-width:7; stroke-linejoin:round; filter:drop-shadow(0 0 5px rgba(255,190,90,.55))}
 .or .tri-in{fill:url(#orStone); stroke:#F9E7B8; stroke-width:1.2; stroke-linejoin:round}
@@ -989,7 +993,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·14</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·15</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1027,7 +1031,13 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
   <clipPath id="eyeClip"><path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z"/></clipPath>
 </defs></svg>
 <div class="tip" id="tip" hidden></div>
-<div class="oracle" id="oracle" hidden><div class="rd-badge" aria-hidden="true"><svg class="or" viewBox="-6 -6 132 132" aria-hidden="true"><defs><linearGradient id="orStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E3C4"/><stop offset="1" stop-color="#E3C49B"/></linearGradient><linearGradient id="orGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE29A"/><stop offset=".5" stop-color="#F2BE58"/><stop offset="1" stop-color="#D89A35"/></linearGradient><radialGradient id="orIris" cx="45%" cy="42%" r="60%"><stop offset="0" stop-color="#7FA4E6"/><stop offset=".6" stop-color="#3F64B8"/><stop offset="1" stop-color="#22397A"/></radialGradient><clipPath id="orEyeClip"><path d="M41 62Q60 46 79 62Q60 77 41 62Z"/></clipPath></defs><g class="float"><circle class="lw" cx="60" cy="60" r="50"/><circle class="lw lw2" cx="60" cy="60" r="50"/><circle class="halo" cx="60" cy="60" r="50"/><circle class="med" cx="60" cy="60" r="57"/><circle class="med med2" cx="60" cy="60" r="44"/><g class="rays"><g class="rays-in"><line x1="12.4" y1="32.5" x2="5.4" y2="28.5"/><line x1="30.9" y1="13.4" x2="26.6" y2="6.6"/><line x1="89.1" y1="13.4" x2="93.4" y2="6.6"/><line x1="107.6" y1="32.5" x2="114.6" y2="28.5"/><line x1="5.2" y1="71.6" x2="0.3" y2="72.7"/><line x1="114.8" y1="71.6" x2="119.7" y2="72.7"/><line x1="39.0" y1="111.9" x2="37.1" y2="116.6"/><line x1="81.0" y1="111.9" x2="82.9" y2="116.6"/></g></g><g class="orbit" transform="rotate(-10 60 74)"><path class="orb-back" d="M2 74A58 12 0 0 1 118 74"/><circle class="ball b0 back" r="4"/><circle class="ball b1 back" r="4"/></g><g class="tri"><path class="tri-out" d="M60 15L107 95L13 95Z"/><path class="tri-in" d="M60 25L97 89L23 89Z"/><g class="eye"><path d="M41 62Q60 46 79 62Q60 77 41 62Z" fill="#FFFDF7"/><g clip-path="url(#orEyeClip)"><g class="look"><g class="eyeg"><circle cx="60" cy="62" r="8.6" fill="url(#orIris)"/><circle class="pupil" cx="60" cy="62" r="4.1" fill="#0C1226"/><circle cx="57.2" cy="59" r="1.9" fill="#fff" opacity=".95"/></g></g><path class="happy" d="M38 66Q60 55 82 66L82 80L38 80Z" fill="#EDD3AC"/><rect class="or-lid" x="38" y="45" width="44" height="33" fill="#EBCFA6"/></g><path d="M41 62Q60 46 79 62" fill="none" stroke="#2B1D3A" stroke-width="3.2" stroke-linecap="round"/></g></g><g class="orbit" transform="rotate(-10 60 74)"><path class="orb-front" d="M118 74A58 12 0 0 1 2 74"/><circle class="ball b0 front" r="4"/><circle class="ball b1 front" r="4"/></g><path class="spark" d="M60 104Q61.6 109.4 67 111Q61.6 112.6 60 118Q58.4 112.6 53 111Q58.4 109.4 60 104Z"/></g></svg></div><div class="oracle-bubble" aria-hidden="true"><svg viewBox="0 0 48 46"><path class="bub" d="M12 2H36A10 10 0 0 1 46 12V24A10 10 0 0 1 36 34H18L9 43L10.5 33.6A10 10 0 0 1 2 24V12A10 10 0 0 1 12 2Z"/><g class="ear" transform="translate(7.5 2) scale(.5)"><path d="M19 27c0-9.5 7-16 16-16s16 6.5 16 16c0 7-3.6 10.4-6.8 13.4-2.7 2.6-3.7 4.6-3.7 8.2 0 5.3-4.2 9.4-9.3 9.4-3.9 0-6.9-2.2-8-5.4"/><path d="M27 28c0-5 3.6-8.6 8.2-8.6s8.2 3.6 8.2 8.4c0 3.8-2.4 5.6-4.6 7.2"/><path d="M31.5 33.5c2.4-.4 4.8 1 5 3.6"/></g></svg></div></div>
+<div class="oracle" id="oracle" hidden><div class="rd-badge" aria-hidden="true"><svg class="or" viewBox="-6 -6 132 132" aria-hidden="true"><defs><linearGradient id="orStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E3C4"/><stop offset="1" stop-color="#E3C49B"/></linearGradient><linearGradient id="orGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE29A"/><stop offset=".5" stop-color="#F2BE58"/><stop offset="1" stop-color="#D89A35"/></linearGradient><radialGradient id="orIris" cx="45%" cy="42%" r="60%"><stop offset="0" stop-color="#7FA4E6"/><stop offset=".6" stop-color="#3F64B8"/><stop offset="1" stop-color="#22397A"/></radialGradient><radialGradient id="orBall" cx="34%" cy="30%" r="72%"><stop offset="0" stop-color="#FFF8DA"/><stop offset=".28" stop-color="#FFD36E"/><stop offset=".7" stop-color="#D98B26"/><stop offset="1" stop-color="#7A3E0C"/></radialGradient>
+<radialGradient id="orBallDim" cx="34%" cy="30%" r="72%"><stop offset="0" stop-color="#E8C680"/><stop offset=".5" stop-color="#A8681F"/><stop offset="1" stop-color="#4A2408"/></radialGradient>
+<linearGradient id="orRingFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".5" stop-color="#F2BA52"/><stop offset="1" stop-color="#A9631A"/></linearGradient>
+<linearGradient id="orRingBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5318"/><stop offset="1" stop-color="#D49A44"/></linearGradient>
+<filter id="orDrop" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx=".4" dy="1.6" stdDeviation="1.2" flood-color="#1E0B30" flood-opacity=".6"/></filter>
+<filter id="orSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".45"/></filter>
+<clipPath id="orEyeClip"><path d="M41 62Q60 46 79 62Q60 77 41 62Z"/></clipPath></defs><g class="float"><circle class="lw" cx="60" cy="60" r="50"/><circle class="lw lw2" cx="60" cy="60" r="50"/><circle class="halo" cx="60" cy="60" r="50"/><circle class="med" cx="60" cy="60" r="57"/><circle class="med med2" cx="60" cy="60" r="44"/><g class="rays"><g class="rays-in"><line x1="12.4" y1="32.5" x2="5.4" y2="28.5"/><line x1="30.9" y1="13.4" x2="26.6" y2="6.6"/><line x1="89.1" y1="13.4" x2="93.4" y2="6.6"/><line x1="107.6" y1="32.5" x2="114.6" y2="28.5"/><line x1="5.2" y1="71.6" x2="0.3" y2="72.7"/><line x1="114.8" y1="71.6" x2="119.7" y2="72.7"/><line x1="39.0" y1="111.9" x2="37.1" y2="116.6"/><line x1="81.0" y1="111.9" x2="82.9" y2="116.6"/></g></g><g class="orbit" transform="rotate(-10 60 74)"><path class="orb-back" d="M2 74A58 12 0 0 1 118 74"/><circle class="ball b0 back" r="4"/><circle class="ball b1 back" r="4"/></g><g class="tri"><path class="tri-out" d="M60 15L107 95L13 95Z"/><path class="tri-in" d="M60 25L97 89L23 89Z"/><g class="eye"><path d="M41 62Q60 46 79 62Q60 77 41 62Z" fill="#FFFDF7"/><g clip-path="url(#orEyeClip)"><g class="look"><g class="eyeg"><circle cx="60" cy="62" r="8.6" fill="url(#orIris)"/><circle class="pupil" cx="60" cy="62" r="4.1" fill="#0C1226"/><circle cx="57.2" cy="59" r="1.9" fill="#fff" opacity=".95"/></g></g><path class="happy" d="M38 66Q60 55 82 66L82 80L38 80Z" fill="#EDD3AC"/><rect class="or-lid" x="38" y="45" width="44" height="33" fill="#EBCFA6"/></g><path d="M41 62Q60 46 79 62" fill="none" stroke="#2B1D3A" stroke-width="3.2" stroke-linecap="round"/></g></g><g class="orbit" transform="rotate(-10 60 74)"><path class="orb-front" d="M118 74A58 12 0 0 1 2 74"/><circle class="ball b0 front" r="4"/><circle class="ball b1 front" r="4"/></g><path class="spark" d="M60 104Q61.6 109.4 67 111Q61.6 112.6 60 118Q58.4 112.6 53 111Q58.4 109.4 60 104Z"/></g></svg></div><div class="oracle-bubble" aria-hidden="true"><svg viewBox="0 0 48 46"><path class="bub" d="M12 2H36A10 10 0 0 1 46 12V24A10 10 0 0 1 36 34H18L9 43L10.5 33.6A10 10 0 0 1 2 24V12A10 10 0 0 1 12 2Z"/><g class="ear" transform="translate(7.5 2) scale(.5)"><path d="M19 27c0-9.5 7-16 16-16s16 6.5 16 16c0 7-3.6 10.4-6.8 13.4-2.7 2.6-3.7 4.6-3.7 8.2 0 5.3-4.2 9.4-9.3 9.4-3.9 0-6.9-2.2-8-5.4"/><path d="M27 28c0-5 3.6-8.6 8.2-8.6s8.2 3.6 8.2 8.4c0 3.8-2.4 5.6-4.6 7.2"/><path d="M31.5 33.5c2.4-.4 4.8 1 5 3.6"/></g></svg></div></div>
 <div class="rd-related" id="rdRelated" aria-live="polite"></div>
 <div class="rd-expand" id="rdExpandBtns" hidden></div>
 <div class="rd-overlay" id="rdWelcome" hidden role="dialog" aria-labelledby="rwTitle">
@@ -6476,13 +6486,13 @@ function immSet(o){
   if ('ask' in o) immText($('#immAsk'), o.ask, true);
   if ('end' in o) $('#imm').classList.toggle('seg', o.end === 'seguir' || o.end === 'yn' || o.end === 'yp');
   if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? '<button class="imm-link imm-opt" data-a="si">Dame mi lectura final</button><button class="imm-link imm-opt" data-a="no">Comenzar de nuevo</button>'
-    : o.end === 'start' ? '<button class="imm-link imm-start" data-a="start">Comenzar</button>'
+    : o.end === 'start' ? '<button class="imm-link imm-start" data-a="start">Tirada</button><button class="imm-link imm-start" data-a="explore">Explorar</button><button class="imm-link imm-start" data-a="free">Mesa libre</button>'
     : o.end === 'seguir' ? '<button class="imm-link imm-opt" data-a="seguir">Seguir</button>'
     : o.end === 'yp' ? '<button class="imm-link imm-opt" data-a="si">Recomendame prácticas</button><button class="imm-link imm-opt" data-a="no">No, gracias</button>'
     : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button><button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>` : '');
 }
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
-  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir') immYesNo('seguir'); else if (a === 'start') immStart(); else if (a === 'new') rdNewTirada(); else rdClose(); });
+  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir') immYesNo('seguir'); else if (a === 'start') immStart(); else if (a === 'explore' || a === 'free') immBootTo(a); else if (a === 'new') rdNewTirada(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
 var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
 function immMicSync(){
@@ -6779,6 +6789,12 @@ async function immReady(){
   const can = Sfx.ctx && Sfx.ctx.state === 'running' && RD.voice;
   if (can){ IMM.greeted = true; rdSpeak(IMM_HELLO); }
   immSet({title:IMM_HELLO_HTML, wait:'', end:'start', say:can});
+}
+// desde la pantalla principal también se puede ir a explorar el mazo o a la mesa libre (la clásica)
+function immBootTo(a){
+  if (IMM.mode !== 'boot') return;
+  RD.acted = true; Sfx.init(); IMM.mode = 'ask'; rdClose();
+  if (a === 'explore') setTimeout(() => { if (!EXP.on) expEnter(); }, 400);
 }
 function immStart(){ if (IMM.mode !== 'boot') return; IMM.mode = 'ask'; RD.acted = true; Sfx.init(); immSet({end:false}); rdOpen(); }
 // el oráculo nombra la carta antes de leerla, de una manera distinta cada vez

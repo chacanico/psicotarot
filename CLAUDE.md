@@ -95,6 +95,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Estado `IMM` (junto a `TIR`). `IMM.l` es la disposición: `c1`/`c2` ojo grande al centro,
   `t` ojo arriba + lugares I-II-III, `s` ojo al costado del texto de la carta. `immEye()` mueve el
   ojo existente (`#oracle`) con variables CSS `--ex/--ey/--es`.
+- Pantalla principal: el saludo del oráculo y tres caminos, «Tirada» (`immStart`), «Explorar» y «Mesa libre»
+  (`immBootTo`: cierra la tirada y abre la exploración o deja la mesa clásica).
 - Arranque: la página abre directo en la tirada (la mesa clásica no se ve). `immBoot` muestra el ojo
   y «Preparando la mesa»; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra la presentación
   («Hola. Soy el oráculo…», `IMM_HELLO`) con «Comenzar». Si el navegador ya deja sonar audio, el oráculo saluda
