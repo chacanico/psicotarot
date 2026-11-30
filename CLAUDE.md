@@ -97,16 +97,18 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   y «Preparando la mesa»; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra «Comenzar»
   (el toque habilita el audio para que el oráculo hable desde el saludo). Mesa clásica y exploración
   están en el menú.
-- Pasos: `immWelcome` → `immAskName` → `immGreet` → `immQuestion` (`immFanIntro`: abanico al azar boca
-  arriba que se da vuelta escalonado y se mezcla) → `rdStart` → `immFan` (se vuelve a mezclar con las
-  candidatas de `rdCandidates` + comodines) → tocás una (`immPick`) → `rdNext(carta)` lee esa carta →
+- Pasos: `immWelcome` (única bienvenida) → `immAskName` → `immGreet(nombre)` = `immQuestion(nombre)` («Hola, X.
+  Preguntale…»; `immRowIntro`: fila de lado a lado, boca arriba, ±2° y alturas desparejas, que se da vuelta
+  como dominó) → `rdStart` (capa `q`: la pregunta sola al centro, escena desenfocada con `body.imm-q`, espera
+  la voz y ~4 s) → `immFan` (la fila se junta y se abre en abanico con las candidatas de `rdCandidates` + comodines) → tocás una (`immPick`) → `rdNext(carta)` lee esa carta →
   `immCard` con la pregunta de la mesa → respuesta → abanico otra vez → …
   `IMM.mode`: boot / ask / pick / read. `IMM.fanTok` cancela mezclas viejas.
 - Abanico (`immFanSpots`): flota a `IMM_FAN_Y` sobre la mesa, centrado en pantalla, calculado desde la
   cámara destino; en celular las cartas se achican (`g.scale`). `immFanSwap` cambia cartas boca abajo
   sin que se note (comparten dorso). Hover levanta la carta (`immFanHover`); sin carteles de mazo.
   Con cartas en la mesa, la fila sube, queda detrás de un velo (`immVeil`) y con frentes desenfocados
-  (`immBlur`, hay que llamarlo con `false` antes de limpiar `RD.cards`). Lugares punteados solo en escritorio.
+  (`immBlur`, hay que llamarlo con `false` antes de limpiar `RD.cards`). Lugares punteados solo en escritorio y recién desde
+  que se elige la primera carta (`immPick` prende `IMM.slots`). Pasar por el abanico suena (`Sfx.fanHover`).
 - El oráculo nombra la carta con frases que varían (`rdIntro`), salvo que la lectura ya la nombre.
   `immText` cambia cada texto con desvanecido + desenfoque; la lectura aparece letra por letra (`twAll`).
 - Los campos `#rdName`, `#rdQ`, `#rdA` se mueven a `#immIn` y conservan dictado y Enter.
@@ -124,6 +126,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   «Comenzar de nuevo» (nueva tirada). `IMM.yn` marca qué sí/no se espera; `immYN` interpreta la respuesta.
 - Barra: «Comenzar de nuevo», la nota musical (menú `#immSnd`: música y pista, voz y cuál, efectos; la pista
   y la voz se mueven desde la vista clásica y vuelven al salir) y el menú (mesa clásica, explorar).
+- Luz: `immLight` (puntual, grande y suave, arriba de las cartas) solo en la tirada; baja la aspereza de los
+  dorsos (`IMM_GLOSS`, vuelve sola al salir) para que se vean brillo y relieve del papel.
 - Cielo: estrellas con `starTex` (nítidas); `skyFx` dibuja cada tanto una constelación o una estrella fugaz.
 - La mesa nunca avanza sola: la voz de OpenAI marca «hablando» hasta el último tramo, y `sttJunk(text, campo)`
   descarta ruido, muletillas, alucinaciones típicas de la transcripción, el eco de la mesa y respuestas

@@ -699,6 +699,11 @@ body.imm-on .imm{opacity:1}
 .imm[data-l="c1"] .imm-wait, .imm[data-l="c1"] .imm-end{top:66dvh}
 .imm[data-l="c2"] .imm-ans{top:75dvh}
 .imm[data-l="t"] .imm-head{top:26.4dvh}
+/* la pregunta, recién dicha, queda sola al centro y la escena se desenfoca detrás */
+#stage canvas{transition:filter 1s ease}
+body.imm-q #stage canvas{filter:blur(10px) brightness(.55)}
+.imm[data-l="q"] .imm-ask, .imm.imm[data-l="q"] .imm-ask{top:43dvh; bottom:auto; font-size:clamp(17px, min(2.4dvh, 1.8vw), 36px)}
+.imm[data-l="q"] .imm-ask span{color:rgba(255,255,255,.85)}
 .imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:13.7dvh; left:39.3vw; right:auto; margin:0; width:min(44vw, 900px); text-align:left}
 body.imm-on .oracle{left:var(--ex, 50vw); top:var(--ey, 44dvh); transform:translate(-50%, -50%) scale(var(--es, 2)); pointer-events:none;
   transition:left 1.2s cubic-bezier(.65,0,.25,1), top 1.2s cubic-bezier(.65,0,.25,1), transform 1.2s cubic-bezier(.65,0,.25,1), opacity .6s}
@@ -881,7 +886,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·7</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·8</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -2315,6 +2320,11 @@ function applyBend(c, v){
     g.attributes.position.needsUpdate = true; g.computeVertexNormals();
   });
 }
+Sfx.fanHover = function(){
+  const t = performance.now(); if (t - lastHoverSnd < 90) return; lastHoverSnd = t;
+  this.noise({dur:.16, freq:1500 + Math.random()*500, to:850, q:.6, gain:.035, attack:.03});
+};
+Sfx.tick = function(delay = 0){ this.noise({delay, dur:.035, freq:3400 + Math.random()*600, q:1.5, gain:.09}); };
 Sfx.hover = function(deckCard){
   const t = performance.now(); if (t - lastHoverSnd < 70) return; lastHoverSnd = t;
   this.noise({dur: deckCard ? .07 : .1, freq: 2000 + Math.random()*1300, to: 1300, q: .9, gain: deckCard ? .055 : .07, attack: .012});
@@ -2843,7 +2853,7 @@ canvasEl.addEventListener('pointermove', e => {
     hoverAny = c && (c.state === 'hand' || c.state === 'table') ? c : null;
     const tip = $('#tip');
     // en la tirada no hay carteles de mazo: el abanico solo levanta la carta que señalás
-    if (IMM.on){ tip.hidden = true; IMM.hov = IMM.mode === 'pick' && (IMM.fan || []).includes(c) ? c : null; canvasEl.style.cursor = IMM.hov ? 'pointer' : 'default'; hoverFx = null; return; }
+    if (IMM.on){ tip.hidden = true; const h = IMM.mode === 'pick' && (IMM.fan || []).includes(c) ? c : null; if (h && h !== IMM.hov) Sfx.fanHover(); IMM.hov = h; canvasEl.style.cursor = IMM.hov ? 'pointer' : 'default'; hoverFx = null; return; }
     if (c && c.state === 'deck'){ tip.textContent = deckName(deckOf(c)); tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.hidden = false; }
     else tip.hidden = true;
     const hf = !c || busy ? null : c.state === 'deck' ? (TIR.on ? null : topOf(deckOf(c))) : c.state === 'table' ? c : null;
@@ -5100,6 +5110,7 @@ function tiradaApply(dt){
   if (env.sky){ const rx = IMM.on ? -Math.PI/2*k : 0; env.sky.rotation.x += (rx - env.sky.rotation.x)*Math.min(1, dt*2); }
   immSlotsUpdate(dt);
   immVeilUpdate(dt);
+  immLightUpdate(dt);
 }
 
 /* ---------- tirada guiada: pregunta, cartas al azar y lectura de la mesa ---------- */
@@ -5839,7 +5850,11 @@ async function rdStart(){
   rdSpeak('Muy bien. Barajo y saco la primera carta.');
   $('#rdSetup').hidden = true; $('#rdEnd').hidden = true;
   $('#rdTitle').hidden = true; $('#rdSub').hidden = true;
-  if (IMM.on){ immInput(null); immSet({ask:`<small>Tu pregunta</small><span>${esc(q)}</span>`}); }
+  let shown = null;
+  if (IMM.on){
+    immInput(null); immLayout('q'); immSet({title:'', sub:'', ask:`<small>Tu pregunta</small><span>${esc(q)}</span>`});
+    shown = new Promise(r => immAfterSpeech(r, 4200, 12000));   // tiempo para leerla tranquilo (y que la mesa termine de hablar)
+  }
   closeDetail(); collect();
   if (RD.sample === undefined){ try { RD.sample = window.claude && claude.use ? await claude.use('sample') : null; } catch(e){ RD.sample = null; } }
   if (!RD.sample && STANDALONE && RD.api !== true){
@@ -5853,8 +5868,8 @@ async function rdStart(){
   if (!RD.sample && STANDALONE && !RD.api && RD.ollama === undefined) RD.ollama = await ollamaDetect();
   if (!RD.sample && !RD.api && RD.ollama) rdMsg('wait', `Leyendo con el modelo local «${RD.ollama}»`);
   else if (!RD.sample && !RD.api) RD.notice = (STANDALONE ? `Lectura sin IA: ${RD.apiWhy || 'no hay un modelo disponible'}. La mesa va a leer cada carta con su propio texto` : 'La lectura con IA no está disponible en esta vista: la mesa va a leer cada carta con su propio texto'); rdMsg('wait', RD.notice);
+  if (IMM.on){ await shown; if (IMM.on && IMM.mode === 'ask') immFan(); return; }
   await sleep(700);
-  if (IMM.on) return immFan();
   rdNext();
 }
 async function rdNext(forced){
@@ -6037,18 +6052,18 @@ function immOn(){
 function immOff(){
   if (!IMM.on) return;
   immBlur(false); IMM.fanTok = (IMM.fanTok || 0) + 1; if ((IMM.fan || []).length) immFanSwap([]);
-  IMM.on = false; IMM.seq++; IMM.slots = false; IMM.input = null; IMM.yn = null; RD.gen = (RD.gen || 0) + 1; document.body.classList.remove('imm-on'); immMenu(false);
+  IMM.on = false; IMM.seq++; IMM.slots = false; IMM.input = null; IMM.yn = null; RD.gen = (RD.gen || 0) + 1; document.body.classList.remove('imm-on', 'imm-q'); immMenu(false);
   IMM_MUS.home.insertBefore(IMM_MUS.trk, IMM_MUS.after);
   $('#immAns').classList.add('off'); ['#rdName', '#rdQ', '#rdA'].forEach(s => $(s).hidden = true);
   const o = document.getElementById('oracle'); ['--ex', '--ey', '--es'].forEach(v => o.style.removeProperty(v));
   setTimeout(() => { if (!IMM.on) $('#imm').hidden = true; }, 900);
 }
 // cada paso cambia la disposición: c1/c2 ojo grande al centro, t ojo arriba y lugares, s ojo al costado del texto
-function immLayout(l){ IMM.l = l; $('#imm').dataset.l = l; immEye(); }
+function immLayout(l){ IMM.l = l; $('#imm').dataset.l = l; document.body.classList.toggle('imm-q', l === 'q'); immEye(); }
 function immEye(){
   const o = document.getElementById('oracle'), H = innerHeight, W = innerWidth, narrow = W < 760;
   // tamaño del disco del ojo (96 px en el CSS) como fracción del alto, y su centro en pantalla
-  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], s:narrow ? [.5, .075, .055] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
+  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], s:narrow ? [.5, .075, .055] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
   o.style.setProperty('--ex', (P[0]*W).toFixed(1) + 'px'); o.style.setProperty('--ey', (P[1]*H).toFixed(1) + 'px');
   o.style.setProperty('--es', (P[2]*H/96).toFixed(3));
 }
@@ -6142,17 +6157,14 @@ function immAskName(){
   immLayout('c2'); immSay('Decime tu nombre.'); immSet({title:'Decime tu nombre', say:true});
   $('#rdName').value = ''; immInput('rdName');
 }
-function immGreet(name){
-  immInput(null); immLayout('c2');
-  const t = name ? `Te doy la bienvenida, ${name}.` : 'Te doy la bienvenida.';
-  immSay(t); immSet({title:esc(t), say:true});
-  immAfterSpeech(immQuestion, 2200);
-}
-function immQuestion(){
-  IMM.mode = 'ask'; IMM.slots = true; immLayout('t'); defaultCam();
-  immFanIntro();
-  immSay('Preguntale a las cartas algo sobre vos.');
-  immSet({title:'Preguntale a las cartas algo sobre vos', sub:'Ej: ¿por qué me cuesta poner límites?', lead:'', wait:'', ask:'', end:false, say:true});
+// la bienvenida se dice una sola vez (al abrir): después del nombre, el saludo va junto con la pregunta
+function immGreet(name){ immQuestion(name); }
+function immQuestion(name){
+  IMM.mode = 'ask'; IMM.slots = false; immLayout('t'); defaultCam();
+  immRowIntro();
+  const hi = name ? `Hola, ${name}. ` : '';
+  immSay(hi + 'Preguntale a las cartas algo sobre vos.');
+  immSet({title:(hi ? esc(hi.trim()) + '<br>' : '') + 'Preguntale a las cartas algo sobre vos', sub:'Ej: ¿por qué me cuesta poner límites?', lead:'', wait:'', ask:'', end:false, say:true});
   $('#rdQ').value = ''; immInput('rdQ');
 }
 // abanico: una fila levemente curva de cartas que flota sobre la mesa, centrada en pantalla; tocás una y esa se lee
@@ -6202,21 +6214,37 @@ function immFanShuffle(next, done){
     if (done) setTimeout(() => { if (seq === IMM.seq && tok === IMM.fanTok) done(); }, 480 + next.length*32);
   }, 300 + next.length*22 + 60);
 }
-// primer paso: se ve un abanico de cartas al azar, boca arriba; se dan vuelta una por una, se mezclan y esperan tu pregunta
-function immFanIntro(){
+// primer paso: una fila de cartas al azar cruza la pantalla de izquierda a derecha, boca arriba, apenas torcidas y
+// desparejas; después se dan vuelta una tras otra, como fichas de dominó, y esperan tu pregunta.
+// Al elegir, esa fila se junta y se abre en el abanico (immFanShuffle), así que las cartas que viste no son las que tocás.
+function immRowSpots(K){
+  defaultCam();
+  _fc.copy(camera); _fc.position.copy(cam.gpos); _fc.lookAt(cam.glook); _fc.updateMatrixWorld();
+  _fp.constant = -IMM_FAN_Y;
+  const narrow = innerWidth < 760, hit = (x, y) => { _fv.set(x, y); _fr.setFromCamera(_fv, _fc); const p = V(0, 0, 0); return _fr.ray.intersectPlane(_fp, p) ? p : V(0, IMM_FAN_Y, 0); };
+  const yN = 1 - 2*(narrow ? .58 : .6), L = hit(-.96, yN), Rr = hit(.96, yN);
+  const S = narrow ? .62 : 1, cw = CW*S, ch = CH*S, step = (Rr.x - L.x - cw)/Math.max(1, K - 1);
+  // de -2° a 2° y un poco más arriba o más abajo cada una
+  return Array.from({length:K}, (_, k) => ({p:V(L.x + cw/2 + k*step, IMM_FAN_Y + k*.012, L.z + (Math.random() - .5)*ch*.1), a:(Math.random()*2 - 1)*THREE.MathUtils.degToRad(2), s:S}));
+}
+function immRowIntro(){
   const pool = allDecks().flatMap(d => d.cards); if (!pool.length) return;
   IMM.fanTok = (IMM.fanTok || 0) + 1;
-  const K = immFanCount(pool), shown = immRandomCards(pool, K), spots = immFanSpots(K), seq = IMM.seq;
+  const K = immFanCount(pool), shown = immRandomCards(pool, K), spots = immRowSpots(K), seq = IMM.seq, tok = IMM.fanTok;
   if (IMM.fan && IMM.fan.length) immFanSwap([]);
   IMM.fan = shown; IMM.hov = null;
-  shown.forEach((c, k) => { ensureFront(c); c.faceUp = true; c.g.scale.setScalar(spots[k].s); moveTo(c, spots[k].p, fanRot(spots[k].r, true), {dur:800, delay:k*50, arc:.6}); });
-  Sfx.slide();
+  const off = spots[0].p.x - CW*3;   // entran desde fuera de cuadro, por la izquierda
+  shown.forEach((c, k) => {
+    ensureFront(c); c.faceUp = true; c.anim = null; c.fl = null; c.g.scale.setScalar(spots[k].s);
+    c.g.position.set(off, IMM_FAN_Y, spots[k].p.z); c.g.rotation.set(Math.PI, 0, 0);
+    moveTo(c, spots[k].p, V(Math.PI, spots[k].a, 0), {dur:700, delay:k*70, arc:.2});
+  });
+  Sfx.slide(); Sfx.slide(.35);
+  const flipAt = 700 + K*70 + 1400, gap = 85;
   setTimeout(() => {
-    if (seq !== IMM.seq || IMM.fan !== shown) return;
-    shown.forEach((c, k) => { c.faceUp = false; moveTo(c, spots[k].p.clone().add(V(0, .05, 0)), fanRot(spots[k].r, false), {dur:340, delay:k*55, arc:.35}); });
-    Sfx.flip();
-    setTimeout(() => { if (seq === IMM.seq && IMM.fan === shown) immFanShuffle(immRandomCards(pool, K)); }, 340 + K*55 + 120);
-  }, 800 + K*50 + 900);
+    if (seq !== IMM.seq || tok !== IMM.fanTok) return;
+    shown.forEach((c, k) => { c.faceUp = false; moveTo(c, spots[k].p, V(0, -spots[k].a, 0), {dur:380, delay:k*gap, arc:.45}); Sfx.tick(k*gap/1000); });
+  }, flipAt);
 }
 function immFan(){
   const pool = allDecks().flatMap(d => d.cards);
@@ -6240,7 +6268,7 @@ function immFan(){
 }
 function immPick(c){
   if (IMM.mode !== 'pick' || RD.busy) return;
-  IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1;
+  IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; IMM.slots = true;
   c.g.scale.set(1, 1, 1);
   (IMM.fan || []).forEach((o, i) => { if (o !== c){ const d = deckOf(o); o.g.scale.set(1, 1, 1); moveTo(o, posIn(d, Math.max(0, d.cards.indexOf(o))), V(0, o.j || 0, 0), {dur:700, delay:i*20}); } });
   IMM.fan = [];
@@ -6279,6 +6307,20 @@ function immBlur(on){
       m.map = m.emissiveMap = m.bumpMap = c._sharp; c._blur.dispose(); c._blur = c._sharp = null;
     }
   });
+}
+// luz grande y suave arriba de las cartas, solo en la tirada; el papel del dorso deja de ser del todo mate
+// (su aspereza se multiplica por el mapa del relieve), así se ve el brillo y el relieve cuando la luz pasa
+const immLight = new THREE.PointLight(0xfff1dc, 0, 15, 1.6); scene.add(immLight);
+const IMM_GLOSS = new Set();
+function immLightUpdate(dt){
+  const want = IMM.on ? 1.5 : 0;
+  immLight.intensity += (want - immLight.intensity)*Math.min(1, dt*2); if (Math.abs(want - immLight.intensity) < .005) immLight.intensity = want;
+  immLight.visible = immLight.intensity > .01;
+  if (immLight.visible) immLight.position.set(cam.glook.x, 4, cam.glook.z + 3.5);
+  if (IMM.on) [...(IMM.fan || []), ...RD.cards].forEach(c => c.back && IMM_GLOSS.add(c.back.material));
+  const k = immLight.intensity/1.5;
+  IMM_GLOSS.forEach(m => { if (m.userData.r0 === undefined) m.userData.r0 = m.roughness; m.roughness = m.userData.r0 + (.5 - m.userData.r0)*k; });
+  if (!k && IMM_GLOSS.size) IMM_GLOSS.clear();
 }
 function immVeilUpdate(dt){
   const fanUp = IMM.on && (IMM.fan || []).length && (IMM.mode === 'pick' || IMM.mode === 'ask');
