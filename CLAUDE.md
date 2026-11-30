@@ -52,7 +52,8 @@ Al editar data/mazo.json, nunca perder los campos efecto, acabado, efectoColor n
 - Repo: https://github.com/chacanico/psicotarot (rama `main`). Es la fuente de la versión publicada.
 - `.gitignore` deja afuera `assets/`, los `.zip`, `models/*.onnx` (>100 MB) y `.env*`.
 - Publicación en Vercel: proyecto `psicotarot` → https://psicotarot.vercel.app.
-- Commit y push solo cuando el usuario lo pide.
+- Publicar siempre: al terminar y probar un cambio, commit (solo los archivos del cambio) y push a `main`; después
+  confirmar que psicotarot.vercel.app sirve el `#appVer` nuevo (pedido del usuario, 30/11/2026).
 
 ### index.html
 
@@ -95,15 +96,19 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   ojo existente (`#oracle`) con variables CSS `--ex/--ey/--es`.
 - Arranque: la página abre directo en la tirada (la mesa clásica no se ve). `immBoot` muestra el ojo
   y «Preparando la mesa»; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra la presentación
-  del oráculo con «Comenzar» (el toque habilita el audio y el oráculo la dice en voz alta). Mesa clásica y exploración
+  («Hola. Soy el oráculo…», `IMM_HELLO`) con «Comenzar». Si el navegador ya deja sonar audio, el oráculo saluda
+  en ese momento (`IMM.greeted`); si no (lo normal sin un toque previo), lo dice al tocar «Comenzar». Mesa clásica y exploración
   están en el menú.
 - Pasos: `immWelcome` (única bienvenida) → `immAskName` → `immGreet(nombre)` = `immQuestion(nombre)` («Hola, X.
   Preguntale…»; `immRowIntro`: fila de lado a lado, boca arriba, ±2° y alturas desparejas, que se da vuelta
   como dominó) → `rdStart` (capa `q`: la pregunta sola al centro, escena desenfocada con `body.imm-q`, espera
   la voz y ~4 s) → `immFan` (la fila se junta y se abre en abanico; sus cartas son **simbólicas**, al azar) → tocás una (`immPick`) →
-  `rdNext(null, tocada)`: la IA elige la carta entre **todo el mazo que queda** (`rdDeckCands` + `rdDeckLine`, una línea
+  `rdNext(null, tocada)`: la carta ya viene precalculada (`rdPrefetch` se lanza al enviar la pregunta o la
+  respuesta, y `rdNext` usa `RD.pre` si coincide); la IA elige la carta entre **todo el mazo que queda** (`rdDeckCands` + `rdDeckLine`, una línea
   por carta) y esa carta toma el lugar de la tocada (boca abajo comparten dorso); sin IA, `rdCandidates` por palabras →
-  `immCard` con la pregunta de la mesa → respuesta → abanico otra vez → …
+  `immCard` (solo la lectura, con voz) → «Seguir» (tocándolo o diciéndolo; `IMM.yn = 'seguir'`, `immContinue`) →
+  `immAskNext` (capa `a`: la pregunta de la mesa sola, grande y centrada, escena desenfocada) → respuesta → abanico…
+  Si respondés con una pregunta (`rdIsQuestion`), `immNoQuestions` dice con calma que las preguntas las hace el oráculo.
   `IMM.mode`: boot / ask / pick / read. `IMM.fanTok` cancela mezclas viejas.
 - Abanico (`immFanSpots`): flota a `IMM_FAN_Y` sobre la mesa, centrado en pantalla, calculado desde la
   cámara destino; en celular las cartas se achican (`g.scale`). `immFanSwap` cambia cartas boca abajo
@@ -111,14 +116,16 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Con cartas en la mesa, la fila sube y todo lo de atrás (cartas, lugares, cielo) se desenfoca como una lente:
   `renderScene` dibuja la escena sin el abanico a ¼ de resolución, la desenfoca (`dofPass`, gaussiano separable) y pone
   el abanico nítido encima (capa 1). `immBlur(on)` solo prende `IMM.veil`; el contenido de las cartas no se toca.
-  Cada carta del abanico sombrea a la de abajo (`IMM.fanSet` en el bucle de sombras) para que no se fundan los bordes. Lugares punteados solo en escritorio y recién desde
-  que se elige la primera carta (`immPick` prende `IMM.slots`). Pasar por el abanico suena (`Sfx.fanHover`).
+  Cada carta del abanico sombrea a la de abajo (`IMM.fanSet` en el bucle de sombras) para que no se fundan los bordes. Los lugares punteados (`immSlots`) quedan apagados. Pasar por el abanico suena (`Sfx.fanHover`).
 - Grupo de cartas siempre centrado: `tirXs()` da las posiciones para `IMM.cnt` lugares (las apoyadas, más la
   próxima mientras elegís) y `immRelayout` corre las apoyadas y sus ampliaciones. Usar `tirXs()`, no `TIR_X(RD.n)`.
 - Oráculo: se mueve con el volumen de su voz (`voxOut` mide la voz de OpenAI/Piper; con la del navegador se imita;
   `immVoxLoop` → `--vx`). Mientras te escucha (`body.rd-listening`) el ojo se vuelve oreja (`svg.ear`).
 - Preguntas de la mesa: el prompt pide variar el ángulo entre los conceptos del mazo y preguntar por el cuerpo
-  solo si la carta o la persona lo traen. «Ampliar» (ícono de ojo) aparece recién cuando el oráculo deja de hablar.
+  solo si la carta o la persona lo traen, y elegir cartas proporcionadas (sin subir la intensidad).
+  «Ampliar» (ícono de ojo, pegado a la carta) aparece recién cuando el oráculo deja de hablar; elige entre todo el
+  mazo priorizando conceptos (las prácticas quedan para el final) y renueva la pregunta de la mesa (`pregunta`).
+- Durante la tirada no hay efectos por categoría (`fxUpdate`) ni hilos entre cartas (`linkUpdate`, `hlUpdate`).
 - El oráculo nombra la carta con frases que varían (`rdIntro`), salvo que la lectura ya la nombre.
   `immText` cambia cada texto con desvanecido + desenfoque; la lectura aparece letra por letra (`twAll`).
 - Los campos `#rdName`, `#rdQ`, `#rdA` se mueven a `#immIn` y conservan dictado y Enter.

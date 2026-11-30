@@ -716,6 +716,9 @@ body.imm-on .rd-expand .imm-ico{margin-right:.18em}
 body.imm-q #stage canvas{filter:blur(10px) brightness(.55)}
 .imm[data-l="q"] .imm-ask, .imm.imm[data-l="q"] .imm-ask{top:43dvh; bottom:auto; font-size:clamp(17px, min(2.4dvh, 1.8vw), 36px)}
 .imm[data-l="q"] .imm-ask span{color:rgba(255,255,255,.85)}
+.imm[data-l="a"] .imm-head{top:40dvh}
+.imm.seg .imm-ans{top:91dvh}
+.imm[data-l="a"] .imm-ans, .imm.imm.ext[data-l="a"] .imm-ans{top:58dvh; bottom:auto}
 .imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:13.7dvh; left:39.3vw; right:auto; margin:0; width:min(44vw, 900px); text-align:left}
 body.imm-on .oracle{left:var(--ex, 50vw); top:var(--ey, 44dvh); transform:translate(-50%, -50%) scale(var(--es, 2)); pointer-events:none;
   transition:left 1.2s cubic-bezier(.65,0,.25,1), top 1.2s cubic-bezier(.65,0,.25,1), transform 1.2s cubic-bezier(.65,0,.25,1), opacity .6s}
@@ -730,6 +733,8 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
   .imm-ans, .imm[data-l="t"] .imm-ans, .imm[data-l="s"] .imm-ans{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 7dvh)}
   .imm[data-l="t"] .imm-ask{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 6dvh)}
   .imm-end, .imm.imm.ext .imm-end{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 7dvh)}
+  .imm.imm.seg .imm-end{bottom:calc(env(safe-area-inset-bottom,0px) + 13dvh)}
+  .imm.imm.seg .imm-ans{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 4dvh)}
   .imm.imm.ext .imm-ans{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 4dvh)}
   body.imm-on .diag, body.imm-on .fps{display:none}
   body.imm-on .appver{bottom:calc(env(safe-area-inset-bottom,0px) + 2px); font-size:9px; opacity:.6}
@@ -898,7 +903,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·9</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·10</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1249,8 +1254,8 @@ function applyScene(id, applyTable, music){
   env.sky = new THREE.Mesh(new THREE.SphereGeometry(130, 64, 32), new THREE.MeshBasicMaterial({map:t, side:THREE.BackSide, depthWrite:false}));
   env.sky.renderOrder = -3; env.group.add(env.sky);
   if (id === 'espacial' && !env.stars){
-    env.stars = pointsOf(2200, (p,i) => { const u = rnd2(-1,1), th = rnd2(0,6.283), rad = rnd2(60,115), k = Math.sqrt(1-u*u); p[i*3] = Math.cos(th)*k*rad; p[i*3+1] = u*rad; p[i*3+2] = Math.sin(th)*k*rad; },
-      {size:[.16,.9], alpha:1, blink:1, speed:1.3, colA:'#C9D4FF', colB:'#FFE2B8', map:starTex}).points;
+    env.stars = pointsOf(4400, (p,i) => { const u = rnd2(-1,1), th = rnd2(0,6.283), rad = rnd2(60,115), k = Math.sqrt(1-u*u); p[i*3] = Math.cos(th)*k*rad; p[i*3+1] = u*rad; p[i*3+2] = Math.sin(th)*k*rad; },
+      {size:[.1,.52], alpha:1, blink:1, speed:1.3, colA:'#C9D4FF', colB:'#FFE2B8', map:starTex}).points;
     env.group.add(env.stars);
   }
   if (env.stars) env.stars.visible = id === 'espacial';
@@ -2263,7 +2268,7 @@ function fxDispose(fx){
 const _fn = new THREE.Vector3(), _fq = new THREE.Quaternion(), _fy = new THREE.Vector3(0,1,0);
 function fxUpdate(dt){
   for (const c of allCards){
-    const visible = c.state === 'hand' || c.state === 'drag' || (c.state === 'table' && c.faceUp);
+    const visible = !IMM.on && (c.state === 'hand' || c.state === 'drag' || (c.state === 'table' && c.faceUp));   // en la tirada, sin efectos
     const want = visible ? (c.data.effect || 'ninguno') : 'ninguno', key = fxKey(c, want);
     if (c.fx && c.fx.key !== key){ fxDispose(c.fx); c.fx = null; }
     if (!c.fx && want !== 'ninguno' && FX[want]) c.fx = fxCreate(c, want);
@@ -2343,7 +2348,7 @@ Sfx.hover = function(deckCard){
   this.noise({dur: deckCard ? .07 : .1, freq: 2000 + Math.random()*1300, to: 1300, q: .9, gain: deckCard ? .055 : .07, attack: .012});
 };
 function hlUpdate(dt, now){
-  const src0 = detailCard || hoverAny, src = revealed(src0) ? src0 : null;
+  const src0 = IMM.on ? null : detailCard || hoverAny, src = revealed(src0) ? src0 : null;
   const set = new Set(src ? src.data.links : []);
   for (const c of allCards){
     const on = set.has(c.data.uid) && revealed(c);
@@ -2472,7 +2477,7 @@ function linkUpdate(dt, now){
     return;
   }
   if (linkSel.items.length) linkLayer(linkSel, null, [], dt, now);
-  const src = detailCard || hoverAny;
+  const src = IMM.on ? null : detailCard || hoverAny;   // en la tirada no hay hilos entre cartas
   linkLayer(linkSet, src, src ? linkTargets(src) : [], dt, now);
 }
 
@@ -5204,7 +5209,7 @@ function rdFocusBox(){
 }
 function rdExpandUI(){
   const box = document.getElementById('rdExpandBtns'); if (!box) return;
-  const show = TIR.on && RD.cards && RD.cards.length && (IMM.on ? IMM.mode !== 'pick' : !rdEl.hidden) && TIR.t > .95;
+  const show = TIR.on && RD.cards && RD.cards.length && (IMM.on ? IMM.mode !== 'pick' && IMM.l !== 'a' : !rdEl.hidden) && TIR.t > .95;
   box.hidden = !show; if (!show) return;
   const xs = tirXs(), placed = [];
   RD.cards.forEach((c, i) => {
@@ -5214,7 +5219,7 @@ function rdExpandUI(){
     b.hidden = n >= EXT_MAX || RD.busy || (IMM.on && (RD.speaking || RD.speakPending));   // en la tirada, recién cuando el oráculo deja de hablar
     const label = IMM.on ? (n ? 'Ampliar otra' : 'Ampliar') : (n ? '＋ Ampliar otra' : '＋ Ampliar');
     if (b.textContent !== label){ if (IMM.on) b.innerHTML = IMM_ICO.ampliar + label; else b.textContent = label; b.setAttribute('aria-label', `${n ? 'Ampliar otra vez' : 'Ampliar'} ${cardName(c)}`); }
-    const p = V(xs[i], 0, TIR_ROWZ + CH/2 + n*EXT_SHIFT + .22).project(camera);
+    const p = V(xs[i], 0, TIR_ROWZ + CH/2 + n*EXT_SHIFT + (IMM.on ? .05 : .22)).project(camera);
     const bx = (p.x + 1)/2*innerWidth, by = (1 - p.y)/2*innerHeight;
     b.style.left = bx.toFixed(1) + 'px'; b.style.top = by.toFixed(1) + 'px';
     // si dos botones caen casi en el mismo lugar (cartas solapadas en celular), queda uno solo
@@ -5230,9 +5235,11 @@ function rdExpandCandidates(main, pool, used){
   const scored = pool.map(c => {
     const r = rdRel(c, q);
     const sc = r.score + r.nameHit*3 + (links.has(c.data.uid) ? 5 : 0) + ((c.data.vlinks || []).some(v => v.a === main.data.uid) ? 2 : 0)
-      - (c.data.cat === main.data.cat ? 1.5 : 0) - (usedCats.has(c.data.cat) ? 2 : 0);
+      - (c.data.cat === main.data.cat ? 1.5 : 0) - (usedCats.has(c.data.cat) ? 2 : 0)
+      - (IMM.on && RD_PRACT_CATS.includes((c.data.src && c.data.src.categoria) || catById(c.data.cat).name) ? 3 : 0);   // las prácticas quedan para el final
     return {c, s:sc};
   }).sort((a, b) => b.s - a.s);
+  if (IMM.on) return scored;   // en la tirada la IA elige entre todo el mazo
   const top = scored.filter(t => t.s > 0).slice(0, 9), rest = scored.filter(t => !top.includes(t)).slice(0, 30);
   if (rest.length) top.push(rest[Math.floor(Math.random()*rest.length)]);
   return top.length ? top : scored.slice(0, 8);
@@ -5245,11 +5252,10 @@ ${RD.name ? `La persona se llama ${RD.name}.\n` : ''}Pregunta de la persona: «$
 ${conv}
 La persona pidió AMPLIAR la carta ${cardName(main)} (posición «${RD_ROLES[RD.n][i]}»). Su lectura fue: «${read}».
 ${prev ? 'Ampliaciones que ya salieron para esta carta: ' + prev : ''}
-Candidatas para la ampliación:
-${cands.map(({c}) => `- id «${c.data.uid}»: ${cardName(c)} (${catById(c.data.cat).name || 'sin categoría'}) — ${(c.data.src || {}).esencia || ''}`).join('\n')}
+${cands.length > 30 ? `Mazo completo (las ${cands.length} cartas que quedan; id: nombre (categoría) — de qué se trata):\n${cands.map(({c}) => rdDeckLine(c)).join('\n')}` : `Candidatas para la ampliación:\n${cands.map(({c}) => `- id «${c.data.uid}»: ${cardName(c)} (${catById(c.data.cat).name || 'sin categoría'}) — ${(c.data.src || {}).esencia || ''}`).join('\n')}`}
 
-Elegí UNA candidata que sume otra posible respuesta complementaria: un ángulo distinto que amplíe lo que dijo la carta (por ejemplo, lo que pasa en el cuerpo, una práctica, un vínculo o una necesidad relacionada), sin repetir lo ya dicho y sin conexiones rebuscadas. Después escribí esa ampliación.
-Respondé SOLO con JSON válido: {"id": "el id exacto de la candidata", "lectura": "2 frases, máximo 40 palabras"}`;
+Elegí UNA carta que sume otra posible respuesta complementaria: un concepto que amplíe lo que dijo la carta (una necesidad, un pensamiento, una trampa, un vínculo, una emoción, una raíz), sin repetir lo ya dicho y sin conexiones rebuscadas. Preferí conceptos antes que prácticas o acciones: esas quedan para la lectura final. Que sea proporcionada a lo que la persona contó, sin subir la intensidad. Después escribí esa ampliación${RD.final ? '' : ' y una nueva pregunta breve para la persona que tome en cuenta lo que sumó esta ampliación (variá el ángulo; no preguntes por el cuerpo salvo que venga a cuento)'}.
+Respondé SOLO con JSON válido: {"id": "el id exacto de la carta", "lectura": "2 frases, máximo 40 palabras"${RD.final ? '' : ', "pregunta": "una pregunta breve"'}}`;
 }
 async function rdExpand(i){
   if (RD.busy || !RD.cards[i]) return;
@@ -5273,7 +5279,14 @@ async function rdExpand(i){
   const lectura = res && typeof res.lectura === 'string' ? res.lectura : `${cardName(c)} suma otra mirada: ${k.esencia || ''} ${k.pregunta || ''}`.trim();
   list.push({c, lectura}); defaultCam();
   wait.remove(); RD.busy = false;
-  if (IMM.on){ immSet({lead: immLeadHTML(c, lectura, RD.pending)}); rdSpeak(lectura); return; }
+  if (IMM.on){
+    // la ampliación renueva la pregunta de la mesa; después de escucharla, «Seguir» lleva a esa pregunta
+    if (res && typeof res.pregunta === 'string' && res.pregunta.trim() && !RD.final) RD.pending = res.pregunta.trim();
+    immSet({lead:immLeadHTML(c, lectura, null), say:true}); rdSpeak(lectura);
+    if (!RD.final){ IMM.mode = 'read'; IMM.yn = null; immInput(null); immSet({end:false}); immAfterSpeech(immContinue, 1500, 90000); }
+    else if (IMM.yn === 'resumen'){ immSet({end:false}); immAfterSpeech(() => { if (IMM.yn === 'resumen') immSet({end:'yn'}); }, 1500, 90000); }
+    return;
+  }
   const box = rdMsg('mesa ext', `<span class="tx"></span>`);
   box.querySelector('.tx').textContent = lectura;
   setTimeout(() => rs.scrollTop = rs.scrollHeight, 60);
@@ -5778,6 +5791,7 @@ function rdPrompt(last, cands){
 Hablás en español rioplatense (voseo), con calidez y claridad, en frases cortas y concretas que suenen bien leídas en voz alta. Sé conciso: decí lo justo. Evitá las muletillas típicas de IA: nada de «no es X, es Y», «no se trata de X sino de Y», «más que X, Y», ni frases grandilocuentes o de autoayuda. No uses listas, emojis ni markdown. No des diagnósticos ni indicaciones médicas o terapéuticas. Si la persona expresa riesgo de hacerse daño o de dañar a otros, dejá la tirada de lado, respondé con cuidado y sugerile hablar ya con alguien de confianza o con una línea de ayuda de su país.
 
 ${RD.name ? `La persona se llama ${RD.name}: podés nombrarla alguna vez, sin abusar.\n` : ''}Pregunta de la persona: «${RD.q}»
+Elegí cartas proporcionadas a lo que la persona contó: cada carta tiene que poder explicarse en una frase a partir de su pregunta o de sus respuestas. No subas la intensidad (explotar, heridas, traumas, pérdidas, crisis) si la persona no la trajo: preferí lo cotidiano y lo más cercano a sus palabras. Ejemplo: para «¿por qué me cuesta poner límites?» encajan Decir que no, Complacer o Culpa; Explotar no, salvo que la persona cuente que termina estallando.
 La tirada es sobre la persona misma. Si la pregunta es sobre otra persona («¿qué piensa él de mí?») o pide adivinar el futuro, no respondas eso: reorientala con cuidado hacia lo que la persona siente, piensa, necesita o puede hacer.
 Tirada de ${RD.n} carta${RD.n > 1 ? 's' : ''}. Posiciones: ${RD_ROLES[RD.n].join(', ')}.
 ${RD.cards.length ? 'Cartas que salieron hasta ahora:\n' + RD.cards.map(rdBrief).join('\n') : 'Todavía no salió ninguna carta.'}
@@ -5971,9 +5985,17 @@ async function rdStart(){
   if (!RD.sample && STANDALONE && !RD.api && RD.ollama === undefined) RD.ollama = await ollamaDetect();
   if (!RD.sample && !RD.api && RD.ollama) rdMsg('wait', `Leyendo con el modelo local «${RD.ollama}»`);
   else if (!RD.sample && !RD.api) RD.notice = (STANDALONE ? `Lectura sin IA: ${RD.apiWhy || 'no hay un modelo disponible'}. La mesa va a leer cada carta con su propio texto` : 'La lectura con IA no está disponible en esta vista: la mesa va a leer cada carta con su propio texto'); rdMsg('wait', RD.notice);
-  if (IMM.on){ await shown; if (IMM.on && IMM.mode === 'ask') immFan(); return; }
+  if (IMM.on){ rdPrefetch(); await shown; if (IMM.on && IMM.mode === 'ask') immFan(); return; }
   await sleep(700);
   rdNext();
+}
+// la mesa elige y lee la próxima carta con anticipación (mientras se ve la pregunta y se mezcla el abanico)
+function rdPrefetch(){
+  RD.pre = null;
+  if (!IMM.on || !(RD.sample || RD.api || RD.ollama)) return;
+  const pool = allDecks().flatMap(d => d.cards); if (!pool.length) return;
+  const last = RD.cards.length + 1 >= RD.n, cands = rdDeckCands(pool);
+  RD.pre = {n:RD.cards.length, gen:RD.gen || 0, last, cands, p:rdAsk(rdPrompt(last, cands)).catch(() => null)};
 }
 async function rdNext(forced, slot){
   const pool = allDecks().flatMap(d => d.cards);
@@ -5984,7 +6006,8 @@ async function rdNext(forced, slot){
     rdMsg('me ctx', esc(RD.q));
     if (RD.notice) rdMsg('wait', RD.notice);
   }   // el motivo de la lectura sin IA queda visible en cada carta
-  const last = RD.cards.length + 1 >= RD.n, cands = IMM.on ? rdDeckCands(pool) : rdCandidates(pool), gen = RD.gen || 0;
+  const pre = IMM.on && RD.pre && RD.pre.n === RD.cards.length && RD.pre.gen === (RD.gen || 0) ? RD.pre : null; RD.pre = null;
+  const last = RD.cards.length + 1 >= RD.n, cands = pre ? pre.cands : IMM.on ? rdDeckCands(pool) : rdCandidates(pool), gen = RD.gen || 0;
   const wait = rdMsg('wait', forced || slot ? 'La mesa está leyendo tu carta' : RD.cards.length ? 'La mesa está eligiendo la próxima carta' : 'La mesa está buscando la carta de tu pregunta');
   RD.busy = true;
   let res = null, c = null;
@@ -5992,9 +6015,9 @@ async function rdNext(forced, slot){
     // la carta que elegiste del abanico es la que se lee; sin elección, la elige la mesa entre las candidatas
     if (forced) c = forced;   // (la vista clásica ya no lo usa; queda por compatibilidad)
     else {
-      res = await rdAsk(rdPrompt(last, cands));
+      res = pre ? await pre.p : await rdAsk(rdPrompt(last, cands));
       if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; }
-      const chosen = res && res.id && cands.find(t => t.c.data.uid === String(res.id).trim());
+      const chosen = res && res.id && cands.find(t => t.c.data.uid === String(res.id).trim() && pool.includes(t.c));
       if (chosen) c = chosen.c; else { c = rdWeightedPick(cands) || pool[Math.floor(Math.random()*pool.length)]; res = null; }
     }
     // la carta que tocaste del abanico es simbólica: la que eligió la mesa toma su lugar (boca abajo comparten dorso)
@@ -6022,8 +6045,9 @@ async function rdNext(forced, slot){
     const intro = rdIntro(c, res.lectura);
     if (last){ RD.final = res; IMM.yn = 'resumen'; RD.pending = '¿Querés que te dé la lectura final?'; rdSpeak([intro.text, res.lectura, RD.pending].filter(Boolean).join(' ')); immCard(c, res.lectura, RD.pending, '', true, intro); return; }
     RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?';
-    rdSpeak([intro.text, res.lectura, res.pregunta].filter(Boolean).join(' '));
-    immCard(c, res.lectura, RD.pending, '', false, intro);
+    // primero la lectura (se escucha y se lee); la pregunta viene después, sola y centrada, cuando confirmás
+    rdSpeak([intro.text, res.lectura].filter(Boolean).join(' '));
+    immCard(c, res.lectura, null, '', false, intro, true);
     return;
   }
   const cat = catById(c.data.cat);
@@ -6102,11 +6126,12 @@ function rdAnswer(skip){
   if (IMM.on && IMM.yn) return immYesNo(skip ? '' : $('#rdA').value.trim());
   AUTO.target = null; if (rdRec) rdRec.stop();
   const a = skip ? '' : $('#rdA').value.trim();
+  if (IMM.on && rdIsQuestion(a)) return immNoQuestions();
   const rel = a && !IMM.on ? rdRelatedPick(a) : [];
   if (rel.length) rdRelatedShow(rel); else rdRelatedClear();
   RD.answers.push({q:RD.pending, a, rel:rel.map(cardName).join(', ')});
   $('#rdReply').hidden = true; RD.step++; rdStopVoice();
-  if (IMM.on){ immInput(null); immSet({lead:''}); return immFan(); }
+  if (IMM.on){ immInput(null); immSet({lead:'', sub:''}); rdPrefetch(); return immFan(); }
   rdNext();
 }
 function rdFinish(){ if (IMM.on) return; $('#rdReply').hidden = true; $('#rdEnd').hidden = false; }
@@ -6169,11 +6194,11 @@ function immOff(){
   setTimeout(() => { if (!IMM.on) $('#imm').hidden = true; }, 900);
 }
 // cada paso cambia la disposición: c1/c2 ojo grande al centro, t ojo arriba y lugares, s ojo al costado del texto
-function immLayout(l){ IMM.l = l; $('#imm').dataset.l = l; document.body.classList.toggle('imm-q', l === 'q'); immEye(); }
+function immLayout(l){ IMM.l = l; $('#imm').dataset.l = l; document.body.classList.toggle('imm-q', l === 'q' || l === 'a'); immEye(); }
 function immEye(){
   const o = document.getElementById('oracle'), H = innerHeight, W = innerWidth, narrow = W < 760;
   // tamaño del disco del ojo (96 px en el CSS) como fracción del alto, y su centro en pantalla
-  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], s:narrow ? [.5, .075, .055] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
+  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], a:[.5, .25, .085], s:narrow ? [.5, .075, .055] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
   o.style.setProperty('--ex', (P[0]*W).toFixed(1) + 'px'); o.style.setProperty('--ey', (P[1]*H).toFixed(1) + 'px');
   o.style.setProperty('--es', (P[2]*H/96).toFixed(3));
 }
@@ -6212,12 +6237,14 @@ function immSet(o){
   if ('lead' in o) immText($('#immLead'), o.lead, true, !!o.big, o.say);
   if ('wait' in o) immText($('#immWait'), o.wait);
   if ('ask' in o) immText($('#immAsk'), o.ask, true);
+  if ('end' in o) $('#imm').classList.toggle('seg', o.end === 'seguir');
   if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? '<button class="imm-link imm-opt" data-a="si">Dame mi lectura final</button><button class="imm-link imm-opt" data-a="no">Comenzar de nuevo</button>'
     : o.end === 'start' ? '<button class="imm-link imm-start" data-a="start">Comenzar</button>'
+    : o.end === 'seguir' ? '<button class="imm-link imm-opt" data-a="seguir">Seguir</button>'
     : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button><button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>` : '');
 }
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
-  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'start') immStart(); else if (a === 'new') rdNewTirada(); else rdClose(); });
+  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir') immYesNo('seguir'); else if (a === 'start') immStart(); else if (a === 'new') rdNewTirada(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
 var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
 function immMicSync(){
@@ -6256,10 +6283,12 @@ function immAfterSpeech(fn, min = 1800, max = 12000){
 }
 function immSay(text){ if (RD.acted) rdSpeak(text); else addEventListener('pointerdown', () => { if (IMM.on) rdSpeak(text); }, {once:true}); }
 // pasos
+const IMM_HELLO = 'Hola. Soy el oráculo. Te doy la bienvenida a la mesa.', IMM_HELLO_HTML = 'Hola. Soy el oráculo.<br>Te doy la bienvenida a la mesa';
 function immWelcome(){
   IMM.slots = false; immInput(null); immLayout('c1');
-  immSay('Soy el oráculo. Te doy la bienvenida a la mesa.');
-  immSet({title:'Soy el oráculo.<br>Te doy la bienvenida a la mesa', sub:'', lead:'', wait:'', ask:'', end:false, say:true});
+  if (!IMM.greeted) immSay(IMM_HELLO);   // si ya saludó al abrir, no lo repite
+  IMM.greeted = true;
+  immSet({title:IMM_HELLO_HTML, sub:'', lead:'', wait:'', ask:'', end:false, say:true});
   micEnable().then(() => rdMicState());   // el permiso del micrófono se pide una sola vez, al empezar
   immAfterSpeech(() => RD.name ? immGreet(RD.name) : immAskName(), 3200);
 }
@@ -6288,7 +6317,7 @@ function immFanSpots(K){
   const lift = IMM.mode === 'pick' && RD.cards.length > 0, yN = 1 - 2*(lift ? (narrow ? .64 : .65) : narrow ? .58 : .6), c = hit(0, yN), visW = (c.x - hit(-1, yN).x)*2;
   // en celular las cartas del abanico se achican para que entre entero
   const S = narrow ? .62 : 1, cw = CW*S, ch = CH*S;
-  const step = Math.min(cw*.5, (visW*(narrow ? .9 : .6) - cw*1.2)/Math.max(1, K - 1)), half = (K - 1)/2 || 1;
+  const step = Math.min(cw*.85, (visW*(narrow ? .92 : .93) - cw*1.2)/Math.max(1, K - 1)), half = (K - 1)/2 || 1;
   return Array.from({length:K}, (_, k) => { const t = (k - half)/half;
     return {p:V(c.x + t*half*step, IMM_FAN_Y + k*.012, c.z - ch*.06 + t*t*ch*.14), r:t, s:S}; });
 }
@@ -6377,7 +6406,7 @@ function immFan(){
 }
 function immPick(c){
   if (IMM.mode !== 'pick' || RD.busy) return;
-  IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; IMM.slots = true;
+  IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1;
   c.g.scale.set(1, 1, 1);
   (IMM.fan || []).forEach((o, i) => { if (o !== c){ const d = deckOf(o); o.g.scale.set(1, 1, 1); moveTo(o, posIn(d, Math.max(0, d.cards.indexOf(o))), V(0, o.j || 0, 0), {dur:700, delay:i*20}); } });
   IMM.fan = [];
@@ -6461,7 +6490,12 @@ async function immReady(){
   const t0 = performance.now();
   while (performance.now() - t0 < 6000 && STANDALONE && (!STT.checked || OAI.ok === undefined)) await sleep(150);
   if (IMM.mode !== 'boot') return;
-  immSet({title:'Soy el oráculo.<br>Te doy la bienvenida a la mesa', wait:'', end:'start'});
+  immSet({title:IMM_HELLO_HTML, wait:'', end:'start'});
+  // el oráculo saluda apenas la mesa está lista; los navegadores solo dejan sonar audio si ya hubo un toque
+  // (o si el sitio tiene permiso de reproducción automática): si no, lo dice al tocar «Comenzar»
+  Sfx.init();
+  if (Sfx.ctx && Sfx.ctx.state !== 'running') try { await Promise.race([Sfx.ctx.resume(), sleep(400)]); } catch(e){}
+  if (Sfx.ctx && Sfx.ctx.state === 'running' && RD.voice && IMM.mode === 'boot'){ IMM.greeted = true; rdSpeak(IMM_HELLO); }
 }
 function immStart(){ if (IMM.mode !== 'boot') return; IMM.mode = 'ask'; RD.acted = true; Sfx.init(); immSet({end:false}); rdOpen(); }
 // el oráculo nombra la carta antes de leerla, de una manera distinta cada vez
@@ -6478,12 +6512,36 @@ function immLeadHTML(c, lectura, q, cierre, intro){
   return (intro ? intro.html : '') + `<span class="dim">${esc(lectura)}</span>` + (q ? `<span class="q">${esc(q)}</span>` : '')
     + (cierre ? `<span class="cierre dim">${esc(cierre)}</span>` : '') + (RD.notice ? `<span class="note">${esc(RD.notice)}</span>` : '');
 }
-function immCard(c, lectura, q, cierre, yn, intro){
-  immLayout('s');
-  immSet({title:'', sub:'', ask:'', wait:'', lead:immLeadHTML(c, lectura, q, cierre, intro), end:yn ? false : !q, say:true});
+function immCard(c, lectura, q, cierre, yn, intro, cont){
+  immLayout('s'); IMM.mode = 'read'; if (cont) IMM.yn = null;
+  immSet({title:'', sub:'', ask:'', wait:'', lead:immLeadHTML(c, lectura, q, cierre, intro), end:yn || cont ? false : !q, say:true});
   if (q && !yn){ $('#rdA').value = ''; immInput('rdA'); } else immInput(null);
+  if (cont) immAfterSpeech(immContinue, 1500, 90000);
   // las opciones del final aparecen recién cuando el oráculo terminó de preguntar
   if (yn) immAfterSpeech(() => { if (IMM.yn === 'resumen') immSet({end:'yn'}); }, 2500, 90000);
+}
+// después de leer: «Seguir» (tocándolo o diciéndolo) lleva a la pregunta de la mesa
+function immContinue(){
+  if (!IMM.on || IMM.mode !== 'read' || RD.busy) return;
+  // con micrófono escucha tu «seguí» (la onda queda debajo); sin micrófono alcanza con tocar «Seguir»
+  IMM.yn = 'seguir'; immSet({end:'seguir'}); $('#rdA').value = ''; immInput(immMicSync() ? null : 'rdA');
+}
+// la pregunta de la mesa, sola, grande y centrada (como la primera), con la escena desenfocada detrás
+function immAskNext(){
+  IMM.yn = null; IMM.mode = 'answer'; immInput(null); immLayout('a');
+  const q = RD.pending || '¿Algo para agregar antes de la próxima carta?';
+  rdSpeak(q); immSet({title:esc(q), sub:'', lead:'', ask:'', wait:'', end:false, say:true});
+  $('#rdA').value = ''; immInput('rdA');
+}
+// en la tirada solo pregunta el oráculo: si le hacés una pregunta, te lo dice con calma y sigue esperando tu respuesta
+function rdIsQuestion(t){
+  const x = String(t || '').trim(); if (!x) return false;
+  return /\?\s*$/.test(x) || /^¿/.test(x);
+}
+function immNoQuestions(){
+  const t = 'Acá las preguntas las hago yo. Contame qué te pasa a vos con esto y seguimos.';
+  rdSpeak(t); immSet({sub:esc(t), say:true});
+  $('#rdA').value = ''; immAfterSpeech(() => { if (IMM.input === 'rdA') immInput('rdA'); }, 800, 15000);
 }
 // después de la última carta: ¿lectura final? y, si no, ¿otra tirada?
 function immYN(a){
@@ -6498,6 +6556,11 @@ function immAskYN(q){
 }
 function immYesNo(a){
   AUTO.target = null; if (rdRec) rdRec.stop();
+  if (IMM.yn === 'seguir'){
+    if (rdIsQuestion(a)) return immNoQuestions();
+    if (immYN(a) === false){ $('#rdA').value = ''; return immInput('rdA'); }   // «no, esperá»: sigue en la lectura
+    return immAskNext();
+  }
   const v = immYN(a);
   if (v === null) return;
   if (IMM.yn === 'resumen'){
