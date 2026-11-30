@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Psicotarot</title>
+<link rel="icon" type="image/svg+xml" href="ui/favicon.svg">
+<link rel="apple-touch-icon" href="ui/favicon.svg">
+<meta name="theme-color" content="#14123F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica&family=Young+Serif&family=Figtree:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
@@ -648,12 +651,16 @@ body.imm-on .imm{opacity:1}
 @keyframes imwIn{to{opacity:1; filter:blur(0); transform:none}}
 .imm-ico{width:.82em; height:.82em; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; vertical-align:-.1em; margin-right:.4em; flex:none}
 .imm-link{display:inline-flex; align-items:center}
+.imm-link[hidden]{display:none}
 .imm-right{display:flex; align-items:center; gap:clamp(10px, 1.4vw, 22px); pointer-events:auto}
 .imm-restart{font-size:clamp(15px, 1.8vh, 24px)}
+.imm-confirm{font-size:clamp(15px, 1.8vh, 24px); color:rgba(255,255,255,.75); display:inline-flex; align-items:center; gap:.6em; white-space:nowrap}
+.imm-confirm[hidden]{display:none}
+.imm-confirm .imm-link{opacity:.8; text-decoration:underline; text-underline-offset:3px}
 .imm-nav #btnMusic{background:none; border:0; box-shadow:none; color:#fff; opacity:.7; width:36px; height:36px; padding:0; display:grid; place-items:center}
 .imm-nav #btnMusic:hover{opacity:1; background:none}
 .imm-nav .trk{background:none; border:0; box-shadow:none; width:auto; min-width:0; padding:0}
-.imm-nav .trk select{width:auto; max-width:10em}
+.imm-nav .trk select{width:auto !important; max-width:7.5em}
 .imm-nav .trk select{background:transparent; color:rgba(255,255,255,.7); border:0; font:400 clamp(15px, 1.8vh, 24px) "IM Fell DW Pica", Georgia, serif; cursor:pointer; padding:0 2px}
 .imm-nav .trk select option{color:#111}
 @media (max-width:760px){ .imm-restart span, .imm-nav .trk{display:none} }
@@ -665,7 +672,7 @@ body.imm-on .imm{opacity:1}
 .imm-ask span{font-size:1.5em; line-height:1.3; color:rgba(255,255,255,.6)}
 .imm-ans{top:81vh; display:flex; flex-direction:column; align-items:center; gap:clamp(6px, 1vh, 16px)}
 .imm-ans.off{opacity:0; filter:blur(10px); pointer-events:none}
-.imm-wave{display:flex; align-items:center; gap:2px; height:clamp(44px, 5.5vh, 85px); filter:blur(clamp(3px, .36vh, 5.5px)); opacity:.32; transition:opacity .25s}
+.imm-wave{pointer-events:auto; cursor:text; display:flex; align-items:center; gap:2px; height:clamp(44px, 5.5vh, 85px); filter:blur(clamp(3px, .36vh, 5.5px)); opacity:.32; transition:opacity .25s}
 .imm-wave i{width:4px; height:4px; border-radius:16px; background:#fff; transition:transform .09s linear}
 .imm-in{pointer-events:auto; width:100%; display:flex; flex-direction:column; align-items:center}
 .imm .imm-in textarea, .imm .imm-in input{display:block; width:100%; max-width:100%; margin:0; padding:0; border:0; border-radius:0; outline:none; box-shadow:none; background:transparent; color:#fff;
@@ -678,7 +685,7 @@ body.imm-on .imm{opacity:1}
 .imm-ans.nomic .imm-in ::placeholder, .imm-ans.typing .imm-in ::placeholder{color:rgba(255,255,255,.35); font-style:normal}
 .imm .imm-in #rdName{font-size:clamp(30px, min(4.2vh, 3.1vw), 64px); line-height:1.6}
 .imm .imm-in #rdQ, .imm .imm-in #rdA{font-size:clamp(19px, min(2.6vh, 2vw), 40px); line-height:1.35; color:rgba(255,255,255,.85)}
-.imm-status{margin:0; min-height:1.4em; font-size:clamp(13px, 1.6vh, 22px); color:rgba(255,255,255,.4)}
+.imm-status{order:-1; margin:0; min-height:1.4em; font-size:clamp(13px, 1.6vh, 22px); color:rgba(255,255,255,.4)}
 .imm-end{top:82vh; display:flex; justify-content:center; gap:2.2em; font-size:clamp(17px, min(2.1vh, 1.6vw), 32px)}
 /* dónde flota cada cosa en cada paso */
 .imm[data-l="c2"] .imm-head{top:69.5vh}
@@ -692,11 +699,16 @@ body.imm-on .rd-expand button{transform:translate(-50%, 0); background:none; bor
 body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible{background:none; opacity:.8; outline:none}
 .imm.ext .imm-ans, .imm.ext .imm-end{top:87vh}
 @media (max-width:760px){
-  .imm.imm.ext .imm-ans, .imm.imm.ext .imm-end{top:85vh}
-  .imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:16vh; left:0; right:0; margin-inline:auto; width:90vw; text-align:center}
-  .imm[data-l="s"] .imm-lead{font-size:16px}
-  .imm-ans, .imm[data-l="t"] .imm-ans, .imm[data-l="s"] .imm-ans{top:79vh}
-  .imm-end{top:80vh}
+  .imm.imm.ext .imm-ans, .imm.imm.ext .imm-end{top:88vh}
+  .imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:12.5vh; left:0; right:0; margin-inline:auto; width:90vw; text-align:center}
+  .imm[data-l="s"] .imm-lead{font-size:15px; line-height:1.32}
+  .imm[data-l="s"] .imm-lead.big{font-size:18px}
+  .imm-ans, .imm[data-l="t"] .imm-ans, .imm[data-l="s"] .imm-ans{top:82vh}
+  .imm[data-l="t"] .imm-ask{top:76vh}
+  .imm-end{top:83vh}
+  .imm .imm-in #rdName{font-size:26px}
+  .imm .imm-in #rdQ, .imm .imm-in #rdA{font-size:16px}
+  .imm-ask span{font-size:1.15em}
 }
 @media (prefers-reduced-motion: reduce){ .imw{animation:none; opacity:1; filter:none; transform:none} .imm-x, .imm-y, .imm-head, .imm-ans, body.imm-on .oracle{transition:opacity .3s} .imm-x.out, .imm-y.out{transform:none; filter:none} }
 </style>
@@ -859,7 +871,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·3</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·5</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -924,7 +936,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
   </div>
 </div>
 <div class="imm" id="imm" hidden>
-  <div class="imm-nav"><span class="imm-brand">Psicotarot</span><div class="imm-right" id="immRight"><button class="imm-link imm-restart" id="immRestart" aria-label="Comenzar de nuevo"><svg class="imm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Comenzar de nuevo</span></button><button class="imm-menu-btn" id="immMenuBtn" aria-label="Menú de la tirada" aria-expanded="false" aria-controls="immMenu"><img src="ui/menu.svg" width="24" height="24" alt=""></button></div></div>
+  <div class="imm-nav"><span class="imm-brand">Psicotarot</span><div class="imm-right" id="immRight"><button class="imm-link imm-restart" id="immRestart" aria-label="Comenzar de nuevo"><svg class="imm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Comenzar de nuevo</span></button><span class="imm-confirm" id="immRestartQ" hidden>¿Empezar de nuevo? <button class="imm-link" data-a="si">Sí</button> <button class="imm-link" data-a="no">No</button></span><button class="imm-menu-btn" id="immMenuBtn" aria-label="Menú de la tirada" aria-expanded="false" aria-controls="immMenu"><img src="ui/menu.svg" width="24" height="24" alt=""></button></div></div>
   <div class="imm-menu" id="immMenu" hidden>
     <button class="imm-link" id="immVoice"></button>
     <button class="imm-link" id="immExit">Volver a la mesa</button>
@@ -934,8 +946,9 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
   <p class="imm-x imm-wait" id="immWait"></p>
   <div class="imm-x imm-ask" id="immAsk"></div>
   <div class="imm-ans off" id="immAns">
+    <p class="imm-status" id="immStatus" aria-live="polite"></p>
     <div class="imm-wave" id="immWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="imm-in" id="immIn"><p class="imm-status" id="immStatus" aria-live="polite"></p></div>
+    <div class="imm-in" id="immIn"></div>
   </div>
   <div class="imm-x imm-end" id="immEnd"></div>
 </div>
@@ -2714,6 +2727,7 @@ canvasEl.addEventListener('pointerdown', e => {
   if (paintMode){ paintCard(c); return; }
   if (!detailEl.hidden) closeDetail();
   if (c.state === 'deck'){ if (!TIR.on) draw(deckOf(c)); return; }
+  if (IMM.on) return;   // en la tirada las cartas quedan quietas en su lugar
   drag = {card:c, sx:e.clientX, sy:e.clientY, moved:false, target:c.g.position.clone(), last:null};
   if (e.pointerType !== 'mouse') drag.lp = setTimeout(() => { if (drag && !drag.moved){ const k = drag.card; drag = null; openDetail(k); } }, 520);
   canvasEl.setPointerCapture(e.pointerId);
@@ -4934,7 +4948,10 @@ const IMM = {on:false, l:'', slots:false, sk:0, input:null, seq:0};
 const TIR_CZ = -4.4, TIR_PAD = 1.15, TIR_GAP = 1.4, TIR_STEP = 1.42, MAIN_DECK = V(0, 0, -0.4);
 // cada carta principal puede tener hasta 2 ampliaciones, que se apoyan encima corridas medio cuerpo hacia abajo
 const EXT_MAX = 2, EXT_SHIFT = CH*.5, TIR_ROWZ = TIR_CZ - EXT_SHIFT;
+// en celular, durante la tirada, las cartas se solapan apenas para verse más grandes
+const tirStep = () => (typeof IMM !== 'undefined' && IMM.on && innerWidth < 760) ? CW*.76 : TIR_STEP;
 function tirLayout(n){
+  const TIR_STEP = tirStep();
   const w = TIR_PAD*2 + CW + TIR_GAP + (n-1)*TIR_STEP + CW, d = CH + EXT_MAX*EXT_SHIFT + 2*1.25;
   const deckX = -w/2 + TIR_PAD + CW/2, first = deckX + CW/2 + TIR_GAP + CW/2;
   return {w, d, cz:TIR_CZ, rowZ:TIR_ROWZ, deckX, xs:Array.from({length:n}, (_, i) => first + i*TIR_STEP)};
@@ -5059,7 +5076,7 @@ function rdExpandCandidates(main, pool, used){
 function rdExpandPrompt(i, cands){
   const main = RD.cards[i], read = (RD.reads[i] || {}).lectura || '', prev = (RD.ext[i] || []).map(x => `${cardName(x.c)}: ${x.lectura}`).join(' | ');
   const conv = (RD.answers || []).map(a => `La mesa preguntó «${a.q}» y la persona respondió «${a.a || '(no respondió)'}»`).join('\n');
-  return `Sos la voz de una mesa de cartas psicoeducativa basada en el circuito mente-cuerpo. No es tarot adivinatorio: no predecís el futuro ni afirmás hechos sobre la vida de la persona. Hablás en español rioplatense (voseo), cálido y claro, en frases cortas para leer en voz alta, sin listas ni markdown, sin diagnósticos.
+  return `Sos la voz de una mesa de cartas psicoeducativa basada en el circuito mente-cuerpo. No es tarot adivinatorio: no predecís el futuro ni afirmás hechos sobre la vida de la persona. Hablás en español rioplatense (voseo), cálido y claro, en frases cortas y concretas para leer en voz alta, sin listas ni markdown, sin diagnósticos. Evitá muletillas de IA como «no es X, es Y» o «no se trata de X sino de Y».
 ${RD.name ? `La persona se llama ${RD.name}.\n` : ''}Pregunta de la persona: «${RD.q}»
 ${conv}
 La persona pidió AMPLIAR la carta ${cardName(main)} (posición «${RD_ROLES[RD.n][i]}»). Su lectura fue: «${read}».
@@ -5068,7 +5085,7 @@ Candidatas para la ampliación:
 ${cands.map(({c}) => `- id «${c.data.uid}»: ${cardName(c)} (${catById(c.data.cat).name || 'sin categoría'}) — ${(c.data.src || {}).esencia || ''}`).join('\n')}
 
 Elegí UNA candidata que sume otra posible respuesta complementaria: un ángulo distinto que amplíe lo que dijo la carta (por ejemplo, lo que pasa en el cuerpo, una práctica, un vínculo o una necesidad relacionada), sin repetir lo ya dicho y sin conexiones rebuscadas. Después escribí esa ampliación.
-Respondé SOLO con JSON válido: {"id": "el id exacto de la candidata", "lectura": "2 a 3 frases, máximo 55 palabras"}`;
+Respondé SOLO con JSON válido: {"id": "el id exacto de la candidata", "lectura": "2 frases, máximo 40 palabras"}`;
 }
 async function rdExpand(i){
   if (RD.busy || !RD.cards[i]) return;
@@ -5264,7 +5281,7 @@ function sttJunk(text){
   if (/subtitulos|amara\.org|gracias por ver|suscribete/.test(t)) return true;
   const said = String(RD.lastSaid || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const w = t.match(/[a-z0-9ñ]+/g) || [];
-  if (said && w.length >= 3){ const hit = w.filter(x => said.includes(x)).length; if (hit/w.length > .75) return true; }
+  if (said && w.length >= 4){ const sw = new Set(said.match(/[a-z0-9ñ]+/g) || []); const hit = w.filter(x => sw.has(x)).length; if (hit/w.length > .8) return true; }
   return false;
 }
 // --- dictado con OpenAI: graba tu voz, detecta cuándo terminás de hablar y la transcribe en api/transcribir ---
@@ -5564,7 +5581,7 @@ function rdPrompt(last, cands){
     ? `Primero ELEGÍ la carta ${idx+1} de la lista de candidatas. Tiene que ser la más directa y evidente para el tema central de la pregunta, no la más original: si la pregunta habla de miedo, elegí Miedo o lo que lo nombre directamente, no otra emoción; si habla del trabajo o de otra persona, elegí lo que refleje esa situación. Evitá conexiones rebuscadas.`
     : `Primero ELEGÍ la carta ${idx+1} de la lista de candidatas: la que mejor encaje en la posición «${role}», que siga el hilo de las cartas anteriores y de lo que respondió la persona. Preferí las que están vinculadas con las cartas anteriores. Evitá conexiones rebuscadas.`;
   return `Sos la voz de una mesa de cartas psicoeducativa basada en el circuito mente-cuerpo: algo capta la atención, la mente interpreta, el cuerpo reacciona y la persona actúa. No es tarot adivinatorio: no predecís el futuro ni afirmás hechos sobre la vida de la persona. Ofrecés lecturas posibles, relaciones entre las cartas, preguntas y perspectivas para que la persona se lleve un panorama propio.
-Hablás en español rioplatense (voseo), con calidez y claridad, en frases cortas que suenen bien leídas en voz alta. No uses listas, emojis ni markdown. No des diagnósticos ni indicaciones médicas o terapéuticas. Si la persona expresa riesgo de hacerse daño o de dañar a otros, dejá la tirada de lado, respondé con cuidado y sugerile hablar ya con alguien de confianza o con una línea de ayuda de su país.
+Hablás en español rioplatense (voseo), con calidez y claridad, en frases cortas y concretas que suenen bien leídas en voz alta. Sé conciso: decí lo justo. Evitá las muletillas típicas de IA: nada de «no es X, es Y», «no se trata de X sino de Y», «más que X, Y», ni frases grandilocuentes o de autoayuda. No uses listas, emojis ni markdown. No des diagnósticos ni indicaciones médicas o terapéuticas. Si la persona expresa riesgo de hacerse daño o de dañar a otros, dejá la tirada de lado, respondé con cuidado y sugerile hablar ya con alguien de confianza o con una línea de ayuda de su país.
 
 ${RD.name ? `La persona se llama ${RD.name}: podés nombrarla alguna vez, sin abusar.\n` : ''}Pregunta de la persona: «${RD.q}»
 La tirada es sobre la persona misma. Si la pregunta es sobre otra persona («¿qué piensa él de mí?») o pide adivinar el futuro, no respondas eso: reorientala con cuidado hacia lo que la persona siente, piensa, necesita o puede hacer.
@@ -5576,7 +5593,7 @@ ${cands ? `\nCandidatas para la carta ${idx+1} (posición «${role}»):\n${candL
 ${last ? 'Es la última carta: además escribí un cierre que integre toda la tirada y deje a la persona con un panorama claro. Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' : 'Después hacé UNA pregunta breve y concreta a la persona que conecte esta carta con los temas de las otras cartas candidatas (emociones, sensaciones del cuerpo, pensamientos, vínculos, necesidades o prácticas), para que su respuesta ayude a elegir la próxima carta. Nada de preguntas de logística o anecdóticas (cuándo, dónde, qué día, en qué momento de la semana).'}
 
 Respondé SOLO con JSON válido, sin texto antes ni después:
-{${cands ? '"id": "el id exacto de la carta elegida", ' : ''}"lectura": "2 a 4 frases afirmativas, máximo 70 palabras, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", "pregunta": ${last ? 'null' : '"una pregunta breve"'}, "cierre": ${last ? '"3 a 5 frases, máximo 90 palabras"' : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}}`;
+{${cands ? '"id": "el id exacto de la carta elegida", ' : ''}"lectura": "2 o 3 frases afirmativas, máximo 45 palabras, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", "pregunta": ${last ? 'null' : '"una pregunta breve"'}, "cierre": ${last ? '"3 o 4 frases, máximo 70 palabras"' : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}}`;
 }
 // --- azar con criterio: candidatas según la pregunta, la posición y los vínculos ---
 const RD_STOP = new Set('a al algo alguien algun alguna ante antes asi como con contra cual cuando de del desde donde dos el ella ellos en entre era es esa ese eso esta este esto estoy fue hace hacer hay la las le les lo los mas me mi mis mucho muy nada ni no nos o otra otro para pero poco por porque que quien se ser si sin sobre solo son su sus tan tanto te tengo tener tiene todo tu tus un una uno unos y ya yo vos sos estas queres quiero puedo hago siento siempre nunca cosa cosas vez veces cuesta cuestan'.split(' '));
@@ -5792,7 +5809,7 @@ async function rdNext(){
   wait.remove(); RD.busy = false;
   if (IMM.on){
     RD.reads.push({c, role:RD_ROLES[RD.n][RD.cards.length - 1], lectura:res.lectura});
-    if (last){ RD.final = res; IMM.yn = 'resumen'; RD.pending = '¿Querés que te dé el resumen final?'; immCard(c, res.lectura, RD.pending, ''); rdSpeak(res.lectura + ' ' + RD.pending); return; }
+    if (last){ RD.final = res; IMM.yn = 'resumen'; RD.pending = '¿Querés que te dé la lectura final?'; immCard(c, res.lectura, RD.pending, ''); rdSpeak(res.lectura + ' ' + RD.pending); return; }
     RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?';
     immCard(c, res.lectura, RD.pending, '');
     rdSpeak([res.lectura, res.pregunta].filter(Boolean).join(' '));
@@ -5905,7 +5922,7 @@ function rdNewTirada(){ if (IMM.on){ RD.gen = (RD.gen || 0) + 1; RD.busy = false
 
 /* ---------- tirada inmersiva: el texto flota sobre las estrellas, sin ventanas ni botones ---------- */
 // los campos de nombre, pregunta y respuesta pasan a flotar en la escena: conservan su dictado y sus atajos (Enter envía)
-['#rdName', '#rdQ', '#rdA'].forEach(sel => { const el = $(sel); el.hidden = true; el.setAttribute('enterkeyhint', 'send'); $('#immIn').insertBefore(el, $('#immStatus')); });
+['#rdName', '#rdQ', '#rdA'].forEach(sel => { const el = $(sel); el.hidden = true; el.setAttribute('enterkeyhint', 'send'); $('#immIn').appendChild(el); });
 $('#immMenu').insertBefore($('#rdVoiceSel'), $('#immVoice'));
 const IMM_ICO = {
   ampliar:'<svg class="imm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
@@ -5914,7 +5931,14 @@ const IMM_ICO = {
 // la música (botón y pista) pasa a la barra de la tirada mientras dura; después vuelve a su lugar
 const IMM_MUS = {btn:$('#btnMusic'), trk:$('#selTrack').closest('.trk')};
 IMM_MUS.home = IMM_MUS.trk.parentNode; IMM_MUS.after = IMM_MUS.trk.nextSibling;
-$('#immRestart').addEventListener('click', () => { immMenu(false); rdNewTirada(); });
+// «Comenzar de nuevo» pide confirmación ahí mismo, en la barra
+$('#immRestart').addEventListener('click', () => { immMenu(false); immRestartAsk(true); });
+function immRestartAsk(on){
+  const b = $('#immRestart'), q = $('#immRestartQ');
+  b.hidden = on; q.hidden = !on; clearTimeout(IMM.rqT);
+  if (on) IMM.rqT = setTimeout(() => immRestartAsk(false), 6000);
+}
+$('#immRestartQ').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; immRestartAsk(false); if (a.dataset.a === 'si') rdNewTirada(); });
 function immOn(){
   if (IMM.on) return;
   IMM.on = true; IMM.seq++; IMM.yn = null; document.body.classList.add('imm-on'); $('#imm').hidden = false; immMenu(false);
@@ -5936,7 +5960,7 @@ function immLayout(l){ IMM.l = l; $('#imm').dataset.l = l; immEye(); }
 function immEye(){
   const o = document.getElementById('oracle'), H = innerHeight, W = innerWidth, narrow = W < 760;
   // tamaño del disco del ojo (96 px en el CSS) como fracción del alto, y su centro en pantalla
-  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], s:narrow ? [.5, .085, .07] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
+  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], s:narrow ? [.5, .075, .055] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
   o.style.setProperty('--ex', (P[0]*W).toFixed(1) + 'px'); o.style.setProperty('--ey', (P[1]*H).toFixed(1) + 'px');
   o.style.setProperty('--es', (P[2]*H/96).toFixed(3));
 }
@@ -5987,7 +6011,8 @@ function immInput(id){
   $('#immAns').classList.toggle('off', !id); $('#immAns').classList.remove('typing'); immMicSync();
   if (!id){ AUTO.target = null; if (rdRec) rdRec.stop(); return; }
   const t = $('#' + id); delete t.dataset.typed;
-  setTimeout(() => { if (IMM.input === id) t.focus({preventScroll:true}); }, 80);
+  const touch = matchMedia('(pointer: coarse)').matches;
+  setTimeout(() => { if (IMM.input === id && !touch && $('#immAns').classList.contains('nomic')) t.focus({preventScroll:true}); }, 80);
   (MIC.stream ? Promise.resolve(true) : micEnable()).then(() => { if (IMM.input === id) autoListen(t); });
 }
 // las esperas («la mesa está eligiendo…») son una línea tenue; el resto de los mensajes los dibuja cada paso
@@ -6041,7 +6066,7 @@ function immCard(c, lectura, q, cierre){
   immSet({title:'', sub:'', ask:'', wait:'', lead:immLeadHTML(c, lectura, q, cierre), end:!q});
   if (q){ $('#rdA').value = ''; immInput('rdA'); } else immInput(null);
 }
-// después de la última carta: ¿resumen? y, si no, ¿otra tirada?
+// después de la última carta: ¿lectura final? y, si no, ¿otra tirada?
 function immYN(a){
   const t = ' ' + String(a || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ') + ' ';
   if (/ (no|nah|nop|despues|ahora no|para nada|mejor no) /.test(t)) return false;
@@ -6078,6 +6103,10 @@ addEventListener('keydown', e => {
   if (f === a || (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))) return;
   a.dataset.typed = '1'; if (rdRec) rdRec.stop(); $('#immAns').classList.add('typing'); a.placeholder = IMM_PH[IMM.input] || ''; a.focus({preventScroll:true});
 });
+$('#immWave').addEventListener('click', () => {
+  if (!IMM.input) return; const a = $('#' + IMM.input);
+  a.dataset.typed = '1'; if (rdRec) rdRec.stop(); $('#immAns').classList.add('typing'); a.placeholder = IMM_PH[IMM.input] || ''; a.focus({preventScroll:true});
+});
 ['#rdName', '#rdQ', '#rdA'].forEach(sel => $(sel).addEventListener('input', e => {
   if (IMM.on && e.target.dataset.typed === '1') $('#immStatus').textContent = e.target.value.trim() ? 'Enter para enviar' : '';
 }));
@@ -6107,7 +6136,7 @@ function immSlotTex(i){
   return texSetup(new THREE.CanvasTexture(c));
 }
 function immSlotsUpdate(dt){
-  IMM.sk += ((IMM.on && IMM.slots ? 1 : 0) - IMM.sk)*Math.min(1, dt*2.2);
+  IMM.sk += ((IMM.on && IMM.slots && innerWidth >= 760 ? 1 : 0) - IMM.sk)*Math.min(1, dt*2.2);
   if (IMM.sk < .005 && !immSlots.length) return;
   const xs = TIR_X(RD.n);
   xs.forEach((x, i) => {
@@ -6128,8 +6157,8 @@ function immCam(){
   // con ampliaciones (cartas apoyadas debajo) la cámara se aleja para que todo entre en la franja media
   const ext = Math.max(0, ...Object.values(RD.ext || {}).map(l => l.length)), D = CH + ext*EXT_SHIFT;
   // frac: alto que ocupa todo lo apoyado (fila + ampliaciones); top: dónde empieza. Ambos como fracción de la pantalla
-  const frac = narrow ? (ext ? .26 : .2) : (ext ? .37 : .314), top = narrow ? .52 : .418;
-  const dist = Math.max(D/(2*tf*frac), rowW/(2*tf*camera.aspect*(narrow ? .9 : .8)))*zoomF;
+  const frac = narrow ? (ext ? .33 : .27) : (ext ? .37 : .314), top = narrow ? .45 : .418;
+  const dist = Math.max(D/(2*tf*frac), rowW/(2*tf*camera.aspect*(narrow ? .96 : .8)))*zoomF;
   $('#imm').classList.toggle('ext', ext > 0);   // la onda y los enlaces bajan para dejar lugar a «Ampliar otra»
   const dir = V(0, 1, .14).normalize(), vh = 2*tf*dist;
   const up = V(0, 0, -1).addScaledVector(dir, dir.z).normalize();   // «arriba» en pantalla = hacia el fondo de la escena
