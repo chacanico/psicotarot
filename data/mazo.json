@@ -428,7 +428,6 @@
    "control": "llega",
    "descripcion": "Es lo que ocurre, independientemente de lo que pensemos de ello. Nunca accedemos a ella directamente, siempre llega filtrada por nuestra atención, pero sí podemos distinguir entre hechos y lo que les agregamos.",
    "efecto": "destellos",
-   "esencia": "Lo que efectivamente pasa.",
    "hilos": [
     "aceptacion"
    ],
@@ -469,7 +468,6 @@
    "control": "elegis",
    "descripcion": "Es la capacidad de observar lo que pasa en la mente y en el cuerpo sin confundirte con eso. Mirar ya cambia las cosas, porque abre un espacio entre la sensación y la reacción.",
    "efecto": "destellos",
-   "esencia": "Mirar desde afuera.",
    "hilos": [
     "espacio_estimulo",
     "mirada_curiosa"
@@ -524,7 +522,6 @@
    "control": "cultivas",
    "descripcion": "La mente sirve para anticipar: simula escenarios, predice lo que puede pasar y le da significado a la experiencia, para que puedas planificar y elegir en vez de solo responder. Mucho de eso no son palabras sino imágenes, pequeñas películas que corren casi sin que lo notes.",
    "efecto": "orbita",
-   "esencia": "Escenarios, relatos, predicciones.",
    "hilos": [
     "prediccion"
    ],
@@ -562,7 +559,6 @@
    "control": "llega",
    "descripcion": "Las emociones sirven para señalar y movilizar: son un resumen rápido de cuánto importa algo para lo que necesitás y preparan al cuerpo para actuar en consecuencia, además de comunicarles a los demás lo que te pasa.",
    "efecto": "orbita",
-   "esencia": "Respiración, corazón, estómago.",
    "hilos": [],
    "imagen": "e32021909a9e3ed450afca09c796e6d5",
    "imagen_ext": "png",
@@ -610,7 +606,6 @@
    "control": "llega",
    "descripcion": "El cuerpo no distingue bien entre lo que pasa y lo que imaginás con intensidad. Si la mente proyecta una escena de rechazo, pérdida o amenaza, el cuerpo se prepara para enfrentarla: se acelera, se tensa, se cierra. Esa reacción es útil cuando el peligro es real; el problema aparece cuando el cuerpo pasa horas preparándose para escenarios que solo existen en la cabeza.",
    "efecto": "orbita",
-   "esencia": "El cuerpo responde como si fuera real.",
    "hilos": [
     "prediccion"
    ],
@@ -651,7 +646,6 @@
    "control": "cultivas",
    "descripcion": "La realidad nunca llega cruda. Pasa por la atención, que elige qué entra y qué queda afuera. Y la atención no es neutral: va hacia lo que la emoción del momento considera importante. Cuando estás ansioso, busca señales de amenaza; cuando estás enojado, busca pruebas de que el otro está en falta. Así, el circuito no solo gira adentro: también selecciona del mundo justo lo que lo alimenta.",
    "efecto": "orbita",
-   "esencia": "Hacia dónde mirás.",
    "hilos": [
     "mirada_curiosa"
    ],
@@ -708,7 +702,6 @@
    "control": "elegis",
    "descripcion": "La salida de tu ciclo pensamiento–emoción hacia el mundo. Es el movimiento que te lleva a hacer algo: evitar, discutir, no mandar ese mail, mandarlo de más, encerrarte, sobrecompensar. Y esa acción cambia la realidad, que a veces termina confirmando la predicción original: es la profecía autocumplida, y es lo que convierte un mal momento en un patrón.",
    "efecto": "orbita",
-   "esencia": "La salida del circuito hacia el mundo.",
    "hilos": [
     "espacio_estimulo"
    ],
@@ -749,7 +742,6 @@
    "control": "cultivas",
    "descripcion": "El ego es el centro de la conciencia: la parte que dice “yo” y organiza la experiencia alrededor de esa idea. No es algo malo ni algo que haya que eliminar. Sin ego no habría continuidad, decisiones ni identidad.",
    "efecto": "estelar",
-   "esencia": "El que dice «yo».",
    "hilos": [
     "espacio_estimulo",
     "mirada_curiosa"
@@ -815,7 +807,6 @@
    "control": "cultivas",
    "descripcion": "En latín, persona era la máscara del actor. Es el rol que usamos para movernos en el mundo: el profesional, el que siempre ayuda, el gracioso, el que tiene todo bajo control. La Persona no es lo que hacés, sino cómo querés ser visto haciéndolo: es la interfaz entre tu circuito y la realidad compartida. Es necesaria; no es falsa ni mala.",
    "efecto": "estelar",
-   "esencia": "La cara que mostramos.",
    "hilos": [
     "aceptacion",
     "necesidad"
@@ -882,7 +873,6 @@
    "control": "llega",
    "descripcion": "Lo que está en nosotros pero no vemos. Todo lo propio que, en algún momento, aprendimos que no tenía lugar: rasgos, deseos, enojos o necesidades que fueron quedando afuera de la imagen que tenemos de nosotros mismos. No desaparecen: siguen actuando, solo que sin que los veamos. La sombra es lo que la atención deja afuera de forma sistemática. No se la ve mirando de frente; se la descubre por sus efectos.",
    "efecto": "estelar",
-   "esencia": "Lo tuyo que no ves.",
    "hilos": [
     "aceptacion",
     "mirada_curiosa"
@@ -952,7 +942,6 @@
    "control": "llega",
    "descripcion": "Un circuito tan grabado que ya no pasa por la mente. Un nudo de recuerdos, emociones y significados organizado alrededor de un tema, como la autoridad, el abandono, ser suficiente o ser visto. Cuando algo lo toca, se activa entero y de golpe. Es un atajo: va de la Realidad directo al Cuerpo, salteando la Atención y la Mente. Por eso la reacción llega antes de que puedas pensar, y suele sentirse como si fuera otra persona la que reaccionó.",
    "efecto": "estelar",
-   "esencia": "Un circuito ya grabado.",
    "hilos": [
     "neuroplasticidad"
    ],
@@ -1026,7 +1015,6 @@
    "control": "llega",
    "descripcion": "Lo que no veo en mí, lo veo en el otro. La forma en que la sombra aparece en los vínculos: lo que no aceptamos de nosotros no desaparece; lo encontramos afuera, en otras personas, y reaccionamos con una intensidad que no termina de corresponderse con lo que pasó. Es el puente entre tu circuito y el de los demás. Tu sombra tiñe la Atención: ves con lupa en otros justo aquello que no ves en vos.",
    "efecto": "estelar",
-   "esencia": "Lo que no veo en mí, lo veo en el otro.",
    "hilos": [
     "mirada_curiosa",
     "aceptacion"
@@ -1096,7 +1084,6 @@
    "control": "cultivas",
    "descripcion": "La voz que te habla por dentro. La narración constante con la que la mente comenta lo que pasa: evalúa, anticipa, recuerda, juzga. No es un concepto de Jung sino una experiencia casi universal, aunque su tono varía mucho de persona a persona.",
    "efecto": "estelar",
-   "esencia": "La voz que te habla por dentro.",
    "hilos": [
     "neuroplasticidad",
     "mirada_curiosa"
@@ -1162,7 +1149,6 @@
    "control": "cultivas",
    "descripcion": "La valoración que tenés de vos mismo. No es lo que lográs, sino cuánto valor te reconocés cuando no lográs. Se forma en la historia y se sostiene, o se erosiona, en el diálogo interno de todos los días. No es creerse más que otros: es no necesitar demostrar.",
    "efecto": "estelar",
-   "esencia": "Cómo te tratás por dentro.",
    "hilos": [
     "neuroplasticidad",
     "gota_a_gota"
@@ -1240,7 +1226,6 @@
    "control": "llega",
    "descripcion": "Para la mayoría, el vínculo con quien nos cuidó de bebés es el primer circuito ajeno con el que el nuestro se conectó. Un bebé no puede calmarse solo: aprende a hacerlo a través del sistema nervioso de quien lo sostiene. Su voz, su ritmo, su respiración. A eso se lo llama corregulación, y es la base sobre la que después se arma la capacidad de calmarse por cuenta propia.",
    "efecto": "aura",
-   "esencia": "El primer lugar donde aprendimos a regularnos.",
    "hilos": [
     "neuroplasticidad"
    ],
@@ -1293,7 +1278,6 @@
    "control": "llega",
    "descripcion": "El otro vínculo de crianza aporta un segundo modelo, a veces complementario y a veces en tensión con el primero. Más allá de los roles, que cada familia reparte a su manera, lo que importa es qué se aprendió mirando.",
    "efecto": "aura",
-   "esencia": "Otro modelo de cómo se vive lo que se siente.",
    "hilos": [
     "neuroplasticidad"
    ],
@@ -1346,7 +1330,6 @@
    "control": "cultivas",
    "descripcion": "Son los vínculos que elegimos o que nos tocan de adultos: pareja, amigos, socios, equipo, clientes. Acá es donde más se nota lo que traemos de la historia, y también donde más posibilidades hay de cambiarlo.",
    "efecto": "aura",
-   "esencia": "Pareja, amigos, socios, equipo, clientes.",
    "hilos": [],
    "imagen": "1c96c3b2a194d4db58f829a07e71787c",
    "nombre": "Los otros",
@@ -1404,7 +1387,6 @@
    "control": "elegis",
    "descripcion": "Cada persona tiene su propio circuito pensamiento–emoción. La comunicación es el punto donde se conecta tu circuito con el de los demás: lo que hago (mi acción) entra en la realidad del otro, y lo que el otro dice o hace entra en mis factores mentales.",
    "efecto": "aura",
-   "esencia": "Donde tu circuito toca el de otro.",
    "hilos": [],
    "imagen": "10df5de40328860f2c0b0f19c7c35c06",
    "nombre": "Comunicación",
@@ -1451,7 +1433,6 @@
    "control": "llega",
    "descripcion": "Lo que se dijo afuera y quedó adentro. Lo que madre, padre y otras figuras dijeron, hicieron y modelaron, repetido durante años, se fue volviendo voz propia: diálogo interno, creencias de fondo y formas automáticas de reaccionar. No cuenta solo lo que te dijeron a vos; también cómo se vinculaban entre ellos, qué pasaba con el enojo, con el miedo, con los desacuerdos.",
    "efecto": "vegetal",
-   "esencia": "Lo de afuera que quedó adentro.",
    "hilos": [
     "neuroplasticidad"
    ],
@@ -1505,7 +1486,6 @@
    "control": "llega",
    "descripcion": "Mensajes sobre cómo hay que ser, aprendidos de la familia y la cultura: “los hombres no lloran”, “hay que poder solo”, “no molestes”, “primero el deber”. Con el tiempo se vuelven voz propia y se sienten como verdades.",
    "efecto": "vegetal",
-   "esencia": "Las reglas que heredaste.",
    "hilos": [
     "neuroplasticidad"
    ],
@@ -1571,7 +1551,6 @@
    "control": "llega",
    "descripcion": "El contexto social que define qué es aceptable, valioso o vergonzoso: sobre el éxito, el cuerpo, el género, el dinero, las emociones. Es la raíz de muchos mandatos más allá de la familia.",
    "efecto": "vegetal",
-   "esencia": "Lo que tu entorno considera normal.",
    "hilos": [],
    "imagen": "b7cc85597b8db2ac3570a9b2313b2505",
    "imagen_ext": "png",
@@ -1627,7 +1606,6 @@
    "control": "llega",
    "descripcion": "Lo que aprendiste en la escuela y en tu formación, más allá de los contenidos: cómo se trataba el error, qué se premiaba, cuánto valía obedecer, cómo te miraban docentes y compañeros. Muchas creencias sobre la propia inteligencia y el propio valor nacen ahí.",
    "efecto": "vegetal",
-   "esencia": "Lo que aprendiste además de los contenidos.",
    "hilos": [
     "neuroplasticidad"
    ],
@@ -1696,7 +1674,6 @@
    "control": "llega",
    "descripcion": "Cuando dos necesidades chocan. Un desacuerdo, una discusión o una tensión sostenida con alguien. No siempre es explícito: a veces es un silencio incómodo o algo que no se dice.",
    "efecto": "brasas",
-   "esencia": "Cuando dos necesidades chocan.",
    "hilos": [],
    "imagen": "9c544acdb45b8e834e32d6ec1bab7482",
    "imagen_ext": "png",
@@ -1808,7 +1785,6 @@
    "control": "llega",
    "descripcion": "Una devolución que duele. Recibir un comentario negativo sobre lo que hiciste o sobre cómo sos, sea justo, injusto o una mezcla de ambos.",
    "efecto": "brasas",
-   "esencia": "Una devolución que duele.",
    "hilos": [],
    "imagen": "b6f27476058a72907cc31863b9daa618",
    "imagen_ext": "webp",
@@ -1912,7 +1888,6 @@
    "control": "llega",
    "descripcion": "No ser elegido. Recibir un no, quedar afuera o sentir que alguien se aleja. Puede ser grande (una ruptura) o chico (un mensaje que no se responde).",
    "efecto": "brasas",
-   "esencia": "No ser elegido.",
    "hilos": [],
    "imagen": "1c39dd0b8951e130a6b51f56ca98245f",
    "imagen_ext": "webp",
@@ -2012,7 +1987,6 @@
    "control": "llega",
    "descripcion": "Algo o alguien que ya no está. Una muerte, una despedida, el fin de una etapa, un trabajo o una relación. También las pérdidas invisibles: una expectativa, una versión de vos mismo.",
    "efecto": "brasas",
-   "esencia": "Algo o alguien que ya no está.",
    "hilos": [],
    "imagen": "6fa86d6cf27d845a9b594e90fcf2be0c",
    "imagen_ext": "webp",
@@ -2116,7 +2090,6 @@
    "control": "llega",
    "descripcion": "Lo conocido se mueve. Una mudanza, un trabajo nuevo, una etapa que empieza. Incluso los cambios buenos desordenan, porque obligan a soltar lo conocido.",
    "efecto": "brasas",
-   "esencia": "Lo conocido se mueve.",
    "hilos": [],
    "imagen": "0db31e0433ca1147961bd28a4a77c55d",
    "imagen_ext": "png",
@@ -2216,7 +2189,6 @@
    "control": "llega",
    "descripcion": "No saber qué va a pasar. Una situación abierta, sin resultado claro: un estudio médico, una negociación, una decisión ajena. No es una emoción, sino la condición que la dispara.",
    "efecto": "brasas",
-   "esencia": "No saber qué va a pasar.",
    "hilos": [],
    "imagen": "deab3307167cb3727380a5052b8433ad",
    "imagen_ext": "png",
@@ -2324,7 +2296,6 @@
    "control": "llega",
    "descripcion": "Algo que hiciste salió mal. Una equivocación propia, chica o grande, con consecuencias para vos o para otros.",
    "efecto": "brasas",
-   "esencia": "Algo que hiciste salió mal.",
    "hilos": [],
    "imagen": "a82e4e58e776df19a010645b7ae434ab",
    "imagen_ext": "png",
@@ -2436,7 +2407,6 @@
    "control": "llega",
    "descripcion": "Algo que depende de otro y no llega. Una respuesta, una decisión o un resultado que no está en tus manos y se demora.",
    "efecto": "brasas",
-   "esencia": "Algo que depende de otro y no llega.",
    "hilos": [],
    "imagen": "1523a147a78e0590ebc8a8dbbbe78fe0",
    "imagen_ext": "webp",
@@ -2536,7 +2506,6 @@
    "control": "llega",
    "descripcion": "Más de lo que podés sostener. Demasiada exigencia o expectativa, propia o ajena: plazos, responsabilidades, la mirada de otros.",
    "efecto": "brasas",
-   "esencia": "Más de lo que podés sostener.",
    "hilos": [],
    "imagen": "0dac00a88838ed3afcb401c20b30435d",
    "imagen_ext": "webp",
@@ -2640,7 +2609,6 @@
    "control": "llega",
    "descripcion": "Elegir sin certeza. Tener que optar entre caminos, sabiendo que cualquiera tiene costos y que no hay forma de saber cuál es el correcto. Elegir una cosa necesariamente es renunciar a otra.",
    "efecto": "brasas",
-   "esencia": "Elegir sin certeza.",
    "hilos": [],
    "imagen": "3ba808bfcd278c15ad235afb2ab272e2",
    "imagen_ext": "webp",
@@ -2748,7 +2716,6 @@
    "control": "llega",
    "descripcion": "Aparece cuando algo cruza un límite, hay una injusticia o algo bloquea lo que querés. Moviliza energía para defender o reclamar.",
    "efecto": "humo",
-   "esencia": "Se cruzó un límite.",
    "hilos": [
     "necesidad",
     "espacio_estimulo"
@@ -2835,7 +2802,6 @@
    "control": "llega",
    "descripcion": "Aparece ante una amenaza concreta y presente. Acelera el cuerpo para huir, defenderse o quedarse quieto. Pide protegerte.",
    "efecto": "humo",
-   "esencia": "Hay una amenaza.",
    "hilos": [
     "prediccion"
    ],
@@ -2925,7 +2891,6 @@
    "control": "llega",
    "descripcion": "Señala una pérdida: de alguien, de algo, de una expectativa o de una etapa. Baja la energía para que puedas detenerte a procesar. Pide pausa, consuelo y compañía.",
    "efecto": "humo",
-   "esencia": "Algo se perdió.",
    "hilos": [
     "aceptacion",
     "impermanencia"
@@ -3012,7 +2977,6 @@
    "control": "llega",
    "descripcion": "Mira hacia una amenaza posible e incierta, en el futuro. Mantiene al cuerpo en alerta aunque no haya nada que enfrentar todavía. Pide separar lo que podés controlar de lo que no.",
    "efecto": "humo",
-   "esencia": "El futuro incierto.",
    "hilos": [
     "prediccion"
    ],
@@ -3102,7 +3066,6 @@
    "control": "llega",
    "descripcion": "Aparece cuando falta una conexión significativa, aunque estés rodeado de gente. Pide vínculo real, no solo compañía.",
    "efecto": "humo",
-   "esencia": "Falta conexión.",
    "hilos": [
     "necesidad"
    ],
@@ -3184,7 +3147,6 @@
    "control": "llega",
    "descripcion": "Aparece cuando sentís que hiciste algo que va contra tus valores. Dice “hice algo mal”. Pide reparar.",
    "efecto": "humo",
-   "esencia": "Hice algo que va contra mis valores.",
    "hilos": [
     "necesidad"
    ],
@@ -3258,7 +3220,6 @@
    "control": "llega",
    "descripcion": "Dice “soy inadecuado”. Aparece frente a la mirada de otros, real o imaginada. No se resuelve con más exigencia, sino sintiéndote aceptado.",
    "efecto": "humo",
-   "esencia": "Siento que soy inadecuado.",
    "hilos": [
     "necesidad"
    ],
@@ -3348,7 +3309,6 @@
    "control": "llega",
    "descripcion": "Aparece frente a algo que se percibe como tóxico o contaminante, físico o moral. Aleja. Pide rechazar y tomar distancia.",
    "efecto": "humo",
-   "esencia": "Algo es tóxico.",
    "hilos": [
     "necesidad"
    ],
@@ -3414,7 +3374,6 @@
    "control": "llega",
    "descripcion": "Aparece cuando otro tiene algo que deseás. Más que un defecto, es una señal: muestra un deseo propio. Pide reconocerlo y moverte hacia él.",
    "efecto": "humo",
-   "esencia": "Otro tiene lo que deseo.",
    "hilos": [
     "necesidad",
     "mirada_curiosa"
@@ -3501,7 +3460,6 @@
    "control": "cultivas",
    "descripcion": "Más que una emoción puntual, un vínculo o disposición duradera hacia alguien, dentro del cual aparecen muchas otras emociones.",
    "efecto": "rayos",
-   "esencia": "Un vínculo que se elige cuidar.",
    "hilos": [],
    "imagen": "50a18f8af7d859850ac8eea51451d29d",
    "imagen_ext": "png",
@@ -3553,7 +3511,6 @@
    "control": "cultivas",
    "descripcion": "El reconocimiento de que algo bueno en tu vida vino, al menos en parte, de afuera.",
    "efecto": "rayos",
-   "esencia": "Algo bueno vino de afuera.",
    "hilos": [
     "gota_a_gota"
    ],
@@ -3607,7 +3564,6 @@
    "control": "llega",
    "descripcion": "Una emoción expansiva que aparece cuando algo sale bien o cuando disfrutás plenamente de algo.",
    "efecto": "rayos",
-   "esencia": "Algo valioso se logra o se comparte.",
    "hilos": [
     "impermanencia"
    ],
@@ -3660,7 +3616,6 @@
    "control": "cultivas",
    "descripcion": "La forma en que el amor se siente en un momento concreto, frente a algo frágil y querido.",
    "efecto": "rayos",
-   "esencia": "El amor en un momento concreto.",
    "hilos": [],
    "imagen": "7c2d44d6f1432989e0e80ac1ceb8eb3c",
    "imagen_ext": "png",
@@ -3712,7 +3667,6 @@
    "control": "cultivas",
    "descripcion": "La expectativa de que algo deseado es posible, aunque todavía no sea seguro.",
    "efecto": "rayos",
-   "esencia": "Lo incierto pero posible.",
    "hilos": [
     "prediccion"
    ],
@@ -3770,7 +3724,6 @@
    "control": "cultivas",
    "descripcion": "Un estado de calma satisfecha, sin necesidad de que nada cambie.",
    "efecto": "rayos",
-   "esencia": "Estar bien donde estás.",
    "hilos": [
     "impermanencia",
     "aceptacion"
@@ -3825,7 +3778,6 @@
    "control": "cultivas",
    "descripcion": "Sentir el sufrimiento de otro, o el propio, junto con el deseo de aliviarlo.",
    "efecto": "rayos",
-   "esencia": "Querer aliviar el dolor.",
    "hilos": [
     "aceptacion"
    ],
@@ -3882,7 +3834,6 @@
    "control": "cultivas",
    "descripcion": "La sensación de estar frente a algo más grande que uno, que no entra en lo que ya conocías.",
    "efecto": "rayos",
-   "esencia": "Algo más grande que uno.",
    "hilos": [],
    "imagen": "f35a659df06a9e8391861d49d37dbadc",
    "imagen_ext": "png",
@@ -3938,7 +3889,6 @@
    "control": "cultivas",
    "descripcion": "El reconocimiento de algo valioso en otra persona, que inspira en vez de achicar.",
    "efecto": "rayos",
-   "esencia": "Lo valioso en otro, que inspira.",
    "hilos": [],
    "imagen": "a1d2ff8353fa6563cc516976d7d03055",
    "nombre": "Admiración",
@@ -3989,7 +3939,6 @@
    "control": "cultivas",
    "descripcion": "La satisfacción por algo logrado con esfuerzo propio, sin necesidad de compararte con nadie.",
    "efecto": "rayos",
-   "esencia": "Lo logré con esfuerzo propio.",
    "hilos": [],
    "imagen": "8804590654e4d568f8bf071c25e90162",
    "nombre": "Orgullo",
@@ -4040,7 +3989,6 @@
    "control": "llega",
    "descripcion": "La cara que se enciende, a veces con rubor.",
    "efecto": "burbujas",
-   "esencia": "La cara que se enciende, a veces con rubor.",
    "hilos": [],
    "imagen": "f4b604e5b478052a6b743d771c6e0d6d",
    "nombre": "Calor en la cara",
@@ -4099,7 +4047,6 @@
    "control": "llega",
    "descripcion": "Dientes apretados, tensión en la cara, a veces sin darte cuenta.",
    "efecto": "burbujas",
-   "esencia": "Dientes apretados, tensión en la cara.",
    "hilos": [],
    "imagen": "4a30e50c793d80994c519ae18667f9a2",
    "nombre": "Mandíbula apretada",
@@ -4158,7 +4105,6 @@
    "control": "llega",
    "descripcion": "Lágrimas a punto de salir.",
    "efecto": "burbujas",
-   "esencia": "Lágrimas a punto de salir.",
    "hilos": [],
    "imagen": "5aa131a282cf1a5b714ba249bc71623a",
    "nombre": "Ojos húmedos",
@@ -4217,7 +4163,6 @@
    "control": "llega",
    "descripcion": "Algo que se cierra al tragar o al querer hablar.",
    "efecto": "burbujas",
-   "esencia": "Algo que se cierra al tragar o al querer hablar.",
    "hilos": [],
    "imagen": "74ba0d3b4ab9ff5ccdd4b803e484ebb1",
    "nombre": "Nudo en la garganta",
@@ -4276,7 +4221,6 @@
    "control": "llega",
    "descripcion": "Un peso o presión que no deja respirar del todo.",
    "efecto": "burbujas",
-   "esencia": "Un peso que no deja respirar del todo.",
    "hilos": [],
    "imagen": "ca6b8952c27f125e1184849d52bd00ad",
    "nombre": "Opresión en el pecho",
@@ -4339,7 +4283,6 @@
    "control": "llega",
    "descripcion": "Latidos rápidos o fuertes, a veces en el cuello o los oídos.",
    "efecto": "burbujas",
-   "esencia": "Latidos rápidos o fuertes.",
    "hilos": [],
    "imagen": "b4dc4a41d702d021d945e954399ed900",
    "nombre": "Corazón acelerado",
@@ -4410,7 +4353,6 @@
    "control": "llega",
    "descripcion": "Respirar alto y rápido, sin llegar abajo.",
    "efecto": "burbujas",
-   "esencia": "Respirar alto y rápido, sin llegar abajo.",
    "hilos": [],
    "imagen": "7bb03967660b9d093bd26f2e3baea308",
    "nombre": "Respiración corta",
@@ -4469,7 +4411,6 @@
    "control": "llega",
    "descripcion": "Un hueco, como si faltara algo.",
    "efecto": "burbujas",
-   "esencia": "Un hueco, como si faltara algo.",
    "hilos": [],
    "imagen": "ef28ac6434c2c2ddaa12da20ac931326",
    "nombre": "Vacío en el pecho",
@@ -4520,7 +4461,6 @@
    "control": "llega",
    "descripcion": "Un nudo, sin hambre, como si el estómago se encogiera.",
    "efecto": "burbujas",
-   "esencia": "Un nudo, sin hambre.",
    "hilos": [],
    "imagen": "edb02a334afe019db24c63e294520708",
    "nombre": "Estómago cerrado",
@@ -4579,7 +4519,6 @@
    "control": "llega",
    "descripcion": "El estómago revuelto, ganas de alejarte de algo.",
    "efecto": "burbujas",
-   "esencia": "El estómago revuelto, ganas de alejarte.",
    "hilos": [],
    "imagen": "fe50ada1adb55ef8ecb3e13e3c9acd37",
    "imagen_ext": "png",
@@ -4643,7 +4582,6 @@
    "control": "llega",
    "descripcion": "Hombros subidos y rígidos, cuello duro.",
    "efecto": "burbujas",
-   "esencia": "Hombros subidos y rígidos.",
    "hilos": [],
    "imagen": "f4194ecd4f0dc694ebf2423136914659",
    "nombre": "Tensión en hombros y cuello",
@@ -4702,7 +4640,6 @@
    "control": "llega",
    "descripcion": "No poder quedarte quieto, ganas de moverte o hacer algo.",
    "efecto": "burbujas",
-   "esencia": "No poder quedarte quieto.",
    "hilos": [],
    "imagen": "ec5f0b48a15e1cdaceadc1080bcf390e",
    "imagen_ext": "png",
@@ -4762,7 +4699,6 @@
    "control": "llega",
    "descripcion": "Manos o piernas que tiemblan.",
    "efecto": "burbujas",
-   "esencia": "Manos o piernas que tiemblan.",
    "hilos": [],
    "imagen": "6ba8b49800fa687a6c94785a2b5383e2",
    "imagen_ext": "png",
@@ -4826,7 +4762,6 @@
    "control": "llega",
    "descripcion": "Frío o humedad en las manos, a veces en los pies.",
    "efecto": "burbujas",
-   "esencia": "Frío o humedad en las manos.",
    "hilos": [],
    "imagen": "869c084c0ca15a2444f8d2983f6fcac0",
    "nombre": "Manos frías o sudadas",
@@ -4881,7 +4816,6 @@
    "control": "llega",
    "descripcion": "El cuerpo pesado, cuesta moverse.",
    "efecto": "burbujas",
-   "esencia": "El cuerpo pesado, cuesta moverse.",
    "hilos": [],
    "imagen": "ffbd81c54ebca2d0d8dbf0e420d04146",
    "imagen_ext": "png",
@@ -4945,7 +4879,6 @@
    "control": "llega",
    "descripcion": "No sentir nada, como si estuvieras lejos de tu cuerpo.",
    "efecto": "burbujas",
-   "esencia": "No sentir nada, como si estuvieras lejos de tu cuerpo.",
    "hilos": [],
    "imagen": "b3b8543dcb4fd08a2427cab2758243c6",
    "nombre": "Desconexión",
@@ -5000,7 +4933,6 @@
    "control": "llega",
    "descripcion": "Tensión en la frente, las sienes o la nuca, como una banda que aprieta.",
    "efecto": "burbujas",
-   "esencia": "Tensión en la frente, las sienes o la nuca, como una banda que aprieta.",
    "hilos": [],
    "imagen": "e9a4f7080f33d37b406bba6426255cef",
    "nombre": "Dolor de cabeza",
@@ -5067,7 +4999,6 @@
    "control": "llega",
    "descripcion": "Frío interno o escalofríos que no tienen que ver con la temperatura.",
    "efecto": "burbujas",
-   "esencia": "Frío interno o escalofríos que no tienen que ver con la temperatura.",
    "hilos": [],
    "imagen": "fbaa4d251fa2cb24aa948efb94635468",
    "nombre": "Frío en el cuerpo",
@@ -5126,7 +5057,6 @@
    "control": "llega",
    "descripcion": "La boca pastosa, dificultad para tragar o para hablar con fluidez.",
    "efecto": "burbujas",
-   "esencia": "La boca pastosa, dificultad para tragar o para hablar con fluidez.",
    "hilos": [],
    "imagen": "5aa78e431ebce143a6affce70218fd16",
    "nombre": "Boca seca",
@@ -5181,7 +5111,6 @@
    "control": "llega",
    "descripcion": "Manos apretadas, brazos tensos, como si el cuerpo se preparara para defenderse.",
    "efecto": "burbujas",
-   "esencia": "Manos apretadas, brazos tensos, como si el cuerpo se preparara para defenderse.",
    "hilos": [],
    "imagen": "e79b1c3d2744869b4c22f706cb30ad8d",
    "nombre": "Puños cerrados",
@@ -5232,7 +5161,6 @@
    "control": "llega",
    "descripcion": "La mirada que baja, los hombros que se cierran, el impulso de desaparecer.",
    "efecto": "burbujas",
-   "esencia": "La mirada que baja, los hombros que se cierran, el impulso de desaparecer.",
    "hilos": [],
    "imagen": "5d292bb95bf2ed62bd99afc63fe27bb7",
    "nombre": "Ganas de esconderse",
@@ -5291,7 +5219,6 @@
    "control": "cultivas",
    "descripcion": "Saltar directo al peor desenlace posible y tratarlo como si fuera el más probable.",
    "efecto": "mistico",
-   "esencia": "Saltar a lo peor.",
    "hilos": [
     "prediccion"
    ],
@@ -5349,7 +5276,6 @@
    "control": "cultivas",
    "descripcion": "Dar por hecho lo que otra persona piensa o siente, sin haberlo preguntado.",
    "efecto": "mistico",
-   "esencia": "Suponer lo que piensa el otro.",
    "hilos": [
     "prediccion",
     "mirada_curiosa"
@@ -5412,7 +5338,6 @@
    "control": "cultivas",
    "descripcion": "Predecir cómo va a salir algo y vivirlo como un hecho, sin evidencia suficiente.",
    "efecto": "mistico",
-   "esencia": "Dar el futuro por seguro.",
    "hilos": [
     "prediccion"
    ],
@@ -5466,7 +5391,6 @@
    "control": "cultivas",
    "descripcion": "Tomar una emoción como prueba de que algo es cierto.",
    "efecto": "mistico",
-   "esencia": "Lo siento, entonces es así.",
    "hilos": [
     "espacio_estimulo"
    ],
@@ -5516,7 +5440,6 @@
    "control": "cultivas",
    "descripcion": "Ver las cosas en dos extremos, sin grises: perfecto o fracaso, todo bien o todo mal.",
    "efecto": "mistico",
-   "esencia": "Sin grises.",
    "hilos": [
     "aceptacion"
    ],
@@ -5569,7 +5492,6 @@
    "control": "cultivas",
    "descripcion": "Convertir una situación puntual en una regla que se repite siempre.",
    "efecto": "mistico",
-   "esencia": "Una vez se vuelve siempre.",
    "hilos": [
     "neuroplasticidad"
    ],
@@ -5627,7 +5549,6 @@
    "control": "cultivas",
    "descripcion": "Quedarse solo con lo que salió mal y dejar afuera todo lo demás. Es la Atención trabajando para el circuito.",
    "efecto": "mistico",
-   "esencia": "Ver solo lo que salió mal.",
    "hilos": [
     "mirada_curiosa"
    ],
@@ -5676,7 +5597,6 @@
    "control": "cultivas",
    "descripcion": "Asumir que lo que hace o siente otra persona es por vos, o que sos responsable de algo que no depende de vos.",
    "efecto": "mistico",
-   "esencia": "Asumir que es por vos.",
    "hilos": [
     "mirada_curiosa"
    ],
@@ -5730,7 +5650,6 @@
    "control": "cultivas",
    "descripcion": "Reglas rígidas sobre cómo tienen que ser las cosas, uno mismo o los demás. Cuando no se cumplen, aparece el castigo.",
    "efecto": "mistico",
-   "esencia": "Reglas rígidas.",
    "hilos": [
     "aceptacion",
     "necesidad"
@@ -5788,7 +5707,6 @@
    "control": "cultivas",
    "descripcion": "Juzgar lo que una persona es a partir de algo que hizo. Convierte un error en una identidad.",
    "efecto": "mistico",
-   "esencia": "Juzgar lo que sos.",
    "hilos": [
     "espacio_estimulo"
    ],
@@ -5845,7 +5763,6 @@
    "control": "cultivas",
    "descripcion": "Mirar el pasado para entender algo o aprender de lo que pasó.",
    "efecto": "viento",
-   "esencia": "Dar vueltas al pasado / aprender de él.",
    "hilos": [
     "neuroplasticidad",
     "alivio_costo"
@@ -5906,7 +5823,6 @@
    "control": "cultivas",
    "descripcion": "Pensar el futuro para definir qué hacer.",
    "efecto": "viento",
-   "esencia": "Dar vueltas al futuro / decidir qué hacer.",
    "hilos": [
     "prediccion",
     "alivio_costo"
@@ -5967,7 +5883,6 @@
    "control": "cultivas",
    "descripcion": "Aceptar que no hay certeza total y elegir con la información que hay.",
    "efecto": "viento",
-   "esencia": "Buscar la opción perfecta / elegir igual.",
    "hilos": [
     "aceptacion"
    ],
@@ -6019,7 +5934,6 @@
    "control": "cultivas",
    "descripcion": "Estar atento a lo que estás haciendo y a lo que pasa a tu alrededor.",
    "efecto": "viento",
-   "esencia": "Hacer sin darte cuenta / estar donde estás.",
    "hilos": [
     "espacio_estimulo"
    ],
@@ -6071,7 +5985,6 @@
    "control": "cultivas",
    "descripcion": "Sostener la atención en lo que estás haciendo.",
    "efecto": "viento",
-   "esencia": "La mente se va / se queda.",
    "hilos": [],
    "imagen": "2dccba5e0f749831aeebb6daf9e40ed3",
    "nombre": "Enfocarse",
@@ -6121,7 +6034,6 @@
    "control": "cultivas",
    "descripcion": "Reconocerlo como un hecho para poder actuar desde ahí. No es resignarse.",
    "efecto": "viento",
-   "esencia": "Pelear lo que ya pasó / reconocerlo.",
    "hilos": [
     "aceptacion"
    ],
@@ -6169,7 +6081,6 @@
    "control": "cultivas",
    "descripcion": "Dejar que el pensamiento esté, sin seguirlo ni pelear con él.",
    "efecto": "viento",
-   "esencia": "No pensar en algo / dejarlo estar.",
    "hilos": [
     "impermanencia"
    ],
@@ -6217,7 +6128,6 @@
    "control": "cultivas",
    "descripcion": "Mirar qué pasó para hacerlo distinto la próxima vez.",
    "efecto": "viento",
-   "esencia": "Castigarte / mirar qué hacer distinto.",
    "hilos": [
     "neuroplasticidad"
    ],
@@ -6273,7 +6183,6 @@
    "control": "cultivas",
    "descripcion": "Tener la conversación, o decidir conscientemente no tenerla.",
    "efecto": "viento",
-   "esencia": "Ensayar conversaciones / tenerlas.",
    "hilos": [],
    "imagen": "48e840f5233d5d6fc894445b424887ad",
    "nombre": "Decirlo",
@@ -6323,7 +6232,6 @@
    "control": "cultivas",
    "descripcion": "Distinguir qué depende de vos y dejar el resto.",
    "efecto": "viento",
-   "esencia": "Vigilar todo / dejar lo que no depende de vos.",
    "hilos": [
     "alivio_costo",
     "aceptacion"
@@ -6381,7 +6289,6 @@
    "control": "cultivas",
    "descripcion": "Noticias, redes, series, podcasts y cualquier contenido que entra a la mente y queda disponible para armar escenarios. Lo que se ve seguido se vuelve más presente, y lo presente se siente probable.",
    "efecto": "neon",
-   "esencia": "Lo que entra a la mente.",
    "hilos": [
     "prediccion"
    ],
@@ -6431,7 +6338,6 @@
    "control": "cultivas",
    "descripcion": "Medir tu vida contra versiones editadas de la vida de otros. La mente compara lo propio, con todo su detrás de escena, contra lo mejor de los demás.",
    "efecto": "neon",
-   "esencia": "Medirte con versiones editadas.",
    "hilos": [
     "necesidad"
    ],
@@ -6485,7 +6391,6 @@
    "control": "cultivas",
    "descripcion": "Las narrativas de las personas con las que hablás se contagian. Una charla con alguien ansioso o enojado puede dejarte preocupado por algo que media hora antes no existía para vos.",
    "efecto": "neon",
-   "esencia": "Las narrativas se contagian.",
    "hilos": [],
    "imagen": "de7845f1c94b461dbc34eab63df9b7d5",
    "imagen_ext": "webp",
@@ -6533,7 +6438,6 @@
    "control": "cultivas",
    "descripcion": "Las tareas sin cerrar quedan dando vueltas en segundo plano. La mente vuelve a ellas sola, una y otra vez, para que no se le escapen.",
    "efecto": "neon",
-   "esencia": "Lo que queda sin cerrar.",
    "hilos": [],
    "imagen": "707c67113269d6738b96d2cbf1846132",
    "imagen_ext": "webp",
@@ -6589,7 +6493,6 @@
    "control": "cultivas",
    "descripcion": "Demasiadas decisiones, interrupciones y estímulos bajan la capacidad de pensar con perspectiva. Con la mente saturada, gana el relato más simple y dramático.",
    "efecto": "neon",
-   "esencia": "Demasiado a la vez.",
    "hilos": [],
    "imagen": "a119d5074f00a22606f7d205b8a1196b",
    "imagen_ext": "png",
@@ -6641,7 +6544,6 @@
    "control": "cultivas",
    "descripcion": "Ideas viejas sobre uno mismo y el mundo (“tengo que poder solo”, “si fallo me dejan de lado”), muchas formadas hace años. Son el clima de fondo de la mente: no se notan, pero tiñen todas las interpretaciones.",
    "efecto": "neon",
-   "esencia": "Ideas viejas sobre vos y el mundo.",
    "hilos": [
     "neuroplasticidad",
     "prediccion"
@@ -6692,7 +6594,6 @@
    "control": "cultivas",
    "descripcion": "Lugares, horarios y objetos que quedaron asociados a ciertos pensamientos. El contexto los enciende antes de que pase nada.",
    "efecto": "neon",
-   "esencia": "Lugares que encienden pensamientos.",
    "hilos": [
     "neuroplasticidad"
    ],
@@ -6734,7 +6635,6 @@
    "control": "cultivas",
    "descripcion": "Pasar de una publicación a otra, sobre todo de noticias o redes, buscando algo que nunca llega. Deja más ansiedad y menos energía.",
    "efecto": "neon",
-   "esencia": "El scroll que no termina.",
    "hilos": [
     "alivio_costo"
    ],
@@ -6778,7 +6678,6 @@
    "control": "cultivas",
    "descripcion": "Entra directo al cuerpo y a la emoción. Puede calmar, energizar o acompañar un duelo; escuchada en bucle, también puede alimentar una tristeza.",
    "efecto": "neon",
-   "esencia": "Lo que escuchás cambia cómo estás.",
    "hilos": [],
    "imagen": "447b2934fcc253725ecf7cab19abd3c1",
    "imagen_ext": "png",
@@ -6815,7 +6714,6 @@
    "control": "cultivas",
    "descripcion": "Cuánto y cómo dormís. Es la influencia del cuerpo con más efecto sobre la mente: durante el sueño el cerebro procesa las emociones del día y repone la capacidad de regularse.",
    "efecto": "polvo",
-   "esencia": "Cómo dormiste.",
    "hilos": [],
    "imagen": "1d467a50f880eccaeb17a3845306f64c",
    "imagen_ext": "webp",
@@ -6862,7 +6760,6 @@
    "control": "cultivas",
    "descripcion": "Qué, cuánto y cuándo comés. El cuerpo necesita combustible estable para sostener la regulación emocional, y los cambios bruscos se sienten también en el ánimo.",
    "efecto": "polvo",
-   "esencia": "Qué y cuándo comiste.",
    "hilos": [],
    "imagen": "935b17547bacb090dc6188b6d35070bc",
    "imagen_ext": "webp",
@@ -6905,7 +6802,6 @@
    "control": "cultivas",
    "descripcion": "Lo que consumís y cambia el estado del cuerpo: café, alcohol, tabaco, azúcar, energizantes, drogas. Cada una tiene un efecto inmediato y, muchas veces, un rebote posterior.",
    "efecto": "polvo",
-   "esencia": "Café, alcohol, azúcar.",
    "hilos": [
     "alivio_costo"
    ],
@@ -6958,7 +6854,6 @@
    "control": "llega",
    "descripcion": "El estado físico que no elegiste: enfermedades, dolores, lesiones, cambios hormonales. Cambian el clima de fondo del cuerpo y, con él, los pensamientos y las emociones que aparecen.",
    "efecto": "polvo",
-   "esencia": "El cuerpo que no elegiste.",
    "hilos": [
     "aceptacion"
    ],
@@ -7007,7 +6902,6 @@
    "control": "cultivas",
    "descripcion": "Cómo está tu cuerpo y cómo respirás a lo largo del día. Son a la vez una consecuencia y una causa del estado emocional: el miedo encoge y acorta la respiración, y respirar corto y encorvado también alimenta la sensación de alerta.",
    "efecto": "polvo",
-   "esencia": "Cómo está tu cuerpo.",
    "hilos": [],
    "imagen": "d67de3b3661a784d2bfe30b822f62cf2",
    "imagen_ext": "webp",
@@ -7054,7 +6948,6 @@
    "control": "cultivas",
    "descripcion": "Cuánto se mueve tu cuerpo en el día a día, como hábito. No hace falta que sea ejercicio formal: caminar, subir escaleras o hacer tareas físicas también cuentan.",
    "efecto": "polvo",
-   "esencia": "Cuánto se mueve tu cuerpo.",
    "hilos": [
     "gota_a_gota"
    ],
@@ -7111,7 +7004,6 @@
    "control": "cultivas",
    "descripcion": "El contacto con espacios verdes, agua, cielo abierto o cualquier entorno natural. El sistema nervioso tiende a calmarse en estos espacios, y la atención descansa del esfuerzo que exigen las pantallas y la ciudad.",
    "efecto": "polvo",
-   "esencia": "Espacios verdes y cielo abierto.",
    "hilos": [],
    "imagen": "7c44c7ed1ccec5f802b49e648ea452e9",
    "imagen_ext": "png",
@@ -7170,7 +7062,6 @@
    "control": "cultivas",
    "descripcion": "El contacto con otras personas a través del cuerpo: un abrazo, una mano en el hombro, el contacto con una mascota. Es una de las formas más antiguas de regulación: antes de las palabras, nos calmamos así.",
    "efecto": "polvo",
-   "esencia": "Un abrazo regula.",
    "hilos": [],
    "imagen": "1d7c63b13b7aea807a250df0f6057edf",
    "imagen_ext": "webp",
@@ -7226,7 +7117,6 @@
    "control": "elegis",
    "descripcion": "Enfrentar la amenaza atacando, de forma directa o indirecta.",
    "efecto": "electrico",
-   "esencia": "Atacar, de frente o de costado.",
    "hilos": [
     "espacio_estimulo"
    ],
@@ -7276,7 +7166,6 @@
    "control": "elegis",
    "descripcion": "Alejarse de lo que incomoda.",
    "efecto": "electrico",
-   "esencia": "Alejarse de lo que incomoda.",
    "hilos": [
     "alivio_costo"
    ],
@@ -7326,7 +7215,6 @@
    "control": "elegis",
    "descripcion": "Quedarse quieto: no decir, no actuar, retirarse hacia adentro.",
    "efecto": "electrico",
-   "esencia": "Quedarse quieto.",
    "hilos": [],
    "imagen": "85acb984dbd6f46cdb03df735808b209",
    "imagen_ext": "png",
@@ -7370,7 +7258,6 @@
    "control": "elegis",
    "descripcion": "Calmar la amenaza dándole al otro lo que parece querer.",
    "efecto": "electrico",
-   "esencia": "Dar al otro lo que parece querer.",
    "hilos": [
     "necesidad",
     "alivio_costo"
@@ -7421,7 +7308,6 @@
    "control": "elegis",
    "descripcion": "Bajar el volumen de lo que se siente en lugar de atenderlo.",
    "efecto": "electrico",
-   "esencia": "Bajar el volumen de lo que sentís.",
    "hilos": [
     "alivio_costo"
    ],
@@ -7467,7 +7353,6 @@
    "control": "cultivas",
    "descripcion": "Lo que esperás cambia cómo actuás, y eso provoca lo que esperabas.",
    "efecto": "vortice",
-   "esencia": "Lo que esperás, provocás.",
    "hilos": [
     "prediccion"
    ],
@@ -7512,7 +7397,6 @@
    "control": "cultivas",
    "descripcion": "Evitar lo que da miedo trae alivio inmediato, pero le enseña a la mente que era peligroso. El miedo crece.",
    "efecto": "vortice",
-   "esencia": "Evitar agranda el miedo.",
    "hilos": [
     "alivio_costo"
    ],
@@ -7557,7 +7441,6 @@
    "control": "cultivas",
    "descripcion": "Preguntar si todo está bien calma un rato, pero la duda vuelve más fuerte y necesita cada vez más confirmación.",
    "efecto": "vortice",
-   "esencia": "La duda que vuelve.",
    "hilos": [
     "alivio_costo"
    ],
@@ -7606,7 +7489,6 @@
    "control": "cultivas",
    "descripcion": "A la emoción original se le suma una segunda capa: enojo por estar triste, ansiedad por estar ansioso. La segunda suele doler más que la primera.",
    "efecto": "vortice",
-   "esencia": "Sentirse mal por sentirse mal.",
    "hilos": [
     "aceptacion"
    ],
@@ -7655,7 +7537,6 @@
    "control": "cultivas",
    "descripcion": "Cuanto más intentás no pensar en algo, más aparece.",
    "efecto": "vortice",
-   "esencia": "Cuanto más no, más sí.",
    "hilos": [
     "impermanencia"
    ],
@@ -7692,7 +7573,6 @@
    "control": "cultivas",
    "descripcion": "Se espera la motivación para actuar, pero en realidad la motivación suele llegar después de empezar. Sin acción no aparecen las ganas.",
    "efecto": "vortice",
-   "esencia": "La motivación llega después.",
    "hilos": [
     "gota_a_gota"
    ],
@@ -7733,7 +7613,6 @@
    "control": "cultivas",
    "descripcion": "Si tiene que salir perfecto, empezar da miedo; se posterga, el tiempo se achica, y la presión por hacerlo perfecto crece.",
    "efecto": "vortice",
-   "esencia": "Si tiene que ser perfecto, no empieza.",
    "hilos": [
     "aceptacion"
    ],
@@ -7783,7 +7662,6 @@
    "control": "cultivas",
    "descripcion": "Se cede para evitar el conflicto, el resentimiento se acumula en silencio y un día sale todo junto. Después llega la culpa, y se vuelve a complacer, repitiendo el ciclo.",
    "efecto": "vortice",
-   "esencia": "Lo que se acumula, estalla.",
    "hilos": [
     "alivio_costo"
    ],
@@ -7828,7 +7706,6 @@
    "control": "cultivas",
    "descripcion": "En un conflicto, cada uno reacciona a la reacción del otro y los dos circuitos se alimentan. Cada uno siente que solo está respondiendo.",
    "efecto": "vortice",
-   "esencia": "Dos circuitos que se alimentan.",
    "hilos": [],
    "imagen": "2eed9da47abcb71e5eee4e1e02ea08ba",
    "nombre": "Escalada de conflicto",
@@ -7875,7 +7752,6 @@
    "control": "cultivas",
    "descripcion": "Cuanto más intentás controlar lo incierto, más ansiedad aparece, porque siempre queda algo fuera de control.",
    "efecto": "vortice",
-   "esencia": "Más control, más ansiedad.",
    "hilos": [
     "alivio_costo"
    ],
@@ -7924,7 +7800,6 @@
    "control": "cultivas",
    "descripcion": "Se pone el bienestar en un logro futuro. Cuando llega, la mente se acostumbra rápido y aparece el siguiente objetivo.",
    "efecto": "vortice",
-   "esencia": "Cuando tenga X, voy a estar bien.",
    "hilos": [],
    "imagen": "0f17e2e094bcc4689edafd05c3cd3664",
    "nombre": "La zanahoria eterna",
@@ -7971,7 +7846,6 @@
    "control": "cultivas",
    "descripcion": "Después de varios intentos fallidos, se deja de intentar incluso cuando la situación cambió y ahora sí se podría.",
    "efecto": "vortice",
-   "esencia": "Para qué, si nunca funciona.",
    "hilos": [
     "neuroplasticidad"
    ],
@@ -8012,7 +7886,6 @@
    "control": "elegis",
    "descripcion": "Una forma de respirar que baja la activación del cuerpo en segundos. Inhalá normal por la nariz y exhalá lento por la boca, como soplando por un sorbete, durante el doble de tiempo. Repetilo dos o tres veces. Una variante es el suspiro doble: dos inhalaciones cortas seguidas y una exhalación larga.",
    "efecto": "destellos",
-   "esencia": "La puerta del cuerpo que controlás.",
    "hilos": [],
    "imagen": "d3700a6e127f5a3d6286946d434d21e9",
    "imagen_ext": "png",
@@ -8052,7 +7925,6 @@
    "control": "elegis",
    "descripcion": "Descargar la energía que la emoción preparó en el cuerpo. El enojo y la ansiedad activan al cuerpo para actuar; moverse completa ese ciclo. Caminar rápido unos minutos, subir escaleras, sacudir los brazos y las piernas, bailar una canción. No hace falta que sea ejercicio; alcanza con que el cuerpo se mueva con intención.",
    "efecto": "destellos",
-   "esencia": "Descargar en el cuerpo.",
    "hilos": [],
    "imagen": "045da450f474ce103a9094b02989ce74",
    "nombre": "Mover el cuerpo",
@@ -8107,7 +7979,6 @@
    "control": "elegis",
    "descripcion": "Es una de las formas más antiguas que tiene el cuerpo de procesar lo que siente. No es una falla ni una pérdida de control: es una descarga natural que, muchas veces, deja al cuerpo más calmo después. También es una señal hacia los demás, que invita a acercarse y acompañar. Si te dan ganas, evitá suprimirlas. Dejá que te atraviese.",
    "efecto": "destellos",
-   "esencia": "Dejar que la emoción salga.",
    "hilos": [
     "impermanencia",
     "aceptacion"
@@ -8182,7 +8053,6 @@
    "control": "elegis",
    "descripcion": "Poner en palabras lo que pasó y lo que sentiste, sin filtro. Escribir sobre experiencias difíciles durante algunos días seguidos ayuda a ordenarlas y a cerrarlas. Escribí durante 15 minutos sin parar ni corregir sobre lo que te pasa: qué pasó, qué sentiste, qué te dijiste. Nadie lo va a leer; podés romperlo después.",
    "efecto": "destellos",
-   "esencia": "Ver los pensamientos desde afuera.",
    "hilos": [],
    "imagen": "f0db6d80a703fe0bdad098d78a3e15b9",
    "imagen_ext": "png",
@@ -8242,7 +8112,6 @@
    "control": "elegis",
    "descripcion": "Llevar lo que pasa adentro hacia el vínculo. Hablar chequea la realidad, regula a los dos y evita que lo no dicho se acumule. Es la puerta de los vínculos.",
    "efecto": "destellos",
-   "esencia": "Llevar lo de adentro al vínculo.",
    "hilos": [],
    "imagen": "1cddb39d0a3e493e3a8e0347b357b7cf",
    "imagen_ext": "png",
@@ -8290,7 +8159,6 @@
    "control": "elegis",
    "descripcion": "Volver al presente a través de lo que ves, oís y sentís en el cuerpo. Los sentidos solo funcionan en el ahora, así que sacan a la mente del pasado y del futuro. Es la puerta de la atención.",
    "efecto": "destellos",
-   "esencia": "Volver al presente.",
    "hilos": [
     "espacio_estimulo"
    ],
@@ -8344,7 +8212,6 @@
    "control": "elegis",
    "descripcion": "Dormir, hacer pausas, frenar sin pantallas. Repone lo que el resto gasta; sin descanso, la ventana de tolerancia se achica y todo cuesta más. Es la puerta de las influencias.",
    "efecto": "destellos",
-   "esencia": "Reponer lo que el resto gasta.",
    "hilos": [],
    "imagen": "0c308a0339a573b4b731d9da64751451",
    "imagen_ext": "png",
@@ -8392,7 +8259,6 @@
    "control": "elegis",
    "descripcion": "Divertirse sin fin productivo. Afloja la rigidez y despierta la creatividad.",
    "efecto": "destellos",
-   "esencia": "Hacer algo solo porque sí.",
    "hilos": [],
    "imagen": "06b4008ba31d30f1ef461f4dfb55b7d5",
    "imagen_ext": "png",
@@ -8429,7 +8295,6 @@
    "control": "elegis",
    "descripcion": "Una forma de respirar que baja la activación del cuerpo en segundos. Inhalá normal por la nariz y exhalá lento por la boca, como soplando por un sorbete, durante el doble de tiempo. Repetilo dos o tres veces. Una variante es el suspiro doble: dos inhalaciones cortas seguidas y una exhalación larga.",
    "efecto": "vegetal",
-   "esencia": "Exhalá el doble de lo que inhalás.",
    "hilos": [],
    "imagen": "6de4b57b2a2fde7f699912134c776546",
    "nombre": "Exhalación larga",
@@ -8471,7 +8336,6 @@
    "control": "elegis",
    "descripcion": "Traer la atención al presente a través de lo que percibís, para salir de la cabeza. Nombrá en silencio tres cosas que ves, tres que oís y tres que sentís en el cuerpo (los pies en el piso, la ropa, la temperatura).",
    "efecto": "vegetal",
-   "esencia": "Tres cosas que ves, oís y sentís.",
    "hilos": [
     "espacio_estimulo"
    ],
@@ -8523,7 +8387,6 @@
    "control": "elegis",
    "descripcion": "Elegí una canción que te guste y dejá que el cuerpo se mueva como quiera, sin público.",
    "efecto": "vegetal",
-   "esencia": "Una canción, el cuerpo suelto.",
    "hilos": [],
    "imagen": "0157f7341569746c8211feff5f0ea93a",
    "imagen_ext": "png",
@@ -8560,7 +8423,6 @@
    "control": "elegis",
    "descripcion": "Ponerle palabras precisas a lo que sentís, desde el lugar del observador. Nombrar una emoción baja su intensidad de forma medible. Decite en silencio “estoy notando…” y completá con la emoción más precisa que encuentres: no “estoy mal”, sino “estoy notando vergüenza”.",
    "efecto": "vegetal",
-   "esencia": "«Estoy notando…»",
    "hilos": [
     "espacio_estimulo"
    ],
@@ -8600,7 +8462,6 @@
    "control": "elegis",
    "descripcion": "Escuchar la emoción como una señal con un mensaje, no como un problema a eliminar. Una vez que la nombraste, preguntate qué necesitabas en ese momento: un límite, protección, consuelo, reconocimiento, descanso. Escribilo en una frase.",
    "efecto": "vegetal",
-   "esencia": "La necesidad detrás.",
    "hilos": [
     "necesidad"
    ],
@@ -8648,7 +8509,6 @@
    "control": "elegis",
    "descripcion": "Separar lo que pasó de lo que tu mente agregó. Armá dos columnas. En la primera, solo lo que vería una cámara (“no respondió el mensaje”). En la segunda, lo que interpretaste (“está enojado conmigo”). Después mirá la segunda columna y preguntate qué otras explicaciones hay.",
    "efecto": "vegetal",
-   "esencia": "Separar lo que pasó de lo que agregaste.",
    "hilos": [
     "mirada_curiosa"
    ],
@@ -8692,7 +8552,6 @@
    "control": "elegis",
    "descripcion": "Sacar a la mente del peor escenario sin forzarla a ser optimista. Escribí tres escenarios: el peor, el mejor y el más probable. Después, para el peor, anotá qué harías si pasara.",
    "efecto": "vegetal",
-   "esencia": "Ni lo peor ni lo mejor.",
    "hilos": [
     "prediccion"
    ],
@@ -8736,7 +8595,6 @@
    "control": "elegis",
    "descripcion": "Aplicarte el mismo criterio que usarías con alguien que querés. Imaginá que un amigo te cuenta exactamente lo que te pasó, con tus mismas palabras. ¿Qué le dirías? Ahora decítelo a vos.",
    "efecto": "vegetal",
-   "esencia": "Tratarte como a alguien que querés.",
    "hilos": [],
    "imagen": "f2d08fbe90bcd2c1b46398b6d25beb95",
    "nombre": "¿Qué le dirías a un amigo?",
@@ -8782,7 +8640,6 @@
    "control": "elegis",
    "descripcion": "Convertir la vuelta mental en una acción concreta, o reconocer que no hay ninguna posible. Preguntate qué es lo más chico que podés hacer ahora sobre esto. Si hay algo, hacelo o agendalo. Si no hay nada, decite “esto no depende de mí ahora” y volvé a lo que estabas haciendo.",
    "efecto": "vegetal",
-   "esencia": "De la vuelta a la acción.",
    "hilos": [
     "gota_a_gota"
    ],
@@ -8830,7 +8687,6 @@
    "control": "elegis",
    "descripcion": "Liberar a la mente de tener que sostener todo lo pendiente. Anotá en un solo lugar todo lo que te está dando vueltas, sin ordenarlo. Después, para cada cosa, escribí el próximo paso o la fecha en que la vas a mirar.",
    "efecto": "vegetal",
-   "esencia": "Anotar lo que da vueltas.",
    "hilos": [
     "alivio_costo"
    ],
@@ -8878,7 +8734,6 @@
    "control": "elegis",
    "descripcion": "Entrenar a la atención para que registre también lo que sale bien. A la noche, anotá tres cosas concretas que salieron bien en el día y, para cada una, por qué pasó. Cosas chicas cuentan.",
    "efecto": "vegetal",
-   "esencia": "Entrenar la atención.",
    "hilos": [
     "gota_a_gota",
     "neuroplasticidad"
@@ -8927,7 +8782,6 @@
    "control": "elegis",
    "descripcion": "Una regla simple que evita que la reacción decida por vos. Mientras estás activado, nada irreversible: ni mensajes, ni mails, ni decisiones importantes. Si querés, escribí la respuesta, pero mandala después, cuando baje la intensidad.",
    "efecto": "vegetal",
-   "esencia": "Nada irreversible en caliente.",
    "hilos": [
     "espacio_estimulo"
    ],
@@ -8963,7 +8817,6 @@
    "control": "elegis",
    "descripcion": "Chequear contra la realidad cuando el relato es sobre otra persona. En vez de interpretar lo que el otro piensa o siente, preguntale de forma simple y sin acusar: “¿estás bien con lo que propuse?”, “¿pasó algo?”.",
    "efecto": "vegetal",
-   "esencia": "Chequear contra la realidad.",
    "hilos": [
     "mirada_curiosa"
    ],
@@ -9011,7 +8864,6 @@
    "control": "elegis",
    "descripcion": "Reconocer el daño que causaste y hacer algo concreto para arreglarlo. Es lo que pide la culpa y lo que permite soltarla. Decí qué hiciste, sin justificarte (“te contesté mal esta mañana”), reconocé el efecto que tuvo (“entiendo que te molestó”) y ofrecé algo concreto (“¿querés que lo hablemos ahora?”).",
    "efecto": "vegetal",
-   "esencia": "Reconocer y arreglar.",
    "hilos": [],
    "imagen": "68e0878d6c8fd940402836ebc2057c9b",
    "imagen_ext": "png",
@@ -9058,7 +8910,6 @@
    "control": "elegis",
    "descripcion": "Contarle a alguien de confianza lo que te pasa, en lugar de cargarlo solo. No nos regulamos solos. Elegí a una persona con la que te sientas seguro y decile algo simple: “estoy pasando un momento difícil, ¿tenés un rato para hablar?”. No hace falta tener todo claro para pedirlo.",
    "efecto": "vegetal",
-   "esencia": "No te regulás solo.",
    "hilos": [],
    "imagen": "10e48c52d2a06435e44587673391a0f7",
    "nombre": "Pedir ayuda",
@@ -9100,7 +8951,6 @@
    "control": "elegis",
    "descripcion": "Poner un límite sin culpa, a tiempo. Es la salida de la familia Complacer y la forma de cortar el ciclo antes de que llegue a explotar. Empezá por algo chico. Decilo de forma clara y breve, sin justificarte de más: “esta vez no puedo”, “prefiero que no”. Notá la incomodidad que aparece, y notá también que suele pasar rápido.",
    "efecto": "vegetal",
-   "esencia": "Un límite a tiempo.",
    "hilos": [
     "necesidad"
    ],
@@ -9153,7 +9003,6 @@
    "control": "",
    "descripcion": "Lo que repetís se fortalece. Cada vuelta del circuito hace más fácil la siguiente, para bien o para mal.",
    "efecto": "neon",
-   "esencia": "Lo que repetís, crece.",
    "hilos": [],
    "imagen": "1e9228e4f97704583b77c992112b8b9e",
    "nombre": "Repetición",
@@ -9188,7 +9037,6 @@
    "control": "",
    "descripcion": "Todo estado pasa. Una emoción, si no se la alimenta, sube y baja en minutos; un mal día termina.",
    "efecto": "neon",
-   "esencia": "Todo estado pasa.",
    "hilos": [],
    "imagen": "7c51ac94f9eac982acf38d5333b44fe3",
    "imagen_ext": "png",
@@ -9224,7 +9072,6 @@
    "control": "",
    "descripcion": "El cerebro no registra la realidad, la anticipa. Pensamientos, emociones y reacciones del cuerpo son, en buena parte, apuestas sobre lo que va a pasar.",
    "efecto": "neon",
-   "esencia": "El cerebro anticipa.",
    "hilos": [],
    "imagen": "742b58be3dd503d39b205a61aa8d4dc1",
    "nombre": "Predicción",
@@ -9259,7 +9106,6 @@
    "control": "",
    "descripcion": "Entre lo que pasa y lo que hacés hay un espacio, aunque sea mínimo. Ahí está la libertad, y la práctica consiste en agrandarlo.",
    "efecto": "neon",
-   "esencia": "Ahí está la elección.",
    "hilos": [],
    "imagen": "03785be6387c06ec1816ba3e8430bab9",
    "nombre": "Pausa",
@@ -9290,7 +9136,6 @@
    "control": "",
    "descripcion": "Detrás de cada emoción, y de muchas conductas difíciles, hay una necesidad legítima: seguridad, pertenencia, reconocimiento, descanso, autonomía.",
    "efecto": "neon",
-   "esencia": "Detrás de cada emoción, una necesidad.",
    "hilos": [],
    "imagen": "590996f80e18d97eed36230c6bc125bf",
    "imagen_ext": "png",
@@ -9330,7 +9175,6 @@
    "control": "",
    "descripcion": "Reconocer lo que es, sin pelearlo, es el punto de partida para cambiar algo. No es resignarse.",
    "efecto": "neon",
-   "esencia": "Reconocer lo que es.",
    "hilos": [],
    "imagen": "aff7ab7db9f430909b0055e9f3ebaa60",
    "nombre": "Aceptación",
@@ -9365,7 +9209,6 @@
    "control": "",
    "descripcion": "El cambio no viene de un gran momento sino de gestos chicos sostenidos en el tiempo. Cinco minutos todos los días transforman más que una hora una vez.",
    "efecto": "neon",
-   "esencia": "Lo chico y repetido cambia.",
    "hilos": [],
    "imagen": "c19f197ab3079b24e8a2abda24574300",
    "nombre": "Hábito",
@@ -9399,7 +9242,6 @@
    "control": "cultivas",
    "descripcion": "Sentirse a salvo, física y emocionalmente; contar con algo estable. Cuando falta, aparecen Miedo y Ansiedad.",
    "efecto": "aura",
-   "esencia": "Sentirse a salvo.",
    "hilos": [
     "necesidad"
    ],
@@ -9452,7 +9294,6 @@
    "control": "cultivas",
    "descripcion": "Ser parte de un grupo, una familia o una comunidad, y sentirte aceptado. Cuando falta, aparecen Soledad y Vergüenza.",
    "efecto": "aura",
-   "esencia": "Ser parte.",
    "hilos": [
     "necesidad"
    ],
@@ -9501,7 +9342,6 @@
    "control": "cultivas",
    "descripcion": "Que lo que sos y lo que hacés sea visto y valorado. Cuando falta, aparecen Tristeza, Enojo o Envidia.",
    "efecto": "aura",
-   "esencia": "Ser visto.",
    "hilos": [
     "necesidad"
    ],
@@ -9550,7 +9390,6 @@
    "control": "cultivas",
    "descripcion": "Decidir por uno mismo y tener control sobre tus elecciones. Incluye la independencia, sin excluir apoyarse en otros. Cuando falta, aparecen Enojo y Frustración.",
    "efecto": "aura",
-   "esencia": "Decidir por uno mismo.",
    "hilos": [
     "necesidad"
    ],
@@ -9602,7 +9441,6 @@
    "control": "cultivas",
    "descripcion": "Cercanía profunda con otro: conocer y ser conocido sin máscaras. Cuando falta, aparece Soledad, incluso estando acompañado.",
    "efecto": "aura",
-   "esencia": "Cercanía profunda.",
    "hilos": [
     "necesidad"
    ],
@@ -9651,7 +9489,6 @@
    "control": "cultivas",
    "descripcion": "Experiencias agradables para el cuerpo y los sentidos, sin tener que justificarlas. Cuando falta, aparecen pesadez y desgano.",
    "efecto": "aura",
-   "esencia": "Disfrutar.",
    "hilos": [
     "necesidad"
    ],
@@ -9704,7 +9541,6 @@
    "control": "cultivas",
    "descripcion": "Diversión sin un fin productivo. No es solo de chicos: en los adultos regula, conecta y despierta la creatividad. Cuando falta, aparecen Aburrimiento y rigidez.",
    "efecto": "aura",
-   "esencia": "Diversión sin fin productivo.",
    "hilos": [
     "necesidad"
    ],
@@ -9753,7 +9589,6 @@
    "control": "cultivas",
    "descripcion": "La dimensión del deseo y la vida sexual, ligada al cuerpo, el placer y la intimidad, y muchas veces atravesada por mandatos y vergüenza. Cuando se reprime, aparecen Vergüenza y Frustración.",
    "efecto": "aura",
-   "esencia": "El deseo.",
    "hilos": [
     "necesidad"
    ],
@@ -9811,7 +9646,6 @@
    "control": "cultivas",
    "descripcion": "Crear en la mente lo que no existe. La misma facultad que catastrofiza es la que permite planificar, crear o consolar.",
    "efecto": "estelar",
-   "esencia": "Crear en la mente lo que no existe.",
    "hilos": [
     "prediccion"
    ],
@@ -9869,7 +9703,6 @@
    "control": "cultivas",
    "descripcion": "Combinar lo que existe para hacer algo nuevo. No es exclusiva del arte: aparece en cómo resolvés un problema o encarás una conversación.",
    "efecto": "estelar",
-   "esencia": "Combinar para hacer algo nuevo.",
    "hilos": [],
    "imagen": "ee4022559a6d0901357754b5f0a2ad9b",
    "imagen_ext": "png",
@@ -9921,7 +9754,6 @@
    "control": "cultivas",
    "descripcion": "Comprender, razonar y resolver. Tiene muchas formas: analítica, emocional, práctica, corporal, social. Ninguna es más valiosa que otra.",
    "efecto": "estelar",
-   "esencia": "Comprender y resolver.",
    "hilos": [],
    "imagen": "452118f2475772b8d405ee2e62152b7e",
    "imagen_ext": "png",
@@ -9973,7 +9805,6 @@
    "control": "cultivas",
    "descripcion": "Ver lo que no es evidente; darse cuenta de lo que hay detrás de una situación, un gesto o una reacción propia. Es lo que el mazo entero intenta entrenar.",
    "efecto": "estelar",
-   "esencia": "Ver lo que no es evidente.",
    "hilos": [
     "mirada_curiosa"
    ],
@@ -10031,7 +9862,6 @@
    "control": "cultivas",
    "descripcion": "Ver lo absurdo de una situación, incluso de una difícil. Toma distancia del drama y regula: es difícil catastrofizar mientras te reís.",
    "efecto": "estelar",
-   "esencia": "Ver lo absurdo.",
    "hilos": [],
    "imagen": "7924c2741f426eee429d28ddbd8ec3d5",
    "imagen_ext": "png",
@@ -10083,7 +9913,6 @@
    "control": "cultivas",
    "descripcion": "Saber algo antes de poder explicarlo. Es el cuerpo y la experiencia reconociendo patrones más rápido que el pensamiento consciente.",
    "efecto": "estelar",
-   "esencia": "Saber antes de poder explicarlo.",
    "hilos": [
     "prediccion"
    ],
@@ -10141,7 +9970,6 @@
    "control": "cultivas",
    "descripcion": "La capacidad de ponerte en el lugar del otro y sentir algo de lo que siente. Se diferencia de la compasión: la empatía es sentir con el otro; la compasión le suma el deseo de aliviarlo y la distancia justa para hacerlo.",
    "efecto": "estelar",
-   "esencia": "Sentir con el otro.",
    "hilos": [],
    "imagen": "e2050e767803e96a88348d342dd9437a",
    "imagen_ext": "webp",
@@ -10201,7 +10029,6 @@
    "control": "cultivas",
    "descripcion": "La capacidad de convivir con lo que incomoda sin necesidad de eliminarlo enseguida: la frustración, la incertidumbre, la diferencia con otros. No es aguantar todo, sino poder sostener un rato lo que no te gusta mientras decidís qué hacer.",
    "efecto": "estelar",
-   "esencia": "Convivir con lo que incomoda.",
    "hilos": [],
    "imagen": "5f0ffd478b68871ade54d98a058f3075",
    "imagen_ext": "png",
@@ -10257,7 +10084,6 @@
    "control": "cultivas",
    "descripcion": "La capacidad de sostener un esfuerzo y elegir lo que importa por encima de lo inmediato. Es real, pero limitada: se agota con el cansancio, el hambre y el estrés, y no alcanza sola.",
    "efecto": "estelar",
-   "esencia": "Sostener lo que importa.",
    "hilos": [
     "gota_a_gota"
    ],
@@ -10315,7 +10141,6 @@
    "control": "elegis",
    "descripcion": "Las cualidades que querés que tengan tus acciones, sin importar el resultado: honestidad, cuidado, libertad, creatividad, justicia, curiosidad. No son objetivos que se cumplen sino direcciones: nunca terminás de “ser honesto”, pero cada día podés actuar con honestidad o no.",
    "efecto": "orbita",
-   "esencia": "Lo que te importa en cómo vivís.",
    "hilos": [
     "espacio_estimulo"
    ],
@@ -10373,7 +10198,6 @@
    "control": "cultivas",
    "descripcion": "El para qué detrás de lo que hacés. Lo que le da sentido al esfuerzo y permite atravesar momentos difíciles sin perder el rumbo. No tiene que ser grandioso: criar bien a un hijo, hacer bien un oficio o cuidar a un grupo de personas son propósitos completos.",
    "efecto": "orbita",
-   "esencia": "El para qué.",
    "hilos": [
     "gota_a_gota"
    ],
@@ -10427,7 +10251,6 @@
    "control": "elegis",
    "descripcion": "Los puntos concretos del camino: terminar un proyecto, aprender algo, cambiar de trabajo. Se cumplen y se tachan. Son útiles porque convierten un valor en acción, pero no reemplazan el rumbo.",
    "efecto": "orbita",
-   "esencia": "Los puntos del camino.",
    "hilos": [
     "gota_a_gota"
    ],
@@ -10481,7 +10304,6 @@
    "control": "cultivas",
    "descripcion": "Lo que querés dejar en las personas y en lo que hacés. No solo lo que se recuerda al final, sino la huella que vas dejando cada día en quienes te rodean.",
    "efecto": "orbita",
-   "esencia": "Lo que querés dejar.",
    "hilos": [
     "gota_a_gota"
    ],
@@ -10539,7 +10361,6 @@
    "control": "cultivas",
    "descripcion": "Verte en el tamaño justo. Reconocer lo que sabés y lo que no, lo que depende de vos y lo que no. No es achicarse ni hablar mal de uno mismo, sino un ego que no necesita tener razón.",
    "efecto": "viento",
-   "esencia": "Verte en el tamaño justo.",
    "hilos": [
     "mirada_curiosa"
    ],
@@ -10597,7 +10418,6 @@
    "control": "cultivas",
    "descripcion": "Sostener el tiempo que las cosas necesitan. Tolerar la espera, la lentitud o la incomodidad sin forzar ni abandonar. Es lo que permite que funcione lo que crece gota a gota.",
    "efecto": "viento",
-   "esencia": "El tiempo que las cosas necesitan.",
    "hilos": [
     "gota_a_gota"
    ],
@@ -10651,7 +10471,6 @@
    "control": "cultivas",
    "descripcion": "Actuar según lo que te importa aunque aparezca incomodidad: miedo, duda, cansancio. Es el puente entre saber qué valorás y hacerlo. No implica no sentir la incomodidad, sino llevarla con vos mientras actuás.",
    "efecto": "viento",
-   "esencia": "Actuar con miedo.",
    "hilos": [],
    "imagen": "8a4b20cf5dd6c8554b70ff83412f48f7",
    "imagen_ext": "png",
@@ -10703,7 +10522,6 @@
    "control": "cultivas",
    "descripcion": "Soltar la deuda. Dejar de exigir que el otro, o uno mismo, pague por lo que pasó. No es olvidar ni justificar ni volver a confiar automáticamente: es dejar de cargar el resentimiento.",
    "efecto": "viento",
-   "esencia": "Soltar la deuda.",
    "hilos": [
     "aceptacion"
    ],
@@ -10761,7 +10579,6 @@
    "control": "cultivas",
    "descripcion": "Dar sin llevar la cuenta. Ofrecer tiempo, atención o recursos porque querés, no para obtener algo ni para evitar un conflicto.",
    "efecto": "viento",
-   "esencia": "Dar sin llevar la cuenta.",
    "hilos": [],
    "imagen": "e8986962303fb69813a8790be4790989",
    "imagen_ext": "png",
@@ -10817,7 +10634,6 @@
    "control": "cultivas",
    "descripcion": "Responder con frescura, sin calcular todo ni mirarte desde afuera. Aparece cuando bajan el control y el miedo al juicio; se apaga con la rigidez, el perfeccionismo y los mandatos.",
    "efecto": "viento",
-   "esencia": "Actuar sin pedir permiso.",
    "hilos": [
     "impermanencia"
    ],
@@ -10899,7 +10715,6 @@
    "control": "cultivas",
    "descripcion": "La sensación de que lo que vivís, incluso lo difícil, tiene un lugar en una historia que vale la pena. A diferencia del propósito, que mira hacia adelante, el sentido muchas veces se construye mirando hacia atrás: entendiendo qué significó algo que pasó.",
    "efecto": "estelar",
-   "esencia": "Que lo vivido tenga un lugar.",
    "hilos": [
     "aceptacion"
    ],
@@ -10965,7 +10780,6 @@
    "control": "cultivas",
    "descripcion": "El estado de estar tan absorbido en lo que hacés que el tiempo desaparece y la voz crítica se apaga. Aparece cuando una actividad tiene un desafío a la medida justa de tu habilidad: ni tan fácil que aburre, ni tan difícil que angustia.",
    "efecto": "estelar",
-   "esencia": "Absorbido en lo que hacés.",
    "hilos": [
     "impermanencia"
    ],
@@ -11027,7 +10841,6 @@
    "control": "llega",
    "descripcion": "Un concepto para las coincidencias que se sienten significativas: pensar en alguien y que te escriba, o encontrar justo el libro que necesitabas. No implica que una cosa haya causado la otra; lo que importa es el significado que tiene para vos.",
    "efecto": "estelar",
-   "esencia": "Coincidencias con sentido.",
    "hilos": [
     "mirada_curiosa"
    ],
@@ -11081,7 +10894,6 @@
    "control": "cultivas",
    "descripcion": "La experiencia de sentirte parte de algo más grande que vos: una persona, una comunidad, la naturaleza, la humanidad o el universo. En ese momento la frontera entre uno y lo demás se afloja.",
    "efecto": "estelar",
-   "esencia": "Ser parte de algo más grande.",
    "hilos": [],
    "imagen": "1f0de13350f257dbef92ec5712aa2e43",
    "nombre": "Conexión",
@@ -11144,7 +10956,6 @@
    "control": "cultivas",
    "descripcion": "Confiar en lo que no se puede comprobar, en algo más grande que uno: Dios, la vida, un orden, o simplemente la posibilidad de que las cosas salgan bien. No depende de una religión; es una forma de estar frente a lo incierto sin necesitar garantías.",
    "efecto": "estelar",
-   "esencia": "Confiar en lo que no se puede comprobar.",
    "hilos": [
     "aceptacion"
    ],
@@ -11206,7 +11017,6 @@
    "control": "llega",
    "descripcion": "La aceptación de que la vida termina. La conciencia de que el tiempo es limitado, el propio y el de las personas que querés. Parece una idea pesada, pero es la que le da urgencia y valor a lo que importa.",
    "efecto": "estelar",
-   "esencia": "La vida termina.",
    "hilos": [
     "impermanencia"
    ],
@@ -11267,7 +11077,6 @@
    "control": "llega",
    "descripcion": "Lo que no se puede saber. Las preguntas que no tienen respuesta: por qué existimos, qué hay después, por qué las cosas pasan como pasan. Convivir con el misterio es poder sostener esas preguntas sin necesitar cerrarlas.",
    "efecto": "estelar",
-   "esencia": "Lo que no se puede saber.",
    "hilos": [],
    "imagen": "dcc1b306e09f9ef3af2db097724ab080",
    "imagen_ext": "png",
@@ -11323,7 +11132,6 @@
    "control": "cultivas",
    "descripcion": "La experiencia de algo bello: un paisaje, una canción, un gesto. Detiene el tiempo y abre.",
    "efecto": "estelar",
-   "esencia": "Lo que conmueve sin pedir nada.",
    "hilos": [],
    "imagen": "8502b2a08a07ffd420432fd17d622e2b",
    "imagen_ext": "png",
@@ -11383,7 +11191,6 @@
    "control": "elegis",
    "descripcion": "En su sentido existencial, la libertad de decidir quién ser y cómo responder, y la responsabilidad que eso trae. A veces asusta tanto como libera.",
    "efecto": "estelar",
-   "esencia": "Podés elegir.",
    "hilos": [
     "espacio_estimulo"
    ],
@@ -11440,7 +11247,6 @@
    "control": "cultivas",
    "descripcion": "Una reconciliación de fondo con tu vida, con lo que pasó y con lo que sos. Se diferencia de la serenidad: la serenidad es la calma de un momento; la paz es el lugar al que se vuelve aun después de un día difícil.",
    "efecto": "estelar",
-   "esencia": "Reconciliarte con lo que pasó y con lo que sos.",
    "hilos": [
     "aceptacion"
    ],
@@ -11506,7 +11312,6 @@
    "control": "llega",
    "descripcion": "La sensación profunda de no ser querido o aceptado tal como sos, de “estar de más”. Aparece como vergüenza, sensación de no merecer, aislarse ante el conflicto, interpretar silencios como rechazo.",
    "efecto": "electrico",
-   "esencia": "Sentir que estás de más.",
    "hilos": [
     "necesidad"
    ],
@@ -11567,7 +11372,6 @@
    "control": "llega",
    "descripcion": "El miedo a quedarse solo, a que las personas importantes se vayan. Aparece como ansiedad ante la distancia, celos, dificultad para estar solo, necesidad de reaseguro, ceder para no perder el vínculo.",
    "efecto": "electrico",
-   "esencia": "Miedo a quedarte solo.",
    "hilos": [],
    "imagen": "c8462dbdb79c462c79129d78eb147c32",
    "nombre": "Abandono",
@@ -11622,7 +11426,6 @@
    "control": "llega",
    "descripcion": "La vergüenza de las propias necesidades, del cuerpo o del placer, como si desear algo fuera indigno. Aparece como dificultad para decir que no, culpa al disfrutar, sobrecarga de responsabilidades, autocrítica.",
    "efecto": "electrico",
-   "esencia": "Vergüenza de tus necesidades.",
    "hilos": [
     "necesidad"
    ],
@@ -11687,7 +11490,6 @@
    "control": "llega",
    "descripcion": "La desconfianza de que los demás cumplan, la sensación de que si no controlás, te van a fallar. Aparece como dificultad para delegar, enojo cuando algo no sale como se acordó, desconfianza, necesidad de tener razón.",
    "efecto": "electrico",
-   "esencia": "Desconfiar de que cumplan.",
    "hilos": [
     "prediccion"
    ],
@@ -11744,7 +11546,6 @@
    "control": "llega",
    "descripcion": "La sensación de que el mundo es injusto, unida a una exigencia muy alta hacia uno mismo. Aparece como exigencia constante, dificultad para mostrar emociones, intolerancia al error, propio y ajeno.",
    "efecto": "electrico",
-   "esencia": "Exigencia y rigidez.",
    "hilos": [
     "aceptacion"
    ],
