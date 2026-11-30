@@ -99,6 +99,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   («Hola. Soy el oráculo…», `IMM_HELLO`) con «Comenzar». Si el navegador ya deja sonar audio, el oráculo saluda
   en ese momento (`IMM.greeted`); si no (lo normal sin un toque previo), lo dice al tocar «Comenzar». Mesa clásica y exploración
   están en el menú.
+- Primera pregunta: un mazo fino (las cartas del abanico apiladas, `immDeckIntro`) con halo y chispas
+  (`IMM_DFX`, `immDeckFx`); al elegir se abre en abanico. El comentario tras tu pregunta lo escribe la IA según el
+  contenido y la gravedad (`rdQuipFor`, Haiku, 2,6 s máx.; si no, `RD_QUIPS`/`RD_QUIPS_SOFT` según `rdGrave`).
+- Tocar una carta boca arriba (apoyadas, ampliaciones, prácticas) abre `#immCard` con todo su texto (sin vínculos
+  ni acciones) y la carta se acerca un poco (`immFocusFx`); la cámara no se mueve.
 - Pasos: `immWelcome` (única bienvenida) → `immAskName` → `immGreet(nombre)` = `immQuestion(nombre)` («Hola, X.
   Preguntale…»; `immRowIntro`: fila de lado a lado, boca arriba, ±2° y alturas desparejas, que se da vuelta
   como dominó) → `rdStart` (capa `q`: la pregunta sola al centro, escena desenfocada con `body.imm-q`, espera
@@ -125,9 +130,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Grupo de cartas siempre centrado: `tirXs()` da las posiciones para `IMM.cnt` lugares (las apoyadas, más la
   próxima mientras elegís) y `immRelayout` corre las apoyadas y sus ampliaciones. Usar `tirXs()`, no `TIR_X(RD.n)`.
 - Oráculo (`#oracle`, SVG `.or`): triángulo con un ojo, halo, rayos y una órbita con dos esferas que pasan por
-  delante y por detrás (`oracleTick`, cada cuadro). Gesto por `data-mood`: idle, speak (la boca sigue `--vx`), listen
-  (se inclina, ojo grande, ondas que laten con tu voz `--mx` y globito con oreja), think (mira hacia arriba, la órbita
-  acelera; IA o voz en camino), surprise (al tocarlo o elegir carta); `.glad` (ojos sonrientes) con `oracleMood`.
+  delante y por detrás (`oracleTick`, cada cuadro). Sin boca. Gesto por `data-mood`: idle, speak (ondas y destellos
+  con `--vx`), listen (se inclina, ojo grande, halo que late con tu voz `--mx` y globito con oreja de una pieza),
+  think (medita: ojo entornado, anillos punteados que giran, órbita rápida; mientras la IA trabaja `OR.work`, se
+  transcribe `OR.stt` o hay un aviso de espera), surprise (al tocarlo o elegir carta); `.glad` con `oracleMood`.
+  Los avisos de espera hablan en primera persona («Estoy leyendo tu carta») y van debajo del oráculo.
 - Oráculo: se mueve con el volumen de su voz (`voxOut` mide la voz de OpenAI/Piper; con la del navegador se imita;
   `immVoxLoop` → `--vx`). Mientras te escucha (`body.rd-listening`) aparece un globito con una oreja (`.oracle-bubble`);
   el ojo no cambia. Con el cursor encima se cierra; al tocarlo rebota como goma (`.jelly` + `Sfx.boing`).
@@ -159,7 +166,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   recomiende algunas prácticas?», capa `a`, `IMM.yn = 'practicas'`) → `immShowPractices`: de 1 a 3 cartas (campo
   `practicas` de la IA con la última carta; 3 solo si todas suman; sin IA, `immPracticeList` por palabras) que
   flotan aparte y centradas (`immPlacePractices`, `IMM.prac`), delante de la tirada desenfocada, sin alinearse con
-  ninguna carta. «Comenzar de nuevo» en el sí/no de la lectura final empieza otra tirada.
+  ninguna carta; capa `p`: el oráculo arriba sin texto y el texto de cada práctica debajo de su carta (`#immPr`). «Comenzar de nuevo» en el sí/no de la lectura final empieza otra tirada.
   `IMM.yn` marca qué respuesta se espera (resumen / practicas / seguir); `immYN` interpreta sí o no.
 - Exploración: cada categoría tiene un área de luz suave de su color (`expArea`) que abarca sus cartas y su nombre.
 - Barra: «Comenzar de nuevo», la nota musical (menú `#immSnd`: música y pista, voz y cuál, efectos; la pista
