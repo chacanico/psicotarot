@@ -770,7 +770,7 @@ body.rd-listening .wave i{background:#C9C5F2}
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.29·11</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.29·12</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -5030,7 +5030,7 @@ function rdShowPanel(){ const tt = $('#rdTitle'); if (!tt.hidden){ RD.twEnd = pe
 // cuando la ventana de pregunta cambia de alto, la cámara reacomoda la mesa justo encima
 if (window.ResizeObserver) new ResizeObserver(() => { if (TIR.on) defaultCam(); }).observe(rdEl);
 function rdMicState(){
-  const st = $('#rdMicState'), nm = $('#rdName'), can = !!(MIC.stream && SR && !RD.noMic && !RD.micBlocked);
+  const st = $('#rdMicState'), nm = $('#rdName'), can = !!(MIC.stream && (SR || STT.ok) && !RD.noMic && !RD.micBlocked);
   $('#rdWelcome').classList.toggle('nomic', !can);
   nm.placeholder = can ? 'Decí tu nombre' : 'Escribí tu nombre';
   if (!can) st.textContent = '';
@@ -5072,6 +5072,10 @@ function rdMsg(cls, html){ const rs = $('#rdScroll'); setTimeout(() => rs.scroll
 // --- voz: dictado y lectura en voz alta ---
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rdRec = null;
+// transcripción con OpenAI (api/transcribir en Vercel): si está, es el dictado principal
+const STT = {ok:false};
+if (STANDALONE) fetch('api/transcribir', {cache:'no-store'}).then(r => r.ok ? r.json() : {}).then(j => { STT.ok = !!(j && j.configured) && !!window.MediaRecorder; }).catch(() => {})
+  .finally(() => { if (!STT.ok && !SR) RD.micBlocked = true; rdMicUI(); rdMicState(); autoKick(); });
 const SR_ERR = {'no-speech':'No escuché nada. Tocá el micrófono y probá de nuevo.', 'audio-capture':'No encuentro el micrófono. Revisá que esté conectado.',
   'network':'El dictado necesita internet y no pudo conectarse. Probá de nuevo o escribí.', 'language-not-supported':'Tu navegador no dicta en español de Argentina.',
   'service-not-allowed':'Tu navegador no permite dictar en esta página. Podés escribir.'};
@@ -5085,7 +5089,7 @@ function autoListen(target){ AUTO.target = target; if (target) delete target.dat
 function autoStop(){ AUTO.target = null; if (rdRec) rdRec.stop(); }
 function autoKick(){
   const t = AUTO.target;
-  if (!t || rdRec || !SR || !MIC.stream || RD.speaking || t.dataset.typed === '1' || !t.isConnected || t.closest('[hidden]')) return;
+  if (!t || rdRec || (!SR && !STT.ok) || !MIC.stream || RD.speaking || t.dataset.typed === '1' || !t.isConnected || t.closest('[hidden]')) return;
   rdListen(t);
 }
 const SUBMIT_WORD = /\s*\b(listo|lista|comenzar|empezar)\s*[.!]?\s*$/i;
@@ -5096,14 +5100,17 @@ function autoSubmit(target){
 }
 async function rdListen(target, btnIn, lang = 'es-AR'){
   if (rdRec){ rdRec.stop(); return; }
-  if (!SR){ rdStatus(target, ''); return; }
+  if (!SR && !STT.ok){ rdStatus(target, ''); return; }
   if (RD.micBlocked){ target.focus(); return toast(rdDictHint()); }
   if (!MIC.stream && !(await micEnable())) return;
   const btn = btnIn || (MIC_BTN[target.id] && $(MIC_BTN[target.id])) || null;
+  // con api/transcribir disponible, la voz se transcribe con OpenAI; el dictado del navegador queda de respaldo
+  if (STT.ok && cloudListen(target, btn)) return;
+  if (!SR) return;
   const r = rdRec = new SR(); r.lang = lang; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
   const quiet = ms => { clearTimeout(RD.srT); RD.srT = setTimeout(() => { try { r.stop(); } catch(e){} }, ms); };
   quiet(15000);
-  let heard = false, retry = false, submit = false;
+  let heard = false, retry = false, submit = false, toCloud = false;
   // el nombre se reemplaza en cada intento; la pregunta y las respuestas se van sumando
   const base = target.id === 'rdName' ? '' : (target.value.trim() ? target.value.trim() + ' ' : '');
   r.onstart = () => { rdStatus(target, 'Te escucho…'); if (btn) btn.classList.add('rec'); document.body.classList.add('rd-listening'); rdEl.classList.add('listening'); };
@@ -5118,16 +5125,73 @@ async function rdListen(target, btnIn, lang = 'es-AR'){
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){ RD.micBlocked = true; AUTO.target = null; rdMicUI(); rdMicState(); }
     else if (e.error === 'language-not-supported' && lang !== 'es-ES') retry = true;
     else if (e.error === 'audio-capture'){ RD.noMic = true; AUTO.target = null; rdMicUI(); rdMicState(); }
-    else if (e.error === 'network'){ rdStatus(target, SR_ERR.network); AUTO.target = null; }
+    else if (e.error === 'network'){ if (STT.ok) toCloud = true; else { rdStatus(target, SR_ERR.network); AUTO.target = null; } }
   };
   r.onend = () => {
     clearTimeout(RD.srT); if (btn) btn.classList.remove('rec'); document.body.classList.remove('rd-listening'); rdEl.classList.remove('listening'); rdRec = null;
     if (retry) return rdListen(target, btnIn, 'es-ES');   // algunos navegadores no tienen español de Argentina
-    if (target.id === 'rdName' && heard && target.value.trim()) rdStatus(target, 'Listo. Decí «comenzar» o tocá el botón.');
+    if (toCloud && AUTO.target === target && cloudListen(target, btn)) return;   // sin conexión al dictado del navegador: pasa a OpenAI
     if (submit && target.value.trim()) return autoSubmit(target);
+    // la voz se vuelve respuesta: cuando terminás de hablar se envía sola (escribir es la alternativa)
+    if (heard && target.value.trim() && target.dataset.typed !== '1' && AUTO.target === target) return autoSubmit(target);
     setTimeout(autoKick, 350);
   };
   try { r.start(); } catch(e){ if (btn) btn.classList.remove('rec'); rdRec = null; }
+}
+// --- dictado con OpenAI: graba tu voz, detecta cuándo terminás de hablar y la transcribe en api/transcribir ---
+const STT_MIME = window.MediaRecorder ? (['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m)) || '') : '';
+function cloudListen(target, btn){
+  if (!window.MediaRecorder || !MIC.stream) return false;
+  let rec; try { rec = STT_MIME ? new MediaRecorder(MIC.stream, {mimeType:STT_MIME}) : new MediaRecorder(MIC.stream); } catch(e){ return false; }
+  const chunks = [], ph = target.placeholder, t0 = performance.now(), buf = MIC.an ? new Uint8Array(MIC.an.fftSize) : null;
+  let floor = 0, nF = 0, voiced = 0, speechAt = buf ? 0 : t0, lastLoud = t0, done = false, keep = false, raf = 0;
+  // keep: si se manda a transcribir. Cortar desde afuera (la mesa habla, tipeás, cerrás) descarta lo grabado
+  const finish = send => { if (done) return; done = true; keep = send; cancelAnimationFrame(raf); try { rec.stop(); } catch(e){} };
+  rdRec = {stop: () => finish(false)};
+  if (Sfx.ctx && Sfx.ctx.state === 'suspended') Sfx.ctx.resume().catch(() => {});
+  const level = () => { MIC.an.getByteTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++){ const v = (buf[i] - 128)/128; s += v*v; } return Math.sqrt(s/buf.length); };
+  const loop = () => {
+    const now = performance.now(), el = now - t0;
+    if (buf){
+      const v = level();
+      if (el < 350){ floor += v; nF++; }   // primero mide el ruido del ambiente
+      else {
+        const thr = Math.max(.018, floor/Math.max(1, nF)*2.6);
+        if (v > thr){ voiced += 16; lastLoud = now; if (!speechAt && voiced > 160) speechAt = now; }
+        else voiced = Math.max(0, voiced - 8);
+        if (speechAt && now - lastLoud > 1400) return finish(true);   // 1,4 s de silencio después de hablar: terminaste
+      }
+    } else if (el > 10000) return finish(true);   // sin medidor de volumen: graba 10 s
+    if (!speechAt && el > 15000) return finish(false);   // nadie habló: vuelve a escuchar
+    if (el > 60000) return finish(true);
+    raf = requestAnimationFrame(loop);
+  };
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstart = () => { if (btn) btn.classList.add('rec'); document.body.classList.add('rd-listening'); rdEl.classList.add('listening'); rdStatus(target, 'Te escucho…'); target.placeholder = 'Te escucho…'; raf = requestAnimationFrame(loop); };
+  rec.onstop = async () => {
+    if (btn) btn.classList.remove('rec'); document.body.classList.remove('rd-listening'); rdEl.classList.remove('listening');
+    const blob = new Blob(chunks, {type: (rec.mimeType || STT_MIME || 'audio/webm')});
+    if (!keep || !blob.size || target.dataset.typed === '1'){ target.placeholder = ph; rdRec = null; return setTimeout(autoKick, 350); }
+    target.placeholder = 'Transcribiendo…'; rdStatus(target, 'Transcribiendo…');
+    let text = '', fail = false;
+    try { text = await sttSend(blob); } catch(e){ fail = true; console.warn('transcribir', e); }
+    rdRec = null; target.placeholder = ph; rdStatus(target, '');
+    if (AUTO.target !== target || target.dataset.typed === '1') return;   // mientras tanto cerraste o escribiste
+    if (fail){ AUTO.target = null; target.focus(); return toast('No pude pasar tu voz a texto. Escribí tu respuesta o tocá el micrófono para probar de nuevo.'); }
+    if (!text) return setTimeout(autoKick, 350);
+    const base = target.id === 'rdName' ? '' : (target.value.trim() ? target.value.trim() + ' ' : '');
+    target.value = (base + text.replace(SUBMIT_WORD, '')).trim(); target.dispatchEvent(new Event('input'));
+    if (target.value.trim()) autoSubmit(target); else setTimeout(autoKick, 350);
+  };
+  try { rec.start(250); } catch(e){ rdRec = null; return false; }
+  return true;
+}
+async function sttSend(blob){
+  const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob); });
+  const r = await fetch('api/transcribir', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({audio:b64, type:blob.type})});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.message || ('error ' + r.status));
+  return String(j.text || '').trim();
 }
 $('#rdMic').addEventListener('click', () => rdMicToggle($('#rdQ')));
 function rdMicToggle(t){ if (rdRec && AUTO.target === t){ AUTO.target = null; rdRec.stop(); } else { if (rdRec) rdRec.stop(); autoListen(t); } }
@@ -5146,7 +5210,8 @@ function rdMicUI(){
 }
 try {
   const pol = document.permissionsPolicy || document.featurePolicy;
-  if (!SR || (pol && pol.allowsFeature && !pol.allowsFeature('microphone'))) RD.micBlocked = true;
+  if (pol && pol.allowsFeature && !pol.allowsFeature('microphone')) RD.micBlocked = true;
+  else if (!SR && !STANDALONE) RD.micBlocked = true;   // en la exportada se decide al saber si está api/transcribir
 } catch(e){}
 rdMicUI();
 // si el equipo no tiene micrófono, se ocultan la onda y el botón

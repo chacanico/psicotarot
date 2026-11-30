@@ -27,6 +27,7 @@ Idioma del producto, del código comentado y de las respuestas: español rioplat
 index.html            toda la app: HTML + CSS + JS (~5700 líneas, ~600 KB)
 api/lectura.js        función Vercel: lectura de la tirada con Claude (ANTHROPIC_API_KEY)
 api/voz.js            función Vercel: texto a voz con OpenAI gpt-4o-mini-tts (OPENAI_API_KEY)
+api/transcribir.js    función Vercel: voz a texto con OpenAI gpt-4o-mini-transcribe (OPENAI_API_KEY)
 vercel.json, _headers encabezados COOP/COEP (para que la voz local use varios hilos)
 servidor.py           servidor local con esos mismos encabezados (puerto 8080)
 Iniciar mesa (*.command|.bat)  doble clic → python3 servidor.py
@@ -97,6 +98,20 @@ Cualquier cambio tiene que funcionar en los dos, o declarar en cuál no.
 2. Piper «Daniela» local (solo exportada): `vendor/ort` + `vendor/piper` + `models/` o Hugging Face.
    Necesita los encabezados COOP/COEP para usar varios hilos.
 3. `speechSynthesis` del navegador.
+
+### Dictado (tu voz → respuesta) — orden de preferencia
+
+La mesa escucha sola el campo activo (nombre, pregunta, respuesta) y, cuando terminás de hablar,
+envía la respuesta sin tocar nada. Escribir es la alternativa: si tipeás, deja de escuchar.
+
+1. OpenAI vía `api/transcribir` (GET `{configured}`; POST `{audio: base64, type}` → `{text}`,
+   modelo gpt-4o-mini-transcribe). `cloudListen` graba con MediaRecorder sobre el micrófono abierto
+   (`MIC.stream`), mide el volumen con `MIC.an` y corta tras 1,4 s de silencio (máx. 60 s).
+2. Dictado del navegador (`SpeechRecognition`), si no hay `api/transcribir` (dentro de Claude o en
+   local). Si falla por red y existe `api/transcribir`, pasa a OpenAI.
+3. Escribir.
+
+El navegador integrado de Claude bloquea el micrófono: el dictado se prueba en un navegador real.
 
 ## Correr y probar
 
