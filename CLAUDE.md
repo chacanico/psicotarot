@@ -82,6 +82,28 @@ Al editar data/mazo.json, nunca perder los campos efecto, acabado, efectoColor n
 
 Cualquier cambio tiene que funcionar en los dos, o declarar en cuál no.
 
+### Tirada inmersiva
+
+La tirada no usa ventanas, modales ni botones: el texto flota sobre las estrellas y no se ve la mesa.
+Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 (no es pixel perfect).
+
+- Capa DOM `#imm` (barra «Psicotarot» + menú, `#immTitle`/`#immSub` en `.imm-head`, `#immLead`,
+  `#immWait`, `#immAsk`, onda `#immWave` + campos en `#immAns`, enlaces finales `#immEnd`).
+  Tipografía IM Fell DW Pica. El body lleva la clase `imm-on` (no `imm`: esa es de la capa).
+- Estado `IMM` (junto a `TIR`). `IMM.l` es la disposición: `c1`/`c2` ojo grande al centro,
+  `t` ojo arriba + lugares I-II-III, `s` ojo al costado del texto de la carta. `immEye()` mueve el
+  ojo existente (`#oracle`) con variables CSS `--ex/--ey/--es`.
+- Pasos: `immWelcome` → `immAskName` → `immGreet` → `immQuestion` → `rdStart`/`rdNext` →
+  `immCard` (con la pregunta de la mesa) → … → última carta con cierre y enlaces.
+  `immText` cambia cada texto con desvanecido + desenfoque; la lectura aparece letra por letra (`twAll`).
+- Los campos `#rdName`, `#rdQ`, `#rdA` se mueven a `#immIn` y conservan dictado y Enter.
+  La onda aparece solo cuando la mesa espera tu respuesta (`immInput(id)`).
+- 3D: se esconden felt/slab/borde/brillo; el mazo queda fuera de cuadro (las cartas llegan
+  volando); `immSlots` son los lugares punteados; `immCam` es una cámara casi cenital; el cielo
+  (`env.sky`) gira 90° para no mostrar el polo de la esfera.
+- Fuera de la tirada, la mesa clásica sigue igual. El panel viejo (`#reading`, `#rdWelcome`,
+  `#rdResult`) queda en el HTML pero no se muestra en este modo.
+
 ### Lectura (IA) — orden de preferencia
 
 1. `claude.use('sample')` si existe `window.claude`.
@@ -112,6 +134,8 @@ envía la respuesta sin tocar nada. Escribir es la alternativa: si tipeás, deja
 3. Escribir.
 
 El navegador integrado de Claude bloquea el micrófono: el dictado se prueba en un navegador real.
+Además puede frenar la pestaña (1 cuadro cada 2 s) y devolver capturas vacías. Para ver la tirada
+paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-angle=swiftshader`).
 
 ## Correr y probar
 
