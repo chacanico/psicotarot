@@ -1340,7 +1340,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·39</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·40</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6642,8 +6642,34 @@ if (STANDALONE) setTimeout(() => { if (piperWanted()) (window.requestIdleCallbac
 // la voz pasa por un medidor de volumen: el oráculo se mueve con lo que dice
 const VOX = {an:null, ctx:null, d:null};
 function voxOut(ctx){
-  if (!VOX.an || VOX.ctx !== ctx){ VOX.ctx = ctx; VOX.an = ctx.createAnalyser(); VOX.an.fftSize = 512; VOX.an.connect(ctx.destination); VOX.d = new Uint8Array(VOX.an.fftSize); }
+  if (!VOX.an || VOX.ctx !== ctx){ VOX.ctx = ctx; VOX.an = ctx.createAnalyser(); VOX.an.fftSize = 512; VOX.an.connect(voxFx(ctx)); VOX.d = new Uint8Array(VOX.an.fftSize); }
   RD.voxWA = true; return VOX.an;
+}
+// la voz del oráculo (cualquiera que pase por la mesa: nube o Piper) suena en un espacio: una reverberación amplia y suave,
+// un coro muy leve que se abre a los costados y un poco de brillo arriba. La voz del navegador no se puede procesar.
+function voxFx(ctx){
+  const out = ctx.createGain(); out.connect(ctx.destination);
+  const input = ctx.createGain();
+  const dry = ctx.createGain(); dry.gain.value = .86; input.connect(dry); dry.connect(out);
+  // reverberación: respuesta al impulso armada con ruido que se apaga en ~3 s, distinta en cada oído
+  const len = Math.floor(ctx.sampleRate*3.2), ir = ctx.createBuffer(2, len, ctx.sampleRate), pre = Math.floor(ctx.sampleRate*.035);
+  for (let ch = 0; ch < 2; ch++){ const d = ir.getChannelData(ch); for (let i = pre; i < len; i++){ const t = (i - pre)/(len - pre); d[i] = (Math.random()*2 - 1)*Math.pow(1 - t, 2.6)*(.6 + .4*Math.sin(i*.0007 + ch)); } }
+  const conv = ctx.createConvolver(); conv.buffer = ir;
+  const wetLp = ctx.createBiquadFilter(); wetLp.type = 'lowpass'; wetLp.frequency.value = 5200;
+  const wetHp = ctx.createBiquadFilter(); wetHp.type = 'highpass'; wetHp.frequency.value = 220;
+  const wet = ctx.createGain(); wet.gain.value = .34;
+  input.connect(wetHp); wetHp.connect(conv); conv.connect(wetLp); wetLp.connect(wet); wet.connect(out);
+  // coro místico: dos copias apenas retrasadas que ondulan despacio, una a cada lado
+  [[-1, .021, .23], [1, .027, .31]].forEach(([pan, base, rate]) => {
+    const dl = ctx.createDelay(.1); dl.delayTime.value = base;
+    const lfo = ctx.createOscillator(), dep = ctx.createGain(); lfo.frequency.value = rate; dep.gain.value = .0022; lfo.connect(dep); dep.connect(dl.delayTime); lfo.start();
+    const g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null; g.gain.value = .14;
+    input.connect(dl); dl.connect(g); if (p){ p.pan.value = pan*.7; g.connect(p); p.connect(out); g.connect(conv); } else { g.connect(out); }
+  });
+  // un poco de aire arriba
+  const air = ctx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 6500; air.gain.value = 2.5;
+  out.disconnect(); out.connect(air); air.connect(ctx.destination);
+  return input;
 }
 function rdBrowserSpeak(text){
   RD.voxWA = false;

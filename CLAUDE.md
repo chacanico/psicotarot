@@ -394,6 +394,9 @@ conciencia ni echar luz sobre las sombras; «Volver a intentar» repite el mismo
    Necesita los encabezados COOP/COEP para usar varios hilos.
 3. `speechSynthesis` del navegador.
 
+La voz que pasa por la mesa (nube y Piper, vía `voxOut`) suena con efectos (`voxFx`): reverberación amplia (respuesta al impulso
+sintética de ~3 s, estéreo, 35 % de mezcla), un coro leve a los costados y un poco de brillo arriba. La voz del navegador no se procesa.
+
 ### Dictado (tu voz → respuesta) — orden de preferencia
 
 La mesa escucha sola el campo activo (nombre, pregunta, respuesta) y, cuando terminás de hablar,
