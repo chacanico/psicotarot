@@ -58,6 +58,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #stage{position:fixed;inset:0;background:#05040c}
 /* arranque: la página abre en negro, después se develan las estrellas y por último nace el oráculo */
 #expHud{display:none !important}   /* exploración sin panel de abajo: todas las cartas ya están a la vista */
+/* tu turno (la mesa escucha o espera que elijas): una bruma violeta abajo, detrás de las opciones, y un velo sutil en los bordes */
+#immMist{position:fixed; inset:0; z-index:7; pointer-events:none; opacity:0; transition:opacity 1.1s ease}
+body.tu-turno #immMist{opacity:1}
+#immMist::before{content:''; position:absolute; left:0; right:0; bottom:0; height:48vh;
+  background:radial-gradient(ellipse 78% 85% at 50% 100%, rgba(132,96,255,.34), rgba(132,96,255,.14) 45%, rgba(132,96,255,0) 78%);
+  -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); -webkit-mask-image:linear-gradient(to top, #000 25%, transparent 92%); mask-image:linear-gradient(to top, #000 25%, transparent 92%)}
+#immMist::after{content:''; position:absolute; inset:0; box-shadow:inset 0 0 160px 34px rgba(132,96,255,.15)}
 #bootVeil{position:fixed; inset:0; z-index:5; background:#000; pointer-events:none; transition:opacity 2.6s cubic-bezier(.45,0,.2,1)}
 #bootVeil.off{opacity:0}
 body.imm-on .oracle.or-pre{opacity:0; visibility:hidden}
@@ -841,6 +848,16 @@ body.imm-on .oracle .rd-badge::after{scale:calc(1 + var(--vx, 0)*.22)}
   transition:opacity .22s ease, transform .22s ease-in}
 .oracle-bubble::after{content:""; position:absolute; left:12px; bottom:-5px; width:12px; height:12px; background:#FFF6E4; border-radius:2px; transform:rotate(45deg)}
 .oracle-bubble.show{opacity:1; transform:none; transition:opacity .3s ease, transform .5s cubic-bezier(.34,1.7,.5,1)}
+/* con texto de lectura en pantalla, el globo se va abajo a la izquierda del oráculo para no pisarlo */
+.oracle-bubble.alt{left:auto; right:80%; bottom:auto; top:80%; transform-origin:90% 0}
+.oracle-bubble.alt::after{left:auto; right:12px; bottom:auto; top:-5px}
+/* en celular el oráculo se ve chico: el globo compensa su escala para que se lea */
+@media (max-width:760px){ .oracle-bubble{font-size:calc(15px / var(--os, 1)); max-width:calc(210px / var(--os, 1)); padding:calc(8px / var(--os, 1)) calc(13px / var(--os, 1));
+  min-height:calc(34px / var(--os, 1)); border-radius:calc(16px / var(--os, 1))}
+  .oracle-bubble::after{width:calc(12px / var(--os, 1)); height:calc(12px / var(--os, 1)); bottom:calc(-5px / var(--os, 1))}
+  /* con texto, a la izquierda del oráculo y a media altura (abajo se pisaría con la lectura); entra en el ancho del celular */
+  .oracle-bubble.alt{right:104%; top:22%; max-width:min(calc(150px / var(--os, 1)), calc((50vw - 58px) / var(--os, 1))); transform-origin:100% 50%}
+  .oracle-bubble.alt::after{left:auto; right:calc(-5px / var(--os, 1)); bottom:auto; top:calc(50% - 6px / var(--os, 1))} }
 .oracle-bubble .ear{width:22px; height:22px; flex:none; display:none}
 .oracle-bubble.k-ear .ear{display:block}
 .oracle-bubble .ear path{fill:none; stroke:#14132E; stroke-width:4.6; stroke-linecap:round; stroke-linejoin:round}
@@ -957,6 +974,7 @@ body.imm-q #stage canvas{filter:blur(10px) brightness(.55)}
 .imm[data-l="q"] .imm-ask span{color:rgba(255,255,255,.85)}
 .imm[data-l="a"] .imm-head{top:40dvh}
 .imm.seg .imm-ans{opacity:0; pointer-events:none}
+.imm.seg .imm-ans.typing{opacity:1; pointer-events:auto}
 .rd-expand{transition:filter .5s ease, opacity .5s ease}
 body.imm-dof .rd-expand, body.imm-q .rd-expand{filter:blur(5px); opacity:.35; pointer-events:none}
 /* barras de scroll: no se ven; aparecen solo mientras se desplaza */
@@ -1098,7 +1116,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
   .imm:not([data-l="h"]) .imm-end:has(button){left:3vw; right:3vw; width:auto; margin:0; padding:9px 12px 10px; top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 4.4dvh); isolation:isolate}
   /* el fondo oscuro y desenfocado no tiene borde: se desvanece de a poco hacia afuera */
   .imm:not([data-l="h"]) .imm-end:has(button)::before{content:''; position:absolute; inset:-34px -3vw -26px; z-index:-1; pointer-events:none;
-    background:rgba(9,7,22,.62); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    background:rgba(52,32,118,.5); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
     -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 52%, #000 45%, rgba(0,0,0,.6) 68%, transparent 100%); mask-image:radial-gradient(ellipse 62% 58% at 50% 52%, #000 45%, rgba(0,0,0,.6) 68%, transparent 100%)}
   .imm.imm[data-l="h"] .imm-title{font-size:clamp(19px, 5.2vw, 23px); line-height:1.3}
   .imm-end{flex-wrap:wrap; gap:.3em 1.4em; padding:0 14px; box-sizing:border-box; width:100%}
@@ -1117,6 +1135,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <body>
 <div id="stage" aria-label="Mesa de cartas en 3D"></div>
 <div id="bootVeil" aria-hidden="true"></div>
+<div id="immMist" aria-hidden="true"></div>
 
 <header class="bar">
   <div class="bar-inner">
@@ -1274,7 +1293,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·27</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·28</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6097,6 +6116,11 @@ function rdExpandCandidates(main, pool, used){
   if (rest.length) top.push(rest[Math.floor(Math.random()*rest.length)]);
   return top.length ? top : scored.slice(0, 8);
 }
+// lo que se amplió, para que las lecturas siguientes y el cierre lo integren
+function rdExtLine(){
+  const L = Object.entries(RD.ext || {}).filter(([, l]) => l && l.length).map(([i, l]) => `- ${cardName(RD.cards[i])} se amplió con ${l.map(x => cardName(x.c)).join(' y ')}. Lectura de esa etapa: «${(RD.reads[i] || {}).lectura || ''}»`);
+  return L.length ? 'La persona amplió algunas cartas (integralas en la lectura y en el cierre):\n' + L.join('\n') : '';
+}
 function rdExpandPrompt(i, cands){
   const main = RD.cards[i], read = (RD.reads[i] || {}).lectura || '', prev = (RD.ext[i] || []).map(x => `${cardName(x.c)}: ${x.lectura}`).join(' | ');
   const conv = (RD.answers || []).map(a => `La mesa preguntó «${a.q}» y la persona respondió «${a.a || '(no respondió)'}»`).join('\n');
@@ -6108,7 +6132,8 @@ ${prev ? 'Ampliaciones que ya salieron para esta carta: ' + prev : ''}
 ${cands.length > 30 ? `Mazo completo (las ${cands.length} cartas que quedan; id: nombre (categoría) — de qué se trata):\n${cands.map(({c}) => rdDeckLine(c)).join('\n')}` : `Candidatas para la ampliación:\n${cands.map(({c}) => `- id «${c.data.uid}»: ${cardName(c)} (${catById(c.data.cat).name || 'sin categoría'}) — ${(c.data.src || {}).esencia || ''}`).join('\n')}`}
 
 Elegí UNA carta que sume otra posible respuesta complementaria: un concepto que amplíe lo que dijo la carta (una necesidad, un pensamiento, una trampa, un vínculo, una emoción, una raíz), sin repetir lo ya dicho y sin conexiones rebuscadas. Preferí conceptos antes que prácticas o acciones: esas quedan para la lectura final. Que sea proporcionada a lo que la persona contó, sin subir la intensidad. Las cartas están una al lado de la otra: nada de «debajo» ni «arriba». No nombres personas (amigos, pareja, familia) que la persona no mencionó. Después escribí esa ampliación${RD.final ? '' : ' y una nueva pregunta breve para la persona que tome en cuenta lo que sumó esta ampliación (variá el ángulo; no preguntes por el cuerpo salvo que venga a cuento)'}.
-Respondé SOLO con JSON válido: {"id": "el id exacto de la carta", "lectura": "2 frases, máximo 40 palabras"${RD.final ? '' : ', "pregunta": "una pregunta breve", "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras, no frases completas"]'}}`;
+Además reescribí la lectura de esta etapa integrando la carta principal y sus ampliaciones (con la nueva incluida), y nombrando la nueva.${RD.final ? ' Como la tirada ya tiene su cierre, reescribí también el cierre final para que integre esta ampliación.' : ''}
+Respondé SOLO con JSON válido: {"id": "el id exacto de la carta", "lectura": "2 frases, máximo 40 palabras", "lectura_etapa": "la lectura de esta etapa, ahora con la ampliación: 2 a 4 frases"${RD.final ? ', "cierre": "el cierre final de toda la tirada, reescrito con esta ampliación"' : ', "pregunta": "una pregunta breve", "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras, no frases completas"]'}}`;
 }
 async function rdExpand(i){
   if (RD.busy || !RD.cards[i]) return;
@@ -6131,11 +6156,15 @@ async function rdExpand(i){
   const k = c.data.src || {};
   const lectura = res && typeof res.lectura === 'string' ? res.lectura : `${cardName(c)} suma otra mirada: ${k.esencia || ''} ${k.pregunta || ''}`.trim();
   list.push({c, lectura}); defaultCam();
+  // la lectura de la etapa pasa a integrar la ampliación; si la tirada ya tenía cierre, también se reescribe
+  const etapa = res && typeof res.lectura_etapa === 'string' && res.lectura_etapa.trim() ? res.lectura_etapa.trim() : '';
+  if (etapa && RD.reads[i]){ RD.reads[i].orig = RD.reads[i].orig || RD.reads[i].lectura; RD.reads[i].lectura = etapa; }
+  if (RD.final && res && typeof res.cierre === 'string' && res.cierre.trim()){ RD.final.cierre = res.cierre.trim(); if (IMM.sum) IMM.sumText = RD.final.cierre; }
   wait.remove(); RD.busy = false;
   if (IMM.on){
     // la ampliación renueva la pregunta de la mesa; después de escucharla, «Seguir» lleva a esa pregunta
     if (res && typeof res.pregunta === 'string' && res.pregunta.trim() && !RD.final){ RD.pending = res.pregunta.trim(); RD.pendingEx = Array.isArray(res.ejemplos) ? res.ejemplos.map(x => String(x).trim()).filter(Boolean).slice(0, 3) : []; }
-    immSet({lead:immLeadHTML(c, lectura, null), say:true}); rdSpeak(lectura);
+    const nueva = etapa || lectura; immSet({lead:immLeadHTML(c, nueva, null), say:true}); rdSpeak(nueva);
     if (!RD.final){ IMM.mode = 'read'; IMM.yn = null; immInput(null); immSet({end:false}); immAfterSpeech(immContinue, 1500, 90000); }
     else if (IMM.yn === 'resumen'){ immSet({end:false}); immAfterSpeech(() => { if (IMM.yn === 'resumen') immSet({end:'yn'}); }, 1500, 90000); }
     return;
@@ -6696,6 +6725,7 @@ Elegí cartas proporcionadas a lo que la persona contó: cada carta tiene que po
 La tirada es sobre la persona misma. Si la pregunta es sobre otra persona («¿qué piensa él de mí?») o pide adivinar el futuro, no respondas eso: reorientala con cuidado hacia lo que la persona siente, piensa, necesita o puede hacer.
 Tirada de ${RD.n} carta${RD.n > 1 ? 's' : ''}. Posiciones: ${rdRoles().join(', ')}.
 ${RD.cards.length ? 'Cartas que salieron hasta ahora:\n' + RD.cards.map(rdBrief).join('\n') : 'Todavía no salió ninguna carta.'}
+${rdExtLine()}
 ${RD.cards.length > 1 ? 'Vínculos entre estas cartas en el mazo:\n' + rdLinks() : ''}
 ${conv ? 'Conversación hasta ahora:\n' + conv : ''}
 ${cands ? `\n${full ? `Mazo completo: las ${cands.length} cartas que quedan (id: nombre (categoría) — de qué se trata). Para la carta ${idx+1} (posición «${role}») considerá TODAS, no solo las primeras` : `Candidatas para la carta ${idx+1} (posición «${role}»)`}:\n${candList}\n\n${choose}\n${two ? 'Después interpretá las dos cartas juntas, en una sola lectura que las relacione entre sí.' : 'Después interpretá la carta elegida en su posición.'}` : two ? `\nInterpretá juntas las cartas ${idx+1} y ${idx+2}, en una sola lectura que las relacione entre sí.` : `\nInterpretá la carta ${idx+1} en su posición.`} Relacionala con la pregunta, con lo que respondió la persona y con las cartas anteriores (usá los vínculos si los hay).
@@ -7300,14 +7330,14 @@ function immSet(o){
   if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? '<button class="imm-link imm-opt" data-a="si">Dame mi lectura final</button>' + (RD.cards.length < 5 ? '<button class="imm-link imm-opt" data-a="mas">Sumar una carta</button>' : '') + immSegWave()
     : o.end === 'start' ? IMM_HOME_HTML
     : o.end === 'one' ? '<button class="imm-link imm-opt" data-a="one">Leer solo esta</button>'
-    : o.end === 'seguir' ? `<button class="imm-link imm-opt" data-a="seguir">${RD.noMic || RD.micBlocked ? 'Seguir' : (matchMedia('(pointer: coarse)').matches ? 'Hablá para responder o tocá acá para seguir' : 'Hablá para responder o clickeá acá para seguir')}</button>${immSegWave()}`
+    : o.end === 'seguir' ? `<button class="imm-link imm-opt" data-a="seguir">${RD.noMic || RD.micBlocked ? 'Seguir' : (matchMedia('(pointer: coarse)').matches ? 'Hablá para responder o tocá para escribir tu respuesta' : 'Hablá para responder o clickeá para escribir tu respuesta')}</button>${immSegWave()}`
     : o.end === 'fin' ? immFinEnd()
     : o.end === 'pfin' ? `<button class="imm-link" data-a="rot">${IMM.pracView === 'tirada' ? 'Ver las prácticas' : 'Ver las cartas de la tirada'}</button><button class="imm-link" data-a="lect">Ver lectura final</button><button class="imm-link" data-a="share">${IMM_ICO.compartir}Compartir</button><button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button>`
     : o.end === 'yp' ? `<p class="imm-q2">${esc(immPrQ())}</p><button class="imm-link imm-opt" data-a="si">Ver las prácticas</button><button class="imm-link imm-opt" data-a="cartas">Volver a mis cartas</button>${immSegWave()}`
     : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button>${RD.cards.length ? `<button class="imm-link" data-a="share">${IMM_ICO.compartir}Compartir</button>` : `<button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>`}` : '');
 }
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
-  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir') immYesNo('seguir'); else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'mas') immMore(); else if (a === 'lect') immFinLectura(false); else if (a === 'cartas') immFinCartas(); else if (a === 'verpr') immShowPractices(); else if (a === 'share') immShare(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else rdClose(); });
+  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir'){ if (RD.noMic || RD.micBlocked) immYesNo('seguir'); else immTypeNow(); } else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'mas') immMore(); else if (a === 'lect') immFinLectura(false); else if (a === 'cartas') immFinCartas(); else if (a === 'verpr') immShowPractices(); else if (a === 'share') immShare(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
 var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
 function immMicSync(){
@@ -7871,6 +7901,12 @@ function immAskYN(q){
 // un «no» dicho en voz alta tiene respuesta: el oráculo lo dice, y después sigue escuchando sin avanzar
 const IMM_NO_SEGUIR = ['Está bien, tomate tu tiempo. Cuando quieras, decime y seguimos.', 'Dale, sin apuro. Avisame cuando quieras seguir.', 'Tranqui, nos quedamos acá un rato. Decime cuando sigamos.'];
 const IMM_NO_RESUMEN = ['Está bien. Cuando quieras, pedime la lectura final o sumamos otra carta.', 'Dale, sin apuro. Si querés, sumamos otra carta o te doy la lectura final.'];
+// pasar a escribir: aparece el campo (la escucha se corta); Enter vacío o «sí» sigue, como decirlo
+function immTypeNow(){
+  const id = IMM.input || 'rdA'; if (IMM.input !== id) immInput(id);
+  const t = $('#' + id); t.dataset.typed = '1'; if (rdRec) rdRec.stop(); AUTO.target = null;
+  $('#immAns').classList.add('typing'); t.hidden = false; t.placeholder = IMM.yn === 'seguir' ? 'Escribí tu respuesta (Enter para seguir)' : (IMM_PH[id] || ''); t.focus({preventScroll:true});
+}
 function immNoThen(list){
   const t = list[Math.floor(Math.random()*list.length)];
   $('#rdA').value = ''; immInput(null); rdSpeak(t); oracleMood('glad', 2500);
@@ -8365,6 +8401,7 @@ function immWaveLoop(){
   if (IMM.input && AUTO.target && !rdRec && MIC.stream && !RD.speaking && !RD.speakPending && nw - (IMM.kickAt || 0) > 1600){ IMM.kickAt = nw; autoKick(); }
   immVoxLoop();
   const mute = !!(RD.speaking || RD.speakPending); $('#immAns').classList.toggle('mute', mute); document.body.classList.toggle('rd-mute', mute);
+  document.body.classList.toggle('tu-turno', !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || document.querySelector('#immEnd .imm-opt')));
   if (!IMM.input || mute) return;
   const w = $('#immWave'), bars = w.children, n = bars.length, half = n/2, t = performance.now()/1000;
   if (MIC.an) MIC.an.getByteFrequencyData(MIC.data);
@@ -8605,6 +8642,7 @@ function orBubble(listen, m){
     if (tk >= lead){ if (OR.thinkK0 === undefined || OR.thinkSeq !== OR.thinkAt){ OR.thinkSeq = OR.thinkAt; OR.thinkK0 = Math.floor(Math.random()*OR_THINK.length); } think = OR_THINK[(OR.thinkK0 + k) % OR_THINK.length]; } }
   const say = OR.say && OR.sayUntil > now ? OR.say : '';
   const want = say ? 't:' + say : think ? 't:' + think : OR.waitText && IMM.on ? 't:' + OR.waitText : listen && IMM.on ? 't:Te escucho' : '';
+  b.classList.toggle('alt', !!(IMM.on && ($('#immLead').dataset.v || '').trim()));
   if (want === OR.bub) return;
   const put = () => { OR.bubT = 0; if (!OR.bubWant){ b.classList.remove('show'); return; }
     b.classList.toggle('k-ear', OR.bubWant === 'ear'); b.querySelector('.ob-t').textContent = OR.bubWant.startsWith('t:') ? OR.bubWant.slice(2) : '';

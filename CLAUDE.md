@@ -176,6 +176,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   nombre y vuelve a `immAskName`.
 - Pantalla principal: un `ResizeObserver` sobre `.imm-head` y `#immEnd` vuelve a llamar a `immEye` cuando cambia el alto del
   saludo o de las cartas, así las cartas del menú nunca pisan el texto.
+- Tu turno (la mesa escucha o hay opciones): `body.tu-turno` (en `immWaveLoop`) muestra `#immMist`, una bruma violeta abajo y un
+  velo sutil en los bordes. «Seguir» dice «Hablá para responder o clickeá (tocá) para escribir tu respuesta»: tocándolo aparece el
+  campo (`immTypeNow`); Enter vacío o «sí» sigue. Sin micrófono, el botón dice «Seguir» y sigue directo.
+- Globo del oráculo: si hay texto de lectura en pantalla (`#immLead`), va abajo a la izquierda (`.alt`; en celular, a la izquierda
+  a media altura). En celular compensa la escala del oráculo (`calc(15px / var(--os))`) para leerse bien.
 - En las opciones que se pueden decir en voz alta (Seguir, lectura final, prácticas) va una onda chica (`immSegWave`,
   `.seg-wave`) que copia a la grande en `immWaveLoop`. Los resultados parciales ya no ofrecen «Comenzar de nuevo»
   (está en la barra).
@@ -269,6 +274,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - La lectura (capa `s`, escritorio) queda centrada en altura con el ojo (`translate:0 -50%`) y crece para los dos lados.
 - Preguntas de la mesa: el prompt pide variar el ángulo entre los conceptos del mazo y preguntar por el cuerpo
   solo si la carta o la persona lo traen, y elegir cartas proporcionadas (sin subir la intensidad).
+  Al ampliar, la IA también reescribe la lectura de esa etapa integrando la ampliación (`lectura_etapa` → `RD.reads[i].lectura`,
+  se muestra y se dice esa) y, si la tirada ya tenía cierre, el cierre (`cierre` → `RD.final.cierre`); `rdExtLine()` suma las
+  ampliaciones al prompt de las cartas siguientes y del cierre.
   «Ampliar» (ícono de ojo, pegado a la carta) aparece recién cuando el oráculo deja de hablar; elige entre todo el
   mazo priorizando conceptos (las prácticas quedan para el final) y renueva la pregunta de la mesa (`pregunta`).
 - La IA tiene prohibido ubicar cartas («debajo», «arriba»: van una al lado de la otra) e inventar personas que
