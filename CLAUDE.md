@@ -227,8 +227,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   suena como una campana (`Sfx.bell`, parciales inarmónicos); no dispara el toque del oráculo.
 - Modo NOA (easter egg): una llamita (`#llama`, `ui/llama.png` 128 × 128, original en `assets/llama-original/`) se asoma abajo a la
   derecha y aparece al pasar el mouse. Tocarla alterna `body.janet` (`janetSet`, `mesa-janet`): la voz pasa a Janet Tucumana de
-  ElevenLabs (`VOZ_JANET`, `el:r3lotmx3BZETVvcKm6R6`, para todos), la IA escribe más informal, tucumana, rápida y ocurrente
-  (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos directos a Haiku; las reglas de cuidado siguen), el cielo cósmico y
+  ElevenLabs (`VOZ_JANET`, `el:r3lotmx3BZETVvcKm6R6`, para todos), la IA escribe como la vecina chusma de tu mamá: simple,
+  natural, consejos al punto y para divertirse más que para entender (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos
+  directos a Haiku; lo delicado se toma en serio), las frases fijas del globo también cambian (`OR_INSISTE_NOA`, `OR_CLICK_NOA`;
+  al activarlo dice que le cambió la tonada, sin nombrar a Janet), el cielo cósmico y
   la bruma pasan a naranja y marrón, y el oráculo lleva un chuyo (`.or4-chuyo`, SVG dentro de `.or4-body`).
   La llama tiene un área fija de 60 × 52 px y solo se mueve la imagen de adentro (sin temblequeo). Analíticas: eventos `noa_on`
   y `noa_off`, y `tirada`/`nueva_tirada` con `{noa:1}` suman `pt:tot.tirada_noa`; el panel muestra cuántas personas lo activaron,
