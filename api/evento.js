@@ -98,6 +98,8 @@ export default async function handler(req, res) {
     if (e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', Math.min(7200, Math.round(+d.seg) || 0)]);
     if (e === 'respuesta' && d.modo) cmds.push(['HINCRBY', 'pt:tot', 'resp_' + (d.modo === 'voz' ? 'voz' : 'texto'), 1]);
     if (e === 'visita') cmds.push(['HINCRBY', 'pt:ref', d.ref || 'directo', 1]);
+    // modo NOA: el nombre que escribió la persona (solo viene en estos eventos) queda en su ficha y en una lista aparte
+    if ((e === 'noa_on' || e === 'noa_off') && d.nombre){ cmds.push(['HSET', `pt:v:${v}`, 'nombre', d.nombre], ['LPUSH', 'pt:noa', JSON.stringify({ t: ts, v, e, nombre: d.nombre, pais, ciudad })], ['LTRIM', 'pt:noa', 0, 999]); }
     if ((e === 'tirada' || e === 'nueva_tirada') && d.noa) cmds.push(['HINCRBY', 'pt:tot', 'tirada_noa', 1]);   // tiradas en modo NOA
     if (texto) {
       const c = await clasificar(texto);

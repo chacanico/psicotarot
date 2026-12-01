@@ -246,6 +246,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   El modo se guarda en `mesa-janet` y además en una cookie de un año (por si el navegador pierde el almacenamiento local). Analíticas: eventos `noa_on`
   y `noa_off`, y `tirada`/`nueva_tirada` con `{noa:1}` suman `pt:tot.tirada_noa`; el panel muestra cuántas personas lo activaron,
   el % de tiradas en NOA y una columna NOA en la tabla de personas.
+  Excepción a la regla de no guardar nombres (pedido del usuario, 01/12/2026): `noa_on`/`noa_off` mandan el nombre escrito
+  (`d.nombre`); `api/evento` lo guarda en `pt:v:<id>.nombre` y en `pt:noa` (últimos 1000), y el panel lo muestra en «Modo NOA»
+  y junto al id en la tabla de personas.
 - La voz guardada por el admin vale desde el arranque: antes de confirmarse la clave, `rdVoiceKey`/`rdVoicePick` ya leen
   `mesa-rd-voice` si hay clave guardada, e `immReady` espera a `ADMIN.checked` antes de saludar.
 - La pupila del oráculo ilustrado sigue más al cursor (más recorrido y llega antes al borde).
