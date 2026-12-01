@@ -1203,7 +1203,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·7</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·8</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6671,7 +6671,7 @@ async function rdStart(){
   let shown = null;
   if (IMM.on){
     immInput(null); immLayout('q'); immSet({title:'', sub:'', ask:`<span>${esc(q)}</span>`});
-    shown = new Promise(r => immAfterSpeech(r, 4200, 12000));   // tiempo para leerla tranquilo (y que la mesa termine de hablar)
+    const wm = immWriteMs(q); shown = new Promise(r => immAfterSpeech(r, Math.max(4200, wm), Math.max(12000, wm + 2000)));   // tiempo para leerla tranquilo (y que la mesa termine de hablar)
   }
   closeDetail(); collect();
   if (RD.sample === undefined){ try { RD.sample = window.claude && claude.use ? await claude.use('sample') : null; } catch(e){ RD.sample = null; } }
@@ -6860,6 +6860,11 @@ function immHeard(t){
 }
 // tocando la frase de abajo se despliega todo lo que respondiste en esta tirada
 // tu respuesta (o tu pregunta) se ve grande en el centro y después baja, chica, al pie
+// cuánto tarda en escribirse entera una frase grande (palabra por palabra, ver immWords) y un rato para leerla
+function immWriteMs(text){
+  const n = String(text || '').trim().split(/\s+/).filter(Boolean).length;
+  return 650 + Math.max(0, n - 1)*120 + 1600 + Math.min(3200, 700 + n*160);
+}
 function immFlyDown(text, done){
   const t = String(text || '').trim(); if (!t){ done && done(); return; }
   const src = $('#immAsk span'); if (src) src.classList.add('fly-up');
@@ -6894,7 +6899,7 @@ function rdAnswer(skip){
     oracleMood('glad', 2200); immInput(null); rdPrefetch();
     if (!a){ immSet({lead:'', sub:''}); return immFan(); }
     immLayout('q'); immSet({title:'', lead:'', sub:'', end:false, ask:`<span>${esc(a)}</span>`});
-    setTimeout(() => { if (IMM.on) immFlyDown(a, immFan); }, 1900);
+    setTimeout(() => { if (IMM.on) immFlyDown(a, immFan); }, Math.max(1900, immWriteMs(a)));
     return;
   }
   rdNext();
@@ -7260,6 +7265,22 @@ function rdExtendRoles(){
   if (RD.cards.length < r.length - 1) r.splice(r.length - 1, 0, extra); else r.push(extra);
   RD.roles = r; RD.n = r.length;
 }
+// las cartas que no elegiste caen hacia abajo hasta salir de la pantalla; después vuelven, sin verse, a su mazo
+function immFanDrop(keep){
+  const down = V(0, -1, 0).applyQuaternion(camera.quaternion).normalize(), back = V(0, 0, 1).applyQuaternion(camera.quaternion).normalize();
+  const rest = (IMM.fan || []).filter(o => !keep.includes(o)), mid = (rest.length - 1)/2;
+  rest.forEach((o, i) => {
+    o.g.scale.set(1, 1, 1);
+    const delay = Math.abs(i - mid)*28 + Math.random()*60, dur = 760 + Math.random()*160;
+    const p = o.g.position.clone().addScaledVector(down, 9 + Math.random()*1.5).addScaledVector(back, -.6);
+    moveTo(o, p, V(o.g.rotation.x, o.g.rotation.y + (Math.random() - .5)*.5, o.g.rotation.z + (Math.random() - .5)*.6), {dur, delay});
+    setTimeout(() => {
+      if ((IMM.fan || []).includes(o) || RD.cards.includes(o)) return;
+      const d = deckOf(o); o.anim = null; o.faceUp = false; o.g.position.copy(posIn(d, Math.max(0, d.cards.indexOf(o)))); o.g.rotation.set(0, o.j || 0, 0);
+    }, (delay + dur)*SPEED + 120);
+  });
+  if (rest.length) Sfx.slide(.1);
+}
 function immPick(c){
   if (IMM.mode !== 'pick' || RD.busy) return;
   if (IMM.pickMax === 2){
@@ -7270,7 +7291,7 @@ function immPick(c){
   }
   IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; oracleMood('surprise', 650);
   c.g.scale.set(1, 1, 1);
-  (IMM.fan || []).forEach((o, i) => { if (o !== c){ const d = deckOf(o); o.g.scale.set(1, 1, 1); moveTo(o, posIn(d, Math.max(0, d.cards.indexOf(o))), V(0, o.j || 0, 0), {dur:700, delay:i*20}); } });
+  immFanDrop([c]);
   IMM.fan = [];
   immBlur(false);
   moveTo(c, c.g.position.clone().add(V(0, .4, -.15)), V(0, 0, 0), {dur:380}); Sfx.flip();
@@ -7323,7 +7344,7 @@ function immPickTwo(cs){
   IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; oracleMood('surprise', 650);
   IMM.cnt = RD.cards.length + 2; immRelayout();
   cs.forEach(c => c.g.scale.set(1, 1, 1));
-  (IMM.fan || []).forEach((o, i) => { if (!cs.includes(o)){ const d = deckOf(o); o.g.scale.set(1, 1, 1); moveTo(o, posIn(d, Math.max(0, d.cards.indexOf(o))), V(0, o.j || 0, 0), {dur:700, delay:i*20}); } });
+  immFanDrop(cs);
   IMM.fan = []; immBlur(false);
   cs.forEach((c, j) => moveTo(c, c.g.position.clone().add(V(0, .4, -.15)), V(0, 0, 0), {dur:380, delay:j*80})); Sfx.flip();
   immSet({title:'', end:false}); defaultCam();

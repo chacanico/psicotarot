@@ -148,7 +148,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Las zonas con scroll (`.sc-auto`) muestran la barra solo mientras se desplazan. «Ampliar» se desenfoca con el fondo.
 - Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og.png` (1200 × 630).
 - Respuestas: tu pregunta y cada respuesta se ven grandes en el centro y después bajan, chicas, al pie
-  (`immFlyDown` → `immHeard`). El globo dice «Te escucho» mientras escucha. En «Seguir», el botón dice «Decime si
+  (`immFlyDown` → `immHeard`). Antes de irse esperan a escribirse enteras (`immWriteMs`: palabra por palabra + un rato para leer;
+  en la pregunta, junto con la voz en `immAfterSpeech`). El globo dice «Te escucho» mientras escucha. En «Seguir», el botón dice «Decime si
   querés seguir o clickeá para hacerlo»; si la escucha se cortó, `immWaveLoop` la vuelve a encender.
 - `rdRedundant` saca del mazo las cartas que repiten o engloban a una que ya salió (p. ej. «Necesidad» después de
   una carta de Necesidades); el prompt también lo pide.
@@ -186,6 +187,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Con cartas en la mesa, la fila sube y todo lo de atrás (cartas, lugares, cielo) se desenfoca como una lente:
   `renderScene` dibuja la escena sin el abanico a ¼ de resolución, la desenfoca (`dofPass`, gaussiano separable) y pone
   el abanico nítido encima (capa 1). `immBlur(on)` solo prende `IMM.veil`; el contenido de las cartas no se toca.
+  Al elegir, las que no elegiste caen hacia abajo fuera de la pantalla y vuelven sin verse a su mazo (`immFanDrop`).
   Cada carta del abanico sombrea a la de abajo (`IMM.fanSet` en el bucle de sombras) para que no se fundan los bordes. Los lugares punteados (`immSlots`) quedan apagados. Pasar por el abanico suena (`Sfx.fanHover`).
 - Grupo de cartas siempre centrado: `tirXs()` da las posiciones para `IMM.cnt` lugares (las apoyadas, más la
   próxima mientras elegís) y `immRelayout` corre las apoyadas y sus ampliaciones. Usar `tirXs()`, no `TIR_X(RD.n)`.
