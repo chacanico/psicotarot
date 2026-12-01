@@ -37,6 +37,9 @@ input{background:#fff; color:var(--ink); border:1px solid var(--line); border-ra
 .chart .b{width:100%; border-radius:3px 3px 0 0; min-height:1px}
 .chart .u{background:var(--violet)} .chart .t{background:var(--gold)}
 .chart small{font-size:10px; color:var(--muted)}
+.chart .pila{width:100%; display:flex; flex-direction:column-reverse; gap:1px; min-height:1px}
+.chart .pila span{display:block; min-height:1px}
+.chart .pila span:last-child{border-radius:3px 3px 0 0}
 .legend{color:var(--muted); font-size:12px; margin-top:6px}
 .legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 4px 0 10px; vertical-align:-1px}
 .tw{overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:14px}
@@ -136,7 +139,7 @@ td.n small{color:var(--muted)}
     <div class="tw"><table id="uso"></table></div>
     <p class="nota" id="usoNota"></p>
     <div class="chart" id="usoDia" style="margin-top:12px"></div>
-    <div class="legend"><i style="background:var(--violet)"></i>tokens por día (entrada + salida)</div>
+    <div class="legend" id="usoLey"></div>
     <h2>Últimos 30 días</h2>
     <div class="chart" id="chart"></div>
     <div class="legend"><i style="background:var(--violet)"></i>personas distintas<i style="background:var(--gold)"></i>tiradas empezadas</div>
@@ -232,8 +235,15 @@ function usoTabla(j, T){
     + filas.map(f => `<tr><td>${esc(API_NOM[f.api] || f.api)}</td><td>${esc(f.modelo)}</td><td class="n">${fmt(f.n)}</td><td class="n">${fmt(f.in)}</td><td class="n">${fmt(f.out)}</td><td class="n">${fmt(f.car)}</td><td class="n">${fmt(f.seg)}</td><td class="n">${tir && (f.in || f.out) ? fmt(Math.round(((f.in || 0) + (f.out || 0)) / tir)) : '—'}</td></tr>`).join('')
     + `<tr><td><b>Total</b></td><td></td><td class="n"><b>${fmt(tot.n)}</b></td><td class="n"><b>${fmt(tot.in)}</b></td><td class="n"><b>${fmt(tot.out)}</b></td><td class="n"><b>${fmt(tot.car)}</b></td><td class="n"><b>${fmt(tot.seg)}</b></td><td class="n"><b>${tir ? fmt(Math.round((tot.in + tot.out) / tir)) : '—'}</b></td></tr>`;
   $('#usoNota').textContent = 'Cuenta todo el consumo, también el tuyo (modo admin). La voz de OpenAI y de ElevenLabs se cobra por caracteres; la de Gemini, por tokens. Empieza a contar desde la versión v2026.12.01·16.';
-  const D = (j.usoDia || []).map(d => ({dia:d.dia, t:Object.entries(d).filter(([k]) => /\|(in|out)$/.test(k)).reduce((a, [, n]) => a + (+n || 0), 0)})), mx = Math.max(1, ...D.map(d => d.t));
-  $('#usoDia').innerHTML = D.map(d => `<div class="d" title="${d.dia}: ${fmt(d.t)} tokens"><div class="b u" style="height:${d.t / mx * 100}%; width:100%"></div><small>${d.dia.slice(8)}</small></div>`).join('');
+  // tokens por día, apilados por motor (modelo); cada motor tiene siempre el mismo color
+  const MOT = {}; (j.usoDia || []).forEach(d => Object.entries(d).forEach(([k, n]) => { const m = k.split('|'); if (m.length === 3 && /^(in|out)$/.test(m[2])) MOT[m[1]] = (MOT[m[1]] || 0) + (+n || 0); }));
+  const mots = Object.keys(MOT).sort((a, b) => MOT[b] - MOT[a]);
+  const COL = {'claude-sonnet-5-5':'#6d5bd0', 'claude-haiku-5-5':'#1f9e8f', 'claude-opus-5-5':'#3b7dd8', 'gpt-4o-mini-transcribe':'#c98a1b', 'gpt-4o-mini-tts':'#c4507a'};
+  const EXTRA = ['#3b7dd8', '#8a6d3b', '#5f8f3a', '#9b4fb0', '#7a7a8c'], col = m => COL[m] || EXTRA[Object.keys(MOT).filter(x => !COL[x]).indexOf(m) % EXTRA.length];
+  const D = (j.usoDia || []).map(d => { const p = {}; Object.entries(d).forEach(([k, n]) => { const m = k.split('|'); if (m.length === 3 && /^(in|out)$/.test(m[2])) p[m[1]] = (p[m[1]] || 0) + (+n || 0); }); return {dia:d.dia, p, t:Object.values(p).reduce((a, b) => a + b, 0)}; });
+  const mx = Math.max(1, ...D.map(d => d.t));
+  $('#usoDia').innerHTML = D.map(d => `<div class="d" title="${d.dia}: ${fmt(d.t)} tokens${mots.filter(m => d.p[m]).map(m => `\n${m}: ${fmt(d.p[m])}`).join('')}"><div class="pila" style="height:${d.t / mx * 100}%">${mots.filter(m => d.p[m]).map(m => `<span style="flex:${d.p[m]} 1 0; background:${col(m)}"></span>`).join('')}</div><small>${d.dia.slice(8)}</small></div>`).join('');
+  $('#usoLey').innerHTML = mots.length ? 'Tokens por día (entrada + salida), por motor:' + mots.map(m => `<i style="background:${col(m)}"></i>${esc(m)} <span class="muted">${fmt(MOT[m])}</span>`).join('') : '';
 }
 function extras(j){
   DATA = j; const T = j.tot || {};
