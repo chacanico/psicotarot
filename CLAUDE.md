@@ -105,7 +105,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Estado `IMM` (junto a `TIR`). `IMM.l` es la disposición: `c1`/`c2` ojo grande al centro,
   `t` ojo arriba + lugares I-II-III, `s` ojo al costado del texto de la carta. `immEye()` mueve el
   ojo existente (`#oracle`) con variables CSS `--ex/--ey/--es`.
-- Pantalla principal (capa `h`): el saludo del oráculo y, después, tres cartas (`IMM_HOME_HTML`: Tirada, Mesa libre,
+- Pantalla principal (capa `h`): el saludo del oráculo y, recién cuando empezó a verse su última palabra (`immHelloThenMenu`,
+  `animationstart` de la última `.imw` + 1,3 s; volviendo al inicio, enseguida), tres cartas (`IMM_HOME_HTML`: Tirada, Mesa libre,
   Explorar). Si existen `ui/menu-tirada.png`, `ui/menu-libre.png` y `ui/menu-explorar.png` (2:3), la carta es la imagen
   y el texto va en su pergamino (`.hc-png`); si no, el diseño dibujado. Hover: escala, giro, brillo y chispas;
   sonido al pasar (`Sfx.shimmer`) y al elegir (`Sfx.magic`). «Tirada» → `immStart`; las otras → `immBootTo`.
@@ -384,7 +385,8 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   el panel enlaza a sus consolas.
 - Dispositivo: `api/evento` saca el sistema del User-Agent (iPhone, iPad, Android, Mac, Windows…; no guarda el UA) en
   `pt:v:<id>.so` y cuenta personas por `dev|so` en `pt:disp`.
-- Panel: `/admin.html` (claro, en Inter; el embudo se dibuja como embudo, con trapecios y la caída entre pasos; arriba,
+- Panel: `/admin.html` (claro, en Inter; mapa del mundo con personas por país (jsVectorMap 1.5.3 por jsDelivr; el color de
+  cada país lo calcula `mapa()`) y banderas (flag-icons 7.2.3, `flag(código)`) en países, ciudades, personas y preguntas; el embudo se dibuja como embudo, con trapecios y la caída entre pasos; arriba,
   % en celular y el sistema más usado; sección «Consumo de las APIs») (embudo, temas y tonos de las preguntas con filtro por categoría, lugares, origen, cartas que
   más salen y se amplían, días, personas y eventos). Una «persona» es un navegador.
 

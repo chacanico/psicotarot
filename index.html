@@ -1265,7 +1265,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·20</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·21</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7734,7 +7734,20 @@ async function immReady(){
   await immBorn(); if (IMM.mode !== 'boot') return;
   const can = Sfx.ctx && Sfx.ctx.state === 'running' && RD.voice;
   if (can){ IMM.greeted = true; rdSpeak(IMM_HELLO); }
-  immLayout('h'); immSet({title:IMM_HELLO_HTML, wait:'', end:'start', say:can});
+  immLayout('h'); immSet({wait:''}); immHelloThenMenu(can);
+}
+// pantalla principal: primero se escribe el saludo y, recién cuando terminó la última palabra, aparecen las cartas del menú
+function immHelloThenMenu(say){
+  const tok = IMM.helloTok = (IMM.helloTok || 0) + 1, t = $('#immTitle');
+  const show = () => { if (tok !== IMM.helloTok || IMM.mode !== 'boot' || IMM.l !== 'h') return; IMM.helloTok++; t.removeEventListener('animationstart', on); immSet({end:'start'}); };
+  // la última palabra empieza a aparecer: un momento después (ya legible) entran las cartas
+  const on = e => { const w = t.querySelectorAll('.imw'); if (e.target === w[w.length - 1]) setTimeout(show, 1300); };
+  // si el saludo ya está escrito (volviendo al inicio), las cartas aparecen enseguida
+  if (t.dataset.v === IMM_HELLO_HTML && !t.classList.contains('out')){ immSet({sub:'', lead:'', ask:'', wait:'', end:false}); setTimeout(show, 300); return; }
+  t.addEventListener('animationstart', on);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(show, 600);
+  immSet({title:IMM_HELLO_HTML, sub:'', lead:'', ask:'', wait:'', end:false, say});
+  setTimeout(show, 9000);   // por las dudas (si la voz tarda o la animación no avisa)
 }
 // volver a la pantalla principal (Tirada · Explorar · Mesa libre) desde cualquier modo: deja la tirada en curso
 function immHome(){
@@ -7746,7 +7759,7 @@ function immHome(){
     RD.cards = []; RD.answers = []; RD.ext = {}; RD.final = null; collect();
     if (!IMM.on){ $('#btnReading').setAttribute('aria-expanded', 'true'); immOn(); enterTirada(); }
     IMM.mode = 'boot'; IMM.seq++; immInput(null); immLayout('h'); defaultCam();
-    immSet({title:IMM_HELLO_HTML, sub:'', lead:'', ask:'', wait:'', end:'start'});
+    immHelloThenMenu(false);
   };
   if (EXP.on){ expExit(); setTimeout(go, 450); } else go();
 }
