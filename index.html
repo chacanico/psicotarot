@@ -86,6 +86,14 @@ body.ia-caida-on .oracle{z-index:65}
 .ia-caida .icb-r{color:#F2CE7E}
 .ia-caida button:hover, .ia-caida button:focus-visible{color:#fff; outline:none}
 /* carrusel del final: flechas a los costados y puntos con el nombre de cada vista */
+/* final: «Compartir» es un botón grande y centrado; «Nueva tirada» va debajo, como texto */
+.imm-end:has(.fin-share){flex-direction:column; align-items:center; gap:.7em; top:auto !important; bottom:calc(env(safe-area-inset-bottom,0px) + 7dvh) !important}
+@media (max-width:760px){ body.fin-car .imm-car .car-a{bottom:calc(env(safe-area-inset-bottom,0px) + 4.4dvh + 132px)} }
+.imm-end .fin-share{opacity:1; display:inline-flex; align-items:center; justify-content:center; gap:.5em; min-width:min(320px, 78vw); padding:.75em 1.8em; border-radius:999px;
+  background:linear-gradient(180deg, #F5D58A, #E2B45C); color:#2a1d0e; font-size:1.08em; box-shadow:0 8px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.5); transition:transform .2s, box-shadow .2s, filter .2s}
+.imm-end .fin-share:hover, .imm-end .fin-share:focus-visible{transform:translateY(-1px); filter:brightness(1.05); box-shadow:0 12px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5); outline:none}
+.imm-end .fin-share .imm-ico{width:1em; height:1em}
+body.janet .imm-end .fin-share{background:linear-gradient(180deg, #F0A65A, #D9782F); color:#2a1206}
 .imm-car{position:fixed; inset:0; z-index:9; pointer-events:none; opacity:0; transition:opacity .5s ease}
 .imm-car.on{opacity:1}
 .imm-car .car-a{position:absolute; top:50%; translate:0 -50%; width:52px; height:52px; border-radius:50%; display:grid; place-items:center; cursor:pointer; pointer-events:auto;
@@ -1234,6 +1242,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 </style>
 </head>
 <body>
+<script>try { var j = localStorage.getItem('mesa-janet'); if (j === '1' || (j !== '0' && /(^|;\s*)mesa-janet=1/.test(document.cookie))) document.body.classList.add('janet'); } catch(e){}</script>
 <div id="stage" aria-label="Mesa de cartas en 3D"></div>
 <div id="bootVeil" aria-hidden="true"></div>
 <div id="immMist" aria-hidden="true"></div>
@@ -1394,7 +1403,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·59</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·61</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1797,7 +1806,7 @@ function applyScene(id, applyTable, music){
 /* ---------- cielo cósmico (2D, detrás del 3D): estrellas con parallax, nebulosas, constelaciones, cometas,
    galaxias, agujeros negros, planetas y ovnis. Lo elige el admin en el menú («Fondo»); el resto ve el original ---------- */
 const BG_MODES = {original:'Original', cosmico:'Cósmico'};
-function bgMode(){ if (!ADMIN.on) return 'cosmico'; try { const v = localStorage.getItem('mesa-fondo'); return BG_MODES[v] ? v : 'cosmico'; } catch(e){ return 'cosmico'; } }
+function bgMode(){ if (!ADMIN.on || document.body.classList.contains('janet')) return 'cosmico'; try { const v = localStorage.getItem('mesa-fondo'); return BG_MODES[v] ? v : 'cosmico'; } catch(e){ return 'cosmico'; } }
 function bgSet(v){ try { localStorage.setItem('mesa-fondo', BG_MODES[v] ? v : 'original'); } catch(e){} bgLabel(); }
 function bgLabel(){ const b = document.getElementById('immBg'); if (b) b.textContent = 'Fondo: ' + BG_MODES[bgMode()]; }
 const COS = (() => {
@@ -7088,7 +7097,7 @@ function iaCaida(retry){
 const JANET_HOLA = ['¡Epa! Se me pegó la tonada del norte. ¿Me escuchás bien, {ape}?', 'Me fui un finde a Tucumán y volví así. ¿Qué le vas a hacer?',
   'Ahora te leo como la vecina de tu mamá, {ape}. Preparate.', '¡Ah, bueno! Ahora sí hablamos en serio… bah, en serio, en serio, no tanto.', 'Mirá vos: me cambió la voz y todo. Contame, ¿qué hay de nuevo?'];
 const JANET_CHAU = ['Listo, volví a mi voz de siempre. Un poco más formal, pero igual te quiero.', 'Se me pasó la tonada. Acá estoy otra vez.',
-  'Volví del norte. Traje empanadas, pero me las comí en el viaje.', 'Bueno, se terminó la chusma. Volvamos a lo nuestro.'];
+  'Volví del norte. Traje empanadas, pero me las comí en el viaje.', 'Bueno, se terminó la tontería. Volvamos a lo nuestro.'];
 // al prender el modo NOA suena un acorde de charango (respeta «Efectos»); la voz entra un poco después
 let charango = null;
 function janetCharango(){
@@ -7127,15 +7136,14 @@ function janetSet(on){
   try { document.cookie = `mesa-janet=${on ? 1 : 0}; max-age=31536000; path=/; SameSite=Lax`; } catch(e){}
   const l = document.getElementById('llama'); if (l){ l.setAttribute('aria-pressed', String(on)); l.title = on ? 'Volver al oráculo de siempre' : 'Modo NOA'; }
   OAI_CACHE && OAI_CACHE.clear && OAI_CACHE.clear();
+  try { or3Apply(); bgLabel(); } catch(e){}   // el oráculo ilustrado y el cielo cósmico vuelven a lo elegido al salir
 }
 { const l = document.createElement('button'); l.id = 'llama'; l.className = 'llama'; l.setAttribute('aria-label', 'Modo NOA'); l.setAttribute('aria-pressed', 'false'); l.title = 'Modo NOA';
   l.innerHTML = '<img src="ui/llama.png" alt="" width="32" height="32" draggable="false">';
   document.body.appendChild(l);
   l.addEventListener('click', e => { e.stopPropagation(); const on = !document.body.classList.contains('janet'); janetSet(on); track(on ? 'noa_on' : 'noa_off', RD.name ? {nombre:RD.name.slice(0, 40)} : {});   // el nombre solo viaja en estos dos eventos haptic('magia'); Sfx.init(); Sfx.bell && Sfx.bell();
     oracleMood('glad', 2600); if (on) janetCharango(); janetHola(on); });
-  let j = false; try { j = localStorage.getItem('mesa-janet') === '1'; } catch(e){}
-  if (!j) try { j = /(^|;\s*)mesa-janet=1/.test(document.cookie) && localStorage.getItem('mesa-janet') !== '0'; } catch(e){}
-  if (j) janetSet(true); }
+  if (document.body.classList.contains('janet')) janetSet(true); }
 function rdFallback(c, last){
   const k = c.data.src || {};
   return {lectura: `Salió ${cardName(c)}. ${k.esencia || ''} ${(k.descripcion || '').split('. ')[0]}`.trim(),
@@ -7576,7 +7584,7 @@ function immText(el, html, words, big, say){
 // opciones del final según lo que se está viendo (lectura o cartas)
 function immFinEnd(){
   const b = (a, t, ico) => `<button class="imm-link" data-a="${a}">${ico || ''}${t}</button>`;
-  return b('share', 'Compartir', IMM_ICO.compartir) + b('new', 'Nueva tirada', IMM_ICO.nueva);
+  return `<button class="imm-link fin-share" data-a="share">${IMM_ICO.compartir}Compartir</button>` + b('new', 'Nueva tirada', IMM_ICO.nueva);
 }
 // la onda chica que acompaña a las opciones que se pueden decir en voz alta (si hay micrófono)
 function immSegWave(){ return RD.noMic || RD.micBlocked ? '' : `<span class="seg-wave" aria-hidden="true">${'<i></i>'.repeat(56)}</span>`; }
@@ -8766,7 +8774,7 @@ const OR3_EMO = {
 };
 const OR3 = {on:false, loading:null, err:'', manual:null, emo:'idle', P:null, t:0, sq:0, sqv:0, blink:0, nextBlink:2, n:{}, cur:{x:0, y:0}};
 const OR_MODES = {ilu:'Ilustrado', '3d':'3D', '2d':'2D'};
-function or3Mode(){ if (!ADMIN.on) return 'ilu'; try { const v = localStorage.getItem('mesa-oraculo'); return OR_MODES[v] ? v : 'ilu'; } catch(e){ return 'ilu'; } }
+function or3Mode(){ if (!ADMIN.on || document.body.classList.contains('janet')) return 'ilu'; try { const v = localStorage.getItem('mesa-oraculo'); return OR_MODES[v] ? v : 'ilu'; } catch(e){ return 'ilu'; } }
 function or3Set(v){ try { localStorage.setItem('mesa-oraculo', OR_MODES[v] ? v : 'ilu'); } catch(e){} or3Apply(); }
 function or3Apply(){
   const mode = or3Mode(), want = mode === '3d', o = document.getElementById('oracle');

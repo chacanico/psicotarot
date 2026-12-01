@@ -163,7 +163,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   «Prácticas» (`FIN_NOM`, `immFinViews`, `immFinGo`, `immFinStep`; `#immCar`: flechas a los costados —en celular, abajo—, flechas
   del teclado y deslizar en el celular; sin pestañas: cada vista tiene su título). Al volver a la lectura, lleva el título «Lectura
   final» (`.fin-t`), arranca a la misma altura que «Tu tirada»/«Para llevar a la práctica» (`.fin2`) y se dibuja rápido (`.fast`). Lo que no se ve sale de cuadro
-  (`immFrontOut`). Abajo quedan solo «Compartir» y «Nueva tirada» (`immFinEnd`). `immCarUpdate` (en `immWaveLoop`) lo muestra
+  (`immFrontOut`). Abajo, «Compartir» es un botón grande y centrado (`.fin-share`, dorado; naranja en NOA) y «Nueva tirada» va debajo, como
+  texto (`immFinEnd`). `immCarUpdate` (en `immWaveLoop`) lo muestra
   solo sin preguntas pendientes ni carta abierta.
   «Compartir» (`immShare`) arma una imagen de story (1080 × 1920 JPG): las cartas que salieron en abanico, sus nombres y la lectura
   final (letra y cartas se achican hasta entrar; todo centrado). No incluye la pregunta ni las respuestas. La comparte (celular)
@@ -245,7 +246,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   rato el texto blanco de abajo (`janetHola`). Al prenderlo suena un acorde de charango (`ui/noa/charango.mp3`, `janetCharango`,
   respeta «Efectos») y la voz entra 1,5 s después. La llama tiene un área fija chica (30 × 42 px; 52 px de ancho con el modo activo) y solo se mueve la imagen de adentro;
   escondida se ve más chica, al pasar el mouse se asoma hasta la mitad y con el modo activo se ve entera.
-  El modo se guarda en `mesa-janet` y además en una cookie de un año (por si el navegador pierde el almacenamiento local). Analíticas: eventos `noa_on`
+  El modo se guarda en `mesa-janet` y además en una cookie de un año; se aplica en un `<script>` chico al principio del `<body>`,
+  antes que el resto (así vuelve aunque otra parte falle). Con el modo activo, `or3Mode` y `bgMode` fuerzan el oráculo ilustrado
+  y el cielo cósmico, también para el admin. Analíticas: eventos `noa_on`
   y `noa_off`, y `tirada`/`nueva_tirada` con `{noa:1}` suman `pt:tot.tirada_noa`; el panel muestra cuántas personas lo activaron,
   el % de tiradas en NOA y una columna NOA en la tabla de personas.
   Excepción a la regla de no guardar nombres (pedido del usuario, 01/12/2026): `noa_on`/`noa_off` mandan el nombre escrito
