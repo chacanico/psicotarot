@@ -177,7 +177,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   flotan aparte y centradas (`immPlacePractices`, `IMM.prac`), delante de la tirada desenfocada, sin alinearse con
   ninguna carta; capa `p`: el oráculo arriba sin texto y el texto de cada práctica debajo de su carta (`#immPr`). «Comenzar de nuevo» en el sí/no de la lectura final empieza otra tirada.
   `IMM.yn` marca qué respuesta se espera (resumen / practicas / seguir); `immYN` interpreta sí o no.
-- Exploración: cada categoría tiene un área de luz suave de su color (`expArea`) que abarca sus cartas y su nombre.
+- Exploración: el mapa sigue el esquema del mazo (`EXP_GRID`: cada categoría es un bloque en grilla, en filas y
+  columnas; Realidad y Conciencia van solas). `expGridLabels` dibuja nombres sutiles, paneles por bloque, nombres de
+  zona (`EXP_SECTIONS`) y las flechas del esquema. Si el mazo no se parece (menos del 60 % de las cartas encaja),
+  vuelve al mapa orgánico (`expSolve`, con áreas `expArea`).
+- El cielo (`env.group`) sigue a la cámara: si no, con la cámara alta se recorta y aparece un disco oscuro.
+- Barra superior mínima en todos los modos: marca «Psicotarot» y «Inicio» (`immHome`) vuelven a la pantalla principal.
 - Barra: «Comenzar de nuevo», la nota musical (menú `#immSnd`: música y pista, voz y cuál, efectos; la pista
   y la voz se mueven desde la vista clásica y vuelven al salir) y el menú (mesa clásica, explorar).
 - Luz: `immLight` (puntual, grande y suave, arriba de las cartas) solo en la tirada; baja la aspereza de los

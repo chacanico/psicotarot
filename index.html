@@ -252,6 +252,24 @@ button.icon{padding:9px 10px}
 .exp-hud button:disabled{opacity:.42}
 body.exploring .bar .group.q > :not(#btnExplore){display:none}
 body.exploring .hint{display:none}
+/* barra superior mínima, la misma idea en la tirada, la mesa libre y la exploración: marca a la izquierda, acciones en texto */
+.bar{padding:calc(env(safe-area-inset-top,0px) + 4px) clamp(12px, 1.6vw, 32px) 0}
+.bar-inner{width:100%; justify-content:space-between; background:none; border:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; padding:8px 0; gap:6px 12px}
+.bar h1{font:400 clamp(18px, 2.1dvh, 30px)/1 "IM Fell DW Pica", Georgia, serif; color:rgba(255,255,255,.45); cursor:pointer; margin:0 auto 0 0; transition:color .2s}
+.bar h1:hover, .bar h1:focus-visible{color:rgba(255,255,255,.9); outline:none}
+.bar .sep{display:none}
+.bar-inner > button, .bar-inner > .group > button, .bar-inner > .group > .menu-wrap > button, .bar-inner > .menu-wrap > button{
+  background:none; border:0; box-shadow:none; color:rgba(255,255,255,.58); font:400 clamp(14px, 1.7dvh, 22px)/1 "IM Fell DW Pica", Georgia, serif; padding:6px 7px; gap:6px; border-radius:8px}
+.bar-inner > button:hover, .bar-inner > .group > button:hover, .bar-inner > .group > .menu-wrap > button:hover, .bar-inner > .menu-wrap > button:hover{color:#fff; background:none}
+.bar-inner button.primary{color:rgba(255,255,255,.85)}
+.bar-inner button[aria-pressed="true"], .bar-inner button[aria-expanded="true"]{color:#F2CE7E}
+.bar-inner .ico{width:15px; height:15px; opacity:.85}
+.bar .trk{background:none; border:0; padding:0}
+.bar .trk select{color:rgba(255,255,255,.58); font:400 clamp(14px, 1.7dvh, 22px)/1 "IM Fell DW Pica", Georgia, serif; padding:6px 2px}
+.bar .trk select option{color:#111}
+.imm-home{margin-right:.4em}
+.imm-brand{cursor:pointer; transition:color .2s}
+.imm-brand:hover, .imm-brand:focus-visible{color:rgba(255,255,255,.85); outline:none}
 #btnExplore[aria-pressed="true"]{background:var(--brass); color:var(--brass-ink); border-color:var(--brass)}
 @media (max-width:620px){ .eh-tip{display:none} }
 @media (max-width:760px){
@@ -840,7 +858,8 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 
 <header class="bar">
   <div class="bar-inner">
-    <h1>Mesa</h1>
+    <h1 id="brandHome" title="Volver al inicio" role="button" tabindex="0">Psicotarot</h1>
+    <button id="btnHome" title="Volver al inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="lbl">Inicio</span></button>
     <div class="group q">
       <button id="btnShuffle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg><span class="lbl">Barajar</span></button>
       <div class="menu-wrap" id="groupsWrap">
@@ -993,7 +1012,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·15</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·16</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1064,7 +1083,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
   </div>
 </div>
 <div class="imm" id="imm" hidden>
-  <div class="imm-nav"><span class="imm-brand">Psicotarot</span><div class="imm-right" id="immRight"><button class="imm-link imm-restart" id="immRestart" aria-label="Comenzar de nuevo"><svg class="imm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Comenzar de nuevo</span></button><span class="imm-confirm" id="immRestartQ" hidden>¿Empezar de nuevo? <button class="imm-link" data-a="si">Sí</button> <button class="imm-link" data-a="no">No</button></span><button class="imm-menu-btn imm-snd-btn" id="immSndBtn" aria-label="Sonido y música" aria-expanded="false" aria-controls="immSnd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button><button class="imm-menu-btn" id="immMenuBtn" aria-label="Menú de la tirada" aria-expanded="false" aria-controls="immMenu"><img src="ui/menu.svg" width="24" height="24" alt=""></button></div></div>
+  <div class="imm-nav"><span class="imm-brand" id="immBrand" role="button" tabindex="0" title="Volver al inicio">Psicotarot</span><div class="imm-right" id="immRight"><button class="imm-link imm-home" id="immHome"><svg class="imm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Inicio</span></button><button class="imm-link imm-restart" id="immRestart" aria-label="Comenzar de nuevo"><svg class="imm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Comenzar de nuevo</span></button><span class="imm-confirm" id="immRestartQ" hidden>¿Empezar de nuevo? <button class="imm-link" data-a="si">Sí</button> <button class="imm-link" data-a="no">No</button></span><button class="imm-menu-btn imm-snd-btn" id="immSndBtn" aria-label="Sonido y música" aria-expanded="false" aria-controls="immSnd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button><button class="imm-menu-btn" id="immMenuBtn" aria-label="Menú de la tirada" aria-expanded="false" aria-controls="immMenu"><img src="ui/menu.svg" width="24" height="24" alt=""></button></div></div>
   <div class="imm-menu imm-snd" id="immSnd" hidden>
     <button class="imm-link" id="immMusic"></button>
     <button class="imm-link" id="immVoice"></button>
@@ -1417,6 +1436,9 @@ function envUpdate(dt, now){
   spaceTime.value = now/1000;
   skyFx(dt, now);
   env.group.rotation.y += dt*.004;
+  // el cielo (y sus estrellas) acompaña a la cámara: si no, con la cámara alta (explorar) la esfera queda más lejos
+  // que el límite de la cámara, se recorta y aparece un disco oscuro
+  env.group.position.copy(camera.position);
   const A = env.amb; if (!A) return;
   const P = A.pos, t = now/1000, k = A.kind;
   for (let i=0;i<A.n;i++){
@@ -4659,7 +4681,7 @@ function renderScene(dt){
 
 
 /* ---------- explorar el mazo: todas las cartas como un mapa que se revela de a poco ---------- */
-const EXP_DIR = V(0, 1, .34).normalize(), EXP_MIN = 5, EXP_MAX = 72;
+const EXP_DIR = V(0, 1, .34).normalize(), EXP_MIN = 5, EXP_MAX = 92;
 const expKey = () => 'mesa-mapa-' + (baseMode ? 'base' : 'propio');
 // el circuito en el centro, cada categoría en su territorio alrededor, y fuerzas que acercan lo que está vinculado
 function expSolve(N, nbr, cat, ring, center, rnd, CW, CH){
@@ -4754,7 +4776,51 @@ function expCore(){
   return {ring, center, all:[...ring, ...(center ? [center] : [])]};
 }
 const expSig = () => allCards.length + ':' + RATIO + ':' + allCards.reduce((n, c) => n + c.data.links.length, 0) + ':' + allCards.map(c => c.data.cat).join(',').length;
+// mapa con la estructura del esquema del mazo: cada categoría es un bloque de cartas en grilla, ubicado en filas y
+// columnas («lo que influyo» arriba, el circuito en el medio, «lo que me afecta» y «formación» abajo a la derecha).
+// [categoría o @id de carta, fila, columna]. Si el mazo no se parece (otras categorías), vuelve al mapa orgánico.
+const EXP_GRID = [
+  ['Brújula', 0, 0], ['Actitudes', 0, 1], ['Emociones de apertura', 0, 2], ['Capacidades', 0, 3],
+  ['Recursos', 1, 0], ['Prácticas', 1, 1], ['Modos mentales', 1, 2], ['@conciencia', 1, 4],
+  ['Hilos', 2, 0], ['@realidad', 2, 2], ['Desafíos', 2, 3], ['El circuito', 2, 4], ['Emociones de protección', 2, 5], ['Necesidades', 2, 6],
+  ['Trampas', 3, 3], ['Respuestas automáticas', 3, 5],
+  ['Universo', 4, 5], ['Influencias de la mente', 4, 6], ['Influencias del cuerpo', 4, 7], ['Distorsiones cognitivas', 4, 8], ['Sensaciones', 4, 9],
+  ['Profundidad', 5, 5], ['Heridas de infancia', 5, 6], ['Raíces', 5, 7], ['Vínculos', 5, 8]
+];
+// nombres de cada zona del esquema y flechas entre bloques: [desde, lado, hasta, lado, color, ruta]
+const EXP_SECTIONS = [['Lo que influyo', ['Recursos', 'Prácticas', 'Modos mentales'], 'below'], ['Recordatorios', ['Hilos'], 'below'],
+  ['Lo que me toca hoy', ['@realidad', 'Desafíos'], 'above'], ['Lo que nos pasa', ['El circuito'], 'above'],
+  ['Lo que me afecta', ['Universo', 'Influencias de la mente', 'Influencias del cuerpo', 'Distorsiones cognitivas', 'Sensaciones'], 'above'],
+  ['Formación y aprendizajes', ['Profundidad', 'Heridas de infancia', 'Raíces', 'Vínculos'], 'above']];
+function expGridBuild(){
+  const catName = c => (c.data.src && c.data.src.categoria) || catById(c.data.cat).name || '';
+  const blocks = EXP_GRID.map(([key, row, col]) => ({key, row, col, cards: key[0] === '@' ? allCards.filter(c => c.data.uid === key.slice(1)) : allCards.filter(c => catName(c) === key && !['conciencia', 'realidad'].includes(c.data.uid))})).filter(b => b.cards.length);
+  const placed = new Set(blocks.flatMap(b => b.cards));
+  if (placed.size < allCards.length*.6) return null;
+  // lo que no entra en el esquema (por ejemplo, categorías nuevas) va en una fila más abajo
+  const rest = new Map(); allCards.forEach(c => { if (!placed.has(c)){ const k = catName(c) || 'Sin categoría'; if (!rest.has(k)) rest.set(k, []); rest.get(k).push(c); } });
+  let rc = 0; rest.forEach((cards, key) => blocks.push({key, row:6 + Math.floor(rc/6), col:rc++ % 6, cards}));
+  const DX = CW + .24, DZ = CH + .34, GX = 2.4, GZ = 3.4;
+  blocks.forEach(b => { const n = b.cards.length; b.cols = n === 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5; b.rows = Math.ceil(n/b.cols); b.w = b.cols*DX - .24; b.h = b.rows*DZ - .34; });
+  const nC = Math.max(...blocks.map(b => b.col)) + 1, nR = Math.max(...blocks.map(b => b.row)) + 1;
+  const cw = Array.from({length:nC}, (_, c) => Math.max(CW, ...blocks.filter(b => b.col === c).map(b => b.w)));
+  const rh = Array.from({length:nR}, (_, r) => Math.max(0, ...blocks.filter(b => b.row === r).map(b => b.h)));
+  const cx = [0], rz = [0]; for (let c = 1; c < nC; c++) cx[c] = cx[c - 1] + cw[c - 1] + GX; for (let r = 1; r < nR; r++) rz[r] = rz[r - 1] + (rh[r - 1] || 0) + GZ;
+  const W = cx[nC - 1] + cw[nC - 1], D = rz[nR - 1] + rh[nR - 1];
+  blocks.forEach(b => {
+    const x0 = cx[b.col] + (cw[b.col] - b.w)/2 - W/2, z0 = rz[b.row] - D/2;
+    b.r = {x0, z0, x1:x0 + b.w, z1:z0 + b.h, cx:x0 + b.w/2, cz:z0 + b.h/2, fz:z0 + CH/2};
+    b.cards.forEach((c, i) => { c.mp = {x:x0 + (i % b.cols)*DX + CW/2, z:z0 + Math.floor(i/b.cols)*DZ + CH/2}; });
+  });
+  return blocks;
+}
 function expBuild(){
+  EXP.blocks = expGridBuild();
+  if (EXP.blocks){
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    allCards.forEach(c => { x0 = Math.min(x0, c.mp.x); x1 = Math.max(x1, c.mp.x); z0 = Math.min(z0, c.mp.z); z1 = Math.max(z1, c.mp.z); });
+    EXP.core = expCore().all; EXP.bb = {x0, x1, z0, z1}; EXP.sig = expSig(); return;
+  }
   const N = allCards.length, idx = new Map(allCards.map((c, i) => [c.data.uid, i]));
   const nbr = allCards.map(() => new Set());
   allCards.forEach((c, i) => c.data.links.forEach(u => { const j = idx.get(u); if (j !== undefined && j !== i){ nbr[i].add(j); nbr[j].add(i); } }));
@@ -4812,7 +4878,10 @@ function expHud(){
   if (n < N) EXP.done = false;
 }
 // nombres de cada territorio, en el borde exterior del mapa
-function expLabelsDispose(){ EXP.labels.forEach(L => [L.m, L.area].forEach(m => { if (!m) return; scene.remove(m); m.geometry.dispose(); (m.material.map || m.material.alphaMap).dispose(); m.material.dispose(); })); EXP.labels = []; }
+function expLabelsDispose(){
+  EXP.labels.forEach(L => [L.m, L.area].forEach(m => { if (!m) return; scene.remove(m); m.geometry.dispose(); (m.material.map || m.material.alphaMap).dispose(); m.material.dispose(); })); EXP.labels = [];
+  (EXP.arrows || []).forEach(a => { scene.remove(a.grp); a.grp.traverse(o => o.geometry && o.geometry.dispose()); a.mat.dispose(); }); EXP.arrows = [];
+}
 // el territorio de una categoría: manchas suaves en cada carta y en su nombre, unidas (máximo, sin sumarse)
 function expArea(pts, col){
   const PX = 14;
@@ -4832,8 +4901,77 @@ function expArea(pts, col){
   m.rotation.x = -Math.PI/2; m.position.set((x0 + x1)/2, -.03, (z0 + z1)/2); m.renderOrder = 1; scene.add(m);
   return m;
 }
+// un texto plano sobre la mesa (para nombres de bloques y de zonas)
+function expText(txt, px, o = {}){
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), font = `400 ${o.fs || 44}px "IM Fell DW Pica", Georgia, serif`;
+  g.font = font; const tw = g.measureText(txt).width; cv.width = Math.ceil(tw + (o.dot ? 60 : 20)); cv.height = Math.round((o.fs || 44)*1.5);
+  g.font = font; g.textBaseline = 'middle';
+  if (o.dot){ g.fillStyle = o.dot; g.beginPath(); g.arc(18, cv.height/2, 9, 0, 7); g.fill(); }
+  g.fillStyle = o.col || '#F6F0E2'; g.fillText(txt, o.dot ? 42 : 10, cv.height/2 + 2);
+  const tex = texSetup(new THREE.CanvasTexture(cv)), h = px, w = h*cv.width/cv.height;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:tex, transparent:true, opacity:0, depthWrite:false}));
+  m.rotation.x = -Math.PI/2; m.renderOrder = 3; m.userData.w = w; scene.add(m); return m;
+}
+// panel suave detrás de cada bloque, del color de su categoría
+function expPanel(r, col){
+  const pad = .5, W = r.x1 - r.x0 + pad*2, D = r.z1 - r.z0 + pad*2, sc = 24, cv = document.createElement('canvas');
+  cv.width = Math.ceil(W*sc); cv.height = Math.ceil(D*sc); const g = cv.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#fff'; rr(g, 6, 6, cv.width - 12, cv.height - 12, 18); g.fill();
+  const tex = new THREE.CanvasTexture(cv);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshBasicMaterial({color:new THREE.Color(col).lerp(new THREE.Color('#ffffff'), .25), alphaMap:tex, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending}));
+  m.rotation.x = -Math.PI/2; m.position.set((r.x0 + r.x1)/2, -.03, (r.z0 + r.z1)/2); m.renderOrder = 1; scene.add(m); return m;
+}
+// flechas del esquema: trazos finos (o punteados) con punta, sobre la mesa
+function expArrow(pts, col, dashed){
+  const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({color:new THREE.Color(col), transparent:true, opacity:0, depthWrite:false});
+  const seg = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz); if (L < .01) return;
+    const piece = (t0, t1) => { const m = new THREE.Mesh(new THREE.PlaneGeometry((t1 - t0)*L, .07), mat); m.rotation.set(-Math.PI/2, 0, -Math.atan2(dz, dx));
+      const t = (t0 + t1)/2; m.position.set(a.x + dx*t, .012, a.z + dz*t); grp.add(m); };
+    if (!dashed) piece(0, 1); else for (let t = 0; t < 1; t += .5/L) piece(t, Math.min(1, t + .28/L)); };
+  for (let i = 1; i < pts.length; i++) seg(pts[i - 1], pts[i]);
+  const a = pts[pts.length - 2], b = pts[pts.length - 1], ang = Math.atan2(b.z - a.z, b.x - a.x), sh = new THREE.Shape();
+  sh.moveTo(.32, 0); sh.lineTo(-.06, .2); sh.lineTo(-.06, -.2); sh.lineTo(.32, 0);
+  const head = new THREE.Mesh(new THREE.ShapeGeometry(sh), mat); head.rotation.set(-Math.PI/2, 0, -ang); head.position.set(b.x - Math.cos(ang)*.3, .013, b.z - Math.sin(ang)*.3); grp.add(head);
+  grp.renderOrder = 2; scene.add(grp); return {grp, mat};
+}
+function expGridLabels(){
+  const B = k => EXP.blocks.find(b => b.key === k), core = new Set(EXP.core);
+  EXP.blocks.forEach(b => {
+    const c0 = b.cards[0], cat = catById(c0.data.cat), col = cat.id ? cat.edge : '#E9E1CC';
+    const name = b.key[0] === '@' ? cardName(c0) : b.key, m = expText(name, .62, {col:'rgba(246,240,226,.62)', fs:40});
+    m.position.set(b.r.x0 + m.userData.w/2 - .05, .02, b.r.z0 - .62);
+    EXP.labels.push({m, cards:b.cards, area:expPanel(b.r, col), op:.75});
+  });
+  EXP_SECTIONS.forEach(([txt, keys, where]) => {
+    const bs = keys.map(B).filter(Boolean); if (!bs.length) return;
+    const x0 = Math.min(...bs.map(b => b.r.x0)), z = where === 'below' ? Math.max(...bs.map(b => b.r.z1)) + .85 : Math.min(...bs.map(b => b.r.z0)) - 1.55;
+    const m = expText(txt, .8, {col:'rgba(246,240,226,.42)', fs:48}); m.position.set(x0 + m.userData.w/2 - .05, .02, z);
+    EXP.labels.push({m, cards:bs.flatMap(b => b.cards), op:.85});
+  });
+  const P = (k, side, off = 0) => { const b = B(k); if (!b) return null; const r = b.r;
+    return side === 'L' ? {x:r.x0 - .35, z:r.fz} : side === 'R' ? {x:r.x1 + .35, z:r.fz} : side === 'T' ? {x:r.cx + off, z:r.z0 - .3} : {x:r.cx + off, z:r.z1 + .35}; };
+  const routes = [
+    [() => { const a = P('@conciencia', 'L'), b = B('Modos mentales'); return a && b && [a, {x:b.r.x1 + .35, z:a.z}]; }, '#D8D6E8'],
+    [() => { const a = P('Modos mentales', 'B'), b = P('@realidad', 'T'); return a && b && [a, {x:a.x, z:b.z}]; }, '#63C97A'],
+    [() => { const b0 = B('Brújula'), re = P('@realidad', 'T', -.3); if (!b0 || !re) return null; const xl = b0.r.x0 - 1.2, y = re.z - .9;
+      return [{x:b0.r.x0 - .35, z:b0.r.fz}, {x:xl, z:b0.r.fz}, {x:xl, z:y}, {x:re.x, z:y}, re]; }, '#F2C14E'],
+    [() => { const a = P('@realidad', 'R'), b = P('Desafíos', 'L'); return a && b && [a, {x:b.x, z:a.z}]; }, '#A3A2B4'],
+    [() => { const a = P('Desafíos', 'R'), b = P('El circuito', 'L'); return a && b && [a, {x:b.x, z:a.z}]; }, '#E66B55'],
+    [() => { const a = P('El circuito', 'R'), b = P('Emociones de protección', 'L'); return a && b && [a, {x:b.x, z:a.z}]; }, '#A3A2B4'],
+    [() => { const a = P('Emociones de protección', 'B'), b = P('Respuestas automáticas', 'T'); return a && b && [a, {x:a.x, z:b.z}]; }, '#E66B55'],
+    [() => { const a = P('Respuestas automáticas', 'R'), b = P('Necesidades', 'B'); return a && b && [a, {x:b.x, z:a.z}, b]; }, '#E66B55'],
+    [() => { const a = P('Respuestas automáticas', 'L'), b = P('Trampas', 'R'); return a && b && [a, {x:b.x, z:a.z}]; }, '#E66B55', true],
+    [() => { const a = P('Trampas', 'L'), b = P('@realidad', 'B'); return a && b && [a, {x:b.x, z:a.z}, b]; }, '#E66B55'],
+    [() => { const ne = B('Necesidades'), co = B('@conciencia'); if (!ne || !co) return null; const xr = ne.r.x1 + 1.1;
+      return [{x:ne.r.x1 + .35, z:ne.r.fz}, {x:xr, z:ne.r.fz}, {x:xr, z:co.r.fz}, {x:co.r.x1 + .35, z:co.r.fz}]; }, '#F2C14E'],
+    [() => { const a = P('Universo', 'L'), b = P('El circuito', 'B', .3); return a && b && [a, {x:b.x, z:a.z}, b]; }, '#E46FC6'],
+    [() => { const a = P('Profundidad', 'L'), b = P('El circuito', 'B', -.3); return a && b && [a, {x:b.x, z:a.z}, b]; }, '#5BB4F0']
+  ];
+  EXP.arrows = routes.map(([f, col, d]) => { const pts = f(); return pts ? expArrow(pts, col, d) : null; }).filter(Boolean);
+}
 function expLabelsBuild(){
   expLabelsDispose();
+  if (EXP.blocks) return expGridLabels();
   const groups = new Map(), core = new Set(EXP.core);
   allCards.forEach(c => { if (core.has(c) || !c.mp) return; if (!groups.has(c.data.cat)) groups.set(c.data.cat, []); groups.get(c.data.cat).push(c); });
   const placed = [];
@@ -4892,6 +5030,7 @@ function expEnter(){
     EXP.glow = new THREE.Mesh(new THREE.PlaneGeometry(30, 26), new THREE.MeshBasicMaterial({map:fxTex.soft, color:0x6A5FD8, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false}));
     EXP.glow.rotation.x = -Math.PI/2; EXP.glow.position.y = -.08; EXP.glow.renderOrder = -1; scene.add(EXP.glow);
   }
+  if (EXP.bb){ const b = EXP.bb; EXP.glow.position.x = (b.x0 + b.x1)/2; EXP.glow.position.z = (b.z0 + b.z1)/2; EXP.glow.scale.set(Math.max(1, (b.x1 - b.x0 + 12)/30), Math.max(1, (b.z1 - b.z0 + 12)/26), 1); }
   expLabelsBuild(); setTableVis(false);
   $('#expHud').hidden = false; expHud(); syncExpBtn(); updateStatus();
   const shown = expShown(); expFit(shown.length > EXP.core.length + 6 ? shown : EXP.core, 9);
@@ -5041,10 +5180,11 @@ function expUpdate(dt, now){
   }
   EXP.labels.forEach(L => {
     const on = L.cards.some(c => c.mapOn && !(c.anim && now < c.anim.t0));
-    L.m.material.opacity += ((on ? .9 : 0) - L.m.material.opacity)*Math.min(1, dt*2.5);
+    L.m.material.opacity += ((on ? (L.op || .9) : 0) - L.m.material.opacity)*Math.min(1, dt*2.5);
     L.m.visible = L.m.material.opacity > .01;
-    if (L.area){ L.area.material.opacity += ((on ? .1 : 0) - L.area.material.opacity)*Math.min(1, dt*2); L.area.visible = L.area.material.opacity > .005; }
+    if (L.area){ L.area.material.opacity += ((on ? (EXP.blocks ? .07 : .1) : 0) - L.area.material.opacity)*Math.min(1, dt*2); L.area.visible = L.area.material.opacity > .005; }
   });
+  (EXP.arrows || []).forEach(a => { a.mat.opacity += (.42 - a.mat.opacity)*Math.min(1, dt*1.5); });
 }
 $('#btnExplore').addEventListener('click', () => EXP.on ? expExit() : expEnter());
 $('#expAll').addEventListener('click', expRevealAll);
@@ -5352,11 +5492,12 @@ function tiradaApply(dt){
   const useTir = k > .5 && TIR.tex;
   if (useTir !== tirMapOn){ tirMapOn = useTir; felt.material.map = felt.material.emissiveMap = useTir ? TIR.tex : feltTex; felt.material.needsUpdate = true; }
   // en la tirada inmersiva no se ve la mesa: solo las estrellas, los lugares de las cartas y las cartas
-  const hide = IMM.on && k > .3;
-  felt.visible = slab.visible = tableRim.visible = underGlow.visible = ring.visible = !hide;
+  // (tampoco en la exploración: ahí la mesa ya la escondió setTableVis y no hay que volver a mostrarla)
+  const hide = (IMM.on && k > .3) || EXP.on;
+  if (hide || !EXP.on){ felt.visible = slab.visible = tableRim.visible = underGlow.visible = !hide; ring.visible = !hide && !subDecks.length; }
   if (hide) handLine.visible = false;
   // la cámara mira casi hacia abajo: el cielo gira para que se vea su franja media (con nebulosas) y no el polo
-  if (env.sky){ const rx = IMM.on ? -Math.PI/2*k : 0; env.sky.rotation.x += (rx - env.sky.rotation.x)*Math.min(1, dt*2); }
+  if (env.sky){ const rx = IMM.on ? -Math.PI/2*k : EXP.on ? -Math.PI/2 : 0; env.sky.rotation.x += (rx - env.sky.rotation.x)*Math.min(1, dt*2); }
   immSlotsUpdate(dt);
   immVeilUpdate(dt);
   immLightUpdate(dt);
@@ -6425,7 +6566,7 @@ function immOn(){
   IMM.mode = IMM.mode === 'boot' ? 'boot' : 'ask';
   IMM.on = true; IMM.seq++; IMM.yn = null; document.body.classList.add('imm-on'); $('#imm').hidden = false; immMenu(false);
   $('#immSnd').insertBefore(IMM_MUS.trk, $('#immVoice'));
-  ['#immTitle', '#immSub', '#immLead', '#immWait', '#immAsk', '#immEnd'].forEach(s => { $(s).innerHTML = ''; $(s).classList.remove('out'); });
+  ['#immTitle', '#immSub', '#immLead', '#immWait', '#immAsk', '#immEnd'].forEach(s => { $(s).innerHTML = ''; $(s).classList.remove('out'); delete $(s).dataset.v; });
   if (!IMM.waveRaf) IMM.waveRaf = requestAnimationFrame(immWaveLoop);
   immVoiceLabel();
 }
@@ -6790,6 +6931,23 @@ async function immReady(){
   if (can){ IMM.greeted = true; rdSpeak(IMM_HELLO); }
   immSet({title:IMM_HELLO_HTML, wait:'', end:'start', say:can});
 }
+// volver a la pantalla principal (Tirada · Explorar · Mesa libre) desde cualquier modo: deja la tirada en curso
+function immHome(){
+  immMenu(false); closeDetail(); immCardClose(); AUTO.target = null; if (rdRec) rdRec.stop();
+  const go = () => {
+    rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.sum = false; IMM.pr = null;
+    (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.prac = []; immPrClear();
+    if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; IMM.cnt = 0; IMM.xs = null; immBlur(false);
+    RD.cards = []; RD.answers = []; RD.ext = {}; RD.final = null; collect();
+    if (!IMM.on){ $('#btnReading').setAttribute('aria-expanded', 'true'); immOn(); enterTirada(); }
+    IMM.mode = 'boot'; IMM.seq++; immInput(null); immLayout('c1'); defaultCam();
+    immSet({title:IMM_HELLO_HTML, sub:'', lead:'', ask:'', wait:'', end:'start'});
+  };
+  if (EXP.on){ expExit(); setTimeout(go, 450); } else go();
+}
+['#btnHome', '#brandHome', '#immHome', '#immBrand'].forEach(sel => { const el = $(sel); if (!el) return;
+  el.addEventListener('click', e => { e.stopPropagation(); immHome(); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); immHome(); } }); });
 // desde la pantalla principal también se puede ir a explorar el mazo o a la mesa libre (la clásica)
 function immBootTo(a){
   if (IMM.mode !== 'boot') return;
