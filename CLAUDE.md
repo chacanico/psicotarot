@@ -135,6 +135,13 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   saltea) y, si responde 429, descansa un minuto (`OAI.gemPause`) y mientras tanto habla OpenAI.
 - En la tirada los frentes usan un material sencillo, sin holograma, metálico ni brillo (`frontMat` con `IMM.on`;
   `immFronts` los cambia al entrar y salir).
+- Final de la tirada: la lectura final va centrada y grande en la capa `f` (escena desenfocada); después pregunta por
+  las prácticas (por voz o tocando) con «Volver a mis cartas». `IMM.fin.view` (lectura / cartas / practicas) y
+  `immFinEnd` arman las opciones; en las prácticas, al alternar a la tirada cada carta muestra `rdShortDesc`.
+  «Compartir» (`immShare`) arma un JPG con la pregunta, cada carta con su lectura, tus respuestas, la lectura final y
+  las prácticas, y lo comparte (celular) o lo descarga.
+- Tu respuesta grande sube y se desvanece; la chica entra por abajo y empuja a la anterior (`immFlyDown`, `immHeard`).
+  Las zonas con scroll (`.sc-auto`) muestran la barra solo mientras se desplazan. «Ampliar» se desenfoca con el fondo.
 - Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og.png` (1200 × 630).
 - Respuestas: tu pregunta y cada respuesta se ven grandes en el centro y después bajan, chicas, al pie
   (`immFlyDown` → `immHeard`). El globo dice «Te escucho» mientras escucha. En «Seguir», el botón dice «Decime si

@@ -914,7 +914,7 @@ body.imm-on .oracle .rd-badge{pointer-events:auto; cursor:pointer}
 #oracle .rd-badge.jelly{animation:jelly .5s linear}
 @keyframes jelly{0%{transform:none} 8%{transform:translateX(-3px) rotate(-2.5deg) scale(.97)} 18%{transform:translateX(3px) rotate(2.5deg)} 28%{transform:translateX(-2.5px) rotate(-2deg)} 38%{transform:translateX(2px) rotate(1.6deg)} 50%{transform:translateX(-1.5px) rotate(-1.2deg)} 62%{transform:translateX(1px) rotate(.8deg)} 76%{transform:translateX(-.5px) rotate(-.4deg)} 100%{transform:none}}
 /* la lectura queda centrada en altura con el ojo y crece hacia arriba y hacia abajo */
-.imm[data-l="s"] .imm-lead{overflow-y:auto; overscroll-behavior:contain; pointer-events:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.25) transparent}
+.imm[data-l="s"] .imm-lead{overflow-y:auto; overscroll-behavior:contain; pointer-events:auto}
 @media (min-width:761px){ .imm.imm[data-l="s"] .imm-lead{top:20dvh; translate:0 -50%; left:43vw; width:min(41vw, 860px)} }
 .imm-lead .pr{display:flex; flex-direction:column; gap:.25em; margin-top:1em; font-size:.78em; line-height:1.35}
 .imm-lead .pr > span:first-child{margin-bottom:.15em}
@@ -928,6 +928,19 @@ body.imm-q #stage canvas{filter:blur(10px) brightness(.55)}
 .imm[data-l="q"] .imm-ask span{color:rgba(255,255,255,.85)}
 .imm[data-l="a"] .imm-head{top:40dvh}
 .imm.seg .imm-ans{opacity:0; pointer-events:none}
+.rd-expand{transition:filter .5s ease, opacity .5s ease}
+body.imm-dof .rd-expand, body.imm-q .rd-expand{filter:blur(5px); opacity:.35; pointer-events:none}
+/* barras de scroll: no se ven; aparecen solo mientras se desplaza */
+.sc-auto{scrollbar-width:none}
+.sc-auto::-webkit-scrollbar{width:0; height:0}
+.sc-auto.scrolling{scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.28) transparent}
+.sc-auto.scrolling::-webkit-scrollbar{width:4px}
+.sc-auto.scrolling::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28); border-radius:4px}
+/* lectura final: centrada y grande, con la escena desenfocada y oscura detrás */
+.imm.imm[data-l="f"] .imm-lead{top:50dvh; translate:0 -50%; left:0; right:0; margin-inline:auto; width:min(820px, 88vw); text-align:center; max-height:52dvh; overflow-y:auto; pointer-events:auto; font-size:clamp(19px, min(2.6dvh, 1.9vw), 34px); line-height:1.4}
+.imm[data-l="f"] .imm-end{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 7dvh)}
+.imm-end .imm-q2{flex-basis:100%; margin:0 0 .4em; text-align:center; color:#fff; font-size:1.05em}
+.imm-end{flex-wrap:wrap; row-gap:.4em}
 .imm-backcol{display:flex; flex-direction:column; align-items:flex-end; gap:6px; pointer-events:auto}
 .imm-backcol > span{font-size:.8em; color:rgba(255,255,255,.55)}
 .imm-backcol .sw{display:flex; gap:7px; align-items:center}
@@ -938,6 +951,11 @@ body.imm-q #stage canvas{filter:blur(10px) brightness(.55)}
 .imm-heard{position:absolute; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom,0px) + 1.4dvh); margin:0; width:min(70vw, 720px); text-align:center;
   font-size:clamp(12px, 1.45dvh, 17px); color:rgba(255,255,255,.34); opacity:0; filter:blur(6px); transition:opacity .6s ease, filter .6s ease; pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .imm-heard.on{opacity:1; filter:none; pointer-events:auto; cursor:pointer}
+.imm-heard{height:1.5em; overflow:hidden}
+.imm-heard .hl{position:absolute; left:0; right:0; top:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:transform .55s cubic-bezier(.3,.8,.3,1), opacity .5s ease, filter .5s ease}
+.imm-heard .hl.in{transform:translateY(110%); opacity:0}
+.imm-heard .hl.out{transform:translateY(-110%); opacity:0; filter:blur(4px)}
+#immAsk span.fly-up{display:inline-block; transition:transform .55s cubic-bezier(.5,0,.3,1), opacity .5s ease, filter .5s ease; transform:translateY(-30px); opacity:0; filter:blur(10px)}
 .imm-fly{position:fixed; z-index:15; text-align:center; color:rgba(255,255,255,.85); font-family:"IM Fell DW Pica", Georgia, serif; pointer-events:none;
   transition:left .85s cubic-bezier(.5,0,.2,1), top .85s cubic-bezier(.5,0,.2,1), width .85s cubic-bezier(.5,0,.2,1), font-size .85s cubic-bezier(.5,0,.2,1), opacity .85s ease}
 .imm-heard.on:hover{color:rgba(255,255,255,.6)}
@@ -968,7 +986,9 @@ body.imm-q #stage canvas{filter:blur(10px) brightness(.55)}
 .imm-pr .prc b{font-weight:400; color:#fff; font-size:1.12em}
 .imm-pr .prt{position:absolute; transform:translateX(-50%); white-space:nowrap; font-size:clamp(16px, 2.1dvh, 28px); color:rgba(255,255,255,.62); opacity:0; filter:blur(8px); transition:opacity .8s ease .6s, filter .8s ease .6s}
 .imm-pr.on .prt{opacity:1; filter:none}
-.imm-pr.alt .prc{opacity:0 !important; filter:blur(8px) !important; transition-delay:0s !important}
+.imm-pr.alt .prc.p, .imm-pr .prc.t{opacity:0 !important; filter:blur(8px) !important; transition-delay:0s !important}
+.imm-pr.on.alt .prc.t{opacity:1 !important; filter:none !important; transition-delay:.55s !important}
+.imm-pr .prc.t span{font-size:.88em}
 .imm-pr .prc span{color:rgba(255,255,255,.6)}
 .imm[data-l="p"] .imm-end{top:89dvh}
 /* detalle de una carta en la tirada */
@@ -1181,7 +1201,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·5</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·6</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -4852,6 +4872,7 @@ function dofPass(src, dst, dx, dy, dim){
 }
 function renderScene(dt){
   DOF.k += (DOF.want - DOF.k)*Math.min(1, (dt || .016)*3); if (DOF.k < .004) DOF.k = DOF.want ? DOF.k : 0;
+  document.body.classList.toggle('imm-dof', IMM.on && DOF.k > .3);
   const fan = DOF.k > 0 && IMM.on ? (IMM.focus ? [IMM.focus] : [...(IMM.fan || []), ...immFront()]) : [];
   if (!fan.length){ renderer.render(scene, camera); return; }
   if (!DOF.lit){ scene.traverse(o => { if (o.isLight) o.layers.enable(1); }); DOF.lit = true; }
@@ -6799,29 +6820,24 @@ function immHeard(t){
   let el = document.getElementById('immHeard');
   if (!el){ el = document.createElement('p'); el.id = 'immHeard'; el.className = 'imm-heard'; el.title = 'Ver todo lo que respondiste'; $('#imm').appendChild(el);
     el.addEventListener('click', e => { e.stopPropagation(); immHistory(); }); }
-  t = String(t || '').trim(); el.classList.remove('on');
-  if (!t) return;
-  requestAnimationFrame(() => { el.textContent = '«' + t + '»'; el.classList.add('on'); });
+  t = String(t || '').trim();
+  el.querySelectorAll('.hl:not(.out)').forEach(o => { o.classList.add('out'); setTimeout(() => o.remove(), 650); });
+  if (!t){ el.classList.remove('on'); return; }
+  el.classList.add('on');
+  const sp = document.createElement('span'); sp.className = 'hl in'; sp.textContent = '«' + t + '»'; el.appendChild(sp);
+  requestAnimationFrame(() => requestAnimationFrame(() => sp.classList.remove('in')));
 }
 // tocando la frase de abajo se despliega todo lo que respondiste en esta tirada
 // tu respuesta (o tu pregunta) se ve grande en el centro y después baja, chica, al pie
 function immFlyDown(text, done){
   const t = String(text || '').trim(); if (!t){ done && done(); return; }
-  const src = $('#immAsk span'), r0 = src && src.getBoundingClientRect();
-  immHeard(''); const heard = document.getElementById('immHeard');
-  const fly = document.createElement('div'); fly.className = 'imm-fly'; fly.textContent = t; document.body.appendChild(fly);
-  const cs = src ? getComputedStyle(src) : null;
-  if (r0 && r0.width){ Object.assign(fly.style, {left:r0.left + 'px', top:r0.top + 'px', width:r0.width + 'px', fontSize:cs.fontSize, lineHeight:cs.lineHeight}); src.style.visibility = 'hidden'; }
-  else Object.assign(fly.style, {left:'15vw', top:'42dvh', width:'70vw', fontSize:'28px'});
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const H = innerHeight, bottom = H - (heard ? 0 : 0) - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0);
-    Object.assign(fly.style, {left:'15vw', width:'70vw', top:(H*.95 - 22) + 'px', fontSize:'14px', opacity:'.4'});
-  }));
-  setTimeout(() => { fly.remove(); if (src) src.style.visibility = ''; immSet({ask:''}); immHeard(t); done && done(); }, 900);
+  const src = $('#immAsk span'); if (src) src.classList.add('fly-up');
+  setTimeout(() => { immHeard(t); }, 260);
+  setTimeout(() => { immSet({ask:''}); done && done(); }, 620);
 }
 function immHistory(force){
   let h = document.getElementById('immHist');
-  if (!h){ h = document.createElement('div'); h.id = 'immHist'; h.className = 'imm-hist'; $('#imm').appendChild(h);
+  if (!h){ h = document.createElement('div'); h.id = 'immHist'; h.className = 'imm-hist sc-auto'; $('#imm').appendChild(h);
     addEventListener('pointerdown', e => { if (!h.contains(e.target) && !e.target.closest('#immHeard')) h.classList.remove('on'); }); }
   const open = force === undefined ? !h.classList.contains('on') : force;
   if (open){
@@ -6879,6 +6895,7 @@ function rdNewTirada(){ if (IMM.on){ immBlur(false); RD.gen = (RD.gen || 0) + 1;
 ['#rdName', '#rdQ', '#rdA'].forEach(sel => { const el = $(sel); el.hidden = true; el.setAttribute('enterkeyhint', 'send'); $('#immIn').appendChild(el); });
 $('#immSnd').insertBefore($('#rdVoiceSel'), $('#immSfx'));
 const IMM_ICO = {
+  compartir:'<svg class="imm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
   ampliar:'<svg class="imm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12c2.4-4.2 5.6-6.3 9.5-6.3s7.1 2.1 9.5 6.3c-2.4 4.2-5.6 6.3-9.5 6.3S4.9 16.2 2.5 12z"/><circle cx="12" cy="12" r="3.1"/></svg>',
   nueva:'<svg class="imm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>',
   mesa:'<svg class="imm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>'};
@@ -6916,13 +6933,13 @@ function immOff(){
   setTimeout(() => { if (!IMM.on) $('#imm').hidden = true; }, 900);
 }
 // cada paso cambia la disposición: c1/c2 ojo grande al centro, t ojo arriba y lugares, s ojo al costado del texto
-function immLayout(l){ IMM.l = l; $('#imm').dataset.l = l; document.body.classList.toggle('imm-q', l === 'q' || l === 'a'); immEye(); }
+function immLayout(l){ IMM.l = l; $('#imm').dataset.l = l; document.body.classList.toggle('imm-q', l === 'q' || l === 'a' || l === 'f'); immEye(); }
 // alto del oráculo respecto de su centro (en px a escala 1): cuánto sube y cuánto baja lo visible
 const orExt = () => OR.ilu ? [112, 82] : [80, 72];
 function immEye(){
   const o = document.getElementById('oracle'), H = innerHeight, W = innerWidth, narrow = W < 760;
   // tamaño del disco del ojo (96 px en el CSS) como fracción del alto, y su centro en pantalla
-  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], a:[.5, .25, .085], p:[.5, .13, .075], h:narrow ? [.5, .1, .07] : [.5, .14, .085], s:narrow ? [.5, .075, .055] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
+  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], a:[.5, .25, .085], p:[.5, .13, .075], f:[.5, .12, .07], h:narrow ? [.5, .1, .07] : [.5, .14, .085], s:narrow ? [.5, .075, .055] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
   const im = $('#imm'), ts = P[2]*H/96, [up, dn] = orExt(), nv = document.querySelector('.imm-nav'), navB = (nv ? nv.getBoundingClientRect().bottom : 56) + 6;
   let ty = P[1]*H;
   // pantalla principal: oráculo + saludo + cartas, centrados como un bloque en el alto disponible
@@ -6970,6 +6987,13 @@ function immText(el, html, words, big, say){
   if (!el.innerHTML){ el.classList.add('out'); requestAnimationFrame(put); return; }
   el.classList.add('out'); setTimeout(put, 650);
 }
+// opciones del final según lo que se está viendo (lectura o cartas)
+function immFinEnd(){
+  const v = (IMM.fin || {}).view, pr = (IMM.pr || []).length, prT = (IMM.fin || {}).prShown ? 'Ver las prácticas' : 'Recomendame prácticas';
+  const b = (a, t, ico) => `<button class="imm-link" data-a="${a}">${ico || ''}${t}</button>`;
+  return (v === 'cartas' ? b('lect', 'Volver a la lectura') : b('cartas', 'Volver a mis cartas')) + (pr ? b('verpr', prT) : '')
+    + b('share', 'Compartir', IMM_ICO.compartir) + b('new', 'Nueva tirada', IMM_ICO.nueva);
+}
 function immSet(o){
   IMM.sayNext = !!o.say;
   if ('title' in o) immText($('#immTitle'), o.title, true, undefined, o.say);
@@ -6987,12 +7011,13 @@ function immSet(o){
     : o.end === 'start' ? IMM_HOME_HTML
     : o.end === 'one' ? '<button class="imm-link imm-opt" data-a="one">Leer solo esta</button>'
     : o.end === 'seguir' ? `<button class="imm-link imm-opt" data-a="seguir">${RD.noMic || RD.micBlocked ? 'Seguir' : 'Decime si querés seguir o clickeá para hacerlo'}</button>`
-    : o.end === 'pfin' ? `<button class="imm-link" data-a="rot">${IMM.pracView === 'tirada' ? 'Ver las prácticas' : 'Ver las cartas de la tirada'}</button><button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button><button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>`
-    : o.end === 'yp' ? '<button class="imm-link imm-opt" data-a="si">Recomendame prácticas</button><button class="imm-link imm-opt" data-a="no">No, gracias</button>'
-    : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button><button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>` : '');
+    : o.end === 'fin' ? immFinEnd()
+    : o.end === 'pfin' ? `<button class="imm-link" data-a="rot">${IMM.pracView === 'tirada' ? 'Ver las prácticas' : 'Ver las cartas de la tirada'}</button><button class="imm-link" data-a="lect">Ver lectura final</button><button class="imm-link" data-a="share">${IMM_ICO.compartir}Compartir</button><button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button>`
+    : o.end === 'yp' ? `<p class="imm-q2">${esc(IMM_PR_Q)}</p><button class="imm-link imm-opt" data-a="si">Recomendame prácticas</button><button class="imm-link imm-opt" data-a="cartas">Volver a mis cartas</button>`
+    : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button>${RD.cards.length ? `<button class="imm-link" data-a="share">${IMM_ICO.compartir}Compartir</button>` : `<button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>`}` : '');
 }
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
-  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir') immYesNo('seguir'); else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'mas') immMore(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else rdClose(); });
+  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir') immYesNo('seguir'); else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'mas') immMore(); else if (a === 'lect') immFinLectura(false); else if (a === 'cartas') immFinCartas(); else if (a === 'verpr') immShowPractices(); else if (a === 'share') immShare(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
 var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
 function immMicSync(){
@@ -7048,7 +7073,7 @@ function immAskName(){
 // la bienvenida se dice una sola vez (al abrir): después del nombre, el saludo va junto con la pregunta
 function immGreet(name){ if (name) oracleMood('glad', 3200); immQuestion(name); }
 function immQuestion(name){
-  IMM.queue = []; IMM.sel = []; IMM.pickMax = 1;
+  IMM.queue = []; IMM.sel = []; IMM.pickMax = 1; IMM.fin = null;
   (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.pracView = null; IMM.rotBusy = false;
   allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } }); IMM.prac = []; IMM.sum = false; IMM.pr = null; immPrClear(); immCardClose();
   IMM.mode = 'ask'; IMM.slots = false; IMM.cnt = 0; IMM.xs = null; immHeard(''); immHistory(false); immLayout('t'); defaultCam();
@@ -7454,8 +7479,9 @@ function immAskYN(q){
 function immYesNo(a){
   AUTO.target = null; if (rdRec) rdRec.stop();
   if (IMM.yn === 'practicas'){
+    if (/volver|cartas|mis cartas/.test(rdNorm(a))) return immFinCartas();
     const v = immYN(a); if (v === null){ $('#rdA').value = ''; return immInput(immMicSync() ? null : 'rdA'); }
-    return v ? immShowPractices() : immNoPractices();
+    return v ? immShowPractices() : immFinCartas();
   }
   if (IMM.yn === 'seguir'){
     // «¿seguimos?», «¿dale?»: la transcripción a veces les pone signos de pregunta, pero son para seguir
@@ -7488,26 +7514,46 @@ function immMore(){
 function immSummary(){
   IMM.yn = null; immInput(null); IMM.sum = true; oracleMood('calm', 6000);
   const f = RD.final || {}, text = f.cierre || `Las cartas que salieron fueron ${RD.cards.map(cardName).join(', ')}.`;
-  IMM.sumText = text; immLayout('s');
-  rdSpeak(text); immSet({lead:esc(text), big:true, end:false, say:true});
+  IMM.sumText = text; IMM.fin = {view:'lectura', prShown:false};
   const pr = IMM.pr = immPracticeList();
-  if (!pr.length){ immAfterSpeech(() => { if (IMM.sum) immSet({end:true}); }, 1500, 90000); return; }
-  oaiPrefetch(IMM_PR_Q); oaiPrefetch(immPracticeSay(pr));
-  immAfterSpeech(immAskPractices, 1800, 90000);
+  if (pr.length){ oaiPrefetch(IMM_PR_Q); oaiPrefetch(immPracticeSay(pr)); }
+  immFinLectura(true);
 }
-// segundo momento: la mesa ofrece prácticas, con la pregunta sola y centrada
+// la lectura final, sola, centrada y grande; la escena queda desenfocada y oscura detrás
+function immFinLectura(first){
+  IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {}; IMM.fin.view = 'lectura';
+  immLayout('f'); const text = IMM.sumText || '';
+  if (first){
+    rdSpeak(text); immSet({title:'', sub:'', ask:'', lead:esc(text), big:true, end:false, say:true});
+    immAfterSpeech(() => { if (IMM.fin && IMM.fin.view === 'lectura'){ if ((IMM.pr || []).length) immAskPractices(); else immSet({end:'fin'}); } }, 1800, 90000);
+  } else immSet({title:'', sub:'', ask:'', lead:esc(text), big:true, end:'fin'});
+}
+// después de la lectura: ¿prácticas? (por voz o tocando)
 function immAskPractices(){
   if (!IMM.on || !IMM.sum) return;
-  IMM.yn = 'practicas'; immLayout('a'); rdSpeak(IMM_PR_Q);
-  immSet({title:esc(IMM_PR_Q), sub:'', lead:'', end:'yp', say:true});
+  IMM.yn = 'practicas'; rdSpeak(IMM_PR_Q); immSet({end:'yp'});
   $('#rdA').value = ''; immInput(immMicSync() ? null : 'rdA');
+}
+// volver a ver las cartas (antes de las prácticas: la mesa; con prácticas: la vista de la tirada)
+function immFinCartas(){
+  IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {};
+  if ((IMM.prac || []).length){ IMM.fin.view = 'practicas'; immLayout('p'); if (IMM.pracView !== 'tirada') immRotate(); else immSet({title:'', lead:'', end:'pfin'}); return; }
+  IMM.fin.view = 'cartas'; immLayout('s'); immSet({title:'', sub:'', lead:'', end:'fin'}); defaultCam();
+}
+// una descripción cortita de una carta (su esencia o la primera frase de su descripción)
+function rdShortDesc(c){
+  const k = c.data.src || {}, d = String(k.esencia || k.descripcion || '').replace(/\s+/g, ' ').trim(), f = (d.match(/^.{12,}?[.!?](\s|$)/) || [d])[0].trim().replace(/\.$/, '');
+  return f.length > 70 ? f.slice(0, 68).replace(/\s+\S*$/, '') + '…' : f;
 }
 function immPracticeSay(pr){ return 'Para llevar a la práctica: ' + pr.map(x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '')).join('. ') + '.'; }
 function immShowPractices(){
-  IMM.yn = null; immInput(null); const pr = IMM.pr || []; oracleMood('glad', 4000);
+  IMM.yn = null; immInput(null); immCardClose(); const pr = IMM.pr || []; IMM.fin = IMM.fin || {};
+  if (IMM.fin.prShown){ IMM.fin.view = 'practicas'; immLayout('p'); immSet({title:'', sub:'', lead:'', end:'pfin'}); return; }
+  IMM.fin.prShown = true; IMM.fin.view = 'practicas'; oracleMood('glad', 4000);
   immLayout('p'); immPlacePractices(pr, .47);
   // cada práctica lleva su texto debajo de la carta (immPrUpdate lo acomoda cuadro a cuadro)
-  const box = immPrBox(); box.innerHTML = `<div class="prt">Para llevar a la práctica</div>` + pr.map((x, j) => `<div class="prc" style="transition-delay:${(1.1 + j*.25).toFixed(2)}s">${x.why ? `<span>${esc(x.why)}</span>` : ''}</div>`).join('');
+  const box = immPrBox(); box.innerHTML = `<div class="prt">Para llevar a la práctica</div>` + pr.map((x, j) => `<div class="prc p" style="transition-delay:${(1.1 + j*.25).toFixed(2)}s">${x.why ? `<span>${esc(x.why)}</span>` : ''}</div>`).join('')
+    + RD.cards.map(c => `<div class="prc t"><span>${esc(rdShortDesc(c))}</span></div>`).join('');
   IMM.pracView = 'prac';
   requestAnimationFrame(() => box.classList.add('on'));
   rdSpeak(immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:'pfin'});
@@ -7540,7 +7586,7 @@ const secIco = t => { const m = SEC_ICO.find(([re]) => re.test(t || '')); return
 function immCardOpen(c){
   const k = c.data.src || {}, cat = catById(c.data.cat), txt = t => esc(String(t || '')).replace(/\n/g, '<br>');
   let m = document.getElementById('immCard');
-  if (!m){ m = document.createElement('aside'); m.id = 'immCard'; m.className = 'imm-card'; m.setAttribute('role', 'dialog'); document.body.appendChild(m);
+  if (!m){ m = document.createElement('aside'); m.id = 'immCard'; m.className = 'imm-card sc-auto'; m.setAttribute('role', 'dialog'); document.body.appendChild(m);
     m.addEventListener('click', e => { if (e.target.closest('.imc-x')) immCardClose(); }); }
   m.innerHTML = `<button class="imc-x" aria-label="Cerrar">×</button><p class="imc-cat">${esc(k.categoria || cat.name || '')}${k.subcategoria ? ' · ' + esc(k.subcategoria) : ''}</p>
     <h3>${esc(cardName(c))}</h3><p class="imc-note"></p><div class="imc-body">${k.descripcion ? `<p>${txt(k.descripcion)}</p>` : (c.data.blocks || []).map(b => `<p>${txt(b.text)}</p>`).join('')}
@@ -7634,6 +7680,64 @@ function immRotate(){
     setTimeout(() => { IMM.rotBusy = false; }, 760);
   }, 520);
 }
+// las zonas con scroll muestran su barra solo mientras se desplazan
+['#immLead'].forEach(q => { const e = $(q); if (e) e.classList.add('sc-auto'); });
+document.addEventListener('scroll', e => { const t = e.target; if (!t || !t.classList || !t.classList.contains('sc-auto')) return;
+  t.classList.add('scrolling'); clearTimeout(t._scT); t._scT = setTimeout(() => t.classList.remove('scrolling'), 900); }, true);
+// arma una imagen (JPG) con la tirada completa: tu pregunta, cada carta con su lectura, tus respuestas,
+// la lectura final y las prácticas; la comparte (en el celular) o la descarga
+async function immShare(){
+  Sfx.tap(); orSay('Preparando tu imagen', 2600);
+  try { await Promise.all(['400 40px "IM Fell DW Pica"', '600 30px Figtree'].map(f => document.fonts.load(f))); } catch(e){}
+  const W = 1080, P = 80, F = '"IM Fell DW Pica", Georgia, serif', TW = W - P*2;
+  const groups = [];
+  (RD.reads || []).forEach(r => { const g = groups[groups.length - 1]; if (g && g.lectura === r.lectura) g.cards.push(r.c); else groups.push({cards:[r.c], lectura:r.lectura}); });
+  groups.forEach((g, i) => { g.ans = (RD.answers || [])[i]; g.ext = g.cards.flatMap(c => (RD.ext || {})[RD.cards.indexOf(c)] || []); });
+  const pr = (IMM.fin && IMM.fin.prShown) || (IMM.pr || []).length ? (IMM.pr || []) : [], cierre = (RD.final && RD.final.cierre) || IMM.sumText || '';
+  const imgOf = c => c.data.comp || (c.front.material.map && c.front.material.map.image) || null;
+  const run = (g, draw) => {
+    let y = P;
+    const font = (sz, w) => { if (draw) g.font = `${w || 400} ${sz}px ${F}`; else g.font = `${w || 400} ${sz}px ${F}`; };
+    const text = (t, sz, col, lh, x0 = P, maxW = TW, align = 'left') => {
+      font(sz); g.fillStyle = col; g.textAlign = align; const words = String(t || '').split(/\s+/); let line = '';
+      const put = l => { if (draw) g.fillText(l, align === 'center' ? x0 + maxW/2 : x0, y + sz); y += sz*lh; };
+      words.forEach(w => { const tt = line ? line + ' ' + w : w; if (g.measureText(tt).width > maxW && line){ put(line); line = w; } else line = tt; });
+      if (line) put(line); g.textAlign = 'left';
+    };
+    const cardsRow = (cs, cw) => {
+      const ch = cw*CH/CW, gap = 22;
+      cs.forEach((c, i) => { const x = P + i*(cw + gap), im = imgOf(c);
+        if (draw){ g.save(); g.beginPath(); rr(g, x, y, cw, ch, cw*.07); g.clip(); if (im) g.drawImage(im, x, y, cw, ch); else { g.fillStyle = '#2a2350'; g.fillRect(x, y, cw, ch); } g.restore();
+          g.strokeStyle = 'rgba(242,206,126,.55)'; g.lineWidth = 2; g.beginPath(); rr(g, x, y, cw, ch, cw*.07); g.stroke(); } });
+      y += ch + 26;
+    };
+    text('Psicotarot', 64, '#F2CE7E', 1.2); y += 4;
+    text(new Date().toLocaleDateString('es-AR', {day:'numeric', month:'long', year:'numeric'}) + (RD.name ? ' · ' + RD.name : ''), 26, 'rgba(255,255,255,.45)', 1.4); y += 30;
+    text('Tu pregunta', 26, 'rgba(242,206,126,.8)', 1.5); text('«' + (RD.q || '') + '»', 44, '#fff', 1.3); y += 40;
+    groups.forEach(gr => {
+      cardsRow(gr.cards, gr.cards.length > 1 ? 210 : 240);
+      text(gr.cards.length > 1 ? 'Salieron ' + gr.cards.map(cardName).join(' y ') : 'Salió ' + cardName(gr.cards[0]), 38, '#fff', 1.3); y += 6;
+      text(String(gr.lectura || '').replace(/^\s*Sali[oó]\s[^.]*\.\s*/i, ''), 31, 'rgba(255,255,255,.82)', 1.42); y += 10;
+      gr.ext.forEach(x => { text('Ampliación · ' + cardName(x.c), 27, 'rgba(242,206,126,.8)', 1.4); text(x.lectura, 28, 'rgba(255,255,255,.72)', 1.4); y += 8; });
+      if (gr.ans){ y += 8; text(gr.ans.q || '', 29, 'rgba(242,206,126,.9)', 1.4); text('«' + (gr.ans.a || '…') + '»', 30, '#fff', 1.4); }
+      y += 44;
+    });
+    if (cierre){ text('Lectura final', 30, '#F2CE7E', 1.5); y += 4; text(cierre, 34, '#fff', 1.42); y += 40; }
+    if (pr.length){ text('Para llevar a la práctica', 30, '#F2CE7E', 1.5); y += 10; cardsRow(pr.map(x => x.c), 170);
+      pr.forEach(x => { text(cardName(x.c), 30, '#fff', 1.35); if (x.why) text(x.why, 28, 'rgba(255,255,255,.75)', 1.4); y += 12; }); y += 24; }
+    text('psicotarot.vercel.app · Para reflexionar sobre vos: no es una predicción ni un diagnóstico.', 24, 'rgba(255,255,255,.4)', 1.4);
+    return y + P;
+  };
+  const m = document.createElement('canvas').getContext('2d'), H = Math.min(16000, Math.ceil(run(m, false)));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1c1650'); bg.addColorStop(.5, '#14123f'); bg.addColorStop(1, '#0b0a24'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 180; i++){ g.fillStyle = `rgba(255,255,255,${(.15 + Math.random()*.4).toFixed(2)})`; g.beginPath(); g.arc(Math.random()*W, Math.random()*H, Math.random()*1.4 + .3, 0, 7); g.fill(); }
+  run(g, true);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9)); if (!blob) return toast('No pude armar la imagen.');
+  const file = new File([blob], 'psicotarot-tirada.jpg', {type:'image/jpeg'});
+  try { if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Mi tirada · Psicotarot'}); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'psicotarot-tirada.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
 function immPrBox(){ let b = document.getElementById('immPr'); if (!b){ b = document.createElement('div'); b.id = 'immPr'; b.className = 'imm-pr'; $('#imm').appendChild(b); } return b; }
 function immPrClear(){ const b = document.getElementById('immPr'); if (b){ b.classList.remove('on'); b.innerHTML = ''; } }
 const _pp = new THREE.Vector3();
@@ -7652,11 +7756,13 @@ function immLeadFit(){
 }
 function immPrUpdate(){
   const b = document.getElementById('immPr'); if (!b || !b.children.length) return;
-  if (!IMM.on || IMM.l !== 'p'){ immPrClear(); return; }
+  if (!IMM.on){ immPrClear(); return; }
+  b.style.visibility = IMM.l === 'p' ? '' : 'hidden'; if (IMM.l !== 'p') return;
   let top = 1e9, cxs = [];
   immFront().forEach(c => { _pc2.set(c.g.position.x, c.g.position.y, c.g.position.z - CH*c.g.scale.x/2).project(camera); top = Math.min(top, (1 - _pc2.y)/2*innerHeight); cxs.push(c.g.position.x); });
-  (IMM.prac || []).forEach((c, j) => {
-    const el = b.children[j + 1]; if (!el) return;
+  const pEls = b.querySelectorAll('.prc.p'), tEls = b.querySelectorAll('.prc.t');
+  [...(IMM.prac || []).map((c, j) => [c, pEls[j]]), ...RD.cards.map((c, j) => [c, tEls[j]])].forEach(([c, el]) => {
+    if (!el) return;
     const s = c.g.scale.x; _pp.set(c.g.position.x, c.g.position.y, c.g.position.z + CH*s/2).project(camera);
     _pc2.set(c.g.position.x - CW*s/2, c.g.position.y, c.g.position.z).project(camera); _pc3.set(c.g.position.x + CW*s/2, c.g.position.y, c.g.position.z).project(camera);
     const w = Math.max(120, (_pc3.x - _pc2.x)/2*innerWidth + 24);
