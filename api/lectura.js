@@ -1,7 +1,7 @@
 // Función de Vercel para la mesa: recibe el prompt de la tirada y lo manda a Claude
 // con la clave guardada en Vercel (ANTHROPIC_API_KEY). Solo el administrador (ADMIN_TOKEN) puede elegir el modelo;
 // el resto usa el modelo por defecto (y Haiku, que la mesa pide para los comentarios cortos).
-import { esAdmin } from './_datos.js';
+import { esAdmin, uso } from './_datos.js';
 
 const MODELOS = [
   { id: 'claude-haiku-5-5',  nombre: 'Claude Haiku 5.5',  nota: 'rápido' },
@@ -53,6 +53,8 @@ export default async function handler(req, res) {
     if (!first.r.ok) {
       return res.status(first.r.status === 429 ? 429 : 502).json({ message: (first.j.error && first.j.error.message) || `error ${first.r.status}` });
     }
+    const tok = j => uso('lectura', model, { in: ((j.usage || {}).input_tokens || 0) + ((j.usage || {}).cache_read_input_tokens || 0) + ((j.usage || {}).cache_creation_input_tokens || 0), out: (j.usage || {}).output_tokens });
+    await tok(first.j);
     const text = textOf(first.j);
     let out = parse(text);
     if (!out) {
@@ -60,7 +62,7 @@ export default async function handler(req, res) {
       console.error('lectura: JSON inválido', JSON.stringify({ stop: first.j.stop_reason, largo: text.length, inicio: text.slice(0, 300), fin: text.slice(-300) }));
       const fix = await ask([{ role: 'user', content: prompt }, { role: 'assistant', content: text },
         { role: 'user', content: 'Tu respuesta no es JSON válido (puede tener comillas dobles sin escapar dentro de un texto, o estar cortada). Devolvé el mismo contenido como un único objeto JSON válido y completo.' }]);
-      if (fix.r.ok) out = parse(textOf(fix.j));
+      if (fix.r.ok){ await tok(fix.j); out = parse(textOf(fix.j)); }
       if (!out) console.error('lectura: la corrección tampoco fue JSON válido', fix.j.stop_reason);
     }
     if (out) return res.status(200).json(out);

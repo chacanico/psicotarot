@@ -1,3 +1,4 @@
+import { uso } from './_datos.js';
 // Función de Vercel para la mesa: convierte texto en voz. Tres proveedores, según la voz elegida:
 //  · OpenAI (gpt-4o-mini-tts, OPENAI_API_KEY): voz «coral» (o «oai:coral»)
 //  · Gemini (GEMINI_API_KEY; modelo GEMINI_TTS_MODEL): voz «gem:Kore»
@@ -101,6 +102,8 @@ export default async function handler(req, res) {
       if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ message: (j.error && j.error.message) || `error ${r.status}` });
       const part = ((((j.candidates || [])[0] || {}).content || {}).parts || []).find(p => p.inlineData && p.inlineData.data);
       if (!part) return res.status(502).json({ message: 'Gemini no devolvió audio' });
+      const um = j.usageMetadata || {};
+      await uso('voz', GEM_MODEL, { in: um.promptTokenCount, out: um.candidatesTokenCount, car: text.length });
       const m = String(part.inlineData.mimeType || '').match(/rate=(\d+)/);
       const audio = wavDe(Buffer.from(part.inlineData.data, 'base64'), m ? +m[1] : 24000);
       res.setHeader('Content-Type', 'audio/wav'); res.setHeader('Cache-Control', 'no-store');
@@ -114,6 +117,7 @@ export default async function handler(req, res) {
       });
       if (!r.ok) { const j = await r.json().catch(() => ({})); return res.status(r.status === 429 ? 429 : 502).json({ message: (j.detail && (j.detail.message || j.detail)) || `error ${r.status}` }); }
       const audio = Buffer.from(await r.arrayBuffer());
+      await uso('voz', EL_MODEL, { car: +r.headers.get('character-cost') || text.length });
       res.setHeader('Content-Type', 'audio/mpeg'); res.setHeader('Cache-Control', 'no-store');
       return res.status(200).send(audio);
     }
@@ -129,6 +133,7 @@ export default async function handler(req, res) {
       return res.status(r.status === 429 ? 429 : 502).json({ message: (j.error && j.error.message) || `error ${r.status}` });
     }
     const audio = Buffer.from(await r.arrayBuffer());
+    await uso('voz', 'gpt-4o-mini-tts', { car: text.length + TONO.length });
     res.setHeader('Content-Type', 'audio/mpeg');
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).send(audio);

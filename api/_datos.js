@@ -20,3 +20,14 @@ export function esAdmin(req) {
   const dada = String((req.headers && req.headers.authorization) || '').replace(/^Bearer\s+/i, '');
   return !!(clave && dada && igual(dada, clave));
 }
+
+// consumo de las APIs pagas: llamadas, tokens de entrada y salida, caracteres (voz) y segundos (dictado), en total y por
+// día (pt:uso y pt:usodia:<día>, campos «api|modelo|dato»). Nunca guarda el texto. Si la base no está, no hace nada.
+export async function uso(api, modelo, d = {}) {
+  if (!dbListo()) return;
+  const dia = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), k = `${api}|${modelo}`, cmds = [];
+  const add = (f, n) => { n = Math.round(+n || 0); if (n > 0) cmds.push(['HINCRBY', 'pt:uso', `${k}|${f}`, n], ['HINCRBY', `pt:usodia:${dia}`, `${k}|${f}`, n]); };
+  add('n', 1); add('in', d.in); add('out', d.out); add('car', d.car); add('seg', d.seg);
+  cmds.push(['EXPIRE', `pt:usodia:${dia}`, 60 * 60 * 24 * 200]);
+  try { await db(cmds); } catch (e) {}
+}

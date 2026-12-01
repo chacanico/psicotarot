@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     const visitantes = lista.map((id, i) => {
       const arr = hs[i * 2] || [], o = {}; for (let k = 0; k < arr.length; k += 2) o[arr[k]] = arr[k + 1];
       const n = k => +(o[k] || 0);
-      return { id, first: n('first'), last: n('last'), dev: o.dev || '', pais: o.pais || '', ciudad: o.ciudad || '', sesiones: hs[i * 2 + 1] || 0,
+      return { id, first: n('first'), last: n('last'), dev: o.dev || '', so: o.so || '', pais: o.pais || '', ciudad: o.ciudad || '', sesiones: hs[i * 2 + 1] || 0,
         visitas: n('visita'), tiradas: n('tirada'), preguntas: n('pregunta'), cartas: n('carta'), finales: n('lectura_final'),
         practicas: n('practicas'), compartidas: n('compartir'), explorar: n('explorar'), mesa: n('mesa_libre'), ampliadas: n('ampliar'), abiertas: n('abrir_carta'), respuestas: n('respuesta') };
     });
@@ -27,13 +27,15 @@ export default async function handler(req, res) {
     const porDia = dias.map((d, i) => { const arr = dd[i * 2] || [], o = {}; for (let k = 0; k < arr.length; k += 2) o[arr[k]] = +arr[k + 1]; return { dia: d, unicos: dd[i * 2 + 1] || 0, ...o }; }).reverse();
     const hash = arr => { const o = {}; for (let k = 0; k < (arr || []).length; k += 2) o[arr[k]] = +arr[k + 1]; return o; };
     const json = l => (l || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
-    const [ev, pq, tot, cat, tono, temas, paises, ciudades, ref, cartas, ampliadas] = await db([
+    const [ev, pq, tot, cat, tono, temas, paises, ciudades, ref, cartas, ampliadas, disp] = await db([
       ['LRANGE', 'pt:eventos', 0, 299], ['LRANGE', 'pt:preguntas', 0, 499], ['HGETALL', 'pt:tot'], ['HGETALL', 'pt:cat'], ['HGETALL', 'pt:tono'],
-      ['HGETALL', 'pt:temas'], ['HGETALL', 'pt:paises'], ['HGETALL', 'pt:ciudades'], ['HGETALL', 'pt:ref'], ['HGETALL', 'pt:cartas'], ['HGETALL', 'pt:ampliadas']]);
+      ['HGETALL', 'pt:temas'], ['HGETALL', 'pt:paises'], ['HGETALL', 'pt:ciudades'], ['HGETALL', 'pt:ref'], ['HGETALL', 'pt:cartas'], ['HGETALL', 'pt:ampliadas'], ['HGETALL', 'pt:disp']]);
     const cd = await db(dias.map(d => ['HGETALL', `pt:catdia:${d}`]));
+    const [u0, ...ud] = await db([['HGETALL', 'pt:uso'], ...dias.map(d => ['HGETALL', `pt:usodia:${d}`])]);
+    const usoDia = dias.map((d, i) => ({ dia: d, ...hash(ud[i]) })).reverse();
     const catPorDia = dias.map((d, i) => ({ dia: d, ...hash(cd[i]) })).reverse();
     return res.status(200).json({ base: true, total, visitantes, porDia, eventos: json(ev), preguntas: json(pq), tot: hash(tot), cat: hash(cat),
-      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia });
+      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia, uso: hash(u0), usoDia, disp: hash(disp) });
   } catch (e) {
     return res.status(502).json({ message: 'no pude leer la base' });
   }
@@ -41,7 +43,7 @@ export default async function handler(req, res) {
 
 // «Soy yo»: saca a una persona (un navegador) del registro y descuenta lo que había sumado. Su id queda en
 // pt:excluidos y api/evento ya no le registra nada. Las preguntas no se pueden quitar: se guardan sin el id.
-const META = new Set(['first', 'last', 'dev', 'pais', 'ciudad', 'region']);
+const META = new Set(['first', 'last', 'dev', 'so', 'pais', 'ciudad', 'region']);
 async function excluir(req, res) {
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   const id = String((b && b.excluir) || '');
@@ -51,6 +53,7 @@ async function excluir(req, res) {
     const o = {}; for (let k = 0; k < (arr || []).length; k += 2) o[arr[k]] = arr[k + 1];
     const cmds = [];
     for (const [k, n] of Object.entries(o)) if (!META.has(k) && +n) cmds.push(['HINCRBY', 'pt:tot', k, -n]);
+    if (o.first && o.so) cmds.push(['HINCRBY', 'pt:disp', `${o.dev || 'compu'}|${o.so}`, -1]);
     if (o.first) cmds.push(['HINCRBY', 'pt:paises', o.pais || '??', -1], ['HINCRBY', 'pt:ciudades', `${o.pais || '??'}|${o.ciudad || 'sin dato'}`, -1]);
     // lo que se puede recalcular desde el registro de eventos (los últimos 5000)
     const todos = (ev || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } });

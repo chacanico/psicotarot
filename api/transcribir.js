@@ -1,3 +1,4 @@
+import { uso } from './_datos.js';
 // Función de Vercel para la mesa: convierte tu voz en texto con OpenAI (gpt-4o-mini-transcribe)
 // usando la misma clave que la voz (OPENAI_API_KEY). Recibe el audio grabado en el navegador.
 
@@ -38,6 +39,8 @@ export default async function handler(req, res) {
     if (!r.ok) {
       return res.status(r.status === 429 ? 429 : 502).json({ message: (j.error && j.error.message) || `error ${r.status}` });
     }
+    const u = j.usage || {};
+    await uso('dictado', 'gpt-4o-mini-transcribe', { in: u.input_tokens, out: u.output_tokens, seg: u.type === 'duration' ? u.seconds : 0 });
     return res.status(200).json({ text: String(j.text || '').trim() });
   } catch (e) {
     return res.status(502).json({ message: 'no pude conectarme con OpenAI' });

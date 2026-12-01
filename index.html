@@ -1264,7 +1264,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·15</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·16</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7464,7 +7464,11 @@ function immDeckIntro(){
 }
 const IMM_DFX = (() => {
   const g = new THREE.Group(); g.visible = false; scene.add(g);
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map:fxTex.soft, color:0x9277ff, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false}));
+  // halo muy degradado: cae suave y llega a cero bastante antes del borde (sin óvalo marcado)
+  const hc = document.createElement('canvas'); hc.width = hc.height = 256; const hx = hc.getContext('2d'), hg = hx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  [[0, 1], [.18, .72], [.36, .4], [.54, .18], [.72, .06], [.86, .015], [1, 0]].forEach(([o, a]) => hg.addColorStop(o, `rgba(255,255,255,${a})`));
+  hx.fillStyle = hg; hx.fillRect(0, 0, 256, 256);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(hc), color:0x9277ff, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false}));
   glow.rotation.x = -Math.PI/2; g.add(glow);
   const N = 46, pos = new Float32Array(N*3), col = new Float32Array(N*3), seed = Array.from({length:N}, () => [Math.random()*6.28, .45 + Math.random()*.9, .18 + Math.random()*.35, Math.random()]);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -7477,7 +7481,7 @@ function immDeckFx(dt){
   const F = IMM_DFX, on = IMM.on && IMM.stack && IMM.mode === 'ask' && !!IMM.stackC;
   F.k += ((on ? 1 : 0) - F.k)*Math.min(1, dt*1.5); F.g.visible = F.k > .01; if (!F.g.visible) return;
   F.t += dt; const c = IMM.stackC, s = innerWidth < 760 ? .62 : 1;
-  F.glow.position.set(c.x, c.y - .02, c.z); F.glow.scale.set(CW*3.2*s, CH*2.2*s, 1);
+  F.glow.position.set(c.x, c.y - .02, c.z); F.glow.scale.set(CW*4.4*s, CH*3*s, 1);
   F.glow.material.opacity = F.k*(.5 + .14*Math.sin(F.t*1.6));
   for (let i = 0; i < F.N; i++){
     const [a0, r, v, ph] = F.seed[i], u = (F.t*v*.25 + ph) % 1, a = a0 + F.t*.35;

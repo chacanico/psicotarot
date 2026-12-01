@@ -3,7 +3,7 @@
 // tiradas hizo y hasta dónde llegó.
 // Las preguntas se guardan aparte y SIN el identificador de la persona: la IA (Haiku) les quita nombres, lugares,
 // mails y teléfonos y las agrupa por categoría, tema y tono. Si la base no está configurada, no guarda nada.
-import { db, dbListo } from './_datos.js';
+import { db, dbListo, uso } from './_datos.js';
 
 const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'carta', 'dos_cartas', 'sumar_carta',
   'ampliar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada']);
@@ -48,6 +48,7 @@ Respondé SOLO un objeto JSON con:
       body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, messages: [{ role: 'user', content: prompt }] }),
     });
     const j = await r.json();
+    await uso('clasificar', 'claude-haiku-5-5', { in: (j.usage || {}).input_tokens, out: (j.usage || {}).output_tokens });
     const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
     const o = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
     return {
@@ -72,6 +73,8 @@ export default async function handler(req, res) {
   const H = req.headers, dev = b.dev === 'm' ? 'celular' : 'compu', pais = String(H['x-vercel-ip-country'] || '').slice(0, 2);
   let ciudad = ''; try { ciudad = decodeURIComponent(String(H['x-vercel-ip-city'] || '')).slice(0, 40); } catch (x) {}
   const region = String(H['x-vercel-ip-country-region'] || '').slice(0, 8);
+  const ua = String(H['user-agent'] || ''), so = /iPhone|iPod/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
+    : /Macintosh|Mac OS X/.test(ua) ? (dev === 'celular' ? 'iPad' : 'Mac') : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'otro';
   const raw = b.d && typeof b.d === 'object' ? b.d : {};
   const texto = e === 'pregunta' ? String(raw.texto || '').trim().slice(0, 600) : '';
   // lo que queda en el registro de eventos (ligado a la persona) nunca lleva el texto de la pregunta
@@ -80,7 +83,7 @@ export default async function handler(req, res) {
   try {
     const cmds = [
       ['HSETNX', `pt:v:${v}`, 'first', ts],
-      ['HSET', `pt:v:${v}`, 'last', ts, 'dev', dev, 'pais', pais, 'ciudad', ciudad, 'region', region],
+      ['HSET', `pt:v:${v}`, 'last', ts, 'dev', dev, 'so', so, 'pais', pais, 'ciudad', ciudad, 'region', region],
       ['HINCRBY', `pt:v:${v}`, e, 1],
       ['SADD', `pt:vs:${v}`, s],
       ['ZADD', 'pt:visitors', ts, v],
@@ -112,7 +115,7 @@ export default async function handler(req, res) {
     cmds.push(['LPUSH', 'pt:eventos', JSON.stringify({ t: ts, v, s, e, d, ver, dev, pais, ciudad })], ['LTRIM', 'pt:eventos', 0, 4999]);
     const r = await db(cmds);
     // primera vez de este navegador: suma al conteo por lugar (personas distintas, no visitas)
-    if (r[0] === 1) await db([['HINCRBY', 'pt:paises', pais || '??', 1], ['HINCRBY', 'pt:ciudades', `${pais || '??'}|${ciudad || 'sin dato'}`, 1]]);
+    if (r[0] === 1) await db([['HINCRBY', 'pt:disp', `${dev}|${so}`, 1], ['HINCRBY', 'pt:paises', pais || '??', 1], ['HINCRBY', 'pt:ciudades', `${pais || '??'}|${ciudad || 'sin dato'}`, 1]]);
     return res.status(200).json({ ok: true });
   } catch (x) {
     return res.status(200).json({ ok: false, motivo: 'base no disponible' });

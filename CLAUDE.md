@@ -113,7 +113,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   («Hola. Soy el oráculo…», `IMM_HELLO`) con «Comenzar». Si el navegador ya deja sonar audio, el oráculo saluda
   en ese momento (`IMM.greeted`); si no (lo normal sin un toque previo), lo dice al tocar «Comenzar». Mesa clásica y exploración
   están en el menú.
-- Primera pregunta: un mazo fino (las cartas del abanico apiladas, `immDeckIntro`) con halo y chispas
+- Primera pregunta (el halo del mazo es un degradado propio, muy suave, sin borde visible): un mazo fino (las cartas del abanico apiladas, `immDeckIntro`) con halo y chispas
   (`IMM_DFX`, `immDeckFx`); al elegir se abre en abanico. El comentario tras tu pregunta lo escribe la IA según el
   contenido y la gravedad (`rdQuipFor`, Haiku, 2,6 s máx.; si no, `RD_QUIPS`/`RD_QUIPS_SOFT` según `rdGrave`).
 - Tocar una carta boca arriba que esté al frente (no las desenfocadas) la acerca en la mesa (la cámara, en `immCam`) y
@@ -370,7 +370,14 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
 - Preguntas: el texto viaja en `pregunta` (`d.texto`) pero `api/evento` lo guarda **aparte** (`pt:preguntas`), sin el
   id de la persona y con la hora redondeada; Haiku le quita nombres/lugares/mails/teléfonos y lo clasifica
   (`categoria` de una lista fija, `tema`, `tono`, `grave`). Sin IA: palabras clave y solo se borran mails y teléfonos.
-- Panel: `/admin.html` (claro, en Inter) (embudo, temas y tonos de las preguntas con filtro por categoría, lugares, origen, cartas que
+- Consumo de las APIs: `uso(api, modelo, {in, out, car, seg})` en `api/_datos.js` suma llamadas, tokens, caracteres y
+  segundos en `pt:uso` y `pt:usodia:<día>` (campos «api|modelo|dato»). Lo llaman `api/lectura` (tokens de Claude, también la
+  corrección), `api/evento` (clasificar), `api/voz` (caracteres; tokens en Gemini) y `api/transcribir` (tokens o segundos).
+  Cuenta todo, también al admin. Desde v2026.12.01·16.
+- Dispositivo: `api/evento` saca el sistema del User-Agent (iPhone, iPad, Android, Mac, Windows…; no guarda el UA) en
+  `pt:v:<id>.so` y cuenta personas por `dev|so` en `pt:disp`.
+- Panel: `/admin.html` (claro, en Inter; el embudo se dibuja como embudo, con trapecios y la caída entre pasos; arriba,
+  % en celular y el sistema más usado; sección «Consumo de las APIs») (embudo, temas y tonos de las preguntas con filtro por categoría, lugares, origen, cartas que
   más salen y se amplían, días, personas y eventos). Una «persona» es un navegador.
 
 ## Correr y probar
