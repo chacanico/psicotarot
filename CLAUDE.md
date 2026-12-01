@@ -180,7 +180,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   saludo o de las cartas, así las cartas del menú nunca pisan el texto.
 - Tu turno (la mesa escucha o hay opciones): `body.tu-turno` (en `immWaveLoop`) muestra `#immMist`, una bruma violeta abajo y un
   velo sutil en los bordes. «Seguir» dice «Hablá para responder o clickeá (tocá) para escribir tu respuesta»: tocándolo aparece el
-  campo (`immTypeNow`); Enter vacío o «sí» sigue. Sin micrófono, el botón dice «Seguir» y sigue directo.
+  campo (`immTypeNow`); Enter vacío o «sí» sigue. Mientras escribís se ocultan la onda, «Te escucho» y esa instrucción. Sin micrófono, el botón dice «Seguir» y sigue directo.
 - Globo del oráculo: si hay texto de lectura en pantalla (`#immLead`), va abajo a la izquierda (`.alt`; en celular, a la izquierda
   a media altura). En celular compensa la escala del oráculo (`calc(15px / var(--os))`) para leerse bien.
 - En las opciones que se pueden decir en voz alta (Seguir, lectura final, prácticas) va una onda chica (`immSegWave`,
