@@ -709,7 +709,9 @@ body.imm-on .imm{opacity:1}
 .hc-png .hc-b{position:absolute; left:11%; right:11%; top:61%; bottom:7%; margin:0; padding:0; background:none; border:0; gap:0; justify-content:flex-start}
 .hc-png .hc-t{margin:0; padding:0; height:24%; display:flex; align-items:center; background:none; border:0; box-shadow:none; font-size:clamp(18px, 2.4dvh, 30px)}
 .hc-png .hc-p{margin-top:5%; min-height:0; font-size:clamp(12.5px, 1.5dvh, 17px); line-height:1.3; justify-content:center; text-align:center}
-.hc-png .hc-go{position:absolute; bottom:4%; width:62px; height:26px; font-size:16px}
+.hc-png .hc-go{position:absolute; bottom:4%; left:50%; translate:-50% 0; width:62px; height:26px; font-size:16px}
+/* el brillo que cruza la carta respeta la silueta de la imagen (no se ve el rectángulo) */
+.hc-png .hc::before{border-radius:0; -webkit-mask:var(--img) center/100% 100% no-repeat; mask:var(--img) center/100% 100% no-repeat}
 @keyframes hcIn{to{opacity:1; translate:0 0}}
 .hc-art{display:block; padding:16px 16px 4px; background:radial-gradient(circle at 50% 30%, rgba(160,120,255,.28), transparent 70%)}
 .hc-art svg{display:block; width:100%; height:auto}
@@ -1114,7 +1116,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·18</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·19</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
