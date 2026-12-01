@@ -1014,7 +1014,8 @@ body.imm-dof .rd-expand, body.imm-q .rd-expand{filter:blur(5px); opacity:.35; po
 .imm-pr .prt{position:absolute; transform:translateX(-50%); white-space:nowrap; font-size:clamp(16px, 2.1dvh, 28px); color:rgba(255,255,255,.62); opacity:0; filter:blur(8px); transition:opacity .8s ease .6s, filter .8s ease .6s}
 .imm-pr.on .prt{opacity:1; filter:none}
 .imm-pr .prt{display:flex; flex-direction:column; align-items:center; gap:.3em}
-.imm-pr .prh{font-size:.62em; letter-spacing:.03em; color:rgba(255,255,255,.4)}
+.imm-pr .prh{position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:clamp(12px, 1.5dvh, 17px); letter-spacing:.03em; color:rgba(255,255,255,.42); opacity:0; transition:opacity .8s ease 1.2s}
+.imm-pr.on .prh{opacity:1}
 .imm-pr.alt .prc.p, .imm-pr .prc.t{opacity:0 !important; filter:blur(8px) !important; transition-delay:0s !important}
 .imm-pr.on.alt .prc.t{opacity:1 !important; filter:none !important; transition-delay:.55s !important}
 .imm-pr .prc.t span{font-size:.88em}
@@ -1264,7 +1265,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·18</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·19</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -2932,7 +2933,7 @@ Sfx.hover = function(deckCard){
   this.noise({dur: deckCard ? .07 : .1, freq: 2000 + Math.random()*1300, to: 1300, q: .9, gain: deckCard ? .055 : .07, attack: .012});
 };
 function hlUpdate(dt, now){
-  const src0 = IMM.on ? null : detailCard || hoverAny, src = revealed(src0) ? src0 : null;
+  const src0 = IMM.on ? null : EXP.on ? detailCard : detailCard || hoverAny, src = revealed(src0) ? src0 : null;
   const set = new Set(src ? src.data.links : []);
   for (const c of allCards){
     const on = (set.has(c.data.uid) && revealed(c)) || (EXP.on && EXP.mark === c && now < (EXP.markUntil || 0) && c.mapOn);
@@ -3055,7 +3056,7 @@ function linkLayer(L, src, tg, dt, now, o = {}){
 function linkUpdate(dt, now){
   if (EXP.on){
     // en el mapa: la carta elegida muestra sus hilos más brillantes; la que está bajo el cursor, los suyos
-    const sel = detailCard && detailCard.state === 'map' && detailCard.mapOn ? detailCard : null, hv = hoverAny && hoverAny !== sel && revealed(hoverAny) ? hoverAny : null;
+    const sel = detailCard && detailCard.state === 'map' && detailCard.mapOn ? detailCard : null, hv = null;   // en el mapa no hay hilos al pasar el mouse: solo los de la carta elegida
     linkLayer(linkSel, sel, sel ? expTargets(sel) : [], dt, now, {gain:2.2, size:.19, flat:true, n:110});
     linkLayer(linkSet, hv, hv ? expTargets(hv) : [], dt, now, {gain:.95, size:.11, flat:true, n:90});
     return;
@@ -7931,7 +7932,7 @@ function immShowPractices(){
   IMM.fin.prShown = true; IMM.fin.view = 'practicas'; track('practicas', {n:pr.length}); oracleMood('glad', 4000);
   immLayout('p'); immPlacePractices(pr, .47);
   // cada práctica lleva su texto debajo de la carta (immPrUpdate lo acomoda cuadro a cuadro)
-  const box = immPrBox(); box.innerHTML = `<div class="prt"><span class="prt-t">Para llevar a la práctica</span><small class="prh">Tocá una carta para ver más</small></div>` + pr.map((x, j) => `<div class="prc p" style="transition-delay:${(1.1 + j*.25).toFixed(2)}s">${x.why ? `<span>${esc(x.why)}</span>` : ''}</div>`).join('')
+  const box = immPrBox(); box.innerHTML = `<div class="prt"><span class="prt-t">Para llevar a la práctica</span></div><small class="prh">Tocá una carta para ver más</small>` + pr.map((x, j) => `<div class="prc p" style="transition-delay:${(1.1 + j*.25).toFixed(2)}s">${x.why ? `<span>${esc(x.why)}</span>` : ''}</div>`).join('')
     + RD.cards.map(c => `<div class="prc t"><span>${esc(rdShortDesc(c))}</span></div>`).join('');
   IMM.pracView = 'prac';
   requestAnimationFrame(() => box.classList.add('on'));
@@ -8237,7 +8238,12 @@ function immPrUpdate(){
     const w = Math.max(120, (_pc3.x - _pc2.x)/2*innerWidth + 24);
     el.style.left = ((_pp.x + 1)/2*innerWidth).toFixed(1) + 'px'; el.style.top = ((1 - _pp.y)/2*innerHeight + 12).toFixed(1) + 'px'; el.style.width = w.toFixed(0) + 'px';
   });
-  const t = b.children[0]; if (t && cxs.length){ t.style.top = (top - 96).toFixed(1) + 'px'; t.style.left = '50%'; const tt = IMM.pracView === 'tirada' ? 'Tu tirada' : 'Para llevar a la práctica', tl = t.querySelector('.prt-t') || t; if (tl.textContent !== tt) tl.textContent = tt; }
+  const t = b.children[0]; if (t && cxs.length){ t.style.top = (top - 78).toFixed(1) + 'px'; t.style.left = '50%'; const tt = IMM.pracView === 'tirada' ? 'Tu tirada' : 'Para llevar a la práctica', tl = t.querySelector('.prt-t') || t; if (tl.textContent !== tt) tl.textContent = tt; }
+  // el aviso va debajo de las cartas (y de lo que dice cada una)
+  const h = b.querySelector('.prh');
+  if (h && cxs.length){ let bot = 0; immFront().forEach(c => { _pp.set(c.g.position.x, c.g.position.y, c.g.position.z + CH*c.g.scale.x/2).project(camera); bot = Math.max(bot, (1 - _pp.y)/2*innerHeight); });
+    (IMM.pracView === 'tirada' ? tEls : pEls).forEach(e => { const r = e.getBoundingClientRect(); if (r.height && getComputedStyle(e).opacity !== '0') bot = Math.max(bot, r.bottom - 12); });
+    h.style.top = (bot + 18).toFixed(1) + 'px'; }
   b.classList.toggle('alt', IMM.pracView === 'tirada'); b.style.opacity = IMM.focus ? '0' : '';
 }
 const _pc2 = new THREE.Vector3(), _pc3 = new THREE.Vector3();

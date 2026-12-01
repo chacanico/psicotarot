@@ -120,6 +120,7 @@ td.n small{color:var(--muted)}
       <div class="card"><h3>Las que más se amplían</h3><div class="hb" id="ampTop"></div></div>
     </div>
     <h2>Consumo de las APIs</h2>
+    <div class="ins" id="cuotas" style="margin-bottom:12px"></div>
     <div class="tw"><table id="uso"></table></div>
     <p class="nota" id="usoNota"></p>
     <div class="chart" id="usoDia" style="margin-top:12px"></div>
@@ -183,7 +184,15 @@ function hbars(el, obj, o = {}){
 let PQ = [], FILTRO = '', DATA = null;
 // consumo de las APIs: llamadas, tokens y caracteres por API y modelo (pt:uso), y tokens por día
 const API_NOM = {lectura:'Lecturas y textos (Claude)', clasificar:'Clasificar preguntas (Claude)', voz:'Voz', dictado:'Dictado (tu voz a texto)'};
+function cuotasHTML(j){
+  const e = (j.cuotas || {}).elevenlabs, fmt = n => (+n || 0).toLocaleString('es-AR'), cons = (n, u) => `<div class="card"><h3>${n}</h3><b>—</b><span>No informa el saldo por API. <a href="${u}" target="_blank" rel="noopener">Ver en su consola</a></span></div>`;
+  let el = '<div class="card"><h3>ElevenLabs (voz)</h3><b>—</b><span>Falta ELEVENLABS_API_KEY en Vercel.</span></div>';
+  if (e && e.error) el = `<div class="card"><h3>ElevenLabs (voz)</h3><b>—</b><span>No pude leer la cuota: ${esc(e.error)}.</span></div>`;
+  else if (e) el = `<div class="card"><h3>ElevenLabs (voz)${e.plan ? ' · plan ' + esc(e.plan) : ''}</h3><b>${fmt(Math.max(0, e.limite - e.usados))}</b><span>caracteres disponibles de ${fmt(e.limite)} (usados: ${fmt(e.usados)}, ${e.limite ? Math.round(e.usados / e.limite * 100) : 0} %)${e.reinicio ? ' · se renueva el ' + new Date(e.reinicio).toLocaleDateString('es-AR') : ''}</span></div>`;
+  $('#cuotas').innerHTML = el + cons('Anthropic (Claude)', 'https://console.anthropic.com/settings/billing') + cons('OpenAI (voz y dictado)', 'https://platform.openai.com/settings/organization/billing/overview') + cons('Google (Gemini)', 'https://aistudio.google.com/usage');
+}
 function usoTabla(j, T){
+  cuotasHTML(j);
   const U = {}; Object.entries(j.uso || {}).forEach(([k, n]) => { const [api, modelo, f] = k.split('|'); const id = api + '|' + modelo; (U[id] = U[id] || {api, modelo})[f] = +n; });
   const filas = Object.values(U).sort((a, b) => ((b.in || 0) + (b.out || 0) + (b.car || 0)) - ((a.in || 0) + (a.out || 0) + (a.car || 0)));
   const fmt = n => n ? (+n).toLocaleString('es-AR') : '—', tir = T.tirada || 0;

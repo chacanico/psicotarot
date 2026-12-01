@@ -54,6 +54,9 @@ assets/               respaldo local, fuera de git: mazo viejo (03/11), zips y p
 ```
 
 Al editar data/mazo.json, nunca perder los campos efecto, acabado, efectoColor ni dorso.modo.
+Cada carta con `imagen` necesita su archivo en `data/assets/<id>.jpg` (540 × 960, JPG): si falta, la carta se ve rota en
+Vercel aunque se haya vuelto a cargar desde el navegador (lo cargado en el navegador queda solo en ese navegador). Los
+originales están en `assets/png-2026-11-29/frente/<id de la carta>.png`; se pasan con `sips -s format jpeg`.
 
 ### GitHub y publicación
 
@@ -178,7 +181,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   barra clásica (`.bar`) no se muestra. El menú ☰ cambia según el modo (`.mm-free` mesa libre: barajar, robar, recoger,
   escenario; `.mm-exp` exploración: encuadrar; `adm-only`: configurar, cargar, actualizar, exportar) y sus ítems con
   `data-k` aprietan los botones de la barra clásica. «Comenzar de nuevo» y la voz solo se ven en la tirada.
-- Exploración: todas las cartas a la vista desde el principio y sin panel de abajo (`#expHud` oculto).
+- Exploración: todas las cartas a la vista desde el principio y sin panel de abajo (`#expHud` oculto). Sin hilos ni resaltado al
+  pasar el mouse: solo la carta elegida muestra sus vínculos.
 - Paneles y modales sin cruz (`.imc-x`, `.dclose` ocultos): se cierran tocando afuera (un `pointerdown` global para el DOM;
   sobre la mesa, cada modo decide) o con Escape.
 - Nunca texto en mayúsculas sostenidas (ni `text-transform:uppercase` ni `toUpperCase`), tampoco en el panel.
@@ -190,7 +194,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `#immSub`; la de abajo queda oculta con `.held`); al elegir, `immSaidDown` la baja al pie como siempre.
 - Los menús desplegables (`.imm-menu`) llevan un fondo oscuro desenfocado.
 - La oferta de prácticas varía (`IMM_PR_QS`, `immPrQ`, una por tirada) y las prácticas llevan «Tocá una carta para ver
-  más» (`.prh`). Volver a la lectura final con prácticas en la mesa las baja y achica (`immFrontTo(.76, .62)`, clase `prl`, la
+  más» debajo de las cartas (`.prh`, lo ubica `immPrUpdate`). Volver a la lectura final con prácticas en la mesa las baja y achica (`immFrontTo(.76, .62)`, clase `prl`, la
   lectura queda entre el oráculo y las cartas); al volver a las cartas suben (`immFrontTo(.47)`).
 - En la capa `a`, la escucha (onda y «Te escucho») queda siempre debajo de la pregunta y sus ejemplos (`--hb`, `immHB`).
   Títulos, preguntas y lecturas usan `text-wrap: balance/pretty` para no dejar palabras huérfanas.
@@ -375,7 +379,9 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
 - Consumo de las APIs: `uso(api, modelo, {in, out, car, seg})` en `api/_datos.js` suma llamadas, tokens, caracteres y
   segundos en `pt:uso` y `pt:usodia:<día>` (campos «api|modelo|dato»). Lo llaman `api/lectura` (tokens de Claude, también la
   corrección), `api/evento` (clasificar), `api/voz` (caracteres; tokens en Gemini) y `api/transcribir` (tokens o segundos).
-  Cuenta todo, también al admin. Desde v2026.12.01·16.
+  Cuenta todo, también al admin. Desde v2026.12.01·16. Lo disponible: `api/admin` lee la cuota de ElevenLabs
+  (`/v1/user/subscription`, caracteres usados y límite; `cuotas()`); Anthropic, OpenAI y Gemini no informan saldo por API y
+  el panel enlaza a sus consolas.
 - Dispositivo: `api/evento` saca el sistema del User-Agent (iPhone, iPad, Android, Mac, Windows…; no guarda el UA) en
   `pt:v:<id>.so` y cuenta personas por `dev|so` en `pt:disp`.
 - Panel: `/admin.html` (claro, en Inter; el embudo se dibuja como embudo, con trapecios y la caída entre pasos; arriba,

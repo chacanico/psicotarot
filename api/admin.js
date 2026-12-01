@@ -30,12 +30,13 @@ export default async function handler(req, res) {
     const [ev, pq, tot, cat, tono, temas, paises, ciudades, ref, cartas, ampliadas, disp] = await db([
       ['LRANGE', 'pt:eventos', 0, 299], ['LRANGE', 'pt:preguntas', 0, 499], ['HGETALL', 'pt:tot'], ['HGETALL', 'pt:cat'], ['HGETALL', 'pt:tono'],
       ['HGETALL', 'pt:temas'], ['HGETALL', 'pt:paises'], ['HGETALL', 'pt:ciudades'], ['HGETALL', 'pt:ref'], ['HGETALL', 'pt:cartas'], ['HGETALL', 'pt:ampliadas'], ['HGETALL', 'pt:disp']]);
+    const cuotaP = cuotas();
     const cd = await db(dias.map(d => ['HGETALL', `pt:catdia:${d}`]));
     const [u0, ...ud] = await db([['HGETALL', 'pt:uso'], ...dias.map(d => ['HGETALL', `pt:usodia:${d}`])]);
     const usoDia = dias.map((d, i) => ({ dia: d, ...hash(ud[i]) })).reverse();
     const catPorDia = dias.map((d, i) => ({ dia: d, ...hash(cd[i]) })).reverse();
     return res.status(200).json({ base: true, total, visitantes, porDia, eventos: json(ev), preguntas: json(pq), tot: hash(tot), cat: hash(cat),
-      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia, uso: hash(u0), usoDia, disp: hash(disp) });
+      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia, uso: hash(u0), usoDia, disp: hash(disp), cuotas: await cuotaP });
   } catch (e) {
     return res.status(502).json({ message: 'no pude leer la base' });
   }
@@ -81,4 +82,21 @@ async function excluir(req, res) {
   } catch (e) {
     return res.status(502).json({ message: 'no pude actualizar la base' });
   }
+}
+
+// lo que queda disponible en cada servicio. Solo ElevenLabs lo informa por API (caracteres del plan); Anthropic, OpenAI
+// y Gemini no tienen una API pública de saldo: el panel enlaza a sus consolas.
+async function cuotas() {
+  const out = {};
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (key) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
+    try {
+      const r = await fetch('https://api.elevenlabs.io/v1/user/subscription', { headers: { 'xi-api-key': key }, signal: ctl.signal });
+      const j = await r.json().catch(() => ({}));
+      out.elevenlabs = r.ok ? { usados: j.character_count || 0, limite: j.character_limit || 0, reinicio: (j.next_character_count_reset_unix || 0) * 1000, plan: j.tier || '' }
+        : { error: r.status === 401 ? 'la clave no tiene permiso para leer la cuenta (user_read)' : `error ${r.status}` };
+    } catch (e) { out.elevenlabs = { error: 'no respondió' }; } finally { clearTimeout(to); }
+  }
+  return out;
 }
