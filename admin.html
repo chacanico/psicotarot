@@ -94,6 +94,12 @@ button.yo{padding:3px 9px; font-size:12px; white-space:nowrap}
 .tag{display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
 .tag.grave{border-color:#e7a597; color:#b4422c; background:#fdf0ed}
 .nota{color:var(--muted); font-size:12px; margin:6px 0 0}
+/* consumo de ElevenLabs: área acumulada contra el límite del plan (un solo eje: caracteres) */
+.elc svg{display:block; width:100%; height:auto; overflow:visible}
+.elc .ax{stroke:var(--line); stroke-width:1} .elc .lim{stroke:#b4422c; stroke-width:1.5; stroke-dasharray:5 4}
+.elc .ar{fill:var(--violet); opacity:.16} .elc .ln{fill:none; stroke:var(--violet); stroke-width:2; stroke-linejoin:round}
+.elc text{font:500 11px Inter, system-ui, sans-serif; fill:var(--muted)} .elc .lt{fill:#b4422c}
+.elc .hov{fill:transparent} .elc .hov:hover + .dot{opacity:1} .elc .dot{fill:var(--violet); stroke:#fff; stroke-width:2; opacity:0; pointer-events:none}
 /* las cartas que más salen, con su frente */
 .top10{display:grid; grid-template-columns:repeat(5, minmax(0, 150px)); justify-content:space-between; gap:18px 14px}
 @media (max-width:700px){ .top10{grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); justify-content:stretch} }
@@ -165,6 +171,7 @@ td.n small{color:var(--muted)}
     </div>
     <h2>Consumo de las APIs</h2>
     <div class="ins" id="cuotas" style="margin-bottom:12px"></div>
+    <div class="card" style="margin-bottom:12px"><h3>ElevenLabs · caracteres usados en el tiempo, respecto del total del plan</h3><div id="elChart" class="elc"></div><p class="nota" id="elNota"></p></div>
     <div class="tw"><table id="uso"></table></div>
     <p class="nota" id="usoNota"></p>
     <div class="chart" id="usoDia" style="margin-top:12px"></div>
@@ -305,7 +312,28 @@ async function top10(cartas){
 }
 // consumo de las APIs: llamadas, tokens y caracteres por API y modelo (pt:uso), y tokens por día
 const API_NOM = {lectura:'Lecturas y textos (Claude)', clasificar:'Clasificar preguntas (Claude)', voz:'Voz', dictado:'Dictado (tu voz a texto)'};
+// ElevenLabs: caracteres acumulados por día (de nuestro registro, todos los modelos eleven_*) contra el límite del plan
+function elChart(j){
+  const el = $('#elChart'); if (!el) return;
+  const fmt = n => (+n || 0).toLocaleString('es-AR'), e = (j.cuotas || {}).elevenlabs || {}, lim = +e.limite || 0;
+  const D = (j.usoDia || []).map(d => ({dia:d.dia, n:Object.entries(d).filter(([k]) => /^voz\|eleven[^|]*\|car$/.test(k)).reduce((a, [, x]) => a + (+x || 0), 0)}));
+  let acc = 0; D.forEach(d => { acc += d.n; d.acc = acc; });
+  if (!acc){ el.innerHTML = '<span class="muted">Todavía sin consumo registrado de ElevenLabs.</span>'; $('#elNota').textContent = ''; return; }
+  const W = 860, H = 230, L = 64, R = 18, T = 14, B = 30, top = Math.max(acc, lim || 0)*1.08, x = i => L + i*(W - L - R)/Math.max(1, D.length - 1), y = v => T + (H - T - B)*(1 - v/top);
+  const ticks = [0, .25, .5, .75, 1].map(f => top/1.08*f);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Caracteres de ElevenLabs acumulados en 30 días">`
+    + ticks.map(v => `<line class="ax" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${fmt(Math.round(v))}</text>`).join('')
+    + D.map((d, i) => i % 5 === 0 || i === D.length - 1 ? `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${d.dia.slice(8)}/${d.dia.slice(5, 7)}</text>` : '').join('');
+  const pts = D.map((d, i) => `${x(i).toFixed(1)},${y(d.acc).toFixed(1)}`).join(' ');
+  svg += `<polygon class="ar" points="${x(0)},${y(0)} ${pts} ${x(D.length - 1)},${y(0)}"/><polyline class="ln" points="${pts}"/>`;
+  if (lim) svg += `<line class="lim" x1="${L}" x2="${W - R}" y1="${y(lim).toFixed(1)}" y2="${y(lim).toFixed(1)}"/><text class="lt" x="${W - R}" y="${(y(lim) - 6).toFixed(1)}" text-anchor="end">límite del plan · ${fmt(lim)}</text>`;
+  svg += D.map((d, i) => `<rect class="hov" x="${(x(i) - (W - L - R)/D.length/2).toFixed(1)}" y="${T}" width="${((W - L - R)/D.length).toFixed(1)}" height="${H - T - B}"><title>${d.dia}: ${fmt(d.n)} ese día · ${fmt(d.acc)} acumulados${lim ? ` (${Math.round(d.acc/lim*100)} % del plan)` : ''}</title></rect><circle class="dot" cx="${x(i).toFixed(1)}" cy="${y(d.acc).toFixed(1)}" r="4"/>`).join('');
+  el.innerHTML = svg + '</svg>';
+  $('#elNota').textContent = `${fmt(acc)} caracteres en los últimos 30 días según el registro de la mesa (desde v2026.12.01·16)` + (lim ? `: el ${Math.round(acc/lim*100)} % del plan.` : '.')
+    + (e.usados != null && lim ? ` Según ElevenLabs, en el período actual van ${fmt(e.usados)} de ${fmt(lim)}${e.reinicio ? ` y se renueva el ${new Date(e.reinicio).toLocaleDateString('es-AR')}` : ''}.` : lim ? '' : ' Para ver el límite del plan, la clave necesita el permiso «User: Read».');
+}
 function cuotasHTML(j){
+  elChart(j);
   const e = (j.cuotas || {}).elevenlabs, fmt = n => (+n || 0).toLocaleString('es-AR'), cons = (n, u, lg) => `<div class="card"><h3>${logo(lg)}${n}</h3><b>—</b><span>No informa el saldo por API. <a href="${u}" target="_blank" rel="noopener">Ver en su consola</a></span></div>`;
   let el = `<div class="card"><h3>${logo('elevenlabs')}ElevenLabs (voz)</h3><b>—</b><span>Falta ELEVENLABS_API_KEY en Vercel.</span></div>`;
   if (e && e.error) el = `<div class="card"><h3>${logo('elevenlabs')}ElevenLabs (voz)</h3><b>—</b><span>No pude leer la cuota: ${esc(e.error)}.</span></div>`;

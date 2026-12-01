@@ -479,7 +479,8 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   corrección), `api/evento` (clasificar), `api/voz` (caracteres; tokens en Gemini) y `api/transcribir` (tokens o segundos).
   Cuenta todo, también al admin. Desde v2026.12.01·16. Lo disponible: `api/admin` lee la cuota de ElevenLabs
   (`/v1/user/subscription`, caracteres usados y límite; `cuotas()`; la clave necesita el permiso «User: Read», o se usa una
-  aparte en `ELEVENLABS_READ_KEY`); Anthropic, OpenAI y Gemini no informan saldo por API y
+  aparte en `ELEVENLABS_READ_KEY`); debajo, `elChart`: caracteres de ElevenLabs acumulados en 30 días (de `usoDia`, modelos `eleven_*`)
+  contra la línea del límite del plan; Anthropic, OpenAI y Gemini no informan saldo por API y
   el panel enlaza a sus consolas.
 - Dispositivo: `api/evento` saca el sistema del User-Agent (iPhone, iPad, Android, Mac, Windows…; no guarda el UA) en
   `pt:v:<id>.so` y cuenta personas por `dev|so` en `pt:disp`.
