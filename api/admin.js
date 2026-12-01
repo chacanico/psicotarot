@@ -88,14 +88,15 @@ async function excluir(req, res) {
 // y Gemini no tienen una API pública de saldo: el panel enlaza a sus consolas.
 async function cuotas() {
   const out = {};
-  const key = process.env.ELEVENLABS_API_KEY;
+  // para leer la cuota la clave necesita el permiso «User → Read»; se puede usar una clave aparte solo para eso
+  const key = process.env.ELEVENLABS_READ_KEY || process.env.ELEVENLABS_API_KEY;
   if (key) {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
     try {
       const r = await fetch('https://api.elevenlabs.io/v1/user/subscription', { headers: { 'xi-api-key': key }, signal: ctl.signal });
       const j = await r.json().catch(() => ({}));
       out.elevenlabs = r.ok ? { usados: j.character_count || 0, limite: j.character_limit || 0, reinicio: (j.next_character_count_reset_unix || 0) * 1000, plan: j.tier || '' }
-        : { error: r.status === 401 ? 'la clave no tiene permiso para leer la cuenta (user_read)' : `error ${r.status}` };
+        : { error: r.status === 401 ? 'la clave no tiene permiso para leer la cuenta: en ElevenLabs → API Keys, activá «User: Read» en la clave (o cargá una clave aparte en ELEVENLABS_READ_KEY)' : `error ${r.status}` };
     } catch (e) { out.elevenlabs = { error: 'no respondió' }; } finally { clearTimeout(to); }
   }
   return out;
