@@ -1371,7 +1371,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·51</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·52</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7050,9 +7050,16 @@ const JANET_HOLA = ['¡Epa! Se me pegó la tonada del norte. ¿Me escuchás bien
   'Ahora te leo como la vecina de tu mamá, mamita. Preparate.', '¡Ah, bueno! Ahora sí hablamos en serio… bah, en serio, en serio, no tanto.', 'Mirá vos: me cambió la voz y todo. Contame, ¿qué hay de nuevo?'];
 const JANET_CHAU = ['Listo, volví a mi voz de siempre. Un poco más formal, pero igual te quiero.', 'Se me pasó la tonada. Acá estoy otra vez.',
   'Volví del norte. Traje empanadas, pero me las comí en el viaje.', 'Bueno, se terminó la chusma. Volvamos a lo nuestro.'];
+// al prender el modo NOA suena un acorde de charango (respeta «Efectos»); la voz entra un poco después
+let charango = null;
+function janetCharango(){
+  if (!Sfx.on) return;
+  try { charango = charango || new Audio('ui/noa/charango.mp3'); charango.volume = .8; charango.currentTime = 0; charango.play().catch(() => {}); } catch(e){}
+}
 function janetHola(on){
   const L = on ? JANET_HOLA : JANET_CHAU; let k; do { k = Math.floor(Math.random()*L.length); } while (L.length > 1 && k === janetHola.k); janetHola.k = k; const t = L[k];
-  RD.acted = true; Sfx.init(); rdStopVoice(); rdSpeak(t);
+  RD.acted = true; Sfx.init(); rdStopVoice();
+  if (on && Sfx.on){ RD.speakPending = true; setTimeout(() => { RD.speakPending = false; rdSpeak(t); }, 1500); } else rdSpeak(t);   // la voz espera al charango
   if (!IMM.on) return;
   const tt = $('#immTitle'), prev = tt.dataset.v || '', home = IMM.l === 'h' || IMM.mode === 'boot';
   // en el inicio (o donde no hay texto) la frase reemplaza un rato al texto blanco y después vuelve lo que había
@@ -7072,7 +7079,7 @@ function janetSet(on){
   l.innerHTML = '<img src="ui/llama.png" alt="" width="32" height="32" draggable="false">';
   document.body.appendChild(l);
   l.addEventListener('click', e => { e.stopPropagation(); const on = !document.body.classList.contains('janet'); janetSet(on); track(on ? 'noa_on' : 'noa_off'); haptic('magia'); Sfx.init(); Sfx.bell && Sfx.bell();
-    oracleMood('glad', 2600); janetHola(on); });
+    oracleMood('glad', 2600); if (on) janetCharango(); janetHola(on); });
   let j = false; try { j = localStorage.getItem('mesa-janet') === '1'; } catch(e){}
   if (!j) try { j = /(^|;\s*)mesa-janet=1/.test(document.cookie) && localStorage.getItem('mesa-janet') !== '0'; } catch(e){}
   if (j) janetSet(true); }
