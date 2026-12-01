@@ -246,8 +246,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   rato el texto blanco de abajo (`janetHola`). Al prenderlo suena un acorde de charango (`ui/noa/charango.mp3`, `janetCharango`,
   respeta «Efectos») y la voz entra 1,5 s después. La llama tiene un área fija chica (30 × 42 px; 52 px de ancho con el modo activo) y solo se mueve la imagen de adentro;
   escondida se ve más chica, al pasar el mouse se asoma hasta la mitad y con el modo activo se ve entera.
-  El modo se guarda en `mesa-janet` y además en una cookie de un año; se aplica en un `<script>` chico al principio del `<body>`,
-  antes que el resto (así vuelve aunque otra parte falle). Con el modo activo, `or3Mode` y `bgMode` fuerzan el oráculo ilustrado
+  El modo NO persiste (pedido del usuario): dura lo que dura la página y al recargar vuelve el modo normal; al cargar se
+  borran `mesa-janet` y su cookie de versiones anteriores. Con el modo activo, `or3Mode` y `bgMode` fuerzan el oráculo ilustrado
   y el cielo cósmico, también para el admin. Analíticas: eventos `noa_on`
   y `noa_off`, y `tirada`/`nueva_tirada` con `{noa:1}` suman `pt:tot.tirada_noa`; el panel muestra cuántas personas lo activaron,
   el % de tiradas en NOA y una columna NOA en la tabla de personas.

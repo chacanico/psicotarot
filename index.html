@@ -1242,7 +1242,6 @@ body:not(.is-admin) .adm-only{display:none !important}
 </style>
 </head>
 <body>
-<script>try { var j = localStorage.getItem('mesa-janet'); if (j === '1' || (j !== '0' && /(^|;\s*)mesa-janet=1/.test(document.cookie))) document.body.classList.add('janet'); } catch(e){}</script>
 <div id="stage" aria-label="Mesa de cartas en 3D"></div>
 <div id="bootVeil" aria-hidden="true"></div>
 <div id="immMist" aria-hidden="true"></div>
@@ -1403,7 +1402,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·61</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·62</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7131,9 +7130,7 @@ function janetHola(on){
   immAfterSpeech(() => { if (janetHola.seq !== seq || !IMM.on) return; if (($('#immTitle').dataset.v || '') !== esc(t)) return; immSet({title:home ? IMM_HELLO_HTML : prev}); if (home) [120, 760].forEach(ms => setTimeout(() => { if (IMM.l === 'h') immEye(); }, ms)); }, 2600, 14000);
 }
 function janetSet(on){
-  document.body.classList.toggle('janet', on); try { localStorage.setItem('mesa-janet', on ? '1' : '0'); } catch(e){}
-  // también en una cookie de un año: si el navegador pierde el almacenamiento local, el modo sigue
-  try { document.cookie = `mesa-janet=${on ? 1 : 0}; max-age=31536000; path=/; SameSite=Lax`; } catch(e){}
+  document.body.classList.toggle('janet', on);   // dura lo que dura la página: al recargar vuelve el modo normal
   const l = document.getElementById('llama'); if (l){ l.setAttribute('aria-pressed', String(on)); l.title = on ? 'Volver al oráculo de siempre' : 'Modo NOA'; }
   OAI_CACHE && OAI_CACHE.clear && OAI_CACHE.clear();
   try { or3Apply(); bgLabel(); } catch(e){}   // el oráculo ilustrado y el cielo cósmico vuelven a lo elegido al salir
@@ -7143,7 +7140,8 @@ function janetSet(on){
   document.body.appendChild(l);
   l.addEventListener('click', e => { e.stopPropagation(); const on = !document.body.classList.contains('janet'); janetSet(on); track(on ? 'noa_on' : 'noa_off', RD.name ? {nombre:RD.name.slice(0, 40)} : {});   // el nombre solo viaja en estos dos eventos haptic('magia'); Sfx.init(); Sfx.bell && Sfx.bell();
     oracleMood('glad', 2600); if (on) janetCharango(); janetHola(on); });
-  if (document.body.classList.contains('janet')) janetSet(true); }
+  // lo que haya quedado guardado de versiones anteriores se borra: el modo NOA no persiste
+  try { localStorage.removeItem('mesa-janet'); document.cookie = 'mesa-janet=; max-age=0; path=/'; } catch(e){} }
 function rdFallback(c, last){
   const k = c.data.src || {};
   return {lectura: `Salió ${cardName(c)}. ${k.esencia || ''} ${(k.descripcion || '').split('. ')[0]}`.trim(),
