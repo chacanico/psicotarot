@@ -257,6 +257,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   dorsos (`IMM_GLOSS`, vuelve sola al salir) para que se vean brillo y relieve del papel. El dorso por defecto
   (`defaultBackCanvas`) es liso, sin puntillado, con un ojito al centro.
 - Cielo: estrellas con `starTex` (nítidas); `skyFx` dibuja cada tanto una constelación o una estrella fugaz.
+- Fondo «Cósmico» (solo admin; botón «Fondo» del menú, `mesa-fondo`, `bgMode`): `COS` dibuja en un canvas 2D detrás del
+  3D (`canvas.cosmos`, dentro de `#stage`) estrellas con parallax, nebulosas, constelaciones, cometas, galaxias,
+  agujeros negros, planetas y ovnis (portado de `cosmic-background-v3.html`). Solo en la tirada y explorando; mientras
+  está, `env.group` y `env.amb` se ocultan y el WebGL queda transparente. El desenfoque (`dofMat`) conserva el alfa y
+  `COS.tick` desenfoca/oscurece el canvas con CSS según `DOF.k` y `body.imm-q`. Quien no es admin ve el original.
 - La mesa nunca avanza sola: la voz de OpenAI marca «hablando» hasta el último tramo, y `sttJunk(text, campo)`
   descarta ruido, muletillas, alucinaciones típicas de la transcripción, el eco de la mesa y respuestas
   demasiado cortas (pregunta: 3 palabras o más). `cloudListen` exige ~0,5 s de voz por encima del ruido.

@@ -55,7 +55,8 @@ body{
 }
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 #stage{position:fixed;inset:0;background:#05040c}
-#stage canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;outline:none;position:relative}
+#stage > canvas.cosmos{position:absolute;inset:0;pointer-events:none;transition:none;display:none}
 
 .bar{
   position:fixed; top:0; left:0; right:0; z-index:5;
@@ -1203,7 +1204,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·9</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·10</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1284,6 +1285,7 @@ body:not(.is-admin) .adm-only{display:none !important}
     <button class="imm-link" id="immExit">Mesa clásica</button>
     <button class="imm-link" id="immExplore">Explorar el mazo</button>
     <button class="imm-link adm-only" id="immOr3">Oráculo en 2D</button>
+    <button class="imm-link adm-only" id="immBg">Fondo: Original</button>
     <div class="imm-backcol" id="immBackCol"><span>Color del dorso</span><div class="sw"></div></div>
   </div>
   <div class="imm-head"><h2 class="imm-y imm-title" id="immTitle"></h2><p class="imm-y imm-sub" id="immSub"></p></div>
@@ -1581,6 +1583,136 @@ function applyScene(id, applyTable, music){
   if (music) switchTrack(S.track);
 }
 // cada tanto, sutiles: una constelación que se dibuja y se apaga, o una estrella fugaz
+/* ---------- cielo cósmico (2D, detrás del 3D): estrellas con parallax, nebulosas, constelaciones, cometas,
+   galaxias, agujeros negros, planetas y ovnis. Lo elige el admin en el menú («Fondo»); el resto ve el original ---------- */
+const BG_MODES = {original:'Original', cosmico:'Cósmico'};
+function bgMode(){ if (!ADMIN.on) return 'original'; try { const v = localStorage.getItem('mesa-fondo'); return BG_MODES[v] ? v : 'original'; } catch(e){ return 'original'; } }
+function bgSet(v){ try { localStorage.setItem('mesa-fondo', BG_MODES[v] ? v : 'original'); } catch(e){} bgLabel(); }
+function bgLabel(){ const b = document.getElementById('immBg'); if (b) b.textContent = 'Fondo: ' + BG_MODES[bgMode()]; }
+const COS = (() => {
+  const cv = document.createElement('canvas'); cv.className = 'cosmos'; cv.setAttribute('aria-hidden', 'true');
+  const ctx = cv.getContext('2d');
+  let w = 0, h = 0, stars = [], clusters = [], shooters = [], phenomena = [], seed = 17, elapsed = 0, nextComet = 4, nextEvent = 2, cycle = 0, on = false, q = 0;
+  const DENS = 850, FREQ = 5, MOTION = .35, mouse = {x:0, y:0};
+  const rnd = () => { seed = (seed*1664525 + 1013904223) >>> 0; return seed/4294967296; };
+  function place(r){
+    const occ = [...clusters, ...phenomena, ...shooters], pad = r + 12; if (w < 2*pad || h < 2*pad) return null;
+    let best = null, score = -Infinity;
+    for (let i = 0; i < 180; i++){ const x = pad + rnd()*(w - 2*pad), y = pad + rnd()*(h - 2*pad);
+      const d = occ.length ? Math.min(...occ.map(o => Math.hypot(x - o.x, y - o.y) - r - o.r)) : Math.min(w, h); if (d > score){ score = d; best = {x, y}; } }
+    return score >= 20 ? best : null;
+  }
+  function generate(){
+    stars = []; clusters = []; phenomena = []; shooters = []; seed = 17 + Math.floor(Math.random()*100000);
+    const n = Math.round(DENS*Math.min(1.3, w*h/(1440*900)) + 120);
+    for (let i = 0; i < n; i++) stars.push({x:rnd()*w, y:rnd()*h, z:.18 + rnd()*.82, r:.3 + rnd()*1.25, phase:rnd()*7, tint:rnd(), pulse:rnd(), rate:.5 + rnd()*3});
+    const count = w < 600 ? 2 : 4;
+    for (let c = 0; c < count; c++){ const r = Math.min(w, h)*.115, pos = place(r); if (!pos) break; const pts = [];
+      for (let j = 0; j < 5 + Math.floor(rnd()*3); j++) pts.push({x:pos.x + (rnd() - .5)*r*1.5, y:pos.y + (rnd() - .5)*r*1.2});
+      clusters.push({x:pos.x, y:pos.y, r, pts, phase:rnd()*6.28, alpha:.3 + rnd()*.4}); }
+  }
+  function resize(){
+    const dpr = Math.min(devicePixelRatio || 1, 1.5); w = innerWidth; h = innerHeight;
+    cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); generate();
+  }
+  function comet(){ const r = Math.min(w, h)*.105, p = place(r); if (p) shooters.push({...p, r, life:0, max:1.8 + rnd(), angle:.35 + rnd()*.4}); }
+  function spawn(){
+    const types = ['galaxies', 'holes', 'ufos', 'planets', 'ufos'], type = types[cycle++ % types.length];
+    const r = Math.min(w, h)*(type === 'holes' ? .043 : type === 'galaxies' ? .085 : type === 'planets' ? .035 : .012), reserve = type === 'holes' ? r*2.5 : type === 'ufos' ? r + 38 : r*1.4;
+    const p = place(reserve); if (!p) return;
+    const e = {type, ...p, age:0, duration:type === 'ufos' ? 12 : 26, angle:(rnd() - .5)*1.4, r:reserve, size:r, variant:Math.floor(rnd()*4), dots:[]};
+    for (let i = 0; i < 650 && type === 'galaxies'; i++){ const qq = Math.pow(rnd(), .8), a = (i % 3)*Math.PI*2/3 + qq*6 + (rnd() - .5)*(.3 + qq*.8); e.dots.push([Math.cos(a)*qq, Math.sin(a)*qq, (.2 + rnd()*.8)*(1 - qq*.5), rnd()]); }
+    phenomena.push(e);
+  }
+  function glow(x, y, r, color, a){ const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${color},${a})`); g.addColorStop(1, `rgba(${color},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r*2, r*2); }
+  function events(dt, t){
+    nextEvent -= dt; if (nextEvent <= 0){ spawn(); nextEvent = 32 - FREQ*2.5 + rnd()*5; }
+    for (const e of phenomena){
+      e.age += dt; const a = Math.max(0, Math.min(1, e.age/4, (e.duration - e.age)/5)), r = e.size;
+      ctx.save(); ctx.translate(e.x + mouse.x*5, e.y + mouse.y*5); ctx.rotate(e.angle);
+      if (e.type === 'galaxies'){
+        glow(0, 0, r*1.3, '132,76,192', a*.16); ctx.save(); ctx.scale(1, .48); ctx.rotate(e.age*.018);
+        for (const d of e.dots){ ctx.fillStyle = `rgba(${d[3] > .7 ? '255,208,172' : '174,152,255'},${a*d[2]*.52})`; ctx.fillRect(d[0]*r, d[1]*r, .8 + d[3], .8 + d[3]); }
+        glow(0, 0, r*.32, '240,199,255', a*.45); ctx.restore();
+      } else if (e.type === 'holes'){
+        glow(0, 0, r*2.5, '111,59,175', a*.22); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#030209'; ctx.beginPath(); ctx.arc(0, 0, r*.48, 0, 7); ctx.fill();
+        ctx.shadowBlur = 12; ctx.shadowColor = '#b391ff'; ctx.strokeStyle = 'rgba(205,174,255,.65)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, r*.52, 0, 7); ctx.stroke(); ctx.shadowBlur = 0;
+        for (let i = 0; i < 10; i++){ ctx.strokeStyle = `rgba(${i % 3 ? '178,125,235' : '255,195,150'},${.16 - i*.012})`; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.ellipse(0, 0, r*(.85 + i*.07), r*(.18 + i*.018), 0, 0, Math.PI*2); ctx.stroke(); }
+        ctx.restore();
+      } else if (e.type === 'planets'){
+        ctx.globalAlpha = a*.8; const cols = ['#a18aaf', '#8198ae', '#b6a08c', '#897ba9'], g = ctx.createRadialGradient(-r*.45, -r*.5, 0, 0, 0, r*1.15);
+        g.addColorStop(0, cols[e.variant]); g.addColorStop(.55, '#41364f'); g.addColorStop(1, '#100c20');
+        if (e.variant === 2){ ctx.strokeStyle = '#80728d'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, 0, r*1.7, r*.37, 0, 0, 7); ctx.stroke(); }
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+        if (e.variant === 2){ ctx.beginPath(); ctx.ellipse(0, 0, r*1.7, r*.37, 0, 0, Math.PI); ctx.stroke(); }
+      } else {
+        ctx.rotate(-e.angle); ctx.translate((e.age/e.duration - .5)*55, Math.sin(e.age*.8)*6);
+        const u = Math.max(4, Math.min(9, r*.8)); ctx.globalAlpha = a*.65; ctx.fillStyle = '#77708d'; ctx.strokeStyle = '#a69ab9'; ctx.lineWidth = .6; ctx.beginPath();
+        if (e.variant === 0) ctx.ellipse(0, 0, u, u*.28, 0, 0, 7);
+        else if (e.variant === 1){ ctx.moveTo(u, 0); ctx.lineTo(-u, -u*.55); ctx.lineTo(-u, u*.55); ctx.closePath(); }
+        else if (e.variant === 2) ctx.ellipse(0, 0, u, u*.19, 0, 0, 7);
+        else { ctx.moveTo(0, -u*.65); ctx.lineTo(u, 0); ctx.lineTo(0, u*.65); ctx.lineTo(-u, 0); ctx.closePath(); }
+        ctx.fill(); ctx.stroke();
+        if (e.variant === 0){ ctx.beginPath(); ctx.ellipse(0, -u*.15, u*.4, u*.32, 0, Math.PI, Math.PI*2); ctx.fill(); }
+        for (let i = -1; i <= 1; i++) glow(i*u*.55, 0, 2, '173,232,255', a*(.35 + .3*Math.sin(t*5 + i)));
+      }
+      ctx.restore();
+    }
+    phenomena = phenomena.filter(e => e.age < e.duration);
+  }
+  function draw(dt){
+    elapsed += dt; const t = elapsed;
+    mouse.x += ((PAR.tx || 0) - mouse.x)*Math.min(1, dt*4); mouse.y += ((PAR.ty || 0) - mouse.y)*Math.min(1, dt*4);
+    ctx.fillStyle = '#080613'; ctx.fillRect(0, 0, w, h);
+    [{x:.24, y:.35, r:.64, c:'105,60,160', a:.12}, {x:.77, y:.72, r:.58, c:'65,35,135', a:.12}, {x:.55, y:.2, r:.5, c:'50,35,110', a:.09}].forEach(n => {
+      const x = w*n.x + Math.sin(t*.035)*25, y = h*n.y, r = Math.max(w, h)*n.r, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${n.c},${n.a})`); g.addColorStop(1, `rgba(${n.c},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r*2, r*2); });
+    if (!reduce) events(dt, t);
+    const sp = reduce ? 0 : MOTION;
+    for (const s of stars){
+      const x = s.x + mouse.x*s.z*sp*17 + Math.sin(t*.08 + s.phase)*s.z*9*sp, y = s.y + mouse.y*s.z*sp*17;
+      let a = (.12 + s.z*.52)*(1 + .38*Math.sin(t*s.rate + s.phase)); if (s.pulse > .91) a *= .4 + .9*Math.pow(.5 + .5*Math.sin(t*2 + s.phase), 6);
+      const col = s.tint < .12 ? '255,204,153' : s.tint < .24 ? '155,202,255' : s.tint < .34 ? '255,163,194' : s.tint < .42 ? '160,232,220' : s.tint < .65 ? '196,161,255' : '225,217,255';
+      ctx.beginPath(); ctx.arc(x, y, s.r*(.55 + s.z*.6), 0, Math.PI*2); ctx.fillStyle = `rgba(${col},${Math.min(1, a)})`; ctx.fill();
+      if (s.pulse > .975){ ctx.strokeStyle = `rgba(${col},${a*.45})`; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y); ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4); ctx.stroke(); }
+      if (s.r > 1.18 && s.z > .65) glow(x, y, 7*s.z, col, a*.25);
+    }
+    for (const c of clusters){
+      const al = c.alpha*(.45 + .55*Math.sin(t*.16 + c.phase)**2);
+      ctx.strokeStyle = `rgba(160,135,225,${al*.24})`; ctx.lineWidth = .65; ctx.beginPath();
+      c.pts.forEach((p, i) => { const x = p.x + mouse.x*sp*8, y = p.y + mouse.y*sp*8; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+      c.pts.forEach(p => { ctx.beginPath(); ctx.arc(p.x + mouse.x*sp*8, p.y + mouse.y*sp*8, 1.5, 0, 7); ctx.fillStyle = `rgba(222,205,255,${al*.85})`; ctx.fill(); });
+    }
+    if (!reduce){
+      nextComet -= dt; if (nextComet <= 0){ comet(); nextComet = 12 - FREQ*.6 + rnd()*15; }
+      for (let i = shooters.length - 1; i >= 0; i--){
+        const s = shooters[i]; s.life += dt; const k = s.life/s.max, dist = (k - .5)*s.r*1.3, x = s.x - Math.cos(s.angle)*dist, y = s.y + Math.sin(s.angle)*dist;
+        const fade = Math.max(0, Math.min(1, k*5, (1 - k)*5)), len = s.r*.6, tx = x + Math.cos(s.angle)*len, ty = y - Math.sin(s.angle)*len, g = ctx.createLinearGradient(x, y, tx, ty);
+        g.addColorStop(0, `rgba(220,205,255,${fade*.75})`); g.addColorStop(1, 'rgba(185,162,255,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
+        if (s.life > s.max) shooters.splice(i, 1);
+      }
+    }
+  }
+  addEventListener('resize', () => { if (on) resize(); });
+  return {
+    cv,
+    // cada cuadro: decide si va el cielo cósmico (admin, en la tirada o explorando) y lo dibuja; el 3D esconde su cielo
+    tick(dt){
+      const want = bgMode() === 'cosmico' && (IMM.on || EXP.on);
+      if (want !== on){ on = want; cv.style.display = on ? 'block' : 'none'; if (on) resize();
+        env.group.visible = !on; if (env.amb) env.amb.points.visible = !on; }
+      if (!on) return;
+      draw(dt || .016);
+      // el fondo se desenfoca y oscurece igual que la escena (desenfoque de la tirada y capas q/a/f)
+      const tq = document.body.classList.contains('imm-q') ? 1 : 0; q += (tq - q)*Math.min(1, (dt || .016)*2.5);
+      const b = Math.max(DOF.k*4, q*10), br = Math.min(1 - .42*DOF.k, 1 - .45*q), f = `blur(${b.toFixed(1)}px) brightness(${br.toFixed(2)})`;
+      if (cv.style.filter !== f) cv.style.filter = b < .05 && br > .995 ? '' : f;
+    },
+  };
+})();
+stage.insertBefore(COS.cv, stage.firstChild);
 const SKYFX = {next:{con:performance.now() + 9000, shoot:performance.now() + 6000}, items:[]};
 const _sv = new THREE.Vector3();
 function skyPoint(x, y, dist = 95){ _sv.set(x, y, .5).unproject(camera).sub(camera.position).normalize(); return camera.position.clone().addScaledVector(_sv, dist); }
@@ -1590,7 +1722,7 @@ function skyLine(pts, cols){
   l.renderOrder = -2; l.frustumCulled = false; scene.add(l); return l;
 }
 function skyFx(dt, now){
-  const on = !!(env.stars && env.stars.visible) && !reduce;
+  const on = !!(env.stars && env.stars.visible) && env.group.visible && !reduce;
   if (on && now > SKYFX.next.con){
     SKYFX.next.con = now + 22000 + Math.random()*20000;
     // 5 a 7 estrellas cerca unas de otras, unidas en cadena (con alguna rama), lejos del centro donde está el texto
@@ -2405,7 +2537,7 @@ function adminHeaders(h){ return ADMIN.on ? Object.assign({Authorization:'Bearer
     try { const r = await fetch('api/admin?check=1', {headers:{Authorization:'Bearer ' + t}, cache:'no-store'}); if (r.ok){ ADMIN.on = true; ADMIN.tok = t; } } catch(e){}
   }
   ADMIN.checked = true;
-  if (ADMIN.on){ document.body.classList.add('is-admin'); TRK.q = []; try { or3Apply(); dgUpdate(); rdFillVoices(); } catch(e){} }
+  if (ADMIN.on){ document.body.classList.add('is-admin'); TRK.q = []; try { or3Apply(); dgUpdate(); rdFillVoices(); bgLabel(); } catch(e){} }
   else { const q = TRK.q; TRK.q = []; q.forEach(([e, d]) => track(e, d)); }
 })();
 // de dónde llegó: ?utm_source=… o el sitio que lo mandó (sin la dirección completa)
@@ -4850,7 +4982,7 @@ function frame(now){
   camera.lookAt(_pl);
   if (detailCard || detailAnchor){ camera.updateMatrixWorld(); placeDetail(); }
   holoUniform.value = pan.hx*.35 + pan.hy*.25 + now*.00002;
-  envUpdate(dt, now);
+  envUpdate(dt, now); COS.tick(dt);
   // sombras de contacto
   IMM.fanSet = IMM.on && IMM.fan && IMM.fan.length ? new Set(IMM.fan) : null;
   for (const c of allCards){
@@ -4895,7 +5027,7 @@ const dofMat = new THREE.ShaderMaterial({uniforms:{map:{value:null}, dir:{value:
     + 'void main(){ vec4 c = texture2D(map, vUv)*.2270270270;'
     + 'c += (texture2D(map, vUv + dir*1.3846153846) + texture2D(map, vUv - dir*1.3846153846))*.3162162162;'
     + 'c += (texture2D(map, vUv + dir*3.2307692308) + texture2D(map, vUv - dir*3.2307692308))*.0702702703;'
-    + 'gl_FragColor = vec4(c.rgb*dim, 1.); }', depthTest:false, depthWrite:false});
+    + 'gl_FragColor = vec4(c.rgb*dim, c.a); }', depthTest:false, depthWrite:false});
 dofScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), dofMat));
 function dofPass(src, dst, dx, dy, dim){
   dofMat.uniforms.map.value = src.texture; dofMat.uniforms.dir.value.set(dx/src.width, dy/src.height); dofMat.uniforms.dim.value = dim;
@@ -8254,6 +8386,7 @@ $('#immExit').addEventListener('click', () => { immMenu(false); rdClose(); });
   box.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; e.stopPropagation(); backSetColor(b.dataset.c); paint(); Sfx.tap(); });
   box.querySelector('input').addEventListener('input', e => { backSetColor(e.target.value); paint(); });
   box.addEventListener('click', e => e.stopPropagation()); paint(); }
+$('#immBg').addEventListener('click', () => { bgSet(bgMode() === 'cosmico' ? 'original' : 'cosmico'); }); bgLabel();
 $('#immOr3').addEventListener('click', () => { const ks = Object.keys(OR_MODES); or3Set(ks[(ks.indexOf(or3Mode()) + 1) % ks.length]); });
 $('#immExplore').addEventListener('click', () => { immMenu(false); rdClose(); setTimeout(() => { if (!EXP.on) expEnter(); }, 400); });
 addEventListener('pointerdown', e => { if (IMM.on && !e.target.closest('#immMenu, #immMenuBtn, #immSnd, #immSndBtn')) immMenu(false); });
