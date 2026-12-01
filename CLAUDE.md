@@ -232,7 +232,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   directos a Haiku; lo delicado se toma en serio), las frases fijas del globo también cambian (`OR_INSISTE_NOA`, `OR_CLICK_NOA`;
   al activarlo dice que le cambió la tonada, sin nombrar a Janet), el cielo cósmico y
   la bruma pasan a naranja y marrón, y el oráculo lleva un chuyo (`.or4-chuyo`, SVG dentro de `.or4-body`).
-  La llama tiene un área fija de 60 × 52 px y solo se mueve la imagen de adentro (sin temblequeo). Analíticas: eventos `noa_on`
+  La llama tiene un área fija de 60 × 52 px y solo se mueve la imagen de adentro (sin temblequeo); escondida se ve más chica.
+  El modo se guarda en `mesa-janet` y además en una cookie de un año (por si el navegador pierde el almacenamiento local). Analíticas: eventos `noa_on`
   y `noa_off`, y `tirada`/`nueva_tirada` con `{noa:1}` suman `pt:tot.tirada_noa`; el panel muestra cuántas personas lo activaron,
   el % de tiradas en NOA y una columna NOA en la tabla de personas.
 - La voz guardada por el admin vale desde el arranque: antes de confirmarse la clave, `rdVoiceKey`/`rdVoicePick` ya leen

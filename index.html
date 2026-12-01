@@ -103,7 +103,7 @@ body.ia-caida-on .oracle{z-index:65}
 /* modo Janet Tucumana: la llamita que se asoma, tonos tierra en vez de violeta y el chuyo del oráculo */
 .llama{position:fixed; right:0; bottom:calc(env(safe-area-inset-bottom,0px) + 30px); z-index:79; width:60px; height:52px; padding:0; border:0; background:none; cursor:pointer}
 /* el área que se puede señalar queda fija; solo se mueve la imagen adentro (así el hover no se pierde y no tiembla) */
-.llama img{position:absolute; right:-17px; bottom:8px; width:32px; height:32px; display:block; pointer-events:none; transform:rotate(-24deg); opacity:.55; filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
+.llama img{position:absolute; right:-14px; bottom:8px; width:32px; height:32px; display:block; pointer-events:none; transform:rotate(-24deg) scale(.6); transform-origin:100% 100%; opacity:.5; filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
   transition:right .45s cubic-bezier(.34,1.5,.5,1), transform .45s cubic-bezier(.34,1.5,.5,1), opacity .3s}
 .llama:hover img, .llama:focus-visible img{right:14px; transform:rotate(0) scale(1.15); opacity:1}
 .llama:focus-visible{outline:none}
@@ -1362,7 +1362,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·47</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·48</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7049,6 +7049,8 @@ function iaCaida(retry){
 // llamita escondida abajo a la derecha: activa (o apaga) el modo Janet Tucumana — su voz, tonos naranja y marrón y un chuyo
 function janetSet(on){
   document.body.classList.toggle('janet', on); try { localStorage.setItem('mesa-janet', on ? '1' : '0'); } catch(e){}
+  // también en una cookie de un año: si el navegador pierde el almacenamiento local, el modo sigue
+  try { document.cookie = `mesa-janet=${on ? 1 : 0}; max-age=31536000; path=/; SameSite=Lax`; } catch(e){}
   const l = document.getElementById('llama'); if (l){ l.setAttribute('aria-pressed', String(on)); l.title = on ? 'Volver al oráculo de siempre' : 'Modo NOA'; }
   OAI_CACHE && OAI_CACHE.clear && OAI_CACHE.clear();
 }
@@ -7057,7 +7059,9 @@ function janetSet(on){
   document.body.appendChild(l);
   l.addEventListener('click', e => { e.stopPropagation(); const on = !document.body.classList.contains('janet'); janetSet(on); track(on ? 'noa_on' : 'noa_off'); haptic('magia'); Sfx.init(); Sfx.bell && Sfx.bell();
     if (typeof orSay === 'function') orSay(on ? '¡Epa! Me cambió la tonada, ahora hablo como del norte' : 'Volví a mi tonada de siempre', 3200); oracleMood('glad', 2600); });
-  let j = false; try { j = localStorage.getItem('mesa-janet') === '1'; } catch(e){} if (j) janetSet(true); }
+  let j = false; try { j = localStorage.getItem('mesa-janet') === '1'; } catch(e){}
+  if (!j) try { j = /(^|;\s*)mesa-janet=1/.test(document.cookie) && localStorage.getItem('mesa-janet') !== '0'; } catch(e){}
+  if (j) janetSet(true); }
 function rdFallback(c, last){
   const k = c.data.src || {};
   return {lectura: `Salió ${cardName(c)}. ${k.esencia || ''} ${(k.descripcion || '').split('. ')[0]}`.trim(),
