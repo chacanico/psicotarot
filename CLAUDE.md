@@ -237,7 +237,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   la bruma pasan a naranja y marrón, y el oráculo se viste de NOA con las piezas de Figma («Psicotarot», nodo 180:10355): chuyo,
   dos tiras con pompón y poncho (`ui/noa/`, originales en `assets/noa-originales/`; `.or4-noa` dentro de `.or4-body`, posiciones
   en % del cuerpo). Sin corona, órbita ni estrella: en su lugar, un mate (`.or4-mate`, `ui/noa/mate.png`) que flota y echa
-  humito (volutas CSS `.humo i`, animación `humo`). Cada tira se balancea con su propio resorte (`or4Noa`) y todos los movimientos del
+  humito (volutas CSS `.humo i`, animación `humo`). Cada ~14–27 s el oráculo toma un sorbo (`sorbo`: el mate sube y se inclina,
+  `.sorbo`/`mateSorbo`, ojo contento y `ui/noa/sorbo.mp3`, respeta «Efectos»); si está hablando, escuchando, pensando o con una
+  carta abierta, espera unos segundos. Cada tira se balancea con su propio resorte (`or4Noa`) y todos los movimientos del
   oráculo son más exagerados (`X` en `or4Tick`).
   Al prenderlo o apagarlo, el oráculo saluda con la voz nueva y la frase (al azar de `JANET_HOLA`/`JANET_CHAU`) reemplaza un
   rato el texto blanco de abajo (`janetHola`). Al prenderlo suena un acorde de charango (`ui/noa/charango.mp3`, `janetCharango`,
