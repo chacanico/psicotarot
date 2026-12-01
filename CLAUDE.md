@@ -163,7 +163,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Dorso por defecto (`defaultBackCanvas`): relieve muy sutil (`bumpScale` .016), enrejado fino satinado sobre fondo
   mate; el color se elige en el menú (`BACK_COLORS`, `mesa-dorso-color`, `backSetColor`). Por defecto, bordó (`#3A0A16`).
 - Cada tirada nueva (`immStart`, `rdNewTirada`) pasa a la pista de música siguiente (`musNext`, guarda `mesa-track`).
-- Con nombre guardado, la primera pregunta ofrece «No soy X» (`immNotMe`): borra el nombre y vuelve a `immAskName`.
+- Con nombre guardado, la primera pregunta ofrece «No soy X» debajo de la onda (`#immNotMe` en `#immAns`, `immNotMe`): borra el
+  nombre y vuelve a `immAskName`.
+- Pantalla principal: un `ResizeObserver` sobre `.imm-head` y `#immEnd` vuelve a llamar a `immEye` cuando cambia el alto del
+  saludo o de las cartas, así las cartas del menú nunca pisan el texto.
+- En «Seguir», junto al botón va una onda chica (`.seg-wave`) que copia a la grande en `immWaveLoop`.
 - Al elegir carta, tu última frase (la pregunta o la respuesta) se ve mediana debajo de «Elegí una carta» (`.said` en
   `#immSub`; la de abajo queda oculta con `.held`); al elegir, `immSaidDown` la baja al pie como siempre.
 - Los menús desplegables (`.imm-menu`) llevan un fondo oscuro desenfocado.
