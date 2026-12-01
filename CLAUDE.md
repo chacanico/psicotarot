@@ -95,8 +95,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Estado `IMM` (junto a `TIR`). `IMM.l` es la disposición: `c1`/`c2` ojo grande al centro,
   `t` ojo arriba + lugares I-II-III, `s` ojo al costado del texto de la carta. `immEye()` mueve el
   ojo existente (`#oracle`) con variables CSS `--ex/--ey/--es`.
-- Pantalla principal: el saludo del oráculo y tres caminos, «Tirada» (`immStart`), «Explorar» y «Mesa libre»
-  (`immBootTo`: cierra la tirada y abre la exploración o deja la mesa clásica).
+- Pantalla principal (capa `h`): el saludo del oráculo y, después, tres cartas (`IMM_HOME_HTML`: Tirada, Mesa libre,
+  Explorar) con ilustración, título, texto y flecha. «Tirada» → `immStart`; las otras → `immBootTo`.
 - Arranque: la página abre directo en la tirada (la mesa clásica no se ve). `immBoot` muestra el ojo
   y «Preparando la mesa»; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra la presentación
   («Hola. Soy el oráculo…», `IMM_HELLO`) con «Comenzar». Si el navegador ya deja sonar audio, el oráculo saluda
@@ -105,8 +105,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Primera pregunta: un mazo fino (las cartas del abanico apiladas, `immDeckIntro`) con halo y chispas
   (`IMM_DFX`, `immDeckFx`); al elegir se abre en abanico. El comentario tras tu pregunta lo escribe la IA según el
   contenido y la gravedad (`rdQuipFor`, Haiku, 2,6 s máx.; si no, `RD_QUIPS`/`RD_QUIPS_SOFT` según `rdGrave`).
-- Tocar una carta boca arriba (apoyadas, ampliaciones, prácticas) abre `#immCard` con todo su texto (sin vínculos
-  ni acciones) y la carta se acerca un poco (`immFocusFx`); la cámara no se mueve.
+- Tocar una carta boca arriba que esté al frente (no las desenfocadas) abre `#immCard` con todo su texto (sin
+  vínculos ni acciones) y la carta se acerca un poco (`immFocusFx`); la cámara no se mueve. `immCardPersonal` pide a
+  la IA (Haiku) una versión del texto escrita para la persona con su pregunta y respuestas (se guarda por tirada).
+- El oráculo se traslada y cambia de escala de a poco: `immEye` fija el destino (`OR.tx/ty/ts`) y `oracleTick` lo
+  acerca cuadro a cuadro (`--ox/--oy/--os`); sin transiciones CSS de posición. Al pensar cierra el ojo.
 - Pasos: `immWelcome` (única bienvenida) → `immAskName` → `immGreet(nombre)` = `immQuestion(nombre)` («Hola, X.
   Preguntale…»; `immRowIntro`: fila de lado a lado, boca arriba, ±2° y alturas desparejas, que se da vuelta
   como dominó) → `rdStart` (capa `q`: la pregunta sola al centro, escena desenfocada con `body.imm-q`, espera
@@ -175,7 +178,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   recomiende algunas prácticas?», capa `a`, `IMM.yn = 'practicas'`) → `immShowPractices`: de 1 a 3 cartas (campo
   `practicas` de la IA con la última carta; 3 solo si todas suman; sin IA, `immPracticeList` por palabras) que
   flotan aparte y centradas (`immPlacePractices`, `IMM.prac`), delante de la tirada desenfocada, sin alinearse con
-  ninguna carta; capa `p`: el oráculo arriba sin texto y el texto de cada práctica debajo de su carta (`#immPr`). «Comenzar de nuevo» en el sí/no de la lectura final empieza otra tirada.
+  ninguna carta; capa `p`: el oráculo arriba sin texto, «Para llevar a la práctica» sobre las cartas y debajo de cada
+  una solo qué hacer (`#immPr`). «Ver las cartas de la tirada» / «Ver las prácticas» alterna (`immRotate`,
+  `IMM.pracView`). En el sí/no de la lectura final, cualquier respuesta que no sea «no» sigue. «Comenzar de nuevo» en el sí/no de la lectura final empieza otra tirada.
   `IMM.yn` marca qué respuesta se espera (resumen / practicas / seguir); `immYN` interpreta sí o no.
 - Exploración: el mapa sigue el esquema del mazo (`EXP_GRID`: cada categoría es un bloque en grilla, en filas y
   columnas; Realidad y Conciencia van solas). `expGridLabels` dibuja nombres sutiles, paneles por bloque, nombres de

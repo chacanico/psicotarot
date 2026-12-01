@@ -666,7 +666,7 @@ body.imm-on .imm{opacity:1}
 .imm-lead .note{font-size:.7em; color:rgba(255,255,255,.4)}
 .imm-lead.big{font-size:clamp(20px, min(2.8dvh, 2.1vw), 42px); line-height:1.35}
 /* las palabras aparecen de a una, desde un desenfoque */
-.imw{display:inline-block; opacity:0; filter:blur(10px); transform:translateY(.12em); animation:imwIn 1.6s cubic-bezier(.2,.6,.2,1) forwards}
+.imw{display:inline-block; opacity:0; filter:blur(10px); transform:translateY(.12em); animation:imwIn 2.2s cubic-bezier(.2,.6,.2,1) forwards}
 .hold .imw{animation-play-state:paused}
 @keyframes imwIn{to{opacity:1; filter:blur(0); transform:none}}
 .imm-ico{width:.82em; height:.82em; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; vertical-align:-.1em; margin-right:.4em; flex:none}
@@ -676,6 +676,41 @@ body.imm-on .imm{opacity:1}
 .imm-opt:hover, .imm-opt:focus-visible{opacity:1; border-bottom-color:rgba(255,255,255,.7)}
 /* «Comenzar»: solo texto, sin línea ni caja */
 .imm-start{opacity:.75; font-size:1.3em; letter-spacing:.01em}
+/* pantalla principal: tres cartas para elegir el modo */
+.imm[data-l="h"] .imm-head{top:24dvh}
+.imm[data-l="h"] .imm-end{top:38dvh; display:block}
+.home{display:flex; gap:clamp(14px, 2vw, 34px); justify-content:center; align-items:stretch; pointer-events:auto; padding:0 16px}
+.hc{width:clamp(210px, 21vw, 300px); padding:0; white-space:normal; min-width:0; display:flex; flex-direction:column; align-items:stretch; border-radius:24px; overflow:hidden; cursor:pointer; font:inherit; color:#2a1f3d; text-align:center;
+  border:1.5px solid rgba(242,206,126,.6); background:linear-gradient(180deg, #2c1f63, #1d1546);
+  box-shadow:inset 0 0 0 5px rgba(18,12,42,.55), inset 0 0 0 6.5px rgba(242,206,126,.28), 0 18px 44px rgba(0,0,0,.45);
+  opacity:0; translate:0 22px; animation:hcIn 1s cubic-bezier(.2,.7,.2,1) forwards; animation-delay:calc(1.5s + var(--d)*.2s); transition:transform .35s cubic-bezier(.3,1.4,.5,1), box-shadow .35s}
+.hc:hover, .hc:focus-visible{transform:translateY(-6px); box-shadow:inset 0 0 0 5px rgba(18,12,42,.55), inset 0 0 0 6.5px rgba(242,206,126,.5), 0 24px 54px rgba(0,0,0,.5), 0 0 30px rgba(242,190,90,.25); outline:none}
+@keyframes hcIn{to{opacity:1; translate:0 0}}
+.hc-art{display:block; padding:16px 16px 4px; background:radial-gradient(circle at 50% 30%, rgba(160,120,255,.28), transparent 70%)}
+.hc-art svg{display:block; width:100%; height:auto}
+.hc-art .ln{fill:none; stroke:#EBC97E; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+.hc-art .cd{fill:#3a2c7c; stroke:#EBC97E}
+.hc-art .fl{fill:#EBC97E}
+.hc-art .flame{fill:#FFE6A6; stroke:#F2B85A}
+.hc-art .gem{fill:rgba(190,160,255,.5); stroke:#C9B3FF}
+.hc-art .leaf{stroke:#9DB27A}
+.hc-art .dash{stroke-dasharray:3 5}
+.hc-art .lock{fill:#2a1f55}
+.hc-b{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:12px; margin:0 10px 10px; padding:0 14px 16px; background:linear-gradient(180deg, #f3e6cb, #e6d2ad); border-radius:16px; border:1px solid rgba(201,150,62,.7)}
+.hc-t{white-space:nowrap; margin-top:-14px; padding:6px 22px; background:linear-gradient(180deg, #fbf1dc, #ead7b1); border:1px solid rgba(201,150,62,.85); border-radius:12px; font-size:clamp(20px, 2.5dvh, 32px); line-height:1.2; color:#24193a; box-shadow:0 3px 8px rgba(40,20,60,.25)}
+.hc-p{white-space:normal; overflow-wrap:anywhere; font-size:clamp(14px, 1.65dvh, 19px); line-height:1.35; color:#3b2e4c; min-height:4.1em; display:flex; align-items:center}
+.hc-go{display:grid; place-items:center; width:78px; height:32px; border-radius:18px; background:#5a4383; color:#fff; font-size:19px; line-height:1}
+@media (max-width:760px){
+  .imm[data-l="h"] .imm-head{top:16dvh}
+  .imm[data-l="h"] .imm-end, .imm.imm[data-l="h"] .imm-end{top:27dvh; bottom:auto}
+  .home{flex-direction:column; gap:10px}
+  .hc{width:auto; flex-direction:row; align-items:stretch; border-radius:18px}
+  .hc-art{width:34%; padding:8px; display:flex; align-items:center}
+  .hc-b{flex:1; min-width:0; margin:8px 8px 8px 0; padding:10px 10px 10px; gap:6px; align-items:flex-start; text-align:left}
+  .hc-t{margin-top:0; padding:2px 12px; font-size:19px}
+  .hc-p{font-size:13.5px; min-height:0}
+  .hc-go{width:54px; height:26px; font-size:16px; align-self:flex-end}
+}
 .imm-start:hover, .imm-start:focus-visible{opacity:1}
 .imm-right{display:flex; align-items:center; gap:clamp(10px, 1.4vw, 22px); pointer-events:auto}
 .imm-restart{font-size:clamp(15px, 1.8dvh, 24px)}
@@ -776,7 +811,7 @@ body.imm-on .oracle .rd-badge{pointer-events:auto; cursor:pointer}
 #oracle[data-mood="listen"] .halo{stroke-width:calc(1.7px + var(--mx, 0)*4px)}
 @keyframes orWave{0%{opacity:.75; transform:scale(.94)} 100%{opacity:0; transform:scale(1.32)}}
 /* procesa: medita — ojo entornado, anillos que giran, rayos que respiran, órbita rápida */
-#oracle[data-mood="think"] .or-lid{animation:none; transform:scaleY(.52); transition:transform .4s}
+#oracle[data-mood="think"] .or-lid{animation:none; transform:scaleY(1); transition:transform .5s}
 #oracle[data-mood="think"] .look{transform:translate(0, -2.5px)}
 #oracle[data-mood="think"] .med{opacity:.75; animation:orSpin 6s linear infinite}
 #oracle[data-mood="think"] .med2{animation-direction:reverse; animation-duration:4s}
@@ -792,7 +827,7 @@ body.imm-on .oracle .rd-badge{pointer-events:auto; cursor:pointer}
 #oracle .rd-badge.jelly{animation:jelly .42s cubic-bezier(.3,.7,.4,1)}
 @keyframes jelly{0%{transform:scale(1,1)} 25%{transform:scale(1.14,.86)} 45%{transform:scale(.9,1.1)} 65%{transform:scale(1.05,.96)} 82%{transform:scale(.98,1.02)} 100%{transform:scale(1,1)}}
 /* la lectura queda centrada en altura con el ojo y crece hacia arriba y hacia abajo */
-@media (min-width:761px){ .imm.imm[data-l="s"] .imm-lead{top:20dvh; translate:0 -50%} }
+@media (min-width:761px){ .imm.imm[data-l="s"] .imm-lead{top:20dvh; translate:0 -50%; left:43vw; width:min(41vw, 860px)} }
 .imm-lead .pr{display:flex; flex-direction:column; gap:.25em; margin-top:1em; font-size:.78em; line-height:1.35}
 .imm-lead .pr > span:first-child{margin-bottom:.15em}
 body.imm-on .rd-expand .imm-ico{margin-right:.18em}
@@ -811,6 +846,9 @@ body.imm-q #stage canvas{filter:blur(10px) brightness(.55)}
   opacity:0; filter:blur(8px); translate:0 6px; transition:opacity .8s ease, filter .8s ease, translate .8s ease}
 .imm-pr.on .prc{opacity:1; filter:none; translate:0 0}
 .imm-pr .prc b{font-weight:400; color:#fff; font-size:1.12em}
+.imm-pr .prt{position:absolute; transform:translateX(-50%); white-space:nowrap; font-size:clamp(16px, 2.1dvh, 28px); color:rgba(255,255,255,.62); opacity:0; filter:blur(8px); transition:opacity .8s ease .6s, filter .8s ease .6s}
+.imm-pr.on .prt{opacity:1; filter:none}
+.imm-pr.alt .prt, .imm-pr.alt .prc{opacity:0 !important; filter:blur(8px) !important; transition-delay:0s !important}
 .imm-pr .prc span{color:rgba(255,255,255,.6)}
 .imm[data-l="p"] .imm-end{top:89dvh}
 /* detalle de una carta en la tirada */
@@ -826,12 +864,15 @@ body.imm-q #stage canvas{filter:blur(10px) brightness(.55)}
 .imm-card .imc-q{margin-top:1em; color:#fff; font-size:1.08em}
 .imm-card .imc-x{position:absolute; right:12px; top:8px; background:none; border:0; color:rgba(255,255,255,.6); font-size:28px; line-height:1; cursor:pointer; padding:4px 8px}
 .imm-card .imc-x:hover{color:#fff}
+.imm-card .imc-note{margin:-.2em 0 .6em; font-size:.82em; color:rgba(242,206,126,.65); min-height:1.2em}
+.imm-card .imc-body{transition:opacity .35s ease, filter .35s ease}
+.imm-card .imc-body.swap{opacity:0; filter:blur(6px)}
 @media (max-width:760px){ .imm-card{right:3vw; left:3vw; width:auto; top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 3dvh); translate:none; max-height:55dvh; transform:translateY(16px)} .imm-card.on{transform:none} }
 .imm.imm .imm-wait{top:calc(var(--ey, 50dvh) + 74px*var(--es, 1)); bottom:auto; left:clamp(8px, calc(var(--ex, 50vw) - min(36vw, 280px)), calc(100vw - min(72vw, 560px) - 8px)); right:auto; margin:0; width:min(72vw, 560px); text-align:center; font-size:clamp(14px, min(1.8dvh, 1.3vw), 24px)}
 .imm[data-l="a"] .imm-ans, .imm.imm.ext[data-l="a"] .imm-ans{top:58dvh; bottom:auto}
 .imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:13.7dvh; left:39.3vw; right:auto; margin:0; width:min(44vw, 900px); text-align:left}
-body.imm-on .oracle{left:var(--ex, 50vw); top:var(--ey, 44dvh); transform:translate(-50%, -50%) scale(var(--es, 2)); pointer-events:none;
-  transition:left 1.2s cubic-bezier(.65,0,.25,1), top 1.2s cubic-bezier(.65,0,.25,1), transform 1.2s cubic-bezier(.65,0,.25,1), opacity .6s}
+body.imm-on .oracle{left:var(--ox, 50vw); top:var(--oy, 44dvh); transform:translate(-50%, -50%) scale(var(--os, 2)); pointer-events:none;
+  transition:opacity .6s}   /* la posición y la escala las mueve oracleTick, de a poco */
 body.imm-on .rd-expand button{transform:translate(-50%, 0); background:none; border:0; box-shadow:none; padding:6px 10px; color:#fff; opacity:.3;
   font:400 clamp(16px, min(2.1dvh, 1.56vw), 32px)/1.6 "IM Fell DW Pica", Georgia, serif; transition:opacity .3s}
 body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible{background:none; opacity:.8; outline:none}
@@ -1012,7 +1053,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·16</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·17</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -4617,6 +4658,7 @@ function frame(now){
       _dv.set(1,0,0).applyQuaternion(c.g.quaternion); sh.rotation.z = Math.atan2(-_dv.z, _dv.x);
       continue;
     }
+    if (c.hideAt && performance.now() > c.hideAt){ c.g.visible = false; sh.visible = false; continue; }
     if (IMM.on && IMM.fanSet && IMM.fanSet.has(c) && c.state === 'deck'){
       const p = c.g.position, s = c.g.scale.x;
       sh.visible = true; sh.material.opacity = .5; sh.scale.set(s*1.01, s*1.01, 1);
@@ -4653,7 +4695,7 @@ function dofPass(src, dst, dx, dy, dim){
 }
 function renderScene(dt){
   DOF.k += (DOF.want - DOF.k)*Math.min(1, (dt || .016)*3); if (DOF.k < .004) DOF.k = DOF.want ? DOF.k : 0;
-  const fan = DOF.k > 0 && IMM.on ? [...(IMM.fan || []), ...(IMM.prac || [])] : [];
+  const fan = DOF.k > 0 && IMM.on ? [...(IMM.fan || []), ...(IMM.pracView === 'tirada' ? [] : IMM.prac || [])] : [];
   if (!fan.length){ renderer.render(scene, camera); return; }
   if (!DOF.lit){ scene.traverse(o => { if (o.isLight) o.layers.enable(1); }); DOF.lit = true; }
   renderer.getDrawingBufferSize(DOF.size);
@@ -6132,7 +6174,7 @@ ${RD.cards.length ? 'Cartas que salieron hasta ahora:\n' + RD.cards.map(rdBrief)
 ${RD.cards.length > 1 ? 'Vínculos entre estas cartas en el mazo:\n' + rdLinks() : ''}
 ${conv ? 'Conversación hasta ahora:\n' + conv : ''}
 ${cands ? `\n${full ? `Mazo completo: las ${cands.length} cartas que quedan (id: nombre (categoría) — de qué se trata). Para la carta ${idx+1} (posición «${role}») considerá TODAS, no solo las primeras` : `Candidatas para la carta ${idx+1} (posición «${role}»)`}:\n${candList}\n\n${choose}\nDespués interpretá la carta elegida en su posición.` : `\nInterpretá la carta ${idx+1} en su posición.`} Relacionala con la pregunta, con lo que respondió la persona y con las cartas anteriores (usá los vínculos si los hay).
-${last ? 'Es la última carta: además escribí un cierre que integre toda la tirada y deje a la persona con un panorama claro. Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' : 'Después hacé UNA pregunta breve y concreta a la persona que conecte esta carta con otro concepto del mazo y ayude a orientar la próxima carta. Variá el ángulo: recorré los conceptos de las cartas (necesidades, pensamientos y distorsiones, trampas y respuestas automáticas, vínculos, historia y heridas, valores y brújula, recursos, capacidades, prácticas, emociones, el cuerpo) y elegí el que más abra para esta persona y esta pregunta, distinto de los ángulos que la mesa ya preguntó. No preguntes por el cuerpo ni por lo que siente físicamente salvo que la carta sea de ese tema o la persona lo haya traído, y nunca más de una vez por tirada. Podés inspirarte en la «pregunta propia» de la carta, sin copiarla. Nada de preguntas de logística o anecdóticas (cuándo, dónde, qué día, en qué momento de la semana).'}${last && full ? `\nAdemás, para cerrar, elegí del mazo cartas que la persona pueda llevar a la práctica (preferí las de ${RD_PRACT_CATS.join(', ')}), que no hayan salido y que respondan a lo que apareció en la tirada: entre 1 y 3. Lo normal es 1 o 2; 3 solo si cada una responde a algo distinto y relevante de toda la tirada.` : ''}
+${last ? 'Es la última carta: además escribí un cierre: un resumen final de toda la tirada, que integre las cartas y lo que la persona contó, y la deje con un panorama claro. Si mencionás a alguien que la persona nombró, decí quién es (tu jefe, tu madre, tu pareja) y no «él» o «ella». Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' : 'Después hacé UNA pregunta breve y concreta a la persona que conecte esta carta con otro concepto del mazo y ayude a orientar la próxima carta. Variá el ángulo: recorré los conceptos de las cartas (necesidades, pensamientos y distorsiones, trampas y respuestas automáticas, vínculos, historia y heridas, valores y brújula, recursos, capacidades, prácticas, emociones, el cuerpo) y elegí el que más abra para esta persona y esta pregunta, distinto de los ángulos que la mesa ya preguntó. No preguntes por el cuerpo ni por lo que siente físicamente salvo que la carta sea de ese tema o la persona lo haya traído, y nunca más de una vez por tirada. Podés inspirarte en la «pregunta propia» de la carta, sin copiarla. Nada de preguntas de logística o anecdóticas (cuándo, dónde, qué día, en qué momento de la semana).'}${last && full ? `\nAdemás, para cerrar, elegí del mazo cartas que la persona pueda llevar a la práctica (preferí las de ${RD_PRACT_CATS.join(', ')}), que no hayan salido y que respondan a lo que apareció en la tirada: entre 1 y 3. Lo normal es 1 o 2; 3 solo si cada una responde a algo distinto y relevante de toda la tirada.` : ''}
 
 Respondé SOLO con JSON válido, sin texto antes ni después:
 {${cands ? '"id": "el id exacto de la carta elegida", ' : ''}"lectura": "2 o 3 frases afirmativas, máximo 45 palabras, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", "pregunta": ${last ? 'null' : '"una pregunta breve"'},${last ? '' : ' "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras: temas o situaciones posibles, no frases completas ni copias de la pregunta (ej. «en el trabajo», «miedo a decepcionar»)"],'} "cierre": ${last ? '"3 o 4 frases, máximo 70 palabras"' : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}${last && full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}}`;
@@ -6584,9 +6626,10 @@ function immLayout(l){ IMM.l = l; $('#imm').dataset.l = l; document.body.classLi
 function immEye(){
   const o = document.getElementById('oracle'), H = innerHeight, W = innerWidth, narrow = W < 760;
   // tamaño del disco del ojo (96 px en el CSS) como fracción del alto, y su centro en pantalla
-  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], a:[.5, .25, .085], p:[.5, .13, .075], s:narrow ? [.5, .075, .055] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
+  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], a:[.5, .25, .085], p:[.5, .13, .075], h:narrow ? [.5, .1, .07] : [.5, .14, .085], s:narrow ? [.5, .075, .055] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
   o.style.setProperty('--ex', (P[0]*W).toFixed(1) + 'px'); o.style.setProperty('--ey', (P[1]*H).toFixed(1) + 'px');
   o.style.setProperty('--es', (P[2]*H/96).toFixed(3));
+  OR.tx = P[0]*W; OR.ty = P[1]*H; OR.ts = P[2]*H/96;
   // los avisos de espera («Estoy leyendo tu carta») van debajo del oráculo: la capa conoce su posición
   const im = $('#imm'); im.style.setProperty('--ex', (P[0]*W).toFixed(1) + 'px'); im.style.setProperty('--ey', (P[1]*H).toFixed(1) + 'px'); im.style.setProperty('--es', (P[2]*H/96).toFixed(3));
 }
@@ -6595,7 +6638,7 @@ addEventListener('resize', () => { if (IMM.on) immEye(); });
 function immRelease(){ document.querySelectorAll('#imm .hold').forEach(e => e.classList.remove('hold')); }
 function immWords(el){
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let i = 0;
-  const per = el.classList.contains('hold') ? 275 : 60;   // con voz, ~3,6 palabras por segundo; sin voz, rápido
+  const per = el.classList.contains('hold') ? 310 : 120;   // con voz, ~3,2 palabras por segundo; sin voz, también pausado
   while (walker.nextNode()) if (!walker.currentNode.parentElement.closest('svg, button')) nodes.push(walker.currentNode);
   nodes.forEach(n => {
     const frag = document.createDocumentFragment();
@@ -6627,13 +6670,14 @@ function immSet(o){
   if ('ask' in o) immText($('#immAsk'), o.ask, true);
   if ('end' in o) $('#imm').classList.toggle('seg', o.end === 'seguir' || o.end === 'yn' || o.end === 'yp');
   if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? '<button class="imm-link imm-opt" data-a="si">Dame mi lectura final</button><button class="imm-link imm-opt" data-a="no">Comenzar de nuevo</button>'
-    : o.end === 'start' ? '<button class="imm-link imm-start" data-a="start">Tirada</button><button class="imm-link imm-start" data-a="explore">Explorar</button><button class="imm-link imm-start" data-a="free">Mesa libre</button>'
+    : o.end === 'start' ? IMM_HOME_HTML
     : o.end === 'seguir' ? '<button class="imm-link imm-opt" data-a="seguir">Seguir</button>'
+    : o.end === 'pfin' ? `<button class="imm-link" data-a="rot">${IMM.pracView === 'tirada' ? 'Ver las prácticas' : 'Ver las cartas de la tirada'}</button><button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button><button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>`
     : o.end === 'yp' ? '<button class="imm-link imm-opt" data-a="si">Recomendame prácticas</button><button class="imm-link imm-opt" data-a="no">No, gracias</button>'
     : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button><button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>` : '');
 }
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
-  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir') immYesNo('seguir'); else if (a === 'start') immStart(); else if (a === 'explore' || a === 'free') immBootTo(a); else if (a === 'new') rdNewTirada(); else rdClose(); });
+  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir') immYesNo('seguir'); else if (a === 'rot') immRotate(); else if (a === 'start') immStart(); else if (a === 'explore' || a === 'free') immBootTo(a); else if (a === 'new') rdNewTirada(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
 var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
 function immMicSync(){
@@ -6689,7 +6733,7 @@ function immAskName(){
 // la bienvenida se dice una sola vez (al abrir): después del nombre, el saludo va junto con la pregunta
 function immGreet(name){ if (name) oracleMood('glad', 3200); immQuestion(name); }
 function immQuestion(name){
-  (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.prac = []; IMM.sum = false; IMM.pr = null; immPrClear(); immCardClose();
+  (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.pracView = null; IMM.prac = []; IMM.sum = false; IMM.pr = null; immPrClear(); immCardClose();
   IMM.mode = 'ask'; IMM.slots = false; IMM.cnt = 0; IMM.xs = null; immLayout('t'); defaultCam();
   immDeckIntro();
   const hi = name ? `Hola, ${name}. ` : '';
@@ -6891,7 +6935,7 @@ function immLightUpdate(dt){
 }
 function immVeilUpdate(dt){
   const fanUp = IMM.on && (IMM.fan || []).length && (IMM.mode === 'pick' || IMM.mode === 'ask');
-  DOF.want = (fanUp && (IMM.veil || IMM.sk > .5)) || (IMM.on && (IMM.prac || []).length) ? 1 : 0;
+  DOF.want = (fanUp && (IMM.veil || IMM.sk > .5)) || (IMM.on && (IMM.prac || []).length && IMM.pracView !== 'tirada') ? 1 : 0;
   const want = 0, m = immVeil.material;
   m.opacity += (want - m.opacity)*Math.min(1, dt*3); immVeil.visible = m.opacity > .01;
   if (!immVeil.visible) return;
@@ -6929,18 +6973,18 @@ async function immReady(){
   if (IMM.mode !== 'boot') return;
   const can = Sfx.ctx && Sfx.ctx.state === 'running' && RD.voice;
   if (can){ IMM.greeted = true; rdSpeak(IMM_HELLO); }
-  immSet({title:IMM_HELLO_HTML, wait:'', end:'start', say:can});
+  immLayout('h'); immSet({title:IMM_HELLO_HTML, wait:'', end:'start', say:can});
 }
 // volver a la pantalla principal (Tirada · Explorar · Mesa libre) desde cualquier modo: deja la tirada en curso
 function immHome(){
   immMenu(false); closeDetail(); immCardClose(); AUTO.target = null; if (rdRec) rdRec.stop();
   const go = () => {
     rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.sum = false; IMM.pr = null;
-    (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.prac = []; immPrClear();
+    (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.prac = []; IMM.pracView = null; immPrClear();
     if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; IMM.cnt = 0; IMM.xs = null; immBlur(false);
     RD.cards = []; RD.answers = []; RD.ext = {}; RD.final = null; collect();
     if (!IMM.on){ $('#btnReading').setAttribute('aria-expanded', 'true'); immOn(); enterTirada(); }
-    IMM.mode = 'boot'; IMM.seq++; immInput(null); immLayout('c1'); defaultCam();
+    IMM.mode = 'boot'; IMM.seq++; immInput(null); immLayout('h'); defaultCam();
     immSet({title:IMM_HELLO_HTML, sub:'', lead:'', ask:'', wait:'', end:'start'});
   };
   if (EXP.on){ expExit(); setTimeout(go, 450); } else go();
@@ -6948,6 +6992,8 @@ function immHome(){
 ['#btnHome', '#brandHome', '#immHome', '#immBrand'].forEach(sel => { const el = $(sel); if (!el) return;
   el.addEventListener('click', e => { e.stopPropagation(); immHome(); });
   el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); immHome(); } }); });
+// las tres cartas de la pantalla principal (aparecen después del saludo)
+const IMM_HOME_HTML = '<div class="home"><button class="hc" data-a="start" style="--d:0"><span class="hc-art"><svg viewBox="0 0 200 150" aria-hidden="true"><g class="ln"><path d="M100 22v-14M100 46v10M76 30l-10-8M124 30l10-8M64 46h-12M136 46h12M82 18l-4-10M118 18l4-10"/><path d="M106 34a10 10 0 1 1-8-12 8 8 0 1 0 8 12z" class="fl"/><g transform="rotate(-14 62 98)"><rect x="40" y="66" width="44" height="64" rx="5" class="cd"/><circle cx="62" cy="98" r="9"/><path d="M62 84v28M48 98h28"/></g><g transform="rotate(14 138 98)"><rect x="116" y="66" width="44" height="64" rx="5" class="cd"/><circle cx="138" cy="98" r="9"/><path d="M138 84v28M124 98h28"/></g><rect x="78" y="56" width="44" height="64" rx="5" class="cd"/><circle cx="100" cy="88" r="10"/><path d="M100 72v32M84 88h32M89 77l22 22M111 77l-22 22"/></g></svg></span><span class="hc-b"><span class="hc-t">Tirada</span><span class="hc-p">Hacé una tirada de cartas con una guía para interpretarla.</span><span class="hc-go" aria-hidden="true">→</span></span></button><button class="hc" data-a="free" style="--d:1"><span class="hc-art"><svg viewBox="0 0 200 150" aria-hidden="true"><g class="ln"><g transform="rotate(-18 92 98)"><rect x="58" y="76" width="70" height="48" rx="5" class="cd"/><rect x="62" y="72" width="70" height="48" rx="5" class="cd"/><rect x="66" y="68" width="70" height="48" rx="5" class="cd"/><circle cx="101" cy="92" r="10"/><path d="M101 76v32M85 92h32"/></g><rect x="146" y="58" width="22" height="40" rx="3" class="cd"/><path d="M157 58v-6" /><path d="M157 50c-5-6-2-12 0-16 2 4 5 10 0 16z" class="flame"/><path d="M36 118l8-18 9 6 2 14-12 6z" class="gem"/><path d="M160 122l6-12 7 4 1 10-9 4z" class="gem"/><path d="M28 40c10-4 16 2 18 10M30 30c8 2 12 8 10 14M48 26c4 6 2 12-4 16" class="leaf"/></g></svg></span><span class="hc-b"><span class="hc-t">Mesa libre</span><span class="hc-p">Explorá el mazo a tu ritmo. Sacá las cartas que quieras y conocelas en profundidad.</span><span class="hc-go" aria-hidden="true">→</span></span></button><button class="hc" data-a="explore" style="--d:2"><span class="hc-art"><svg viewBox="0 0 200 150" aria-hidden="true"><g class="ln"><rect x="30" y="58" width="38" height="56" rx="4" class="cd"/><circle cx="49" cy="86" r="8"/><rect x="118" y="18" width="34" height="50" rx="4" class="cd" transform="rotate(8 135 43)"/><path d="M135 34l3 7 7 1-6 4 2 7-6-4-6 4 2-7-6-4 7-1z"/><rect x="150" y="74" width="32" height="46" rx="4" class="cd" transform="rotate(-6 166 97)"/><path d="M170 90a7 7 0 1 1-6-8 5 5 0 1 0 6 8z"/><rect x="96" y="96" width="34" height="46" rx="4" class="cd" transform="rotate(4 113 119)"/><path d="M70 80c18-14 34-24 48-34M70 96c22 6 44 14 80 2M132 70c4 8 8 14 20 18M96 118c-10-2-18-6-26-14" class="dash"/><circle cx="96" cy="58" r="5" class="lock"/><circle cx="142" cy="128" r="5" class="lock"/></g></svg></span><span class="hc-b"><span class="hc-t">Explorar</span><span class="hc-p">Descubrí las cartas de a poco y cómo se conectan entre sí.</span><span class="hc-go" aria-hidden="true">→</span></span></button></div>';
 // desde la pantalla principal también se puede ir a explorar el mazo o a la mesa libre (la clásica)
 function immBootTo(a){
   if (IMM.mode !== 'boot') return;
@@ -7025,12 +7071,13 @@ function immYesNo(a){
     if (immYN(a) === false){ $('#rdA').value = ''; return immInput(immMicSync() ? null : 'rdA'); }   // «no, esperá»: sigue en la lectura
     return immAskNext();
   }
+  if (IMM.yn === 'resumen'){
+    // «sí» o cualquier otra cosa sigue a la lectura final; solo un «no» claro empieza otra tirada
+    if (immYN(a) === false){ IMM.yn = null; return rdNewTirada(); }
+    return immSummary();
+  }
   const v = immYN(a);
   if (v === null) return;
-  if (IMM.yn === 'resumen'){
-    if (v) return immSummary();
-    IMM.yn = null; return rdNewTirada();
-  }
   IMM.yn = null;
   if (v) rdNewTirada(); else rdClose();
 }
@@ -7057,13 +7104,16 @@ function immShowPractices(){
   IMM.yn = null; immInput(null); const pr = IMM.pr || []; oracleMood('glad', 4000);
   immLayout('p'); immPlacePractices(pr, .47);
   // cada práctica lleva su texto debajo de la carta (immPrUpdate lo acomoda cuadro a cuadro)
-  const box = immPrBox(); box.innerHTML = pr.map((x, j) => `<div class="prc" style="transition-delay:${(1.1 + j*.25).toFixed(2)}s"><b>${esc(cardName(x.c))}</b>${x.why ? `<span>${esc(x.why)}</span>` : ''}</div>`).join('');
+  const box = immPrBox(); box.innerHTML = `<div class="prt">Para llevar a la práctica</div>` + pr.map((x, j) => `<div class="prc" style="transition-delay:${(1.1 + j*.25).toFixed(2)}s">${x.why ? `<span>${esc(x.why)}</span>` : ''}</div>`).join('');
+  IMM.pracView = 'prac';
   requestAnimationFrame(() => box.classList.add('on'));
-  rdSpeak(immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:true});
+  rdSpeak(immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:'pfin'});
 }
 // cartas de la tirada que se pueden abrir: las apoyadas, sus ampliaciones y las prácticas (boca arriba)
 function immCardShown(c){
-  return c.faceUp && (RD.cards.includes(c) || (IMM.prac || []).includes(c) || Object.values(RD.ext || {}).some(l => l.some(x => x.c === c)));
+  if (!c.faceUp || IMM.mode === 'pick' || DOF.k > .3 && !(IMM.prac || []).includes(c)) return false;
+  if ((IMM.prac || []).length && IMM.pracView !== 'tirada') return IMM.prac.includes(c);
+  return RD.cards.includes(c) || Object.values(RD.ext || {}).some(l => l.some(x => x.c === c));
 }
 function immCardOpen(c){
   const k = c.data.src || {}, cat = catById(c.data.cat), txt = t => esc(String(t || '')).replace(/\n/g, '<br>');
@@ -7071,11 +7121,41 @@ function immCardOpen(c){
   if (!m){ m = document.createElement('aside'); m.id = 'immCard'; m.className = 'imm-card'; m.setAttribute('role', 'dialog'); document.body.appendChild(m);
     m.addEventListener('click', e => { if (e.target.closest('.imc-x')) immCardClose(); }); }
   m.innerHTML = `<button class="imc-x" aria-label="Cerrar">×</button><p class="imc-cat">${esc(k.categoria || cat.name || '')}${k.subcategoria ? ' · ' + esc(k.subcategoria) : ''}</p>
-    <h3>${esc(cardName(c))}</h3>${k.descripcion ? `<p>${txt(k.descripcion)}</p>` : (c.data.blocks || []).map(b => `<p>${txt(b.text)}</p>`).join('')}
-    ${(k.secciones || []).filter(x => x.texto).map(x => `<h4>${esc(x.titulo || '')}</h4><p>${txt(x.texto)}</p>`).join('')}
+    <h3>${esc(cardName(c))}</h3><p class="imc-note"></p><div class="imc-body">${k.descripcion ? `<p>${txt(k.descripcion)}</p>` : (c.data.blocks || []).map(b => `<p>${txt(b.text)}</p>`).join('')}
+    ${(k.secciones || []).filter(x => x.texto).map(x => `<h4>${esc(x.titulo || '')}</h4><p>${txt(x.texto)}</p>`).join('')}</div>
     ${k.pregunta ? `<p class="imc-q">${esc(k.pregunta)}</p>` : ''}`;
   m.hidden = false; requestAnimationFrame(() => m.classList.add('on')); m.scrollTop = 0;
-  IMM.focus = c; Sfx.tap();
+  IMM.focus = c; Sfx.tap(); immCardPersonal(c, m);
+}
+// versión personal del texto de la carta: la IA lo reescribe con tu pregunta y lo que respondiste (se guarda por tirada)
+async function immCardPersonal(c, m){
+  if (!STANDALONE || !RD.api || !RD.q) return;
+  const key = (RD.gen || 0) + ':' + c.data.uid; RD.pers = RD.pers || {};
+  const k = c.data.src || {}, txt = t => esc(String(t || '')).replace(/\n/g, '<br>');
+  const paint = j => {
+    if (IMM.focus !== c || !j) return;
+    const body = m.querySelector('.imc-body'); if (!body) return;
+    body.classList.add('swap');
+    setTimeout(() => { body.innerHTML = (j.descripcion ? `<p>${txt(j.descripcion)}</p>` : '') + (Array.isArray(j.secciones) ? j.secciones.filter(x => x && x.texto).map(x => `<h4>${esc(x.titulo || '')}</h4><p>${txt(x.texto)}</p>`).join('') : '');
+      body.classList.remove('swap'); const n = m.querySelector('.imc-note'); if (n) n.textContent = 'Escrito para tu tirada'; }, 350);
+  };
+  if (RD.pers[key]) return paint(RD.pers[key]);
+  const n = m.querySelector('.imc-note'); if (n) n.textContent = 'Estoy adaptando esta carta a tu tirada…';
+  const read = (RD.reads || []).find(r => r.c === c), conv = (RD.answers || []).map(a => `La mesa preguntó «${a.q}» y la persona respondió «${a.a || '(no respondió)'}»`).join('\n');
+  const prompt = `Sos el oráculo de una mesa de cartas de reflexión personal (no adivinatoria, sin diagnósticos). Español rioplatense con voseo, cálido y claro, sin markdown.
+${RD.name ? `La persona se llama ${RD.name}.\n` : ''}Su pregunta: «${RD.q}»
+${conv}
+${read ? `En la tirada, esta carta salió en la posición «${read.role}» y la lectura fue: «${read.lectura}».` : 'Esta carta es una práctica sugerida al final de la tirada.'}
+Carta «${cardName(c)}». Texto original:
+${k.descripcion || ''}
+${(k.secciones || []).filter(x => x.texto).map(x => `${x.titulo}: ${x.texto}`).join('\n')}
+
+Reescribí este texto para esta persona: la descripción (2 a 4 frases) y cada sección (mismo título, 1 a 3 frases), en segunda persona, conectando con lo que contó y con su pregunta. No inventes hechos ni nombres personas que no mencionó; si mencionó a alguien, decí quién es (tu jefe, tu madre). Respondé SOLO con JSON: {"descripcion": "...", "secciones": [{"titulo": "...", "texto": "..."}]}`;
+  try {
+    const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt, model:'claude-haiku-5-5'})});
+    const j = r.ok ? await r.json() : null;
+    if (j && (j.descripcion || j.secciones)){ RD.pers[key] = j; paint(j); } else if (n && IMM.focus === c) n.textContent = '';
+  } catch(e){ if (n && IMM.focus === c) n.textContent = ''; }
 }
 function immCardClose(){
   const m = document.getElementById('immCard'); IMM.focus = null;
@@ -7094,19 +7174,32 @@ function immFocusFx(dt){
     if (!z.v && c !== IMM.focus) c.zf = null;
   }
 }
+// en el final, alternar entre las prácticas (al frente, con la tirada desenfocada) y las cartas de la tirada
+function immRotate(){
+  if (!(IMM.prac || []).length) return;
+  IMM.pracView = IMM.pracView === 'tirada' ? 'prac' : 'tirada'; immCardClose();
+  const show = IMM.pracView === 'prac';
+  IMM.prac.forEach((c, j) => { c.g.visible = true; if (!show){ c.hideAt = performance.now() + 380; moveTo(c, c.g.position.clone().add(V(0, 1.6, -1.2)), c.g.rotation.clone(), {dur:380}); }
+    else { c.hideAt = 0; const p = c.pracPos; if (p) moveTo(c, p.clone(), c.g.rotation.clone(), {dur:520, delay:j*80}); } });
+  $('#immEnd').dataset.v = ''; immSet({end:'pfin'}); Sfx.slide();
+}
 function immPrBox(){ let b = document.getElementById('immPr'); if (!b){ b = document.createElement('div'); b.id = 'immPr'; b.className = 'imm-pr'; $('#imm').appendChild(b); } return b; }
 function immPrClear(){ const b = document.getElementById('immPr'); if (b){ b.classList.remove('on'); b.innerHTML = ''; } }
 const _pp = new THREE.Vector3();
 function immPrUpdate(){
   const b = document.getElementById('immPr'); if (!b || !b.children.length) return;
   if (!IMM.on || IMM.l !== 'p'){ immPrClear(); return; }
+  let top = 1e9, cxs = [];
   (IMM.prac || []).forEach((c, j) => {
-    const el = b.children[j]; if (!el) return;
+    const el = b.children[j + 1]; if (!el) return;
+    _pc2.set(c.g.position.x, c.g.position.y, c.g.position.z - CH*c.g.scale.x/2).project(camera); top = Math.min(top, (1 - _pc2.y)/2*innerHeight); cxs.push(c.g.position.x);
     const s = c.g.scale.x; _pp.set(c.g.position.x, c.g.position.y, c.g.position.z + CH*s/2).project(camera);
     _pc2.set(c.g.position.x - CW*s/2, c.g.position.y, c.g.position.z).project(camera); _pc3.set(c.g.position.x + CW*s/2, c.g.position.y, c.g.position.z).project(camera);
     const w = Math.max(120, (_pc3.x - _pc2.x)/2*innerWidth + 24);
     el.style.left = ((_pp.x + 1)/2*innerWidth).toFixed(1) + 'px'; el.style.top = ((1 - _pp.y)/2*innerHeight + 12).toFixed(1) + 'px'; el.style.width = w.toFixed(0) + 'px';
   });
+  const t = b.children[0]; if (t && cxs.length){ t.style.top = (top - 44).toFixed(1) + 'px'; t.style.left = '50%'; }
+  b.classList.toggle('alt', IMM.pracView === 'tirada');
 }
 const _pc2 = new THREE.Vector3(), _pc3 = new THREE.Vector3();
 function immNoPractices(){
@@ -7140,7 +7233,8 @@ function immPlacePractices(pr, sy){
     allDecks().forEach(d => { const k = d.cards.indexOf(c); if (k >= 0) d.cards.splice(k, 1); });
     c.dk = null; ensureFront(c); c.faceUp = true; c.yaw = 0; c.rev = 0; c.anim = null; c.g.scale.setScalar(S);
     if (!table.includes(c)) table.push(c); c.state = 'table';
-    moveTo(c, V(c0.x + (j - (pr.length - 1)/2)*gap, IMM_FAN_Y + j*.01, c0.z), V(Math.PI, (Math.random() - .5)*.07, 0), {dur:900, delay:j*240, arc:.7});
+    c.pracPos = V(c0.x + (j - (pr.length - 1)/2)*gap, IMM_FAN_Y + j*.01, c0.z); c.hideAt = 0;
+    moveTo(c, c.pracPos.clone(), V(Math.PI, (Math.random() - .5)*.07, 0), {dur:900, delay:j*240, arc:.7});
     Sfx.slide(j*.24); Sfx.place(.8*SPEED + j*.24);
     IMM.prac.push(c);
   });
@@ -7187,7 +7281,7 @@ const OR3_EMO = {
   idle:       {up:0,   low:0,   px:0,    py:0,    ps:1,   tilt:0,    lean:0,   bob:1,   bobS:1,   glow:1,   rays:1,    halo:.12, orb:.6, bright:1,   hop:0},
   happy:      {up:.05, low:.5,  px:0,    py:.02,  ps:1.05,tilt:.04,  lean:0,   bob:1.3, bobS:1.5, glow:1.6, rays:1.12, halo:.3,  orb:1.3,bright:1.22,hop:1},
   curious:    {up:-.12,low:0,   px:.06,  py:.03,  ps:1.12,tilt:.2,   lean:-.05,bob:.8,  bobS:1,   glow:1.15,rays:1.05, halo:.18, orb:.8, bright:1.05, hop:0, wander:1},
-  thinking:   {up:.3,  low:.05, px:.05,  py:.11,  ps:.95, tilt:-.06, lean:0,   bob:.7,  bobS:.8,  glow:1.15,rays:1,    halo:1.3, orb:2.4,bright:1,    hop:0},
+  thinking:   {up:1,   low:.1, px:.05,  py:.11,  ps:.95, tilt:-.06, lean:0,   bob:.7,  bobS:.8,  glow:1.15,rays:1,    halo:1.3, orb:2.4,bright:1,    hop:0},
   surprised:  {up:-.3, low:-.1, px:0,    py:.02,  ps:.62, tilt:0,    lean:-.08,bob:.6,  bobS:1.4, glow:1.7, rays:1.4,  halo:.5,  orb:1.6,bright:1.25, hop:0},
   sad:        {up:.42, low:0,   px:0,    py:-.1,  ps:1,   tilt:-.05, lean:.16, bob:.45, bobS:.6,  glow:.5,  rays:.82,  halo:.05, orb:.3, bright:.62,  hop:0},
   empathetic: {up:.22, low:.18, px:0,    py:-.02, ps:1.06,tilt:-.08, lean:.12, bob:.75, bobS:.7,  glow:1.2, rays:1,    halo:.1,  orb:.45,bright:1.05, hop:0},
@@ -7329,6 +7423,12 @@ function oracleTick(dt){
   if (m !== OR.mood){ OR.mood = m; o.dataset.mood = m; }
   o.classList.toggle('glad', OR.until.glad > now && m !== 'surprise');
   if (OR3.on) or3Tick(dt, m, OR.until.glad > now);
+  // posición y escala: se acercan a las de la capa (immEye) con un resorte suave, cuadro a cuadro
+  if (IMM.on && OR.tx !== undefined){
+    if (OR.ox === undefined){ OR.ox = OR.tx; OR.oy = OR.ty; OR.os = OR.ts; }
+    const k = 1 - Math.exp(-dt*3.4); OR.ox += (OR.tx - OR.ox)*k; OR.oy += (OR.ty - OR.oy)*k; OR.os += (OR.ts - OR.os)*k;
+    o.style.setProperty('--ox', OR.ox.toFixed(1) + 'px'); o.style.setProperty('--oy', OR.oy.toFixed(1) + 'px'); o.style.setProperty('--os', OR.os.toFixed(3));
+  }
   // la órbita: dos esferas que pasan por detrás y por delante del triángulo; más rápido cuando piensa
   OR.a += dt*(m === 'think' ? 2.4 : m === 'speak' ? 1.2 : m === 'listen' ? .45 : .7);
   if (!OR.balls) OR.balls = [0, 1].map(k => ({b:o.querySelector('.ball.b' + k + '.back'), f:o.querySelector('.ball.b' + k + '.front')}));
