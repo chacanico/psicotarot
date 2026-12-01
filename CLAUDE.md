@@ -131,6 +131,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Voz por defecto: Noemí de ElevenLabs (`VOZ_NOEMI`, `el:l9scF0fFaLRCM19Qek4d`; aparece en la lista aunque no esté en
   la cuenta). Es una voz de la biblioteca: requiere plan pago de ElevenLabs. Si Gemini o ElevenLabs fallan, la mesa
   usa OpenAI (`coral`) antes que la voz del navegador.
+- Gemini tiene poca cuota (modelos de voz en vista previa): no se le piden audios por adelantado (`oaiPrefetch` lo
+  saltea) y, si responde 429, descansa un minuto (`OAI.gemPause`) y mientras tanto habla OpenAI.
 - En la tirada los frentes usan un material sencillo, sin holograma, metálico ni brillo (`frontMat` con `IMM.on`;
   `immFronts` los cambia al entrar y salir).
 - Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og.png` (1200 × 630).

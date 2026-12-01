@@ -7,11 +7,11 @@
 <link rel="icon" type="image/svg+xml" href="ui/favicon.svg">
 <link rel="apple-touch-icon" href="ui/favicon.svg">
 <meta name="theme-color" content="#14123F">
-<meta name="description" content="Una mesa de cartas para reflexionar sobre vos, guiada por un oráculo. No predice ni diagnostica: te acompaña a mirar lo que te pasa.">
+<meta name="description" content="Una mesa de cartas para reflexionar sobre vos, guiada por un oráculo.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Psicotarot">
-<meta property="og:title" content="Psicotarot · una mesa de cartas para mirarte por dentro">
-<meta property="og:description" content="Una mesa de cartas para reflexionar sobre vos, guiada por un oráculo. No predice ni diagnostica: te acompaña a mirar lo que te pasa.">
+<meta property="og:title" content="Psicotarot">
+<meta property="og:description" content="Una mesa de cartas para reflexionar sobre vos, guiada por un oráculo.">
 <meta property="og:url" content="https://psicotarot.vercel.app/">
 <meta property="og:image" content="https://psicotarot.vercel.app/ui/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="El oráculo de Psicotarot: un triángulo dorado con un ojo, sobre un cielo de estrellas">
 <meta property="og:locale" content="es_AR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Psicotarot · una mesa de cartas para mirarte por dentro">
+<meta name="twitter:title" content="Psicotarot">
 <meta name="twitter:description" content="Una mesa de cartas para reflexionar sobre vos, guiada por un oráculo.">
 <meta name="twitter:image" content="https://psicotarot.vercel.app/ui/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1181,7 +1181,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·4</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·5</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6183,7 +6183,7 @@ function oaiFetch(t, voz){
   const k = voz + '|' + t;
   if (!OAI_CACHE.has(k)){
     OAI_CACHE.set(k, fetch('api/voz', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:t, voice:voz})})
-      .then(async r => { if (!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(j.message || 'error ' + r.status); } return r.arrayBuffer(); }));
+      .then(async r => { if (!r.ok){ const j = await r.json().catch(() => ({})); if (r.status === 429 && /^gem:/.test(voz)) OAI.gemPause = Date.now() + 60000; const e = new Error(j.message || 'error ' + r.status); e.status = r.status; throw e; } return r.arrayBuffer(); }));
     OAI_CACHE.get(k).catch(() => OAI_CACHE.delete(k));
     while (OAI_CACHE.size > 40) OAI_CACHE.delete(OAI_CACHE.keys().next().value);
   }
@@ -6191,6 +6191,7 @@ function oaiFetch(t, voz){
 }
 function oaiPrefetch(text){
   const voz = oaiWanted(); if (!voz || !RD.voice || OAI.ok === false || !text) return;
+  if (/^gem:/.test(voz)) return;   // Gemini tiene poca cuota: se pide solo lo que se va a decir, en el momento
   oaiChunks(text).forEach(t => oaiFetch(t, voz));
 }
 async function oaiDetect(){
@@ -6208,6 +6209,7 @@ function oaiChunks(text){
 }
 async function oaiSpeak(text, vozForzada){
   piperStop(); const tok = PIPER.token, voz = vozForzada || oaiWanted();
+  if (/^gem:/.test(voz) && (OAI.gemPause || 0) > Date.now()) return false;   // cuota de Gemini agotada: por un minuto habla OpenAI
   Sfx.init(); const ctx = Sfx.ctx; if (!ctx || !voz) return false;
   // se piden todos los tramos a la vez y se reproducen en orden apenas llega cada uno
   const reqs = oaiChunks(text).map(t => oaiFetch(t, voz).then(ab => ctx.decodeAudioData(ab.slice(0))));
