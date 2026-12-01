@@ -1199,6 +1199,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
     background:rgba(52,32,118,.5); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
     -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 52%, #000 45%, rgba(0,0,0,.6) 68%, transparent 100%); mask-image:radial-gradient(ellipse 62% 58% at 50% 52%, #000 45%, rgba(0,0,0,.6) 68%, transparent 100%)}
   .imm.imm[data-l="h"] .imm-title{font-size:clamp(19px, 5.2vw, 23px); line-height:1.3}
+  .imm.imm[data-l="t"] .imm-title{font-size:clamp(19px, 5.6vw, 23px); line-height:1.3}   /* «Hola, X. Preguntale a las cartas…» y «Elegí una carta» */
   .imm-end{flex-wrap:wrap; gap:.3em 1.4em; padding:0 14px; box-sizing:border-box; width:100%}
   .imm.imm.ext .imm-ans{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 4dvh)}
   body.imm-on .diag, body.imm-on .fps{display:none}
@@ -1373,7 +1374,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·53</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·54</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
