@@ -179,6 +179,13 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   escenario; `.mm-exp` exploración: encuadrar; `adm-only`: configurar, cargar, actualizar, exportar) y sus ítems con
   `data-k` aprietan los botones de la barra clásica. «Comenzar de nuevo» y la voz solo se ven en la tirada.
 - Exploración: todas las cartas a la vista desde el principio y sin panel de abajo (`#expHud` oculto).
+- Paneles y modales sin cruz (`.imc-x`, `.dclose` ocultos): se cierran tocando afuera (un `pointerdown` global para el DOM;
+  sobre la mesa, cada modo decide) o con Escape.
+- Nunca texto en mayúsculas sostenidas (ni `text-transform:uppercase` ni `toUpperCase`), tampoco en el panel.
+- Celular: las cartas del inicio toman su ancho del alto que queda debajo del saludo (`--hcw` en `immEye`), así se ven
+  enteras; el saludo es más chico. Las opciones de abajo van en una caja oscura y desenfocada, con la onda arriba
+  (`.seg-wave` con `order:-1`). Al volver a la lectura final con prácticas, las cartas salen de cuadro (`immFrontOut`) y la
+  lectura queda sola, como la primera vez: lectura, cartas y prácticas se alternan, nunca juntas.
 - Al elegir carta, tu última frase (la pregunta o la respuesta) se ve mediana debajo de «Elegí una carta» (`.said` en
   `#immSub`; la de abajo queda oculta con `.held`); al elegir, `immSaidDown` la baja al pie como siempre.
 - Los menús desplegables (`.imm-menu`) llevan un fondo oscuro desenfocado.
@@ -363,7 +370,7 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
 - Preguntas: el texto viaja en `pregunta` (`d.texto`) pero `api/evento` lo guarda **aparte** (`pt:preguntas`), sin el
   id de la persona y con la hora redondeada; Haiku le quita nombres/lugares/mails/teléfonos y lo clasifica
   (`categoria` de una lista fija, `tema`, `tono`, `grave`). Sin IA: palabras clave y solo se borran mails y teléfonos.
-- Panel: `/admin.html` (embudo, temas y tonos de las preguntas con filtro por categoría, lugares, origen, cartas que
+- Panel: `/admin.html` (claro, en Inter) (embudo, temas y tonos de las preguntas con filtro por categoría, lugares, origen, cartas que
   más salen y se amplían, días, personas y eventos). Una «persona» es un navegador.
 
 ## Correr y probar

@@ -6,26 +6,27 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Psicotarot · Panel</title>
 <link rel="icon" type="image/svg+xml" href="ui/favicon.svg">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f0d2b; --panel:#181545; --line:rgba(255,255,255,.1); --ink:#f3efe6; --muted:rgba(243,239,230,.55); --gold:#F2CE7E; --violet:#8f7ce8}
+/* panel claro, en Inter, sin mayúsculas sostenidas */
+:root{color-scheme:light; --bg:#f6f5f2; --panel:#ffffff; --line:#e6e3dc; --ink:#1d1b26; --muted:#6c6878; --gold:#a5741f; --violet:#6d5bd0; --soft:#f1efe9}
 *{box-sizing:border-box}
-body{margin:0; background:var(--bg); color:var(--ink); font:400 14px/1.45 Figtree, system-ui, sans-serif}
-header{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 24px; border-bottom:1px solid var(--line)}
-h1{margin:0; font:400 26px "IM Fell DW Pica", Georgia, serif; color:var(--gold)}
-h2{margin:28px 0 10px; font:400 20px "IM Fell DW Pica", Georgia, serif}
+body{margin:0; background:var(--bg); color:var(--ink); font:400 14px/1.5 Inter, system-ui, sans-serif; -webkit-font-smoothing:antialiased}
+header{background:var(--panel); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 24px; border-bottom:1px solid var(--line)}
+h1{margin:0; font:600 22px Inter, system-ui, sans-serif; letter-spacing:-.01em; color:var(--ink)}
+h2{margin:28px 0 10px; font:600 17px Inter, system-ui, sans-serif; letter-spacing:-.01em}
 main{padding:8px 24px 48px; max-width:1200px; margin:0 auto}
 a{color:var(--gold)}
 button, input{font:inherit}
 button{background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:8px 14px; cursor:pointer}
-button:hover{border-color:var(--gold)}
-input{background:#0b0a24; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:min(360px, 100%)}
+button:hover{border-color:var(--violet)}
+input{background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:min(360px, 100%)}
 .login{max-width:420px; margin:12vh auto; padding:28px; background:var(--panel); border:1px solid var(--line); border-radius:16px}
 .login p{color:var(--muted)}
 .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
 .kpis{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-top:16px}
-.kpi{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
-.kpi b{display:block; font:400 32px "IM Fell DW Pica", Georgia, serif; color:#fff}
+.kpi{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:0 1px 2px rgba(20,16,40,.04)}
+.kpi b{display:block; font:600 28px Inter, system-ui, sans-serif; letter-spacing:-.02em; color:var(--ink)}
 .kpi span{color:var(--muted); font-size:13px}
 .chart{display:flex; align-items:flex-end; gap:4px; height:160px; padding:12px; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow-x:auto}
 .chart .d{flex:1 0 18px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:2px; height:100%}
@@ -37,7 +38,7 @@ input{background:#0b0a24; color:var(--ink); border:1px solid var(--line); border
 .tw{overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:14px}
 table{width:100%; border-collapse:collapse; font-size:13px}
 th, td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap}
-th{color:var(--muted); font-weight:500; position:sticky; top:0; background:var(--panel)}
+th{color:var(--muted); font-weight:500; position:sticky; top:0; background:var(--soft)}
 td.n{text-align:right; font-variant-numeric:tabular-nums}
 tr.vuelve td:first-child{border-left:3px solid var(--gold)}
 .muted{color:var(--muted)}
@@ -45,27 +46,27 @@ tr.vuelve td:first-child{border-left:3px solid var(--gold)}
 .hidden{display:none}
 .grid2{display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:16px}
 .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
-.card h3{margin:0 0 10px; font:500 13px Figtree, sans-serif; color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+.card h3{margin:0 0 10px; font:600 13px Inter, system-ui, sans-serif; color:var(--muted)}
 .hb{display:grid; grid-template-columns:minmax(90px, 38%) 1fr auto; gap:6px 10px; align-items:center; font-size:13px}
 .hb .l{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.hb .t{height:12px; background:rgba(255,255,255,.04); border-radius:0 4px 4px 0}
+.hb .t{height:12px; background:var(--soft); border-radius:0 4px 4px 0}
 .hb .f{height:100%; background:var(--violet); border-radius:0 4px 4px 0; min-width:2px}
 .hb .n{font-variant-numeric:tabular-nums; color:var(--muted); text-align:right}
 .hb .row{display:contents; cursor:default}
 .hb .row.click{cursor:pointer} .hb .row.click:hover .l{color:var(--gold)}
 .hb .row.on .l{color:var(--gold)} .hb .row.on .f{background:var(--gold)}
 .ins{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px}
-.ins .card b{display:block; font:400 22px "IM Fell DW Pica", Georgia, serif; color:#fff; margin-top:4px}
+.ins .card b{display:block; font:600 18px Inter, system-ui, sans-serif; color:var(--ink); margin-top:4px}
 .ins .card span{color:var(--muted); font-size:12px}
 .chips{display:flex; gap:6px; flex-wrap:wrap; margin:10px 0}
 .chip{font-size:12px; padding:4px 10px; border-radius:999px}
-.chip.on{border-color:var(--gold); color:var(--gold)}
+.chip.on{border-color:var(--violet); color:var(--violet); background:#f0edfb}
 .temas{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:baseline}
 .temas span{color:var(--ink)} .temas small{color:var(--muted)}
 td.q{white-space:normal; min-width:280px; max-width:520px}
 button.yo{padding:3px 9px; font-size:12px; white-space:nowrap}
 .tag{display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
-.tag.grave{border-color:#e08a7a; color:#f0b1a4}
+.tag.grave{border-color:#e7a597; color:#b4422c; background:#fdf0ed}
 .nota{color:var(--muted); font-size:12px; margin:6px 0 0}
 </style>
 </head>
