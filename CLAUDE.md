@@ -161,7 +161,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   las prácticas, y lo comparte (celular) o lo descarga.
 - Tu respuesta grande sube y se desvanece; la chica entra por abajo y empuja a la anterior (`immFlyDown`, `immHeard`).
   Las zonas con scroll (`.sc-auto`) muestran la barra solo mientras se desplazan. «Ampliar» se desenfoca con el fondo.
-- Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og.png` (1200 × 630).
+- Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og2.jpg` (1200 × 630, JPG liviano; el original es `ui/og2.png`, fuera de git; `ui/og.png` es la anterior).
 - Respuestas: tu pregunta y cada respuesta se ven grandes en el centro y después bajan, chicas, al pie
   (`immFlyDown` → `immHeard`). Antes de irse esperan a escribirse enteras (`immWriteMs`: palabra por palabra + un rato para leer;
   en la pregunta, junto con la voz en `immAfterSpeech`). El globo dice «Te escucho» mientras escucha. En «Seguir», el botón (entero clickeable) dice
