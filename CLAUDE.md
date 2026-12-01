@@ -123,6 +123,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   (`IMM.pickMax`, `immPickTwo`): `rdNextTwo` pide a la IA las dos a la vez (`rdPrompt(..., two)`, campos `id` e
   `id2`), las revela juntas una tras otra y da una sola lectura; la tirada suma un lugar (`rdExtendRoles`).
 - La lectura (y el nombre de la carta) espera a que la carta termine de revelarse (`c.revealAt`).
+- En la tirada los frentes usan un material sencillo, sin holograma, metálico ni brillo (`frontMat` con `IMM.on`;
+  `immFronts` los cambia al entrar y salir).
+- Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og.png` (1200 × 630).
 - Respuestas: tu pregunta y cada respuesta se ven grandes en el centro y después bajan, chicas, al pie
   (`immFlyDown` → `immHeard`). El globo dice «Te escucho» mientras escucha. En «Seguir», el botón dice «Decime si
   querés seguir o clickeá para hacerlo»; si la escucha se cortó, `immWaveLoop` la vuelve a encender.

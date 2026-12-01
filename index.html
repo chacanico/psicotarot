@@ -7,6 +7,21 @@
 <link rel="icon" type="image/svg+xml" href="ui/favicon.svg">
 <link rel="apple-touch-icon" href="ui/favicon.svg">
 <meta name="theme-color" content="#14123F">
+<meta name="description" content="Una mesa de cartas para reflexionar sobre vos, guiada por un oráculo. No predice ni diagnostica: te acompaña a mirar lo que te pasa.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Psicotarot">
+<meta property="og:title" content="Psicotarot · una mesa de cartas para mirarte por dentro">
+<meta property="og:description" content="Una mesa de cartas para reflexionar sobre vos, guiada por un oráculo. No predice ni diagnostica: te acompaña a mirar lo que te pasa.">
+<meta property="og:url" content="https://psicotarot.vercel.app/">
+<meta property="og:image" content="https://psicotarot.vercel.app/ui/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El oráculo de Psicotarot: un triángulo dorado con un ojo, sobre un cielo de estrellas">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Psicotarot · una mesa de cartas para mirarte por dentro">
+<meta name="twitter:description" content="Una mesa de cartas para reflexionar sobre vos, guiada por un oráculo.">
+<meta name="twitter:image" content="https://psicotarot.vercel.app/ui/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica&family=Young+Serif&family=Figtree:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
@@ -1162,7 +1177,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·1</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·2</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1801,6 +1816,7 @@ function edgeMatFor(cat){
   return m;
 }
 function frontMat(tex, finish){
+  if (typeof IMM !== 'undefined' && IMM.on) return new THREE.MeshStandardMaterial({map:tex, alphaMap:geo.alpha, alphaTest:.5, emissiveMap:tex, emissive:0xffffff, emissiveIntensity:.14, roughness:.8, metalness:0});
   const b = {map:tex, alphaMap:geo.alpha, alphaTest:.5, emissiveMap:tex, emissive:0xffffff, emissiveIntensity:.12, envMap:envTex, bumpMap:tex, bumpScale:.014};
   switch (finish){
     case 'mate': return new THREE.MeshStandardMaterial({...b, envMap:null, roughness:.95, metalness:0});
@@ -6866,10 +6882,14 @@ function immRestartAsk(on){
   if (on) IMM.rqT = setTimeout(() => immRestartAsk(false), 6000);
 }
 $('#immRestartQ').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; immRestartAsk(false); if (a.dataset.a === 'si') rdNewTirada(); });
+// al entrar o salir de la tirada, los frentes ya cargados cambian de material (sencillo en la tirada, con su acabado afuera)
+function immFronts(){
+  allCards.forEach(c => { if (c.data.lazy || !c.data.frontTex) return; const old = c.front.material; c.front.material = frontMat(c.data.frontTex, c.data.finish || 'satinado'); old.dispose(); });
+}
 function immOn(){
   if (IMM.on) return;
   IMM.mode = IMM.mode === 'boot' ? 'boot' : 'ask';
-  IMM.on = true; IMM.seq++; IMM.yn = null; document.body.classList.add('imm-on'); $('#imm').hidden = false; immMenu(false);
+  IMM.on = true; IMM.seq++; IMM.yn = null; document.body.classList.add('imm-on'); immFronts(); $('#imm').hidden = false; immMenu(false);
   $('#immSnd').insertBefore(IMM_MUS.trk, $('#immVoice'));
   ['#immTitle', '#immSub', '#immLead', '#immWait', '#immAsk', '#immEnd'].forEach(s => { $(s).innerHTML = ''; $(s).classList.remove('out'); delete $(s).dataset.v; });
   if (!IMM.waveRaf) IMM.waveRaf = requestAnimationFrame(immWaveLoop);
@@ -6878,7 +6898,7 @@ function immOn(){
 function immOff(){
   if (!IMM.on) return;
   immBlur(false); IMM.fanTok = (IMM.fanTok || 0) + 1; if ((IMM.fan || []).length) immFanSwap([]);
-  IMM.on = false; IMM.seq++; IMM.slots = false; IMM.input = null; IMM.yn = null; RD.gen = (RD.gen || 0) + 1; document.body.classList.remove('imm-on', 'imm-q'); immMenu(false);
+  IMM.on = false; immFronts(); IMM.seq++; IMM.slots = false; IMM.input = null; IMM.yn = null; RD.gen = (RD.gen || 0) + 1; document.body.classList.remove('imm-on', 'imm-q'); immMenu(false);
   IMM_MUS.home.insertBefore(IMM_MUS.trk, IMM_MUS.after);
   $('#immAns').classList.add('off'); ['#rdName', '#rdQ', '#rdA'].forEach(s => $(s).hidden = true);
   const o = document.getElementById('oracle'); ['--ex', '--ey', '--es'].forEach(v => o.style.removeProperty(v));
