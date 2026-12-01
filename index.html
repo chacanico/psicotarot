@@ -1040,6 +1040,8 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
   .imm-ask span{font-size:1.15em}
 }
 @media (prefers-reduced-motion: reduce){ .imw{animation:none; opacity:1; filter:none; transform:none} .imm-x, .imm-y, .imm-head, .imm-ans, body.imm-on .oracle{transition:opacity .3s} .imm-x.out, .imm-y.out{transform:none; filter:none} }
+/* solo el administrador ve los ajustes de IA, voz y oráculo y las herramientas de edición y carga */
+body:not(.is-admin) .adm-only{display:none !important}
 </style>
 </head>
 <body>
@@ -1078,13 +1080,13 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
     <div class="menu-wrap">
       <button id="btnMenu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="lbl">Menú</span></button>
       <div class="menu" id="menu" hidden>
-        <label class="mi file"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Cargar frentes<input id="inFronts" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" multiple></label>
-        <label class="mi file"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Cargar dorso<input id="inBacks" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" multiple></label>
-        <label class="mi file"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Actualizar desde la base (JSON)<input id="inBase" type="file" accept=".json,application/json"></label>
-        <button class="mi" id="btnExport"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Exportar datos e imágenes</button>
-        <button class="mi" id="btnSource"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span class="lbl">Usar mis cartas cargadas</span></button>
-        <button class="mi" id="btnCards" aria-expanded="false" aria-controls="editor"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Configurar cartas</button>
-        <button class="mi" id="btnReset" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>Quitar mis cartas</button>
+        <label class="mi file adm-only"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Cargar frentes<input id="inFronts" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" multiple></label>
+        <label class="mi file adm-only"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Cargar dorso<input id="inBacks" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" multiple></label>
+        <label class="mi file adm-only"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Actualizar desde la base (JSON)<input id="inBase" type="file" accept=".json,application/json"></label>
+        <button class="mi adm-only" id="btnExport"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Exportar datos e imágenes</button>
+        <button class="mi adm-only" id="btnSource"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span class="lbl">Usar mis cartas cargadas</span></button>
+        <button class="mi adm-only" id="btnCards" aria-expanded="false" aria-controls="editor"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Configurar cartas</button>
+        <button class="mi adm-only" id="btnReset" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>Quitar mis cartas</button>
         <hr>
         <button class="mi" id="btnTable" aria-expanded="false" aria-controls="tablePanel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M12 21a3 3 0 0 1 0-6h2a3 3 0 0 0 3-3"/></svg>Escenario y mesa</button>
         <button class="mi" id="btnSound" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/><path class="slash" d="M3 3l18 18"/></svg><span class="lbl">Efectos de sonido activados</span></button>
@@ -1194,23 +1196,23 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
     <button id="dFlip">Dar vuelta</button>
     <button id="dRev">Invertir</button>
     <button id="dMove">Volver a la mano</button>
-    <button id="dEditBtn">Configurar</button>
+    <button class="adm-only" id="dEditBtn">Configurar</button>
   </div>
 </aside>
 
-<div class="fps" id="fps" aria-hidden="true"></div>
-<div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
+<div class="fps adm-only" id="fps" aria-hidden="true"></div>
+<div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·6</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·7</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
     <button id="rdVoice" class="rd-ico" aria-pressed="true" aria-label="Leer en voz alta" title="Leer en voz alta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/><path class="slash" d="M3 3l18 18"/></svg></button>
-    <button id="rdGear" class="rd-ico" aria-expanded="false" aria-controls="rdSettings" aria-label="Ajustes de la tirada" title="Ajustes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
+    <button id="rdGear" class="rd-ico adm-only" aria-expanded="false" aria-controls="rdSettings" aria-label="Ajustes de la tirada" title="Ajustes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
     <button id="rdClose" class="rd-ico" aria-label="Cerrar tirada" title="Cerrar">✕</button>
   </div>
   <div class="rd-settings" id="rdSettings" hidden>
-    <div class="rd-row rd-voicerow"><label class="rd-small" for="rdVoiceSel">Voz</label><select id="rdVoiceSel"></select><button id="rdTest" class="rd-ghost">Probar</button></div>
+    <div class="rd-row rd-voicerow"><label class="rd-small" for="rdVoiceSel">Voz</label><select id="rdVoiceSel" class="adm-only"></select><button id="rdTest" class="rd-ghost">Probar</button></div>
     <p class="rd-note" id="rdVoiceTip" hidden></p>
     <p class="rd-note">La mesa ofrece lecturas para reflexionar, no predicciones ni diagnósticos.</p>
   </div>
@@ -1281,7 +1283,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
   <div class="imm-menu" id="immMenu" hidden>
     <button class="imm-link" id="immExit">Mesa clásica</button>
     <button class="imm-link" id="immExplore">Explorar el mazo</button>
-    <button class="imm-link" id="immOr3">Oráculo en 2D</button>
+    <button class="imm-link adm-only" id="immOr3">Oráculo en 2D</button>
     <div class="imm-backcol" id="immBackCol"><span>Color del dorso</span><div class="sw"></div></div>
   </div>
   <div class="imm-head"><h2 class="imm-y imm-title" id="immTitle"></h2><p class="imm-y imm-sub" id="immSub"></p></div>
@@ -2382,6 +2384,31 @@ let layer = 0, busy = false, demo = true, hoverHand = null, drag = null, lastTap
 const EXP = {on:false, tx:0, tz:0, dist:14, press:null, tap:{c:null, t:0}, core:[], labels:[], glow:null, sig:'', bb:null, done:false};
 // estado de las voces de OpenAI: va acá arriba porque la ventana de la tirada lo consulta apenas abre la página
 const OAI = {ok:undefined, voces:[], gem:[], el:[], err:''};
+// modo administrador: con la clave guardada (admin.html la guarda en «mesa-admin») y confirmada por api/admin.
+// Sin él no se ven ni se cambian el modelo de IA, la voz ni el oráculo, y no se puede cargar ni editar cartas.
+const ADMIN = {on:false, tok:'', checked:false};
+// registro de uso anónimo (api/evento): un id por navegador y otro por visita; nunca el nombre ni el texto de la tirada
+const TRK = {q:[], v:'', s:Math.random().toString(36).slice(2, 12)};
+try { TRK.v = localStorage.getItem('mesa-vid') || ''; if (!TRK.v){ TRK.v = (Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 20); localStorage.setItem('mesa-vid', TRK.v); } } catch(e){ TRK.v = 'x' + TRK.s; }
+function track(e, d){
+  if (!STANDALONE || ADMIN.on || location.protocol === 'file:') return;
+  if (!ADMIN.checked){ TRK.q.push([e, d]); return; }
+  try {
+    const ver = (document.getElementById('appVer') || {}).textContent || '';
+    fetch('api/evento', {method:'POST', keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify({v:TRK.v, s:TRK.s, e, d:d || {}, ver, dev:innerWidth < 760 ? 'm' : 'd'})}).catch(() => {});
+  } catch(err){}
+}
+function adminHeaders(h){ return ADMIN.on ? Object.assign({Authorization:'Bearer ' + ADMIN.tok}, h || {}) : (h || {}); }
+(async () => {
+  let t = ''; try { t = localStorage.getItem('mesa-admin') || ''; } catch(e){}
+  if (t && STANDALONE){
+    try { const r = await fetch('api/admin?check=1', {headers:{Authorization:'Bearer ' + t}, cache:'no-store'}); if (r.ok){ ADMIN.on = true; ADMIN.tok = t; } } catch(e){}
+  }
+  ADMIN.checked = true;
+  if (ADMIN.on){ document.body.classList.add('is-admin'); TRK.q = []; try { or3Apply(); dgUpdate(); rdFillVoices(); } catch(e){} }
+  else { const q = TRK.q; TRK.q = []; q.forEach(([e, d]) => track(e, d)); }
+})();
+track('visita');
 // voces en la nube: «oai:coral» (OpenAI), «gem:Kore» (Gemini), «el:<id>» (ElevenLabs)
 const CLOUD_PROV = {oai:'OpenAI', gem:'Gemini', el:'ElevenLabs'};
 function cloudVoice(key){ const p = String(key || '').split(':')[0], id = String(key || '').slice(p.length + 1), list = p === 'gem' ? OAI.gem : p === 'el' ? OAI.el : OAI.voces; return {prov:CLOUD_PROV[p] || 'OpenAI', v:(list || []).find(x => x.id === id)}; }
@@ -3283,6 +3310,7 @@ const isImg = f => /^image\/(png|jpe?g)$/i.test(f.type) || /\.(png|jpe?g)$/i.tes
 const byName = (a,b) => a.name.localeCompare(b.name, 'es', {numeric:true, sensitivity:'base'});
 
 async function loadFronts(fileList, catId){
+  if (!ADMIN.on) return;
   const files = [...fileList].filter(isImg).sort(byName);
   if (!files.length) return toast('Elegí imágenes PNG o JPG.');
   if (baseMode) return attachBaseFronts(files);
@@ -3656,6 +3684,7 @@ const countIn = id => allCards.filter(k => k.data.cat === id).length;
 const plural = n => n === 1 ? '1 carta' : n + ' cartas';
 
 function openEditor(focusUid){
+  if (!ADMIN.on) return;
   closeDetail(); togglePanel(false);
   const fc = focusUid && cardByUid(focusUid);
   const validCat = id => id === '__all' || id === '' || cats.some(c => c.id === id);
@@ -4439,10 +4468,10 @@ try { if (localStorage.getItem('mesa-hint-v3')) $('#hint').classList.add('hidden
 
 let dragDepth = 0;
 const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
-addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; $('#drop').classList.add('show'); });
+addEventListener('dragenter', e => { if (!hasFiles(e) || !ADMIN.on) return; e.preventDefault(); dragDepth++; $('#drop').classList.add('show'); });
 addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
 addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragDepth <= 0){ dragDepth=0; $('#drop').classList.remove('show'); } });
-addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth=0; $('#drop').classList.remove('show'); loadFronts(e.dataTransfer.files); });
+addEventListener('drop', e => { if (!hasFiles(e)) return; if (!ADMIN.on){ e.preventDefault(); dragDepth=0; $('#drop').classList.remove('show'); return; } e.preventDefault(); dragDepth=0; $('#drop').classList.remove('show'); loadFronts(e.dataTransfer.files); });
 
 /* ---------- persistencia (solo en este navegador) ---------- */
 function dbOpen(){
@@ -5600,9 +5629,10 @@ setTimeout(() => oaiDetect(), 900);
 setTimeout(() => or3Apply(), 300);   // el oráculo 3D (o 2D, si lo elegiste) se carga apenas abre la página
 // --- elegir modelo de IA y voz desde los indicadores de abajo ---
 const IA_FALLBACK = [{id:'claude-haiku-5-5', nombre:'Claude Haiku 5.5', nota:'rápido'}, {id:'claude-sonnet-5-5', nombre:'Claude Sonnet 5.5', nota:'equilibrado'}, {id:'claude-opus-5-5', nombre:'Claude Opus 5.5', nota:'más profundo y más lento'}];
-function iaPref(){ try { return JSON.parse(localStorage.getItem('mesa-ia')) || {kind:'auto'}; } catch(e){ return {kind:'auto'}; } }
+function iaPref(){ if (!ADMIN.on) return {kind:'auto'}; try { return JSON.parse(localStorage.getItem('mesa-ia')) || {kind:'auto'}; } catch(e){ return {kind:'auto'}; } }
 function setIaPref(p){ try { localStorage.setItem('mesa-ia', JSON.stringify(p)); } catch(e){} RD.notice = null; RD.apiErr = false; IND.ai = 'idle'; }
 function dgMenuOpen(kind){
+  if (!ADMIN.on) return;
   const m = $('#dgMenu');
   if (!m.hidden && m.dataset.kind === kind){ m.hidden = true; return; }
   m.dataset.kind = kind;
@@ -6153,7 +6183,7 @@ function rdVoices(){
 }
 function rdVoicePick(){
   const list = rdVoices();
-  let saved = ''; try { saved = localStorage.getItem('mesa-rd-voice') || ''; } catch(e){}
+  let saved = ''; try { if (ADMIN.on) saved = localStorage.getItem('mesa-rd-voice') || ''; } catch(e){}
   return (saved && saved !== '__auto__' && list.find(v => v.name === saved)) || list[0] || null;
 }
 function rdFillVoices(){
@@ -6193,7 +6223,7 @@ const VOZ_NOEMI = 'el:l9scF0fFaLRCM19Qek4d';
 // una sola vez: la voz por defecto pasa a ser Noemí (ElevenLabs); después se respeta lo que elijas
 try { if (!localStorage.getItem('mesa-voz-noemi')){ localStorage.removeItem('mesa-rd-voice'); localStorage.setItem('mesa-voz-noemi', '1'); } } catch(e){}
 function rdVoiceKey(){
-  let v = ''; try { v = localStorage.getItem('mesa-rd-voice') || ''; } catch(e){}
+  let v = ''; try { if (ADMIN.on) v = localStorage.getItem('mesa-rd-voice') || ''; } catch(e){}
   if (!v && STANDALONE) v = OAI.ok ? (OAI.el.length ? VOZ_NOEMI : OAI.voces.length ? 'oai:coral' : OAI.gem.length ? 'gem:Kore' : '__piper__') : OAI.ok === false ? '__piper__' : '';
   return v;
 }
@@ -6551,7 +6581,7 @@ async function rdAskRaw(prompt){
     // versión publicada: la lectura pasa por la función del sitio (/api/lectura), que llama a Claude con la clave guardada en Vercel
     RD.ctl = new AbortController();
     try {
-      const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(pf.kind === 'api' && pf.model ? {prompt, model:pf.model} : {prompt}), signal:RD.ctl.signal});
+      const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, headers:adminHeaders({'Content-Type':'application/json'}), body:JSON.stringify(pf.kind === 'api' && pf.model ? {prompt, model:pf.model} : {prompt}), signal:RD.ctl.signal});
       if (r.ok) return await r.json();
       if (r.status === 429) rdMsg('wait', 'La mesa está recibiendo muchas consultas. Esperá un momento y seguí.');
       else if (!RD.apiErr){
@@ -6632,6 +6662,7 @@ async function rdStart(){
   if (!q) return toast('Escribí o dictá tu pregunta primero.');
   if (RD.busy) return;
   if (rdRec) rdRec.stop();
+  track('pregunta', {palabras:q.split(/\s+/).length});
   RD.notice = ''; RD.q = q; RD.cards = []; RD.answers = []; RD.reads = []; RD.ext = {}; RD.final = null; RD.step = 0; rdLog.innerHTML = '';
   if (!IMM.on) rdSpeak('Muy bien. Barajo y saco la primera carta.');
   RD.finalQ = null; RD.roles = null; if (IMM.on) RD.n = 3;
@@ -6715,7 +6746,7 @@ async function rdNext(forced, slot){
     c.dk = null; ensureFront(c); c.faceUp = true; c.yaw = 0; c.rev = 0;
     if (IMM.on) IMM.cnt = Math.max(IMM.cnt || 0, RD.cards.length + 1);
     placeTable(c, tirXs()[RD.cards.length], TIR_ROWZ, {dur:900, arc:1.5}); c.revealAt = performance.now(); if (IMM.on) IMM.xs = tirXs(); Sfx.slide(); Sfx.place(.85*SPEED); updateStatus();
-    RD.cards.push(c); defaultCam();
+    RD.cards.push(c); defaultCam(); track('carta', {n:RD.cards.length});
     // si la carta que salió estaba flotando como relacionada, deja su lugar
     const fl = document.querySelector(`#rdRelated .rel-card[data-uid="${c.data.uid}"]`);
     if (fl){ fl.style.opacity = 0; setTimeout(() => { fl.remove(); rdRelatedLayout(); }, 700); }
@@ -6888,7 +6919,7 @@ $('#rdShowRes').addEventListener('click', rdShowResult);
 $('#rsClose').addEventListener('click', () => rdClose());
 $('#rsX').addEventListener('click', () => rdClose());
 $('#rsNew').addEventListener('click', () => { $('#rdResult').hidden = true; rdShowPanel(); rdNewTirada(); });
-function rdNewTirada(){ if (IMM.on){ immBlur(false); RD.gen = (RD.gen || 0) + 1; RD.busy = false; IMM.yn = null; rdStopVoice(); RD.ext = {}; RD.cards = []; RD.answers = []; RD.final = null; collect(); drawTiradaFelt(RD.n); setTirLayout(RD.n, false); return immQuestion(); } rdStopVoice(); rdRelatedClear(); RD.ext = {}; $('#rdSub').hidden = false; $('#rdTitle').hidden = false; drawTiradaFelt(RD.n); setTirLayout(RD.n, false); RD.cards = []; rdLog.innerHTML = ''; $('#rdEnd').hidden = true; $('#rdSetup').hidden = false; $('#rdQ').value = ''; $('#rdQ').focus(); collect(); rdGreet(); autoListen($('#rdQ')); }
+function rdNewTirada(){ track('nueva_tirada'); if (IMM.on){ immBlur(false); RD.gen = (RD.gen || 0) + 1; RD.busy = false; IMM.yn = null; rdStopVoice(); RD.ext = {}; RD.cards = []; RD.answers = []; RD.final = null; collect(); drawTiradaFelt(RD.n); setTirLayout(RD.n, false); return immQuestion(); } rdStopVoice(); rdRelatedClear(); RD.ext = {}; $('#rdSub').hidden = false; $('#rdTitle').hidden = false; drawTiradaFelt(RD.n); setTirLayout(RD.n, false); RD.cards = []; rdLog.innerHTML = ''; $('#rdEnd').hidden = true; $('#rdSetup').hidden = false; $('#rdQ').value = ''; $('#rdQ').focus(); collect(); rdGreet(); autoListen($('#rdQ')); }
 
 /* ---------- tirada inmersiva: el texto flota sobre las estrellas, sin ventanas ni botones ---------- */
 // los campos de nombre, pregunta y respuesta pasan a flotar en la escena: conservan su dictado y sus atajos (Enter envía)
@@ -7268,7 +7299,7 @@ async function rdNextTwo(s1, s2){
     IMM.cnt = Math.max(IMM.cnt || 0, RD.cards.length + 1);
     placeTable(c, tirXs()[RD.cards.length], TIR_ROWZ, {dur:900, delay:j*450, arc:1.5});
     Sfx.slide(j*.45); Sfx.place(.85*SPEED + j*.45);
-    RD.cards.push(c);
+    RD.cards.push(c); track('carta', {n:RD.cards.length, doble:1});
   });
   IMM.xs = tirXs(); updateStatus(); defaultCam();
   if (!res && (RD.sample || RD.api || RD.ollama)){ try { res = await rdAsk(rdPrompt(last, null, true)); } catch(e){} if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; } }
@@ -7413,10 +7444,10 @@ const IMM_HOME_HTML = '<div class="home"><button class="hc" data-a="start" style
 // desde la pantalla principal también se puede ir a explorar el mazo o a la mesa libre (la clásica)
 function immBootTo(a){
   if (IMM.mode !== 'boot') return;
-  RD.acted = true; Sfx.init(); IMM.mode = 'ask'; rdClose();
+  RD.acted = true; Sfx.init(); IMM.mode = 'ask'; rdClose(); track(a === 'explore' ? 'explorar' : 'mesa_libre');
   if (a === 'explore') setTimeout(() => { if (!EXP.on) expEnter(); }, 400);
 }
-function immStart(){ if (IMM.mode !== 'boot') return; IMM.mode = 'ask'; RD.acted = true; Sfx.init(); immSet({end:false}); rdOpen(); }
+function immStart(){ if (IMM.mode !== 'boot') return; track('tirada'); IMM.mode = 'ask'; RD.acted = true; Sfx.init(); immSet({end:false}); rdOpen(); }
 // el oráculo nombra la carta antes de leerla, de una manera distinta cada vez
 const RD_INTROS = [['Te salió ', '.'], ['Salió la carta de ', '.'], ['', '.'], ['Apareció ', '.'], ['Elegiste ', '.'], ['Tu carta es ', '.']];
 function rdIntro(c, lectura){
@@ -7506,12 +7537,14 @@ const IMM_PR_Q = '¿Querés que te recomiende algunas prácticas?';
 const RD_EXTRA_ROLES = ['lo que puede ayudar', 'lo que lo sostiene'];
 function immMore(){
   if (RD.cards.length >= 5 || RD.busy) return;
+  track('sumar_carta', {n:RD.cards.length + 1});
   const cur = rdRoles().slice(0, RD.cards.length), next = RD_EXTRA_ROLES.find(r => !cur.includes(r)) || 'lo que suma';
   RD.roles = [...cur, next]; RD.n = RD.cards.length + 1; RD.final = null; IMM.yn = null; RD.pending = ''; RD.finalQ = null;
   immInput(null); oracleMood('glad', 2000); rdSpeak('Sumemos una carta más.');
   rdPrefetch(); immFan();
 }
 function immSummary(){
+  track('lectura_final', {cartas:RD.cards.length});
   IMM.yn = null; immInput(null); IMM.sum = true; oracleMood('calm', 6000);
   const f = RD.final || {}, text = f.cierre || `Las cartas que salieron fueron ${RD.cards.map(cardName).join(', ')}.`;
   IMM.sumText = text; IMM.fin = {view:'lectura', prShown:false};
@@ -7549,7 +7582,7 @@ function immPracticeSay(pr){ return 'Para llevar a la práctica: ' + pr.map(x =>
 function immShowPractices(){
   IMM.yn = null; immInput(null); immCardClose(); const pr = IMM.pr || []; IMM.fin = IMM.fin || {};
   if (IMM.fin.prShown){ IMM.fin.view = 'practicas'; immLayout('p'); immSet({title:'', sub:'', lead:'', end:'pfin'}); return; }
-  IMM.fin.prShown = true; IMM.fin.view = 'practicas'; oracleMood('glad', 4000);
+  IMM.fin.prShown = true; IMM.fin.view = 'practicas'; track('practicas', {n:pr.length}); oracleMood('glad', 4000);
   immLayout('p'); immPlacePractices(pr, .47);
   // cada práctica lleva su texto debajo de la carta (immPrUpdate lo acomoda cuadro a cuadro)
   const box = immPrBox(); box.innerHTML = `<div class="prt">Para llevar a la práctica</div>` + pr.map((x, j) => `<div class="prc p" style="transition-delay:${(1.1 + j*.25).toFixed(2)}s">${x.why ? `<span>${esc(x.why)}</span>` : ''}</div>`).join('')
@@ -7687,6 +7720,7 @@ document.addEventListener('scroll', e => { const t = e.target; if (!t || !t.clas
 // arma una imagen (JPG) con la tirada completa: tu pregunta, cada carta con su lectura, tus respuestas,
 // la lectura final y las prácticas; la comparte (en el celular) o la descarga
 async function immShare(){
+  track('compartir', {cartas:RD.cards.length});
   Sfx.tap(); orSay('Preparando tu imagen', 2600);
   try { await Promise.all(['400 40px "IM Fell DW Pica"', '600 30px Figtree'].map(f => document.fonts.load(f))); } catch(e){}
   const W = 1080, P = 80, F = '"IM Fell DW Pica", Georgia, serif', TW = W - P*2;
@@ -7858,7 +7892,7 @@ const OR3_EMO = {
 };
 const OR3 = {on:false, loading:null, err:'', manual:null, emo:'idle', P:null, t:0, sq:0, sqv:0, blink:0, nextBlink:2, n:{}, cur:{x:0, y:0}};
 const OR_MODES = {ilu:'Ilustrado', '3d':'3D', '2d':'2D'};
-function or3Mode(){ try { const v = localStorage.getItem('mesa-oraculo'); return OR_MODES[v] ? v : 'ilu'; } catch(e){ return 'ilu'; } }
+function or3Mode(){ if (!ADMIN.on) return 'ilu'; try { const v = localStorage.getItem('mesa-oraculo'); return OR_MODES[v] ? v : 'ilu'; } catch(e){ return 'ilu'; } }
 function or3Set(v){ try { localStorage.setItem('mesa-oraculo', OR_MODES[v] ? v : 'ilu'); } catch(e){} or3Apply(); }
 function or3Apply(){
   const mode = or3Mode(), want = mode === '3d', o = document.getElementById('oracle');

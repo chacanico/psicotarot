@@ -1,0 +1,22 @@
+import { timingSafeEqual } from 'node:crypto';
+// Acceso a la base del registro de uso (Upstash Redis por REST). Se configura desde Vercel → Storage →
+// Upstash for Redis, que agrega KV_REST_API_URL y KV_REST_API_TOKEN (o UPSTASH_REDIS_REST_URL / _TOKEN).
+// Los archivos de api/ que empiezan con «_» no son rutas: esto lo usan evento.js y admin.js.
+export const DB_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+const DB_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+export const dbListo = () => !!(DB_URL && DB_TOKEN);
+export async function db(cmds) {
+  const r = await fetch(DB_URL.replace(/\/$/, '') + '/pipeline', {
+    method: 'POST', headers: { authorization: `Bearer ${DB_TOKEN}`, 'content-type': 'application/json' }, body: JSON.stringify(cmds),
+  });
+  if (!r.ok) throw new Error('base ' + r.status);
+  return (await r.json()).map(x => x.result);
+}
+
+// ¿el pedido trae la clave de administración (ADMIN_TOKEN) en «Authorization: Bearer …»?
+const igual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
+export function esAdmin(req) {
+  const clave = process.env.ADMIN_TOKEN || '';
+  const dada = String((req.headers && req.headers.authorization) || '').replace(/^Bearer\s+/i, '');
+  return !!(clave && dada && igual(dada, clave));
+}

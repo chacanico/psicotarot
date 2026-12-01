@@ -1,5 +1,7 @@
 // Función de Vercel para la mesa: recibe el prompt de la tirada y lo manda a Claude
-// con la clave guardada en Vercel (ANTHROPIC_API_KEY). La página puede elegir el modelo.
+// con la clave guardada en Vercel (ANTHROPIC_API_KEY). Solo el administrador (ADMIN_TOKEN) puede elegir el modelo;
+// el resto usa el modelo por defecto (y Haiku, que la mesa pide para los comentarios cortos).
+import { esAdmin } from './_datos.js';
 
 const MODELOS = [
   { id: 'claude-haiku-5-5',  nombre: 'Claude Haiku 5.5',  nota: 'rápido' },
@@ -22,8 +24,9 @@ export default async function handler(req, res) {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const prompt = String((body && body.prompt) || '').slice(0, 60000);
   if (!prompt) return res.status(400).json({ message: 'falta el prompt' });
-  // solo se aceptan los modelos de la lista
-  const model = MODELOS.some(m => m.id === (body && body.model)) ? body.model : POR_DEFECTO;
+  // solo se aceptan los modelos de la lista; sin la clave de admin, solo el de por defecto o Haiku
+  const pedido = body && body.model, libre = pedido === POR_DEFECTO || pedido === 'claude-haiku-5-5' || esAdmin(req);
+  const model = libre && MODELOS.some(m => m.id === pedido) ? pedido : POR_DEFECTO;
 
   // pide la respuesta; si no llega como JSON válido, intenta repararla y, si no alcanza, le pide a la IA que la corrija
   const ask = messages => fetch('https://api.anthropic.com/v1/messages', {

@@ -28,6 +28,10 @@ index.html            toda la app: HTML + CSS + JS (~5700 líneas, ~600 KB)
 api/lectura.js        función Vercel: lectura de la tirada con Claude (ANTHROPIC_API_KEY)
 api/voz.js            función Vercel: texto a voz con OpenAI gpt-4o-mini-tts (OPENAI_API_KEY)
 api/transcribir.js    función Vercel: voz a texto con OpenAI gpt-4o-mini-transcribe (OPENAI_API_KEY)
+api/evento.js         función Vercel: registro de uso anónimo (Upstash Redis; KV_REST_API_URL/_TOKEN)
+api/admin.js          función Vercel: datos del panel, solo con ADMIN_TOKEN («Authorization: Bearer …»)
+api/_datos.js         acceso a Redis (`db`) y chequeo de la clave (`esAdmin`); el «_» hace que no sea una ruta
+admin.html            panel privado de uso (noindex): pide la clave y la guarda en `mesa-admin`
 vercel.json, _headers encabezados COOP/COEP (para que la voz local use varios hilos)
 servidor.py           servidor local con esos mismos encabezados (puerto 8080)
 Iniciar mesa (*.command|.bat)  doble clic → python3 servidor.py
@@ -300,6 +304,20 @@ El navegador integrado de Claude bloquea el micrófono: el dictado se prueba en 
 Además puede frenar la pestaña (1 cuadro cada 2 s) y devolver capturas vacías. Para ver la tirada
 paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-angle=swiftshader`).
 
+### Modo administrador y registro de uso
+
+- `ADMIN` (junto a `OAI`): si `localStorage['mesa-admin']` tiene una clave que `api/admin?check=1` acepta, el body lleva
+  `is-admin`. Sin eso, `.adm-only` se oculta (indicadores IA/Voz/Oráculo y fps, cargar frentes/dorso/JSON, exportar,
+  usar mis cartas, configurar cartas, «Oráculo» del menú, selector de voz, ajustes y «Configurar» del detalle) y
+  `iaPref` → auto, `rdVoiceKey`/`rdVoicePick` ignoran la voz guardada, `or3Mode` → 'ilu', `openEditor`, `loadFronts`
+  y soltar archivos no hacen nada. `api/lectura` solo acepta otro modelo que el de por defecto o Haiku con la clave
+  (`adminHeaders`).
+- `track(evento, datos)` manda a `api/evento` un id por navegador (`mesa-vid`), uno por visita, la versión y el
+  dispositivo; nunca nombre ni textos. Eventos: visita, tirada, explorar, mesa_libre, pregunta (cantidad de palabras),
+  carta, sumar_carta, lectura_final, practicas, compartir, nueva_tirada. El admin no se registra; dentro de Claude
+  tampoco. Para sumar un evento nuevo, agregarlo también a la lista de `api/evento.js` y a `NOM` en `admin.html`.
+- Panel: `/admin.html`. Una «persona» es un navegador (otro dispositivo o incógnito cuenta como otra).
+
 ## Correr y probar
 
 ```bash
@@ -312,7 +330,8 @@ vercel dev                              # con api/; necesita las claves en el en
 
 No abrir `index.html` con doble clic (`file://`): fallan fetch, wasm y encabezados.
 
-Variables en Vercel: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, opcionales `MODELO_IA`, `VOZ_TONO`, `GEMINI_API_KEY`,
+Variables en Vercel: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `ADMIN_TOKEN` (panel y modo admin), las de Upstash Redis
+(`KV_REST_API_URL`/`KV_REST_API_TOKEN`, las agrega Vercel → Storage), opcionales `MODELO_IA`, `VOZ_TONO`, `GEMINI_API_KEY`,
 `GEMINI_TTS_MODEL`, `ELEVENLABS_API_KEY` y `ELEVENLABS_MODEL`.
 Nunca escribir claves en el repo ni en `index.html`.
 
