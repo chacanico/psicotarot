@@ -209,6 +209,20 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   reveal, turno, magia): vibración en Android; en iPhone (Safari 18+), un interruptor oculto `<input type=checkbox switch>`, que
   solo responde si viene de un toque. Suenan al tocar opciones y cartas del inicio, elegir carta, revelarla, tocar el oráculo,
   abrir una carta y cuando empieza tu turno.
+- Al elegir una opción del inicio, el saludo se borra y el oráculo pasa grande al centro (capa `c1`); la bienvenida ya no se
+  escribe (si no saludó antes, solo se dice).
+- Al elegir una o dos cartas, van boca abajo a su lugar en la mesa mientras la IA trabaja; cuando termina, la carta que eligió la
+  mesa toma ese lugar (comparten dorso) y se da vuelta (`placeTable`).
+- Debajo de «Elegí una carta», tu frase lleva un lápiz (`.said-ed`, `immSaidEdit`): se corrige ahí mismo (Enter guarda, Esc
+  cancela), se actualiza `RD.q` o tu última respuesta y la carta se vuelve a pensar (`rdPrefetch`).
+- Mientras el oráculo espera tu respuesta, el globo cambia de frase cada ~3,6 s (`OR_INSISTE` por tipo de espera: seguir,
+  resumen, prácticas, respuesta, pregunta, nombre).
+- Menú ☰: bordes difuminados (máscara radial, sin línea); las acciones de admin van aparte, bajo «Admin».
+- El marco del dorso sigue el radio de la esquina del modelo 3D (`CORNER*w`). Los frentes tienen menos emisión y la luz de la
+  tirada es más baja, para que no se vean quemados. La versión y los fps quedan siempre por encima de los desenfoques.
+- Mesa libre: en celular la cámara está más cerca; un toque en una carta de la mesa la acerca y abre su detalle (doble toque la
+  devuelve a la mano).
+- La pupila del oráculo ilustrado sigue más al cursor (más recorrido y llega antes al borde).
 - Celular, al elegir carta: la tocada (y la que la mesa pone en su lugar, que hereda su tamaño) crece de a poco del tamaño del
   abanico al de la mesa (`immGrow`/`immGrowTick`, empieza cuando ya cayeron las otras) y la cámara se mueve lento (`IMM.camSlow`).
   Sin «Ampliar». La lectura muestra 4 líneas y baja sola siguiendo la última palabra (`immLeadScroll`, sin barra; si la tocás,
