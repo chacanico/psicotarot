@@ -225,6 +225,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   devuelve a la mano).
 - La estrella de cristal debajo del oráculo (`.or4-star`) se puede tocar: vibra y brilla un momento (`OR4.starHit` en `or4Tick`) y
   suena como una campana (`Sfx.bell`, parciales inarmónicos); no dispara el toque del oráculo.
+- Modo NOA (easter egg): una llamita (`#llama`, `ui/llama.png` 128 × 128, original en `assets/llama-original/`) se asoma abajo a la
+  derecha y aparece al pasar el mouse. Tocarla alterna `body.janet` (`janetSet`, `mesa-janet`): la voz pasa a Janet Tucumana de
+  ElevenLabs (`VOZ_JANET`, `el:r3lotmx3BZETVvcKm6R6`, para todos), la IA escribe más informal, tucumana, rápida y ocurrente
+  (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos directos a Haiku; las reglas de cuidado siguen), el cielo cósmico y
+  la bruma pasan a naranja y marrón, y el oráculo lleva un chuyo (`.or4-chuyo`, SVG dentro de `.or4-body`).
 - La pupila del oráculo ilustrado sigue más al cursor (más recorrido y llega antes al borde).
 - Celular, al elegir carta: la tocada (y la que la mesa pone en su lugar, que hereda su tamaño) crece de a poco del tamaño del
   abanico al de la mesa (`immGrow`/`immGrowTick`, empieza cuando ya cayeron las otras) y la cámara se mueve lento (`IMM.camSlow`).
