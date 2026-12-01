@@ -358,6 +358,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 3. Ollama local (`ollamaDetect`), si está corriendo.
 4. Sin IA: cada carta se lee con su propio texto.
 
+Si la IA está configurada (`RD.api`) pero no responde (error o red: `RD.aiDown`), la tirada no sigue sin ella: `iaCaida(reintento)`
+muestra una pantalla completa desenfocada con el oráculo al centro, que dice que hay problemas técnicos y que no puede acceder a la
+conciencia ni echar luz sobre las sombras; «Volver a intentar» repite el mismo paso (`rdNext`, `rdNextTwo` o `rdExpand`) y
+«Volver al inicio» llama a `immHome`. Sin IA configurada (local), sigue leyendo con el texto de cada carta.
+
 ### Voz — orden de preferencia
 
 1. Voz en la nube vía `api/voz`: OpenAI (`oai:coral`), Gemini (`gem:Kore`, `GEMINI_API_KEY`, modelo `GEMINI_TTS_MODEL`,
@@ -415,7 +420,8 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   el panel enlaza a sus consolas.
 - Dispositivo: `api/evento` saca el sistema del User-Agent (iPhone, iPad, Android, Mac, Windows…; no guarda el UA) en
   `pt:v:<id>.so` y cuenta personas por `dev|so` en `pt:disp`.
-- Panel: `/admin.html` (claro, en Inter; mapa del mundo con personas por país (jsVectorMap 1.5.3 por jsDelivr; el color de
+- Panel: `/admin.html` (claro, en Inter; temas más repetidos en burbujas, un grupo por categoría (d3-hierarchy 3.1.2 por jsDelivr,
+  `temasViz`; la categoría y el tono de cada tema salen de las preguntas guardadas); mapa del mundo con personas por país (jsVectorMap 1.5.3 por jsDelivr; el color de
   cada país lo calcula `mapa()`) y banderas (flag-icons 7.2.3, `flag(código)`) en países, ciudades, personas y preguntas; el embudo se dibuja como embudo, con trapecios y la caída entre pasos; arriba,
   % en celular y el sistema más usado; logos (`logo`, `logoDev`, `logoSO`, `logoIA`: Simple Icons 13.21.0 por jsDelivr pintados con máscara y el color de la marca;
   Windows, celular y compu son íconos propios porque Simple Icons no tiene los de Microsoft); las preguntas de las personas se ven

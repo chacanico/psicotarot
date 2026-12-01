@@ -72,6 +72,19 @@ body.tu-turno #immMist::after{opacity:1; transform:none; animation:mistBreath 4.
   -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); -webkit-mask-image:linear-gradient(to top, #000 25%, transparent 92%); mask-image:linear-gradient(to top, #000 25%, transparent 92%)}
 #immMist::after{content:''; position:absolute; inset:0; box-shadow:inset 0 0 180px 46px rgba(132,96,255,.26)}
 @media (pointer: coarse){ body{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none} input, textarea, select{-webkit-user-select:text; user-select:text} }
+/* la IA se cortó: todo queda desenfocado y oscuro, el oráculo al centro (por encima) y el aviso debajo */
+.ia-caida{position:fixed; inset:0; z-index:64; display:flex; justify-content:center; align-items:flex-start; padding:62dvh 20px 0; background:rgba(6,5,18,.5);
+  -webkit-backdrop-filter:blur(18px) saturate(.85); backdrop-filter:blur(18px) saturate(.85); opacity:0; transition:opacity .6s ease; color:#fff; text-align:center}
+.ia-caida[hidden]{display:none}
+.ia-caida.on{opacity:1}
+body.ia-caida-on .oracle{z-index:65}
+.ia-caida .icb{max-width:min(560px, 92vw); font:400 clamp(17px, 2.2dvh, 23px)/1.45 "IM Fell DW Pica", Georgia, serif}
+.ia-caida h2{margin:0 0 .35em; font-weight:400; font-size:1.5em; color:#F2CE7E}
+.ia-caida p{margin:0 0 1.2em; color:rgba(255,255,255,.82); text-wrap:balance}
+.ia-caida .icb-b{display:flex; justify-content:center; gap:1.6em; flex-wrap:wrap}
+.ia-caida button{font:inherit; background:none; border:0; padding:.3em .2em; cursor:pointer; color:rgba(255,255,255,.6)}
+.ia-caida .icb-r{color:#F2CE7E}
+.ia-caida button:hover, .ia-caida button:focus-visible{color:#fff; outline:none}
 #bootVeil{position:fixed; inset:0; z-index:5; background:#000; pointer-events:none; transition:opacity 2.6s cubic-bezier(.45,0,.2,1)}
 #bootVeil.off{opacity:0}
 body.imm-on .oracle.or-pre{opacity:0; visibility:hidden}
@@ -1304,7 +1317,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·36</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·37</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6182,6 +6195,7 @@ async function rdExpand(i){
   const rs = $('#rdScroll'); setTimeout(() => rs.scrollTop = rs.scrollHeight, 60);
   let res = null, c = null;
   try { res = await rdAsk(rdExpandPrompt(i, cands)); } catch(e){ wait.remove(); RD.busy = false; return; }
+  if (!res && IMM.on && RD.api && RD.aiDown){ wait.remove(); RD.busy = false; return iaCaida(() => rdExpand(i)); }
   const chosen = res && res.id && cands.find(t => t.c.data.uid === String(res.id).trim());
   if (chosen) c = chosen.c; else { const best = cands.slice(0, 4); c = best[Math.floor(Math.random()*best.length)].c; res = null; }
   allDecks().forEach(d => { const k = d.cards.indexOf(c); if (k >= 0) d.cards.splice(k, 1); });
@@ -6886,14 +6900,15 @@ async function rdAskRaw(prompt){
     RD.ctl = new AbortController();
     try {
       const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, headers:adminHeaders({'Content-Type':'application/json'}), body:JSON.stringify(pf.kind === 'api' && pf.model ? {prompt, model:pf.model} : {prompt}), signal:RD.ctl.signal});
-      if (r.ok) return await r.json();
+      if (r.ok){ RD.aiDown = false; return await r.json(); }
+      RD.aiDown = true;   // la IA está configurada pero no responde: la tirada se bloquea (iaCaida) en vez de seguir sin ella
       if (r.status === 429) rdMsg('wait', 'La mesa está recibiendo muchas consultas. Esperá un momento y seguí.');
       else if (!RD.apiErr){
         // se muestra una vez por tirada el motivo que devolvió la IA (clave inválida, sin crédito, modelo inexistente…)
         RD.apiErr = true; const j = await r.json().catch(() => ({}));
         RD.notice = `La IA no respondió (${j.message || 'error ' + r.status}). Las cartas se leen con su propio texto`; rdMsg('wait', RD.notice);
       }
-    } catch(e){ if (e && e.name === 'AbortError') throw {code:'cancelled'}; console.warn('api/lectura', e); }
+    } catch(e){ if (e && e.name === 'AbortError') throw {code:'cancelled'}; RD.aiDown = true; console.warn('api/lectura', e); }
     return null;
   }
   if (RD.ollama){
@@ -6904,6 +6919,25 @@ async function rdAskRaw(prompt){
     } catch(e){ console.warn('Ollama', e); }
   }
   return null;
+}
+// la IA no responde: pantalla completa desenfocada, el oráculo al centro avisa y se puede reintentar el mismo paso
+const IA_CAIDA_T = 'Hay problemas técnicos. Ahora no estoy pudiendo acceder a la conciencia ni echar luz sobre las sombras. Probemos de nuevo en un momento.';
+function iaCaida(retry){
+  let b = document.getElementById('iaCaida');
+  if (!b){ b = document.createElement('div'); b.id = 'iaCaida'; b.className = 'ia-caida'; b.setAttribute('role', 'alertdialog'); b.setAttribute('aria-modal', 'true');
+    b.innerHTML = `<div class="icb"><h2>Hay problemas técnicos</h2><p>Ahora no estoy pudiendo acceder a la conciencia ni echar luz sobre las sombras. Probemos de nuevo en un momento.</p><div class="icb-b"><button class="icb-r">Volver a intentar</button><button class="icb-h">Volver al inicio</button></div></div>`;
+    document.body.appendChild(b);
+    b.addEventListener('click', e => {
+      const r = e.target.closest('.icb-r'), h = e.target.closest('.icb-h'); if (!r && !h) return;
+      haptic('tap'); rdStopVoice(); b.classList.remove('on'); document.body.classList.remove('ia-caida-on'); setTimeout(() => { if (!b.classList.contains('on')) b.hidden = true; }, 500);
+      if (IMM.caidaL) immLayout(IMM.caidaL);
+      const fn = IMM.caidaRetry; IMM.caidaRetry = null;
+      if (h) return immHome();
+      RD.aiDown = false; if (fn) fn();
+    }); }
+  IMM.caidaRetry = retry; IMM.caidaL = IMM.l; immInput(null); immCardClose(); immMenu(false);
+  b.hidden = false; requestAnimationFrame(() => { b.classList.add('on'); document.body.classList.add('ia-caida-on'); });
+  immLayout('c2'); oracleMood('think', 4000); haptic('turno'); rdSpeak(IA_CAIDA_T);
 }
 function rdFallback(c, last){
   const k = c.data.src || {};
@@ -7037,6 +7071,7 @@ async function rdNext(forced, slot){
     else {
       res = pre ? await pre.p : await rdAsk(rdPrompt(last, cands));
       if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; }
+      if (!res && IMM.on && RD.api && RD.aiDown){ wait.remove(); RD.busy = false; return iaCaida(() => rdNext(forced, slot)); }
       const chosen = res && res.id && cands.find(t => t.c.data.uid === String(res.id).trim() && pool.includes(t.c));
       if (chosen) c = chosen.c; else { c = rdWeightedPick(cands) || pool[Math.floor(Math.random()*pool.length)]; res = null; }
     }
@@ -7678,6 +7713,7 @@ async function rdNextTwo(s1, s2){
   const wait = rdMsg('wait', 'Estoy leyendo tus cartas'); RD.busy = true;
   let res = null, c1 = null, c2 = null;
   try { res = await rdAsk(rdPrompt(last, cands, true)); } catch(e){ wait.remove(); RD.busy = false; return; }
+  if (!res && IMM.on && RD.api && RD.aiDown){ wait.remove(); RD.busy = false; return iaCaida(() => rdNextTwo(s1, s2)); }
   if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; }
   const f = id => id && cands.find(t => t.c.data.uid === String(id).trim() && pool.includes(t.c));
   const a = f(res && res.id), b = f(res && res.id2);

@@ -11,6 +11,7 @@
 <link href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/js/jsvectormap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-hierarchy@3.1.2/dist/d3-hierarchy.min.js"></script>
 <style>
 /* panel claro, en Inter, sin mayúsculas sostenidas */
 :root{color-scheme:light; --bg:#f6f5f2; --panel:#ffffff; --line:#e6e3dc; --ink:#1d1b26; --muted:#6c6878; --gold:#a5741f; --violet:#6d5bd0; --soft:#f1efe9}
@@ -69,6 +70,16 @@ tr.vuelve td:first-child{border-left:3px solid var(--gold)}
 .chip{font-size:12px; padding:4px 10px; border-radius:999px}
 .chip.on{border-color:var(--violet); color:var(--violet); background:#f0edfb}
 .temas{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:baseline}
+/* temas en burbujas: cada categoría es un círculo que agrupa sus temas; el tamaño y el tono dicen cuánto se repiten */
+#temas.burbujas{display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-end; gap:18px 26px; padding:6px 0 4px}
+#temas .tg{margin:0; display:flex; flex-direction:column; align-items:center; gap:6px; max-width:100%}
+#temas .tg figcaption{font:600 12.5px Inter, system-ui, sans-serif; color:var(--ink)} #temas .tg figcaption small{color:var(--muted); font-weight:500}
+#temas svg{display:block; max-width:100%; height:auto; border-radius:50%; background:var(--soft)}
+#temas .cat circle{fill:var(--soft); stroke:var(--line)}
+#temas .cat text{font:600 12px Inter, system-ui, sans-serif; fill:var(--muted); text-anchor:middle}
+#temas .tm circle{fill:var(--violet); stroke:#fff; stroke-width:1.5; transition:opacity .2s}
+#temas .tm text{font:500 11px/1.15 Inter, system-ui, sans-serif; text-anchor:middle; pointer-events:none}
+#temas .tm:hover circle{opacity:1 !important}
 .temas span{color:var(--ink)} .temas small{color:var(--muted)}
 td.q{white-space:normal; min-width:280px; max-width:520px}
 /* logos: SVG monocromos de Simple Icons pintados con el color de la marca (o íconos propios: celular, compu, Windows) */
@@ -133,7 +144,7 @@ td.n small{color:var(--muted)}
       <div class="card"><h3>Por categoría · tocá una para filtrar</h3><div class="hb" id="cats"></div></div>
       <div class="card"><h3>Tono de la pregunta</h3><div class="hb" id="tonos"></div></div>
     </div>
-    <div class="card" style="margin-top:16px"><h3>Temas más repetidos</h3><div class="temas" id="temas"></div></div>
+    <div class="card" style="margin-top:16px"><h3>Temas más repetidos · agrupados por categoría (más grande y más oscuro, más se repite)</h3><div class="temas" id="temas"></div></div>
     <h2>Preguntas <small class="muted" id="pqN"></small><button class="ojo" id="verQ" aria-pressed="false">Mostrar preguntas</button></h2>
     <div class="chips" id="pqChips"></div>
     <div class="tw" style="max-height:520px; overflow:auto"><table id="pq"></table></div>
@@ -246,6 +257,33 @@ function hbars(el, obj, o = {}){
   if (o.click) $(el).querySelectorAll('.row').forEach(r => r.addEventListener('click', () => o.click(r.dataset.k)));
 }
 let PQ = [], FILTRO = '', DATA = null;
+// temas más repetidos, en burbujas agrupadas por categoría (la categoría y el tono de cada tema salen de sus preguntas)
+function temasViz(j){
+  const el = $('#temas'), tm = Object.entries(j.temas || {}).filter(([, n]) => +n > 0).sort((a, b) => b[1] - a[1]).slice(0, 60);
+  if (!tm.length){ el.className = 'temas'; el.innerHTML = '<span class="muted">Todavía sin datos</span>'; return; }
+  if (!window.d3 || !d3.pack){ el.className = 'temas'; el.innerHTML = tm.map(([t, n]) => `<span>${esc(t)} <small>${n}</small></span>`).join(''); return; }
+  const info = {}; (j.preguntas || []).forEach(q => { if (!q.tema) return; const t = info[q.tema] = info[q.tema] || {cat:{}, tono:{}}; t.cat[q.cat] = (t.cat[q.cat] || 0) + 1; if (q.tono) t.tono[q.tono] = (t.tono[q.tono] || 0) + 1; });
+  const best = o => (Object.entries(o || {}).sort((a, b) => b[1] - a[1])[0] || [''])[0];
+  const groups = {}; tm.forEach(([t, n]) => { const c = best((info[t] || {}).cat) || 'Otro'; (groups[c] = groups[c] || []).push({t, n:+n, tono:best((info[t] || {}).tono), c}); });
+  const mx = Math.max(...tm.map(t => +t[1]));
+  const lines = (t, r, fs) => { const max = Math.max(4, Math.floor(r*1.75/(fs*.56))), out = []; let cur = '';
+    t.split(' ').forEach(w => { if ((cur + ' ' + w).trim().length > max && cur){ out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); if (cur) out.push(cur);
+    if (out.length > 4){ out.length = 4; out[3] = out[3].replace(/.{0,2}$/, '…'); } return out; };
+  // cada categoría es su propio grupo de burbujas, con el nombre arriba; los grupos se acomodan a lo ancho
+  const cats = Object.entries(groups).map(([c, ks]) => ({c, ks, tot:ks.reduce((a, k) => a + k.n, 0)})).sort((a, b) => b.tot - a.tot);
+  const html = cats.map(g => {
+    const D = Math.round(Math.max(150, Math.min(300, 92*Math.sqrt(g.tot) + 70))), root = d3.hierarchy({children:g.ks.map(k => ({...k, value:k.n}))}).sum(d => d.value || 0).sort((a, b) => b.value - a.value);
+    d3.pack().size([D, D]).padding(4)(root);
+    const leaves = root.children.map(l => {
+      const d = l.data, op = .3 + .7*Math.sqrt(d.n/mx), fs = Math.max(10, Math.min(14, l.r/3.2)), ls = l.r > 15 ? lines(d.t, l.r, fs) : [], dark = op > .6;
+      return `<g class="tm"><circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="${l.r.toFixed(1)}" style="opacity:${op.toFixed(2)}"><title>${esc(d.t)} · ${d.n} ${d.n === 1 ? 'pregunta' : 'preguntas'}${d.tono ? ' · tono ' + esc(d.tono) : ''}</title></circle>`
+        + (ls.length ? `<text style="font-size:${fs.toFixed(1)}px; fill:${dark ? '#fff' : 'var(--ink)'}">${ls.map((t, i) => `<tspan x="${l.x.toFixed(1)}" y="${(l.y + (i - (ls.length - 1)/2)*fs*1.15 + fs*.35).toFixed(1)}">${esc(t)}</tspan>`).join('')}</text>` : '') + '</g>';
+    }).join('');
+    return `<figure class="tg"><figcaption>${esc(g.c)} <small>${g.tot}</small></figcaption><svg viewBox="0 0 ${D} ${D}" width="${D}" height="${D}" role="img" aria-label="${esc(g.c)}">${leaves}</svg></figure>`;
+  }).join('');
+  el.className = 'burbujas'; el.innerHTML = html;
+}
+addEventListener('resize', () => { clearTimeout(window._tmR); window._tmR = setTimeout(() => { if (DATA) temasViz(DATA); }, 250); });
 // el mazo publicado (data/mazo.json) da la imagen de frente de cada carta, por su nombre
 let MAZO = null;
 async function mazoImgs(){
@@ -318,8 +356,7 @@ function extras(j){
   $('#insights').innerHTML = ins.map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
   hbars('#cats', j.cat, {max:13, click:k => { FILTRO = FILTRO === k ? '' : k; pintarPQ(); }, on:FILTRO});
   hbars('#tonos', j.tono, {});
-  const tm = Object.entries(j.temas || {}).sort((a, b) => b[1] - a[1]).slice(0, 40), tmx = Math.max(1, ...tm.map(t => t[1]));
-  $('#temas').innerHTML = tm.length ? tm.map(([t, n]) => `<span style="font-size:${12 + n / tmx * 12}px" title="${n} preguntas">${esc(t)} <small>${n}</small></span>`).join('') : '<span class="muted">Todavía sin datos</span>';
+  temasViz(j);
   hbars('#paises', j.paises, {label:pais, flag:k => k}); mapa(j.paises);
   hbars('#ciudades', j.ciudades, {flag:k => k.split('|')[0], label:k => { const [p, c] = k.split('|'); return lugar(p === '??' ? '' : p, c === 'sin dato' ? '' : c) || 'Sin dato'; }});
   hbars('#origen', j.ref, {});
