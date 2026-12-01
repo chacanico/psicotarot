@@ -230,7 +230,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   derecha y aparece al pasar el mouse. Tocarla alterna `body.janet` (`janetSet`, `mesa-janet`): la voz pasa a Janet Tucumana de
   ElevenLabs (`VOZ_JANET`, `el:r3lotmx3BZETVvcKm6R6`, para todos), la IA escribe como la vecina chusma de tu mamá: simple,
   natural, consejos al punto y para divertirse más que para entender (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos
-  directos a Haiku; lo delicado se toma en serio), las frases fijas del globo también cambian (`OR_INSISTE_NOA`, `OR_CLICK_NOA`;
+  directos a Haiku; lo delicado se toma en serio), las frases fijas del globo también cambian (`OR_INSISTE_NOA`, `OR_CLICK_NOA`; sus apelativos `{ape}` salen del género que
+  sugiere el nombre: `nomGenero`, `noaApe` — mamita/changa, papito/mijito/chango, o neutros si no está claro; la IA hace lo mismo;
   al activarlo dice que le cambió la tonada, sin nombrar a Janet), el cielo cósmico y
   la bruma pasan a naranja y marrón, y el oráculo se viste de NOA con las piezas de Figma («Psicotarot», nodo 180:10355): chuyo,
   dos tiras con pompón y poncho (`ui/noa/`, originales en `assets/noa-originales/`; `.or4-noa` dentro de `.or4-body`, posiciones

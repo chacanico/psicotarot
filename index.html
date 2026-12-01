@@ -1374,7 +1374,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·54</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·55</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -5879,7 +5879,17 @@ document.querySelectorAll('.rd-badge').forEach(b => {
   b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .52;
     b.classList.toggle('closed', OR.ilu ? Math.abs(x) < .24 && Math.abs(y + .02) < .11 : Math.abs(x) < .19 && Math.abs(y) < .1); });
   b.addEventListener('pointerleave', () => b.classList.remove('closed')); }
-const OR_CLICK_NOA = ['¡Epa! ¿Qué me tocás?', 'Ay, cosquillas no', '¡Uy, qué atrevida la gente!', 'Acá estoy, mamita', 'Mirá vos, qué curiosa'];
+const OR_CLICK_NOA = ['¡Epa! ¿Qué me tocás?', 'Ay, cosquillas no', '¡Uy, qué atrevimiento!', 'Acá estoy, {ape}', 'Mirá vos, qué curiosidad'];
+// género que sugiere el nombre (solo para los apelativos del modo NOA): 'f', 'm' o '' si no está claro
+const NOM_F = new Set('luz beatriz ines isabel raquel carmen rocio belen pilar mercedes dolores ruth abril sol noemi nicole ivonne lourdes maite zoe cloe esther miriam abigail flor paz consuelo araceli soledad trinidad azul jazmin iris maribel marisol janet karen evelyn ailen milagros rosario guadalupe'.split(' '));
+const NOM_M = new Set('luca nicola joshua bautista jesus jose juan luis martin agustin tomas nico facu mati manu elias isaias andres'.split(' '));
+function nomGenero(n){
+  const w = String(n || '').trim().split(/\s+/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (!w) return '';
+  if (NOM_F.has(w)) return 'f'; if (NOM_M.has(w)) return 'm';
+  if (/a$/.test(w)) return 'f'; if (/(o|e|el|al|an|in|on|os|as|is|es|er|or|us|ar|ur|ix)$/.test(w)) return 'm'; return '';
+}
+const APE = {f:['mamita', 'changa', 'corazón'], m:['papito', 'mijito', 'chango'], '':['corazón', 'che', 'cielo']};
+function noaApe(t){ const L = APE[nomGenero(RD.name)]; return String(t).replace(/\{ape\}/g, () => L[Math.floor(Math.random()*L.length)]); }
 const OR_CLICK = ['Noto que me estás tocando', 'Puedo observar que llamás mi atención', 'Acá estoy. Te veo', 'Percibo cierta curiosidad', 'Mmm, ¿me buscabas?', 'Siento tus toques, eh', 'Te estoy mirando también'];
 // al tocar el ojo del oráculo: una vibración corta, su sonido y una frase de observación
 // la estrella de cristal debajo del oráculo: tocarla la hace vibrar y suena como una campana
@@ -5891,7 +5901,7 @@ document.querySelector('#oracle .rd-badge').addEventListener('click', e => {
   const b = e.currentTarget; Sfx.init(); Sfx.boing(); haptic('tap'); oracleMood('surprise', 700);
   if (OR.ilu){ OR4.spv = (OR4.spv || 0) + 9; b.classList.remove('jelly'); }
   const CL = document.body.classList.contains('janet') ? OR_CLICK_NOA : OR_CLICK;
-  let k; do { k = Math.floor(Math.random()*CL.length); } while (k === OR.clickK && CL.length > 1); OR.clickK = k; orSay(CL[k], 2400);
+  let k; do { k = Math.floor(Math.random()*CL.length); } while (k === OR.clickK && CL.length > 1); OR.clickK = k; orSay(noaApe(CL[k]), 2400);
   if (!OR.ilu){ b.classList.remove('jelly'); void b.offsetWidth; b.classList.add('jelly'); }
 });
 document.querySelector('#oracle .rd-badge').addEventListener('animationend', e => { if (e.animationName === 'jelly') e.currentTarget.classList.remove('jelly'); });
@@ -6985,7 +6995,7 @@ function rdDedupe(res){
 // indicadores temporales de prueba: qué IA redacta y qué voz habla
 const IND = {ai:'idle'};
 // modo NOA (la llamita): Janet escribe todo con su estilo; se antepone al pedido, las reglas de cuidado siguen valiendo
-const NOA_STYLE = `MODO NOA: escribí todos los textos (lecturas, preguntas, comentarios, cierre y prácticas) como si te lo contara la vecina de tu mamá, tucumana, del norte argentino, a la que le encanta el chisme. Muy simple y natural, como se habla en la vereda: frases cortas, nada de palabras técnicas ni de psicología, nada de explicaciones largas. Los consejos van desestructurados y al punto («mirá, yo que vos…», «dejate de joder con eso», «decíselo y listo»), con picardía, exageraciones simpáticas y comentarios de chusma («ay, no sabés…», «te digo una cosa…», «entre nos…»). La idea no es entender a fondo lo que le pasa sino que se divierta un poco más. Usá voseo y expresiones del NOA con naturalidad (chango o changa, mamita, ni ahí, de una, al toque, ¡ah, bueno!, qué lo tiró), sin burlarte de nadie ni de su tonada. Las preguntas también, cortitas y de chusma («¿y vos qué le dijiste?», «¿y eso desde cuándo, eh?»), y los ejemplos de respuesta igual de simples. Lo único que no cambia: no predecís el futuro, no diagnosticás, no inventás personas, y si el tema es delicado (dolor fuerte, violencia, crisis, ideas de hacerse daño) dejás la chusma de lado y acompañás con cariño y en serio. Mantené exactamente el formato de respuesta pedido (las mismas claves del JSON).\n\n`;
+const NOA_STYLE = `MODO NOA: escribí todos los textos (lecturas, preguntas, comentarios, cierre y prácticas) como si te lo contara la vecina de tu mamá, tucumana, del norte argentino, a la que le encanta el chisme. Muy simple y natural, como se habla en la vereda: frases cortas, nada de palabras técnicas ni de psicología, nada de explicaciones largas. Los consejos van desestructurados y al punto («mirá, yo que vos…», «dejate de joder con eso», «decíselo y listo»), con picardía, exageraciones simpáticas y comentarios de chusma («ay, no sabés…», «te digo una cosa…», «entre nos…»). La idea no es entender a fondo lo que le pasa sino que se divierta un poco más. Usá voseo y expresiones del NOA con naturalidad (ni ahí, de una, al toque, ¡ah, bueno!, qué lo tiró), sin burlarte de nadie ni de su tonada. Los apelativos van según el género de la persona, que deducís de su nombre o de cómo habla de sí: a una mujer, «mamita», «changa», «mija»; a un varón, «papito», «mijito», «chango», «papá». Si no está claro, usá apelativos neutros («corazón», «cielo», «che») y nunca adivines. Las preguntas también, cortitas y de chusma («¿y vos qué le dijiste?», «¿y eso desde cuándo, eh?»), y los ejemplos de respuesta igual de simples. Lo único que no cambia: no predecís el futuro, no diagnosticás, no inventás personas, y si el tema es delicado (dolor fuerte, violencia, crisis, ideas de hacerse daño) dejás la chusma de lado y acompañás con cariño y en serio. Mantené exactamente el formato de respuesta pedido (las mismas claves del JSON).\n\n`;
 const noa = p => document.body.classList.contains('janet') ? NOA_STYLE + p : p;
 async function rdAsk(prompt){
   prompt = noa(prompt);
@@ -7049,8 +7059,8 @@ function iaCaida(retry){
 }
 // llamita escondida abajo a la derecha: activa (o apaga) el modo Janet Tucumana — su voz, tonos naranja y marrón y un chuyo
 // al prender o apagar el modo, el oráculo saluda con la voz nueva; la frase va en el texto blanco debajo de él
-const JANET_HOLA = ['¡Epa! Se me pegó la tonada del norte. ¿Me escuchás bien, changa?', 'Me fui un finde a Tucumán y volví así. ¿Qué le vas a hacer?',
-  'Ahora te leo como la vecina de tu mamá, mamita. Preparate.', '¡Ah, bueno! Ahora sí hablamos en serio… bah, en serio, en serio, no tanto.', 'Mirá vos: me cambió la voz y todo. Contame, ¿qué hay de nuevo?'];
+const JANET_HOLA = ['¡Epa! Se me pegó la tonada del norte. ¿Me escuchás bien, {ape}?', 'Me fui un finde a Tucumán y volví así. ¿Qué le vas a hacer?',
+  'Ahora te leo como la vecina de tu mamá, {ape}. Preparate.', '¡Ah, bueno! Ahora sí hablamos en serio… bah, en serio, en serio, no tanto.', 'Mirá vos: me cambió la voz y todo. Contame, ¿qué hay de nuevo?'];
 const JANET_CHAU = ['Listo, volví a mi voz de siempre. Un poco más formal, pero igual te quiero.', 'Se me pasó la tonada. Acá estoy otra vez.',
   'Volví del norte. Traje empanadas, pero me las comí en el viaje.', 'Bueno, se terminó la chusma. Volvamos a lo nuestro.'];
 // al prender el modo NOA suena un acorde de charango (respeta «Efectos»); la voz entra un poco después
@@ -7060,7 +7070,7 @@ function janetCharango(){
   try { charango = charango || new Audio('ui/noa/charango.mp3'); charango.volume = .8; charango.currentTime = 0; charango.play().catch(() => {}); } catch(e){}
 }
 function janetHola(on){
-  const L = on ? JANET_HOLA : JANET_CHAU; let k; do { k = Math.floor(Math.random()*L.length); } while (L.length > 1 && k === janetHola.k); janetHola.k = k; const t = L[k];
+  const L = on ? JANET_HOLA : JANET_CHAU; let k; do { k = Math.floor(Math.random()*L.length); } while (L.length > 1 && k === janetHola.k); janetHola.k = k; const t = noaApe(L[k]);
   RD.acted = true; Sfx.init(); rdStopVoice();
   if (on && Sfx.on){ RD.speakPending = true; setTimeout(() => { RD.speakPending = false; rdSpeak(t); }, 1500); } else rdSpeak(t);   // la voz espera al charango
   if (!IMM.on) return;
@@ -8943,12 +8953,12 @@ const OR_INSISTE = {seguir:OR_SEGUIR,
   rdQ:['Te escucho', '¿Qué querés preguntarle a las cartas?', 'Contame', 'Cuando quieras'],
   rdName:['¿Cómo te llamás?', 'Te escucho', 'Decime tu nombre']};
 // en modo NOA, lo mismo pero como la vecina chusma
-const OR_INSISTE_NOA = {seguir:['¿Y? ¿Sigo o no?', '¿Le damos, mamita?', 'Dale que se enfría', '¿Seguimos con el chisme?', 'Ay, decime algo'],
+const OR_INSISTE_NOA = {seguir:['¿Y? ¿Sigo o no?', '¿Le damos, {ape}?', 'Dale que se enfría', '¿Seguimos con el chisme?', 'Ay, decime algo'],
   resumen:['¿Te cuento cómo viene la mano?', '¿Querés que te diga todo?', 'Dale, que tengo para contarte'],
   practicas:['¿Te tiro unos consejitos?', '¿Querés mis consejos de vecina?', 'Dale, decime sí'],
   rdA:['Contame, contame', '¿Y? ¿Qué pasó?', 'Te escucho, eh', 'Soltalo nomás', 'Entre nos, contame'],
-  rdQ:['¿Qué querés saber, changa?', 'Preguntame nomás', 'Contame qué te tiene así'],
-  rdName:['¿Cómo era tu nombre?', 'Decime tu nombre, mamita']};
+  rdQ:['¿Qué querés saber, {ape}?', 'Preguntame nomás', 'Contame qué te tiene así'],
+  rdName:['¿Cómo era tu nombre?', 'Decime tu nombre, corazón']};
 function orBubble(listen, m){
   const now = performance.now(), b = document.querySelector('#oracle .oracle-bubble'); if (!b) return;
   if (m === 'think'){ if (!OR.thinkAt) OR.thinkAt = now; } else OR.thinkAt = 0;
@@ -8961,7 +8971,9 @@ function orBubble(listen, m){
   const espera = IMM.on && !RD.speaking && !RD.speakPending && !RD.busy && !IMM.focus && (IMM.yn || IMM.input) && IMM.l !== 'h' ? (IMM.yn || IMM.input) : '';
   if (espera !== OR.espK){ OR.espK = espera; OR.espT = now; OR.espI = Math.floor(Math.random()*6); }
   const TBL = document.body.classList.contains('janet') ? OR_INSISTE_NOA : OR_INSISTE, lst = espera ? (TBL[espera] || TBL.rdA) : null, dt0 = now - (OR.espT || now);
-  const seg = lst && (espera === 'seguir' || dt0 > 3500) ? lst[(OR.espI + Math.floor(Math.max(0, dt0 - (espera === 'seguir' ? 0 : 3500))/3600)) % lst.length] : '';
+  const segI = lst && (espera === 'seguir' || dt0 > 3500) ? (OR.espI + Math.floor(Math.max(0, dt0 - (espera === 'seguir' ? 0 : 3500))/3600)) % lst.length : -1;
+  if (segI !== OR.segI){ OR.segI = segI; OR.segT = segI < 0 ? '' : noaApe(lst[segI]); }   // el apelativo se elige una vez por frase
+  const seg = segI < 0 ? '' : OR.segT;
   let want = say ? 't:' + say : think ? 't:' + think : OR.waitText && IMM.on ? 't:' + OR.waitText : seg ? 't:' + seg : listen && IMM.on ? 't:Te escucho' : '';
   b.classList.toggle('alt', !!(IMM.on && ($('#immLead').dataset.v || '').trim()));
   // el globo nunca dice lo mismo que el texto de abajo (título, lectura o pregunta grande)
