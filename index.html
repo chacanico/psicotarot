@@ -674,8 +674,8 @@ body.imm-on .imm{opacity:1}
 .imm-ico{width:.82em; height:.82em; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; vertical-align:-.1em; margin-right:.4em; flex:none}
 .imm-link{display:inline-flex; align-items:center}
 .imm-link[hidden]{display:none}
-.imm-opt{opacity:.8; font-size:1.15em; padding:4px 14px; border-bottom:1px solid rgba(255,255,255,.25)}
-.imm-opt:hover, .imm-opt:focus-visible{opacity:1; border-bottom-color:rgba(255,255,255,.7)}
+.imm-opt{opacity:.8; font-size:1.15em; padding:4px 14px; border:0; outline:none; background:none; box-shadow:none}
+.imm-opt:hover, .imm-opt:focus-visible{opacity:1}
 /* «Comenzar»: solo texto, sin línea ni caja */
 .imm-start{opacity:.75; font-size:1.3em; letter-spacing:.01em}
 /* pantalla principal: tres cartas para elegir el modo */
@@ -811,6 +811,32 @@ body.imm-on .oracle .rd-badge{pointer-events:auto; cursor:pointer}
 #oracle.o3 .rd-badge canvas.or3{display:block}
 #oracle.o3 .rd-badge svg.or{display:none}
 #oracle.o3 .rd-badge::after{opacity:.55}
+/* oráculo ilustrado: las partes de Figma, cada una con su movimiento (caja = el dibujo completo, 1194 × 1367) */
+.or4{position:absolute; width:168px; height:192.3px; left:-17px; top:-46px; display:none; pointer-events:none}
+#oracle.o4 .or4{display:block}
+#oracle.o4 .rd-badge > svg.or, #oracle.o4 .rd-badge canvas.or3{display:none !important}
+#oracle.o4 .rd-badge::after{opacity:.45}
+.or4 > *, .or4-body > *{position:absolute}
+.or4-defs{position:absolute; width:0; height:0}
+.or4-corona{left:8.07%; top:0; width:85.46%; height:55.09%; overflow:hidden; will-change:transform, filter}
+.or4-corona img{position:absolute; left:-12.74%; top:0; width:125.48%; height:109.22%}
+.or4-body{left:0; top:15.44%; width:100%; height:77.2%; will-change:transform; filter:drop-shadow(0 2px 30px rgba(255,211,110,.38))}
+.or4-skin{inset:0; width:100%; height:100%}
+/* dentro del cuerpo, en coordenadas del cuerpo (1194 × 1055) */
+.or4-lid{left:25.68%; top:36.13%; width:48.63%; height:35.43%; overflow:hidden}
+.or4-lid img{position:absolute; left:-29.94%; top:-12.1%; width:159.87%; height:124.19%}
+.or4-ball{left:29.44%; top:45.55%; width:39.98%; height:19.83%; clip-path:url(#or4Eye); transform-origin:50% 62%; will-change:transform}
+.or4-white, .or4-shade{position:absolute; inset:0; width:100%; height:100%}
+.or4-shade{mix-blend-mode:multiply}
+.or4-iris{position:absolute; left:24.7%; top:-19.12%; width:53.43%; height:121.9%; overflow:hidden; will-change:transform}
+.or4-iris img{position:absolute; left:-16.76%; top:-16.76%; width:133.53%; height:133.53%}
+.or4-star{left:42.25%; top:85.27%; width:17.08%; height:14.72%; filter:drop-shadow(0 1px 13px #ffb452); will-change:transform}
+.or4-orbit{left:0; top:0; width:100%; height:100%; overflow:visible}
+.or4-orbit .ring{fill:none; stroke-width:15; stroke-linecap:round}
+.or4-orbit.back .ring{stroke:url(#or4RingB); opacity:.6}
+.or4-orbit.front .ring{stroke:url(#or4RingF); filter:drop-shadow(0 6px 6px rgba(30,11,48,.55))}
+.or4-orbit.back .ball{fill:url(#or4BallDim)}
+.or4-orbit.front .ball{fill:url(#or4Ball); filter:drop-shadow(0 6px 8px rgba(30,11,48,.6))}
 .or .float, .or .tri, .or .eye, .or .look, .or .lw, .or .or-lid, .or .happy, .or .pupil, .or .spark, .or .med, .or .rays-in, .or .halo{transform-box:view-box}
 .or .float{animation:orFloat 4.6s ease-in-out infinite}
 @keyframes orFloat{50%{transform:translateY(-2.5px)}}
@@ -881,9 +907,25 @@ body.imm-q #stage canvas{filter:blur(10px) brightness(.55)}
 .imm[data-l="q"] .imm-ask span{color:rgba(255,255,255,.85)}
 .imm[data-l="a"] .imm-head{top:40dvh}
 .imm.seg .imm-ans{opacity:0; pointer-events:none}
+.imm-backcol{display:flex; flex-direction:column; align-items:flex-end; gap:6px; pointer-events:auto}
+.imm-backcol > span{font-size:.8em; color:rgba(255,255,255,.55)}
+.imm-backcol .sw{display:flex; gap:7px; align-items:center}
+.imm-backcol button{width:22px; height:22px; border-radius:50%; padding:0; border:1.5px solid rgba(242,206,126,.4); cursor:pointer}
+.imm-backcol button[aria-pressed="true"]{border-color:#F2CE7E; box-shadow:0 0 0 2px rgba(242,206,126,.35)}
+.imm-backcol input{width:24px; height:24px; padding:0; border:0; background:none; cursor:pointer}
+.imm-end .imm-hint{flex-basis:100%; margin:.2em 0 0; text-align:center; font-size:.7em; color:rgba(255,255,255,.4)}
 .imm-heard{position:absolute; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom,0px) + 1.4dvh); margin:0; width:min(70vw, 720px); text-align:center;
   font-size:clamp(12px, 1.45dvh, 17px); color:rgba(255,255,255,.34); opacity:0; filter:blur(6px); transition:opacity .6s ease, filter .6s ease; pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.imm-heard.on{opacity:1; filter:none}
+.imm-heard.on{opacity:1; filter:none; pointer-events:auto; cursor:pointer}
+.imm-heard.on:hover{color:rgba(255,255,255,.6)}
+.imm-hist{position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 4.6dvh); transform:translate(-50%, 10px) scale(.97); width:min(560px, 92vw); max-height:46dvh; overflow:auto;
+  padding:16px 18px; border-radius:16px; background:rgba(14,12,34,.88); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border:1px solid rgba(242,206,126,.25);
+  opacity:0; pointer-events:none; transition:opacity .3s ease, transform .4s cubic-bezier(.34,1.5,.5,1); z-index:20; text-align:left}
+.imm-hist.on{opacity:1; pointer-events:auto; transform:translate(-50%, 0)}
+.imm-hist .hh{margin:0 0 .6em; font-size:.85em; color:rgba(242,206,126,.75)}
+.imm-hist .hr{display:flex; flex-direction:column; gap:.15em; padding:.55em 0; border-top:1px solid rgba(255,255,255,.08)}
+.imm-hist .hr span{font-size:.8em; color:rgba(255,255,255,.45)}
+.imm-hist .hr b{font-weight:400; color:rgba(255,255,255,.88); font-size:.95em}
 /* acciones de la barra: solo íconos, todos del mismo tamaño */
 .imm-right .imm-link > span{display:none}
 .imm-right .imm-link, .imm-menu-btn{width:40px; height:40px; padding:0; display:inline-grid; place-items:center; margin:0}
@@ -1116,7 +1158,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·19</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.11.30·20</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1160,7 +1202,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <linearGradient id="orRingBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5318"/><stop offset="1" stop-color="#D49A44"/></linearGradient>
 <filter id="orDrop" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx=".4" dy="1.6" stdDeviation="1.2" flood-color="#1E0B30" flood-opacity=".6"/></filter>
 <filter id="orSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".45"/></filter>
-<clipPath id="orEyeClip"><path d="M41 62Q60 46 79 62Q60 77 41 62Z"/></clipPath></defs><g class="float"><circle class="lw" cx="60" cy="60" r="50"/><circle class="lw lw2" cx="60" cy="60" r="50"/><circle class="halo" cx="60" cy="60" r="50"/><circle class="med" cx="60" cy="60" r="57"/><circle class="med med2" cx="60" cy="60" r="44"/><g class="rays"><g class="rays-in"><line x1="12.4" y1="32.5" x2="5.4" y2="28.5"/><line x1="30.9" y1="13.4" x2="26.6" y2="6.6"/><line x1="89.1" y1="13.4" x2="93.4" y2="6.6"/><line x1="107.6" y1="32.5" x2="114.6" y2="28.5"/><line x1="5.2" y1="71.6" x2="0.3" y2="72.7"/><line x1="114.8" y1="71.6" x2="119.7" y2="72.7"/><line x1="39.0" y1="111.9" x2="37.1" y2="116.6"/><line x1="81.0" y1="111.9" x2="82.9" y2="116.6"/></g></g><g class="orbit" transform="rotate(-10 60 74)"><path class="orb-back" d="M2 74A58 12 0 0 1 118 74"/><circle class="ball b0 back" r="4"/><circle class="ball b1 back" r="4"/></g><g class="tri"><path class="tri-out" d="M60 15L107 95L13 95Z"/><path class="tri-in" d="M60 25L97 89L23 89Z"/><g class="eye"><path d="M41 62Q60 46 79 62Q60 77 41 62Z" fill="#FFFDF7"/><g clip-path="url(#orEyeClip)"><g class="look"><g class="eyeg"><circle cx="60" cy="62" r="8.6" fill="url(#orIris)"/><circle class="pupil" cx="60" cy="62" r="4.1" fill="#0C1226"/><circle cx="57.2" cy="59" r="1.9" fill="#fff" opacity=".95"/></g></g><g class="lid-lo"><path d="M34 92H86V70Q60 62 34 70Z" fill="#EBCFA6"/><path d="M38 69.4Q60 61.6 82 69.4" fill="none" stroke="#2B1D3A" stroke-width=".9" stroke-linecap="round" opacity=".45"/></g><g class="lid-up"><path d="M34 6H86V50Q60 66 34 50Z" fill="#EBCFA6"/><path d="M35 50.4Q60 66.4 85 50.4" fill="none" stroke="#2B1D3A" stroke-width="2.6" stroke-linecap="round"/></g></g><path d="M41 62Q60 46 79 62" fill="none" stroke="#2B1D3A" stroke-width="3.2" stroke-linecap="round"/></g></g><g class="orbit" transform="rotate(-10 60 74)"><path class="orb-front" d="M118 74A58 12 0 0 1 2 74"/><circle class="ball b0 front" r="4"/><circle class="ball b1 front" r="4"/></g><path class="spark" d="M60 104Q61.6 109.4 67 111Q61.6 112.6 60 118Q58.4 112.6 53 111Q58.4 109.4 60 104Z"/></g></svg></div><div class="oracle-bubble" aria-hidden="true"><svg class="ear" viewBox="12 6 44 56"><path d="M19 27c0-9.5 7-16 16-16s16 6.5 16 16c0 7-3.6 10.4-6.8 13.4-2.7 2.6-3.7 4.6-3.7 8.2 0 5.3-4.2 9.4-9.3 9.4-3.9 0-6.9-2.2-8-5.4"/><path d="M27 28c0-5 3.6-8.6 8.2-8.6s8.2 3.6 8.2 8.4c0 3.8-2.4 5.6-4.6 7.2"/><path d="M31.5 33.5c2.4-.4 4.8 1 5 3.6"/></svg><span class="ob-t"></span></div></div>
+<clipPath id="orEyeClip"><path d="M41 62Q60 46 79 62Q60 77 41 62Z"/></clipPath></defs><g class="float"><circle class="lw" cx="60" cy="60" r="50"/><circle class="lw lw2" cx="60" cy="60" r="50"/><circle class="halo" cx="60" cy="60" r="50"/><circle class="med" cx="60" cy="60" r="57"/><circle class="med med2" cx="60" cy="60" r="44"/><g class="rays"><g class="rays-in"><line x1="12.4" y1="32.5" x2="5.4" y2="28.5"/><line x1="30.9" y1="13.4" x2="26.6" y2="6.6"/><line x1="89.1" y1="13.4" x2="93.4" y2="6.6"/><line x1="107.6" y1="32.5" x2="114.6" y2="28.5"/><line x1="5.2" y1="71.6" x2="0.3" y2="72.7"/><line x1="114.8" y1="71.6" x2="119.7" y2="72.7"/><line x1="39.0" y1="111.9" x2="37.1" y2="116.6"/><line x1="81.0" y1="111.9" x2="82.9" y2="116.6"/></g></g><g class="orbit" transform="rotate(-10 60 74)"><path class="orb-back" d="M2 74A58 12 0 0 1 118 74"/><circle class="ball b0 back" r="4"/><circle class="ball b1 back" r="4"/></g><g class="tri"><path class="tri-out" d="M60 15L107 95L13 95Z"/><path class="tri-in" d="M60 25L97 89L23 89Z"/><g class="eye"><path d="M41 62Q60 46 79 62Q60 77 41 62Z" fill="#FFFDF7"/><g clip-path="url(#orEyeClip)"><g class="look"><g class="eyeg"><circle cx="60" cy="62" r="8.6" fill="url(#orIris)"/><circle class="pupil" cx="60" cy="62" r="4.1" fill="#0C1226"/><circle cx="57.2" cy="59" r="1.9" fill="#fff" opacity=".95"/></g></g><g class="lid-lo"><path d="M34 92H86V70Q60 62 34 70Z" fill="#EBCFA6"/><path d="M38 69.4Q60 61.6 82 69.4" fill="none" stroke="#2B1D3A" stroke-width=".9" stroke-linecap="round" opacity=".45"/></g><g class="lid-up"><path d="M34 6H86V50Q60 66 34 50Z" fill="#EBCFA6"/><path d="M35 50.4Q60 66.4 85 50.4" fill="none" stroke="#2B1D3A" stroke-width="2.6" stroke-linecap="round"/></g></g><path d="M41 62Q60 46 79 62" fill="none" stroke="#2B1D3A" stroke-width="3.2" stroke-linecap="round"/></g></g><g class="orbit" transform="rotate(-10 60 74)"><path class="orb-front" d="M118 74A58 12 0 0 1 2 74"/><circle class="ball b0 front" r="4"/><circle class="ball b1 front" r="4"/></g><path class="spark" d="M60 104Q61.6 109.4 67 111Q61.6 112.6 60 118Q58.4 112.6 53 111Q58.4 109.4 60 104Z"/></g></svg></div><div class="or4" aria-hidden="true"><svg class="or4-defs" width="0" height="0"><defs><clipPath id="or4Eye" clipPathUnits="objectBoundingBox"><path transform="scale(0.0020947 0.0047788)" d="M250.633 0.136693C140.209 -3.59965 37.5343 70.1898 0 107.552C31.1345 139.724 99.1116 209.257 250.633 209.257C376.485 209.257 454.218 143.183 477.396 107.552C447.818 73.3034 361.057 3.87304 250.633 0.136693Z"/></clipPath><radialGradient id="or4Ball" cx="34%" cy="30%" r="72%"><stop offset="0" stop-color="#FFF8DA"/><stop offset=".3" stop-color="#FFD36E"/><stop offset=".72" stop-color="#D98B26"/><stop offset="1" stop-color="#7A3E0C"/></radialGradient><radialGradient id="or4BallDim" cx="34%" cy="30%" r="72%"><stop offset="0" stop-color="#E8C680"/><stop offset=".5" stop-color="#A8681F"/><stop offset="1" stop-color="#4A2408"/></radialGradient><linearGradient id="or4RingF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".5" stop-color="#F2BA52"/><stop offset="1" stop-color="#A9631A"/></linearGradient><linearGradient id="or4RingB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5318"/><stop offset="1" stop-color="#D49A44"/></linearGradient></defs></svg><div class="or4-corona"><img src="ui/oraculo2/corona.png" alt=""></div><svg class="or4-orbit back" viewBox="0 0 1194 1367" preserveAspectRatio="none"><path class="ring" d=""/><circle class="ball" r="30"/><circle class="ball" r="30"/></svg><div class="or4-body"><img class="or4-skin" src="ui/oraculo2/body.png" alt=""><div class="or4-lid"><img src="ui/oraculo2/lid.png" alt=""></div><div class="or4-ball"><img class="or4-white" src="ui/oraculo2/white.svg" alt=""><div class="or4-iris"><img src="ui/oraculo2/iris.png" alt=""></div><img class="or4-shade" src="ui/oraculo2/shade.svg" alt=""></div></div><svg class="or4-orbit front" viewBox="0 0 1194 1367" preserveAspectRatio="none"><path class="ring" d=""/><circle class="ball" r="30"/><circle class="ball" r="30"/></svg><img class="or4-star" src="ui/oraculo2/star.png" alt=""></div><div class="oracle-bubble" aria-hidden="true"><svg class="ear" viewBox="12 6 44 56"><path d="M19 27c0-9.5 7-16 16-16s16 6.5 16 16c0 7-3.6 10.4-6.8 13.4-2.7 2.6-3.7 4.6-3.7 8.2 0 5.3-4.2 9.4-9.3 9.4-3.9 0-6.9-2.2-8-5.4"/><path d="M27 28c0-5 3.6-8.6 8.2-8.6s8.2 3.6 8.2 8.4c0 3.8-2.4 5.6-4.6 7.2"/><path d="M31.5 33.5c2.4-.4 4.8 1 5 3.6"/></svg><span class="ob-t"></span></div></div>
 <div class="rd-related" id="rdRelated" aria-live="polite"></div>
 <div class="rd-expand" id="rdExpandBtns" hidden></div>
 <div class="rd-overlay" id="rdWelcome" hidden role="dialog" aria-labelledby="rwTitle">
@@ -1197,6 +1239,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
     <button class="imm-link" id="immExit">Mesa clásica</button>
     <button class="imm-link" id="immExplore">Explorar el mazo</button>
     <button class="imm-link" id="immOr3">Oráculo en 2D</button>
+    <div class="imm-backcol" id="immBackCol"><span>Color del dorso</span><div class="sw"></div></div>
   </div>
   <div class="imm-head"><h2 class="imm-y imm-title" id="immTitle"></h2><p class="imm-y imm-sub" id="immSub"></p></div>
   <div class="imm-x imm-lead" id="immLead" aria-live="polite"></div>
@@ -1826,21 +1869,32 @@ function cardMat(tex){
 function newCanvas(w=512){ const c=document.createElement('canvas'); c.width=w; c.height=Math.round(w*RATIO); return c; }
 function roman(n){ const m=[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let s=''; for(const [v,l] of m) while(n>=v){s+=l;n-=v;} return s || '0'; }
 
-function defaultBackCanvas(){
+const BACK_COLORS = [['#2C2858', 'Índigo'], ['#3E2A66', 'Violeta'], ['#1B2440', 'Noche'], ['#1F3B33', 'Bosque'], ['#4A1E35', 'Bordó'], ['#26232B', 'Carbón']];
+function backColor(){ try { const v = localStorage.getItem('mesa-dorso-color'); return /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#2C2858'; } catch(e){ return '#2C2858'; } }
+function mixHex(a, b, k){ const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v)*k).toString(16).padStart(2, '0')).join(''); }
+function defaultBackCanvas(col){
+  col = col || backColor();
   const c = newCanvas(512), g = c.getContext('2d'), w=c.width, h=c.height;
-  g.fillStyle = '#2C2858'; g.fillRect(0,0,w,h);
+  g.fillStyle = col; g.fillRect(0,0,w,h);
+  // patrón fino: un enrejado de rombos con puntitos, apenas más claro (en el mapa de brillo queda satinado)
+  g.save(); rr(g,26,26,w-52,h-52,22); g.clip();
+  g.strokeStyle = mixHex(col, '#D3AF64', .3); g.lineWidth = 1; g.globalAlpha = .55;
+  for (let k = -h; k < w + h; k += 22){ g.beginPath(); g.moveTo(k, 0); g.lineTo(k + h, h); g.stroke(); g.beginPath(); g.moveTo(k, 0); g.lineTo(k - h, h); g.stroke(); }
+  g.fillStyle = mixHex(col, '#D3AF64', .45); g.globalAlpha = .7;
+  for (let y = 11; y < h; y += 22) for (let x = (Math.round(y/22) % 2) ? 11 : 0; x < w; x += 22){ g.beginPath(); g.arc(x, y, 1.3, 0, 7); g.fill(); }
+  g.restore();
   g.strokeStyle = '#D3AF64'; g.lineWidth = 6; rr(g,22,22,w-44,h-44,26); g.stroke();
   g.lineWidth = 2; rr(g,40,40,w-80,h-80,16); g.stroke();
   const cx=w/2, cy=h/2;
-  g.fillStyle = '#2C2858'; g.beginPath(); g.arc(cx,cy,150,0,7); g.fill();
+  g.fillStyle = col; g.beginPath(); g.arc(cx,cy,150,0,7); g.fill();
   g.lineWidth = 3; g.beginPath(); g.arc(cx,cy,150,0,7); g.stroke();
   g.lineWidth = 2; g.beginPath(); g.arc(cx,cy,118,0,7); g.stroke();
   for (let i=0;i<16;i++){ const a=i*Math.PI/8, r1=i%2?60:40, r2=i%2?112:96; g.beginPath(); g.moveTo(cx+Math.cos(a)*r1, cy+Math.sin(a)*r1); g.lineTo(cx+Math.cos(a)*r2, cy+Math.sin(a)*r2); g.stroke(); }
   // al centro, un ojito (como el del oráculo)
-  g.fillStyle = '#2C2858'; g.beginPath(); g.ellipse(cx,cy,38,24,0,0,7); g.fill();
+  g.fillStyle = col; g.beginPath(); g.ellipse(cx,cy,38,24,0,0,7); g.fill();
   g.lineWidth = 3.5; g.beginPath(); g.moveTo(cx-36,cy); g.quadraticCurveTo(cx,cy-34,cx+36,cy); g.quadraticCurveTo(cx,cy+34,cx-36,cy); g.closePath(); g.stroke();
   g.fillStyle = '#D3AF64'; g.beginPath(); g.arc(cx,cy,11.5,0,7); g.fill();
-  g.fillStyle = '#2C2858'; g.beginPath(); g.arc(cx,cy,5,0,7); g.fill();
+  g.fillStyle = col; g.beginPath(); g.arc(cx,cy,5,0,7); g.fill();
   return c;
 }
 function demoFrontCanvas(i){
@@ -1946,14 +2000,22 @@ function embossTex(src, fondoHex){
 function embossMat(tex, srcCanvas, fondoHex){
   const fx = embossTex(srcCanvas, fondoHex);
   const m = new THREE.MeshStandardMaterial({map:tex, alphaMap:geo.alpha, alphaTest:.5, roughness:1, metalness:1,
-    roughnessMap:fx, metalnessMap:fx, bumpMap:fx, bumpScale:.075, envMap:envTex, envMapIntensity:1.6,
+    roughnessMap:fx, metalnessMap:fx, bumpMap:fx, bumpScale:.016, envMap:envTex, envMapIntensity:1.6,
     emissiveMap:tex, emissive:0xffffff, emissiveIntensity:.1});
   m.userData.fx = fx;
   return m;
 }
+// cambia el color del dorso por defecto (si cargaste un dorso propio, ese no se toca)
+function backSetColor(hex){
+  try { localStorage.setItem('mesa-dorso-color', hex); } catch(e){}
+  if (globalBackBlob || !sharedBackMat) return;
+  const m = sharedBackMat, tex = texSetup(new THREE.CanvasTexture(defaultBackCanvas(hex))), fx = embossTex(tex.image, hex), old = [m.map, m.userData.fx];
+  m.map = m.emissiveMap = tex; m.roughnessMap = m.metalnessMap = m.bumpMap = fx; m.userData.fx = fx; m.needsUpdate = true;
+  old.forEach(t => t && t !== tex && t !== fx && t.dispose());
+}
 async function setSharedBack(blob){
   const tex = blob ? await textureFromBlob(blob) : texSetup(new THREE.CanvasTexture(defaultBackCanvas()));
-  if (!sharedBackMat){ sharedBackMat = embossMat(tex, tex.image, blob ? null : '#2C2858'); sharedBackMat.userData.shared = true; }
+  if (!sharedBackMat){ sharedBackMat = embossMat(tex, tex.image, blob ? null : backColor()); sharedBackMat.userData.shared = true; }
   else { sharedBackMat.map && sharedBackMat.map.dispose(); sharedBackMat.map = tex; sharedBackMat.alphaMap = geo.alpha; sharedBackMat.needsUpdate = true; }
 }
 
@@ -5364,7 +5426,7 @@ document.querySelectorAll('.rd-badge').forEach(b => {
 // el ojo se cierra solo cuando el cursor está sobre el ojo (no sobre todo el personaje)
 { const b = document.querySelector('#oracle .rd-badge');
   b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .52;
-    b.classList.toggle('closed', Math.abs(x) < .19 && Math.abs(y) < .1); });
+    b.classList.toggle('closed', OR.ilu ? Math.abs(x) < .24 && Math.abs(y + .02) < .11 : Math.abs(x) < .19 && Math.abs(y) < .1); });
   b.addEventListener('pointerleave', () => b.classList.remove('closed')); }
 const OR_CLICK = ['Noto que me estás tocando', 'Puedo observar que llamás mi atención', 'Acá estoy. Te veo', 'Percibo cierta curiosidad', 'Mmm, ¿me buscabas?', 'Siento tus toques, eh', 'Te estoy mirando también'];
 // al tocar el ojo del oráculo: una vibración corta, su sonido y una frase de observación
@@ -5442,7 +5504,7 @@ function dgSet(id, cls, text, title){
   el.className = cls; const em = el.querySelector('em'); if (em.textContent !== text) em.textContent = text; el.title = title || text;
 }
 function dgUpdate(){
-  try { const b = $('#dgOr'); if (b){ const v = or3Mode(); b.querySelector('em').textContent = v === '3d' ? (OR3.on ? '3D' : OR3.err ? '3D no cargó · 2D' : '3D · cargando…') : '2D'; b.querySelector('i').className = v === '3d' && !OR3.on && OR3.err ? 'err' : 'ok'; } } catch(e){}
+  try { const b = $('#dgOr'); if (b){ const v = or3Mode(); b.querySelector('em').textContent = v === '3d' ? (OR3.on ? '3D' : OR3.err ? '3D no cargó · 2D' : '3D · cargando…') : OR_MODES[v]; b.querySelector('i').className = v === '3d' && !OR3.on && OR3.err ? 'err' : 'ok'; } } catch(e){}
   // IA que redacta
   let cls = 'off', txt = 'sin detectar';
   const prov = {openai:'OpenAI', anthropic:'Anthropic'};
@@ -5498,7 +5560,7 @@ function dgMenuOpen(kind){
   let h = '';
   if (kind === 'or'){
     const v = or3Mode();
-    h += '<p class="h">Cómo se ve el oráculo</p>' + item('3d', '3D', 'con volumen y luz', v === '3d') + item('2d', '2D', 'dibujo plano, más liviano', v === '2d');
+    h += '<p class="h">Cómo se ve el oráculo</p>' + item('ilu', 'Ilustrado', 'el dibujo con sus partes animadas', v === 'ilu') + item('3d', '3D', 'con volumen y luz', v === '3d') + item('2d', '2D', 'dibujo plano, más liviano', v === '2d');
     if (OR3.err) h += `<p class="note">${esc(OR3.err)}</p>`;
     m.innerHTML = h; m.hidden = false; return;
   }
@@ -5931,7 +5993,7 @@ function sttJunk(text, field){
   if (/subtitulos|amara\.org|gracias por ver|suscribete|espanol rioplatense|lectura de cartas de reflexion|like y suscr|nos vemos en el proximo/.test(t)) return true;
   // lo que no es una respuesta clara (una muletilla, un «gracias» que la transcripción inventa sobre el silencio) no cuenta
   // si la mesa espera una confirmación («Seguir», sí/no), «ok», «dale», «sí», «listo» o «seguí» valen
-  if (field === 'rdA' && typeof IMM !== 'undefined' && IMM.on && IMM.yn && (immYN(t) !== null || IMM_GO.test(' ' + t + ' '))) return false;
+  if (field === 'rdA' && typeof IMM !== 'undefined' && IMM.on && IMM.yn && (immYN(t) !== null || IMM_GO.test(' ' + t.replace(/[^a-z0-9ñ ]/g, ' ') + ' '))) return false;
   const ws = t.match(/[a-z0-9ñ]+/g) || [], real = ws.filter(x => !STT_FILLER.has(x));
   if (!real.length) return true;
   if (field === 'rdQ' && ws.length < 3) return true;   // una pregunta necesita algo más que una palabra
@@ -5985,7 +6047,8 @@ function cloudListen(target, btn){
     if (fail){ AUTO.target = null; target.focus(); return toast('No pude pasar tu voz a texto. Escribí tu respuesta o tocá el micrófono para probar de nuevo.'); }
     if (!text || sttJunk(text, target.id)){ if (text) rdStatus(target, 'No te entendí bien. Probá de nuevo.'); return setTimeout(autoKick, 350); }
     const base = target.id === 'rdName' ? '' : (target.value.trim() ? target.value.trim() + ' ' : '');
-    target.value = (base + text.replace(SUBMIT_WORD, '')).trim(); target.dispatchEvent(new Event('input'));
+    // «listo» al final cierra el dictado; si es lo único que dijiste («listo» para seguir), queda como respuesta
+    const tx = text.replace(SUBMIT_WORD, ''); target.value = (base + (tx.trim() ? tx : text)).trim(); target.dispatchEvent(new Event('input'));
     if (target.value.trim()) autoSubmit(target); else setTimeout(autoKick, 350);
   };
   try { rec.start(250); } catch(e){ rdRec = null; return false; }
@@ -6269,7 +6332,15 @@ function rdDeckLine(c){
   return `- ${c.data.uid}: ${cardName(c)} (${cat.name || 'sin categoría'})${short ? ' — ' + short : ''}${lk.length ? ` [vinculada con ${lk.join(', ')}]` : ''}`;
 }
 // en la tirada inmersiva la IA elige entre todas las cartas que quedan; las del abanico son solo simbólicas
+// una carta es redundante si repite (o engloba) a una que ya salió: «Necesidad» después de «Seguridad»
+// (que es de Necesidades), o una de nombre casi igual
+function rdRedundant(c){
+  const st = t => rdNorm(t).replace(/[^a-zñ ]/g, '').trim().slice(0, 6), n = st(cardName(c));
+  if (n.length < 4) return false;
+  return RD.cards.some(p => { const pc = st((p.data.src && p.data.src.categoria) || catById(p.data.cat).name || ''), pn = st(cardName(p)); return (pc.length >= 4 && pc === n) || pn === n; });
+}
 function rdDeckCands(pool){
+  pool = pool.filter(c => !rdRedundant(c));
   const top = rdCandidates(pool), seen = new Set(top.map(t => t.c));
   return [...top, ...pool.filter(c => !seen.has(c)).map(c => ({c, s:0}))];
 }
@@ -6290,6 +6361,7 @@ Hablás en español rioplatense (voseo), con calidez y claridad, en frases corta
 
 ${RD.name ? `La persona se llama ${RD.name}: podés nombrarla alguna vez, sin abusar.\n` : ''}Pregunta de la persona: «${RD.q}»
 Las posiciones de la tirada son sentidos de lectura, no lugares: las cartas están una al lado de la otra, así que nunca digas «debajo», «arriba», «al lado» ni «a la izquierda». No inventes personas ni situaciones: nombrá a alguien (un amigo, tu pareja, tu jefe, tu familia) solo si la persona lo mencionó.
+No elijas una carta redundante con las que ya salieron: ni una que repita su sentido con otro nombre, ni una más general que englobe a otra más específica que ya salió (por ejemplo, Necesidad cuando ya salió Seguridad, que es una necesidad), ni otra de la misma categoría si no suma un ángulo nuevo. Cada carta nueva tiene que abrir algo distinto que se conecte con lo anterior.
 Elegí cartas proporcionadas a lo que la persona contó: cada carta tiene que poder explicarse en una frase a partir de su pregunta o de sus respuestas. No subas la intensidad (explotar, heridas, traumas, pérdidas, crisis) si la persona no la trajo: preferí lo cotidiano y lo más cercano a sus palabras. Ejemplo: para «¿por qué me cuesta poner límites?» encajan Decir que no, Complacer o Culpa; Explotar no, salvo que la persona cuente que termina estallando.
 La tirada es sobre la persona misma. Si la pregunta es sobre otra persona («¿qué piensa él de mí?») o pide adivinar el futuro, no respondas eso: reorientala con cuidado hacia lo que la persona siente, piensa, necesita o puede hacer.
 Tirada de ${RD.n} carta${RD.n > 1 ? 's' : ''}. Posiciones: ${rdRoles().join(', ')}.
@@ -6556,7 +6628,7 @@ async function rdNext(forced, slot){
     rdMsg('me ctx', esc(RD.q));
     if (RD.notice) rdMsg('wait', RD.notice);
   }   // el motivo de la lectura sin IA queda visible en cada carta
-  const pre = IMM.on && RD.pre && RD.pre.n === RD.cards.length && RD.pre.gen === (RD.gen || 0) ? RD.pre : null; RD.pre = null;
+  const pre = IMM.on && RD.pre && RD.pre.n === RD.cards.length && RD.pre.gen === (RD.gen || 0) && RD.pre.last === (RD.cards.length + 1 >= RD.n) ? RD.pre : null; RD.pre = null;
   const last = RD.cards.length + 1 >= RD.n, cands = pre ? pre.cands : IMM.on ? rdDeckCands(pool) : rdCandidates(pool), gen = RD.gen || 0;
   const wait = rdMsg('wait', forced || slot ? 'Estoy leyendo tu carta' : RD.cards.length ? 'Estoy eligiendo la próxima carta' : 'Estoy buscando la carta de tu pregunta');
   RD.busy = true;
@@ -6594,6 +6666,12 @@ async function rdNext(forced, slot){
     RD.reads.push({c, role:rdRoles()[RD.cards.length - 1], lectura:res.lectura});
     const intro = pre && pre.c === c && pre.intro ? pre.intro : rdIntro(c, res.lectura);
     if (last){ RD.final = res; IMM.yn = 'resumen'; RD.pending = rdFinalQ(); rdSpeak([intro.text, res.lectura, RD.pending].filter(Boolean).join(' ')); immCard(c, res.lectura, RD.pending, '', true, intro); return; }
+    if (IMM.queue && IMM.queue.length){
+      rdSpeak([intro.text, res.lectura].filter(Boolean).join(' '));
+      immCard(c, res.lectura, null, '', false, intro, false); immSet({end:false});
+      immAfterSpeech(() => { const s2 = IMM.queue.shift(); if (s2 && IMM.on) rdNext(null, s2); }, 1800, 90000);
+      return;
+    }
     RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?';
     RD.pendingEx = Array.isArray(res.ejemplos) ? res.ejemplos.map(x => String(x).trim()).filter(Boolean).slice(0, 3) : [];
     // primero la lectura (se escucha y se lee); la pregunta viene después, sola y centrada, cuando confirmás
@@ -6675,10 +6753,26 @@ if (window.ResizeObserver) new ResizeObserver(() => rdRelatedLayout()).observe(r
 // lo último que dijiste (o escribiste) queda abajo, en letra chica
 function immHeard(t){
   let el = document.getElementById('immHeard');
-  if (!el){ el = document.createElement('p'); el.id = 'immHeard'; el.className = 'imm-heard'; $('#imm').appendChild(el); }
+  if (!el){ el = document.createElement('p'); el.id = 'immHeard'; el.className = 'imm-heard'; el.title = 'Ver todo lo que respondiste'; $('#imm').appendChild(el);
+    el.addEventListener('click', e => { e.stopPropagation(); immHistory(); }); }
   t = String(t || '').trim(); el.classList.remove('on');
   if (!t) return;
   requestAnimationFrame(() => { el.textContent = '«' + t + '»'; el.classList.add('on'); });
+}
+// tocando la frase de abajo se despliega todo lo que respondiste en esta tirada
+function immHistory(force){
+  let h = document.getElementById('immHist');
+  if (!h){ h = document.createElement('div'); h.id = 'immHist'; h.className = 'imm-hist'; $('#imm').appendChild(h);
+    addEventListener('pointerdown', e => { if (!h.contains(e.target) && !e.target.closest('#immHeard')) h.classList.remove('on'); }); }
+  const open = force === undefined ? !h.classList.contains('on') : force;
+  if (open){
+    const rows = [];
+    if (RD.name) rows.push(['Tu nombre', RD.name]);
+    if (RD.q) rows.push(['Tu pregunta', RD.q]);
+    (RD.answers || []).forEach(a => rows.push([a.q || 'La mesa preguntó', a.a || '(no respondiste)']));
+    h.innerHTML = `<p class="hh">Lo que fuiste respondiendo</p>` + rows.map(([q, a]) => `<div class="hr"><span>${esc(q)}</span><b>${esc(a)}</b></div>`).join('');
+  }
+  h.classList.toggle('on', open);
 }
 function rdAnswer(skip){
   if (RD.busy) return;
@@ -6807,13 +6901,14 @@ function immSet(o){
   if ('end' in o) $('#imm').classList.toggle('seg', o.end === 'seguir' || o.end === 'yn' || o.end === 'yp');
   if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? '<button class="imm-link imm-opt" data-a="si">Dame mi lectura final</button>' + (RD.cards.length < 5 ? '<button class="imm-link imm-opt" data-a="mas">Sumar una carta</button>' : '') + '<button class="imm-link imm-opt" data-a="no">Comenzar de nuevo</button>'
     : o.end === 'start' ? IMM_HOME_HTML
-    : o.end === 'seguir' ? '<button class="imm-link imm-opt" data-a="seguir">Seguir</button>'
+    : o.end === 'one' ? '<button class="imm-link imm-opt" data-a="one">Leer solo esta</button>'
+    : o.end === 'seguir' ? '<button class="imm-link imm-opt" data-a="seguir">Seguir</button>' + (RD.noMic || RD.micBlocked ? '' : '<p class="imm-hint">Decime si querés seguir o clickeá para hacerlo</p>')
     : o.end === 'pfin' ? `<button class="imm-link" data-a="rot">${IMM.pracView === 'tirada' ? 'Ver las prácticas' : 'Ver las cartas de la tirada'}</button><button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button><button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>`
     : o.end === 'yp' ? '<button class="imm-link imm-opt" data-a="si">Recomendame prácticas</button><button class="imm-link imm-opt" data-a="no">No, gracias</button>'
     : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button><button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>` : '');
 }
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
-  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir') immYesNo('seguir'); else if (a === 'mas') immMore(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else rdClose(); });
+  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir') immYesNo('seguir'); else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'mas') immMore(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
 var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
 function immMicSync(){
@@ -6869,9 +6964,10 @@ function immAskName(){
 // la bienvenida se dice una sola vez (al abrir): después del nombre, el saludo va junto con la pregunta
 function immGreet(name){ if (name) oracleMood('glad', 3200); immQuestion(name); }
 function immQuestion(name){
+  IMM.queue = []; IMM.sel = []; IMM.pickMax = 1;
   (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.pracView = null; IMM.rotBusy = false;
   allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } }); IMM.prac = []; IMM.sum = false; IMM.pr = null; immPrClear(); immCardClose();
-  IMM.mode = 'ask'; IMM.slots = false; IMM.cnt = 0; IMM.xs = null; immHeard(''); immLayout('t'); defaultCam();
+  IMM.mode = 'ask'; IMM.slots = false; IMM.cnt = 0; IMM.xs = null; immHeard(''); immHistory(false); immLayout('t'); defaultCam();
   immDeckIntro();
   const hi = name ? `Hola, ${name}. ` : '';
   immSay(hi + 'Preguntale a las cartas algo sobre vos.'); oaiPrefetch('Elegí una carta.');
@@ -7010,11 +7106,27 @@ function immFan(){
     next.forEach((c, k) => { c.faceUp = false; c.g.scale.setScalar(spots[k].s); moveTo(c, spots[k].p, fanRot(spots[k].r, false), {dur:750, delay:k*45, arc:.5}); });
     Sfx.slide();
   }
-  if (!RD.cards.length) immSay('Elegí una carta.');
-  immSet({title:'Elegí una carta', sub:'', lead:'', ask:'', wait:'', end:false, say:!RD.cards.length});
+  // si tu última respuesta dio bastante contexto, podés elegir dos cartas (la tirada suma un lugar)
+  const lastA = RD.cards.length ? ((RD.answers || []).slice(-1)[0] || {}).a || '' : '';
+  IMM.pickMax = RD.cards.length && lastA.split(/\s+/).filter(w => w.length > 2).length >= 9 && RD.cards.length + 2 <= 5 ? 2 : 1; IMM.sel = [];
+  const tt = IMM.pickMax === 2 ? 'Elegí una o dos cartas' : 'Elegí una carta';
+  if (!RD.cards.length) immSay('Elegí una carta.'); else if (IMM.pickMax === 2) immSay('Con lo que contaste, podés elegir una o dos cartas.');
+  immSet({title:tt, sub:'', lead:'', ask:'', wait:'', end:false, say:!RD.cards.length || IMM.pickMax === 2});
+}
+// extender la tirada un lugar (sin mover las posiciones de las cartas que ya salieron)
+function rdExtendRoles(){
+  const r = rdRoles().slice(), extra = RD_EXTRA_ROLES.find(x => !r.includes(x)) || 'lo que suma';
+  if (RD.cards.length < r.length - 1) r.splice(r.length - 1, 0, extra); else r.push(extra);
+  RD.roles = r; RD.n = r.length;
 }
 function immPick(c){
   if (IMM.mode !== 'pick' || RD.busy) return;
+  if (IMM.pickMax === 2){
+    const i = IMM.sel.indexOf(c);
+    if (i >= 0){ IMM.sel.splice(i, 1); c.sel = false; immSet({title:'Elegí una o dos cartas', end:false}); Sfx.tap(); return; }
+    if (!IMM.sel.length){ IMM.sel = [c]; c.sel = true; Sfx.pick(); immSet({title:'Podés elegir otra', end:'one'}); return; }
+    return immPickTwo([IMM.sel[0], c]);
+  }
   IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; oracleMood('surprise', 650);
   c.g.scale.set(1, 1, 1);
   (IMM.fan || []).forEach((o, i) => { if (o !== c){ const d = deckOf(o); o.g.scale.set(1, 1, 1); moveTo(o, posIn(d, Math.max(0, d.cards.indexOf(o))), V(0, o.j || 0, 0), {dur:700, delay:i*20}); } });
@@ -7023,6 +7135,20 @@ function immPick(c){
   moveTo(c, c.g.position.clone().add(V(0, .4, -.15)), V(0, 0, 0), {dur:380}); Sfx.flip();
   immSet({title:''}); defaultCam();
   rdNext(null, c);
+}
+// dos cartas: se lee la primera, después la segunda (la tirada suma un lugar), y recién ahí viene la pregunta
+function immPickTwo(cs){
+  if (IMM.mode !== 'pick' || RD.busy) return;
+  cs.forEach(c => c.sel = false); IMM.sel = []; IMM.pickMax = 1;
+  rdExtendRoles(); IMM.queue = [cs[1]];
+  IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; oracleMood('surprise', 650);
+  IMM.cnt = RD.cards.length + 2; immRelayout();
+  cs.forEach(c => c.g.scale.set(1, 1, 1));
+  (IMM.fan || []).forEach((o, i) => { if (!cs.includes(o)){ const d = deckOf(o); o.g.scale.set(1, 1, 1); moveTo(o, posIn(d, Math.max(0, d.cards.indexOf(o))), V(0, o.j || 0, 0), {dur:700, delay:i*20}); } });
+  IMM.fan = []; immBlur(false);
+  cs.forEach((c, j) => moveTo(c, c.g.position.clone().add(V(0, .4, -.15)), V(0, 0, 0), {dur:380, delay:j*80})); Sfx.flip();
+  immSet({title:'', end:false}); defaultCam();
+  RD.pre = null; rdNext(null, cs[0]);
 }
 // mientras elegís, las cartas ya apoyadas quedan detrás de un velo oscuro y desenfocadas: se ven, pero no distraen
 const immVeil = (() => {
@@ -7088,7 +7214,7 @@ function immFanHover(dt){
     // hacia afuera del abanico (su «arriba» en pantalla), a la misma altura: no pasa por encima de la vecina
     const ry = c.g.rotation.y, dx = -Math.sin(ry)*.26, dz = -Math.cos(ry)*.26;
     c.g.position.x -= f.a*dx; c.g.position.z -= f.a*dz;
-    f.v += ((IMM.mode === 'pick' && IMM.hov === c ? 1 : 0) - f.v)*Math.min(1, dt*12); if (f.v < .002) f.v = 0;
+    f.v += ((IMM.mode === 'pick' && (IMM.hov === c || c.sel) ? 1 : 0) - f.v)*Math.min(1, dt*12); if (f.v < .002) f.v = 0;
     f.a = f.v; c.g.position.x += f.a*dx; c.g.position.z += f.a*dz;
   }
 }
@@ -7209,7 +7335,9 @@ function immYesNo(a){
     return v ? immShowPractices() : immNoPractices();
   }
   if (IMM.yn === 'seguir'){
-    if (rdIsQuestion(a)) return immNoQuestions();
+    // «¿seguimos?», «¿dale?»: la transcripción a veces les pone signos de pregunta, pero son para seguir
+    const go = IMM_GO.test(' ' + rdNorm(a).replace(/[^a-z0-9ñ ]/g, ' ') + ' ');
+    if (rdIsQuestion(a) && !go) return immNoQuestions();
     if (immYN(a) === false){ $('#rdA').value = ''; return immInput(immMicSync() ? null : 'rdA'); }   // «no, esperá»: sigue en la lectura
     return immAskNext();
   }
@@ -7484,11 +7612,13 @@ const OR3_EMO = {
   calm:       {up:.72, low:.22, px:0,    py:-.01, ps:1,   tilt:0,    lean:.04, bob:.6,  bobS:.45, glow:.95, rays:.96,  halo:.06, orb:.3, bright:.95,  hop:0}
 };
 const OR3 = {on:false, loading:null, err:'', manual:null, emo:'idle', P:null, t:0, sq:0, sqv:0, blink:0, nextBlink:2, n:{}, cur:{x:0, y:0}};
-function or3Mode(){ try { return localStorage.getItem('mesa-oraculo') === '2d' ? '2d' : '3d'; } catch(e){ return '3d'; } }
-function or3Set(v){ try { localStorage.setItem('mesa-oraculo', v === '2d' ? '2d' : '3d'); } catch(e){} or3Apply(); }
+const OR_MODES = {ilu:'Ilustrado', '3d':'3D', '2d':'2D'};
+function or3Mode(){ try { const v = localStorage.getItem('mesa-oraculo'); return OR_MODES[v] ? v : 'ilu'; } catch(e){ return 'ilu'; } }
+function or3Set(v){ try { localStorage.setItem('mesa-oraculo', OR_MODES[v] ? v : 'ilu'); } catch(e){} or3Apply(); }
 function or3Apply(){
-  const want = or3Mode() === '3d', o = document.getElementById('oracle');
-  const b = $('#immOr3'); if (b) b.textContent = want ? 'Oráculo en 2D' : 'Oráculo en 3D';
+  const mode = or3Mode(), want = mode === '3d', o = document.getElementById('oracle');
+  const b = $('#immOr3'); if (b) b.textContent = 'Oráculo: ' + OR_MODES[mode];
+  o.classList.toggle('o4', mode === 'ilu'); OR.ilu = mode === 'ilu';
   if (!want){ OR3.on = false; o.classList.remove('o3'); dgUpdate(); return; }
   if (OR3.ready){ OR3.on = true; o.classList.add('o3'); dgUpdate(); return; }
   or3Load().then(ok => { if (ok && or3Mode() === '3d'){ OR3.on = true; o.classList.add('o3'); } dgUpdate(); });
@@ -7611,7 +7741,7 @@ function or3Tick(dt, mood, glad){
   OR3.r.render(OR3.sc, OR3.cam);
 }
 addEventListener('pointermove', e => {
-  if (!OR3.on || e.pointerType !== 'mouse') return;
+  if (!(OR3.on || OR.ilu) || e.pointerType !== 'mouse') return;
   const b = document.querySelector('#oracle .rd-badge').getBoundingClientRect(); if (!b.width) return;
   const dx = e.clientX - (b.left + b.width/2), dy = e.clientY - (b.top + b.height/2), d = Math.hypot(dx, dy) || 1, m = Math.min(1, d/260);
   OR3.cur.x = dx/d*m; OR3.cur.y = dy/d*m;
@@ -7630,10 +7760,60 @@ function orWave(dt, m){
   const path = (a0, a1) => { let d = ''; for (let i = 0; i <= 40; i++){ const [x, y] = pt(a0 + (a1 - a0)*i/40); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } return d; };
   bk.setAttribute('d', path(Math.PI, Math.PI*2)); fr.setAttribute('d', path(0, Math.PI));
 }
-function orBubble(listen){
+// oráculo ilustrado: mirada (iris), parpadeo (el ojo se cierra hacia la línea de abajo), corona con su propio
+// vaivén y brillo, cuerpo que flota, estrella que titila y una órbita horizontal con dos esferas
+const OR4 = {t:0, c:0, blink:0, next:2.5, ix:0, iy:0, wx:0};
+function or4Tick(dt, m, glad){
+  const o = document.getElementById('oracle'); if (!OR.ilu || !o || o.hidden) return;
+  if (!OR4.el){ const q = s => o.querySelector(s); OR4.el = {corona:q('.or4-corona'), body:q('.or4-body'), ball:q('.or4-ball'), iris:q('.or4-iris'), star:q('.or4-star'),
+    back:q('.or4-orbit.back'), front:q('.or4-orbit.front')}; }
+  const E = OR4.el, t = (OR4.t += dt), vx = IMM.vx || 0, mx = OR.mx || 0;
+  // parpadeo gradual; cerrado al pensar o con el cursor sobre el ojo
+  OR4.next -= dt; if (OR4.next <= 0){ OR4.blink = 1; OR4.next = 2.6 + Math.random()*3.6; }
+  OR4.blink = Math.max(0, OR4.blink - dt*6.5);
+  const hover = !!o.querySelector('.rd-badge.closed'), want = m === 'think' || hover ? 1 : Math.sin(Math.min(1, OR4.blink)*Math.PI);
+  OR4.c += (want - OR4.c)*Math.min(1, dt*(want > OR4.c ? 22 : 12));
+  const wide = m === 'listen' ? .08 : m === 'surprise' ? .14 : 0, sq = glad && m !== 'think' ? .2 : 0;
+  E.ball.style.transform = `scaleY(${(1 + wide - sq)*(1 - .96*OR4.c)}) scaleX(${1 + wide*.4})`;
+  // mirada: el cursor, con un pequeño recorrido propio; al pensar mira hacia arriba
+  OR4.wx = Math.sin(t*.5)*.5 + Math.sin(t*1.3)*.25;
+  let tx = OR3.cur.x*.9 + (m === 'listen' ? 0 : OR4.wx*.25), ty = OR3.cur.y*.7 + Math.sin(t*.8)*.06;
+  if (m === 'think'){ tx = .15; ty = -.7; } if (m === 'speak'){ tx *= .5; ty *= .5; }
+  OR4.ix += (tx - OR4.ix)*Math.min(1, dt*6); OR4.iy += (ty - OR4.iy)*Math.min(1, dt*6);
+  E.iris.style.transform = `translate(${(OR4.ix*22).toFixed(2)}%, ${(OR4.iy*13).toFixed(2)}%) scale(${m === 'surprise' ? .9 : 1})`;
+  // cuerpo: flota y se inclina apenas; al escuchar se acerca
+  const by = Math.sin(t*1.35)*2.6 - (glad ? Math.abs(Math.sin(t*5))*2 : 0), br = Math.sin(t*.8)*1.1 + (m === 'listen' ? -3 : 0) + OR3.cur.x*1.5;
+  E.body.style.transform = `translateY(${by.toFixed(2)}px) rotate(${br.toFixed(2)}deg) scale(${m === 'listen' ? 1.03 : 1})`;
+  // corona: se mueve por su cuenta (otro ritmo), brilla con la voz y al pensar respira
+  const cy = Math.sin(t*1.05 + 1.3)*3.6 + by*.35, cr = Math.sin(t*.62 + .5)*2.4 + (m === 'think' ? Math.sin(t*1.8)*3 : 0);
+  const cs = 1 + vx*.05 + (m === 'think' ? .025*Math.sin(t*2.6) : 0) + (m === 'surprise' ? .06 : 0);
+  const glow = .55 + .25*Math.sin(t*1.7) + vx*.9 + mx*.4 + (glad ? .3 : 0) + (m === 'think' ? .25 : 0);
+  E.corona.style.transform = `translateY(${cy.toFixed(2)}px) rotate(${cr.toFixed(2)}deg) scale(${cs.toFixed(3)})`;
+  E.corona.style.filter = `brightness(${(1 + glow*.22).toFixed(3)}) drop-shadow(0 0 ${(4 + glow*9).toFixed(1)}px rgba(255,200,100,${(.35 + glow*.3).toFixed(2)}))`;
+  E.star.style.transform = `translateY(${(Math.sin(t*1.6 + 2)*2).toFixed(2)}px) scale(${(1 + .1*Math.sin(t*2.3) + vx*.08).toFixed(3)}) rotate(${(Math.sin(t*.9)*6).toFixed(1)}deg)`;
+  // órbita horizontal (más rápida al pensar, ondulada como en el 2D)
+  const sp = m === 'think' ? 2.2 : m === 'speak' ? 1.1 : m === 'listen' ? .4 : .65; OR4.a = (OR4.a || 0) + dt*sp;
+  const cx = 597, cY = 905 + by*7, rx = 690, ry = 112, A = (OR.wa || 0)*28;
+  const pt = th => { const k = A*Math.sin(th*9 + t*5); return [cx + (rx + k*.6)*Math.cos(th), cY + (ry + k*.3)*Math.sin(th) + k*.5]; };
+  const path = (a0, a1) => { let d = ''; for (let i = 0; i <= 36; i++){ const [x, y] = pt(a0 + (a1 - a0)*i/36); d += (i ? 'L' : 'M') + x.toFixed(0) + ' ' + y.toFixed(0); } return d; };
+  if (!OR4.rb || A > .01 || OR4.lastA > .01){ E.back.querySelector('.ring').setAttribute('d', path(Math.PI, Math.PI*2)); E.front.querySelector('.ring').setAttribute('d', path(0, Math.PI)); OR4.rb = 1; }
+  OR4.lastA = A;
+  [0, 1].forEach(k => { const a = OR4.a + k*Math.PI, [x, y] = pt(a), fr = Math.sin(a) > 0, r = (26 + 8*Math.sin(a)).toFixed(1);
+    const bb = E.back.querySelectorAll('.ball')[k], ff = E.front.querySelectorAll('.ball')[k];
+    [bb, ff].forEach(el => { el.setAttribute('cx', x.toFixed(0)); el.setAttribute('cy', y.toFixed(0)); el.setAttribute('r', r); });
+    bb.style.opacity = fr ? 0 : 1; ff.style.opacity = fr ? 1 : 0; });
+}
+// mientras piensa, el globo va diciendo qué está haciendo (rota cada tanto)
+const OR_THINK = ['Tomando perspectiva', 'Dejame pensar', 'Observando bien', 'Atando cabos', 'Mirando más hondo', 'Escuchando a las cartas', 'Uniendo los hilos'];
+function orBubble(listen, m){
   const now = performance.now(), b = document.querySelector('#oracle .oracle-bubble'); if (!b) return;
+  if (m === 'think'){ if (!OR.thinkAt) OR.thinkAt = now; } else OR.thinkAt = 0;
+  const tk = OR.thinkAt ? now - OR.thinkAt : 0;
+  let think = '';
+  if (IMM.on && tk > 700){ const lead = OR.waitText ? 2600 : 0, k = Math.floor(Math.max(0, tk - lead)/3000);
+    if (tk >= lead){ if (OR.thinkK0 === undefined || OR.thinkSeq !== OR.thinkAt){ OR.thinkSeq = OR.thinkAt; OR.thinkK0 = Math.floor(Math.random()*OR_THINK.length); } think = OR_THINK[(OR.thinkK0 + k) % OR_THINK.length]; } }
   const say = OR.say && OR.sayUntil > now ? OR.say : '';
-  const want = say ? 't:' + say : OR.waitText && IMM.on ? 't:' + OR.waitText : listen && IMM.on ? 'ear' : '';
+  const want = say ? 't:' + say : think ? 't:' + think : OR.waitText && IMM.on ? 't:' + OR.waitText : listen && IMM.on ? 'ear' : '';
   if (want === OR.bub) return;
   const put = () => { OR.bubT = 0; if (!OR.bubWant){ b.classList.remove('show'); return; }
     b.classList.toggle('k-ear', OR.bubWant === 'ear'); b.querySelector('.ob-t').textContent = OR.bubWant.startsWith('t:') ? OR.bubWant.slice(2) : '';
@@ -7649,8 +7829,9 @@ function oracleTick(dt){
   if (m !== OR.mood){ OR.mood = m; o.dataset.mood = m; }
   o.classList.toggle('glad', OR.until.glad > now && m !== 'surprise');
   if (OR3.on) or3Tick(dt, m, OR.until.glad > now);
-  orBubble(listen);
+  orBubble(listen, m);
   orWave(dt, m);
+  or4Tick(dt, m, OR.until.glad > now);
   // posición y escala: se acercan a las de la capa (immEye) con un resorte suave, cuadro a cuadro
   if (IMM.on && OR.tx !== undefined){
     if (OR.ox === undefined){ OR.ox = OR.tx; OR.oy = OR.ty; OR.os = OR.ts; }
@@ -7741,7 +7922,13 @@ $('#immMusic').addEventListener('click', () => { btnMusic.click(); immVoiceLabel
 $('#immSfx').addEventListener('click', () => { btnSound.click(); immVoiceLabel(); });
 $('#immVoice').addEventListener('click', () => { $('#rdVoice').click(); immVoiceLabel(); });
 $('#immExit').addEventListener('click', () => { immMenu(false); rdClose(); });
-$('#immOr3').addEventListener('click', () => { or3Set(or3Mode() === '3d' ? '2d' : '3d'); immMenu(false); });
+// color del dorso: muestras y un selector libre
+{ const box = $('#immBackCol .sw'), paint = () => { const v = backColor().toLowerCase(); box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c.toLowerCase() === v))); const i = box.querySelector('input'); if (i) i.value = backColor(); };
+  box.innerHTML = BACK_COLORS.map(([c, n]) => `<button data-c="${c}" title="${n}" aria-label="Dorso ${n}" style="background:${c}"></button>`).join('') + '<input type="color" aria-label="Otro color" title="Otro color">';
+  box.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; e.stopPropagation(); backSetColor(b.dataset.c); paint(); Sfx.tap(); });
+  box.querySelector('input').addEventListener('input', e => { backSetColor(e.target.value); paint(); });
+  box.addEventListener('click', e => e.stopPropagation()); paint(); }
+$('#immOr3').addEventListener('click', () => { const ks = Object.keys(OR_MODES); or3Set(ks[(ks.indexOf(or3Mode()) + 1) % ks.length]); });
 $('#immExplore').addEventListener('click', () => { immMenu(false); rdClose(); setTimeout(() => { if (!EXP.on) expEnter(); }, 400); });
 addEventListener('pointerdown', e => { if (IMM.on && !e.target.closest('#immMenu, #immMenuBtn, #immSnd, #immSndBtn')) immMenu(false); });
 immBoot();

@@ -39,6 +39,9 @@ data/mazo.json        mazo exportado de la mesa de Claude (07/11), con efecto/ac
                       categoría; "assets" mapea id de imagen → data/assets/<id>.jpg
 data/assets/          imágenes de frentes y dorsos, <id>.jpg (las que usa la versión publicada)
 ui/oraculo.glb        el oráculo 3D (triángulo, ojo, halo, órbita, 12 rayos; sin animaciones ni párpados)
+ui/oraculo2/          el oráculo ilustrado: partes de Figma (body, corona, lid, iris, star .png; white, mask, shade .svg).
+                      Originales en assets/oraculo2-originales/
+ui/menu-*.png         las cartas del menú principal (originales en assets/menu-originales/)
 .claude/launch.json   servidor "mesa" para el navegador integrado de Claude
 LEEME.md              instrucciones para el usuario final (uso local y publicación)
 lectura.js            copia vieja en la raíz (la función real es api/lectura.js)
@@ -114,7 +117,15 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   espera (`OR.waitText`, sin puntos suspensivos) o la oreja mientras escucha—, con entrada y salida elásticas.
   Párpados 2D: el de arriba baja con su línea de pestañas y el de abajo sube con una línea fina y translúcida;
   el hover cierra el ojo solo sobre el ojo; el clic vibra. Al pensar, la órbita ondula (`orWave`) y emana ecos de luz.
-- Lo último que respondiste queda abajo en letra chica (`immHeard`). Después de la tercera carta se puede «Sumar
+- Lo último que respondiste queda abajo en letra chica (`immHeard`); tocándolo se despliega todo lo que respondiste
+  (`immHistory`). Mientras piensa, el globo rota frases («Tomando perspectiva», `OR_THINK`).
+- Si la última respuesta tiene bastante contexto (9+ palabras), el abanico deja elegir una o dos cartas
+  (`IMM.pickMax`, `immPickTwo`): se leen seguidas (`IMM.queue`) y la tirada suma un lugar (`rdExtendRoles`).
+- `rdRedundant` saca del mazo las cartas que repiten o engloban a una que ya salió (p. ej. «Necesidad» después de
+  una carta de Necesidades); el prompt también lo pide.
+- Dorso por defecto (`defaultBackCanvas`): relieve muy sutil (`bumpScale` .016), enrejado fino satinado sobre fondo
+  mate; el color se elige en el menú (`BACK_COLORS`, `mesa-dorso-color`, `backSetColor`).
+- Después de la tercera carta se puede «Sumar
   una carta» (hasta 5; `immMore`, `RD.roles` extiende las posiciones; usar `rdRoles()`, no `RD_ROLES[RD.n]`).
 - Abrir una carta acerca la cámara y la deja a un costado (arriba en celular) y desenfoca las demás (`IMM.focus`
   en `immCam` y en `renderScene`). Los subtítulos del detalle llevan íconos (`SEC_ICO`).
@@ -155,7 +166,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   think (medita: ojo entornado, anillos punteados que giran, órbita rápida; mientras la IA trabaja `OR.work`, se
   transcribe `OR.stt` o hay un aviso de espera), surprise (al tocarlo o elegir carta); `.glad` con `oracleMood`.
   Los avisos de espera hablan en primera persona («Estoy leyendo tu carta») y van debajo del oráculo.
-- Oráculo 3D (por defecto; `mesa-oraculo` = '3d'|'2d'; se elige en «Oráculo» abajo o en el menú de la tirada):
+- Oráculo ilustrado (por defecto; `mesa-oraculo` = 'ilu'|'3d'|'2d', `OR_MODES`): las partes de Figma en `.or4`
+  (posiciones en % de la caja del dibujo, 1194 × 1367). `or4Tick` anima: mirada (traslada `.or4-iris`, recortado por
+  la forma del ojo `#or4Eye`), parpadeo y cierre al pensar (escala `.or4-ball` hacia la línea de abajo), corona con su
+  propio vaivén y brillo, cuerpo que flota, estrella y una órbita horizontal (delante/detrás, ondula al pensar).
+- Oráculo 3D ( `mesa-oraculo` = '3d'|'2d'; se elige en «Oráculo» abajo o en el menú de la tirada):
   `or3Load` carga `ui/oraculo.glb` con GLTFLoader (jsDelivr, three@0.128.0) en un renderer propio, transparente,
   dentro de `#oracle` (`canvas.or3`). Suma párpados (dos casquetes), entorno cálido (PMREM) y brillo selectivo con
   sprites aditivos. `or3Tick` (desde `oracleTick`) interpola la emoción (`OR3_EMO`: idle, happy, curious, thinking,
