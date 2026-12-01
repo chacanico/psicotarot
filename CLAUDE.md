@@ -395,7 +395,7 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   `pt:v:<id>.so` y cuenta personas por `dev|so` en `pt:disp`.
 - Panel: `/admin.html` (claro, en Inter; mapa del mundo con personas por país (jsVectorMap 1.5.3 por jsDelivr; el color de
   cada país lo calcula `mapa()`) y banderas (flag-icons 7.2.3, `flag(código)`) en países, ciudades, personas y preguntas; el embudo se dibuja como embudo, con trapecios y la caída entre pasos; arriba,
-  % en celular y el sistema más usado; sección «Consumo de las APIs», con los tokens por día apilados por motor: cada modelo tiene un color fijo en `COL`) (embudo, temas y tonos de las preguntas con filtro por categoría, lugares, origen, cartas que
+  % en celular y el sistema más usado; las 10 cartas que más salen con su frente (`top10`, imágenes de `data/mazo.json` por nombre); sección «Consumo de las APIs», con los tokens por día apilados por motor: cada modelo tiene un color fijo en `COL`) (embudo, temas y tonos de las preguntas con filtro por categoría, lugares, origen, cartas que
   más salen y se amplían, días, personas y eventos). Una «persona» es un navegador.
 
 ## Correr y probar
