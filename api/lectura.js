@@ -25,25 +25,43 @@ export default async function handler(req, res) {
   // solo se aceptan los modelos de la lista
   const model = MODELOS.some(m => m.id === (body && body.model)) ? body.model : POR_DEFECTO;
 
+  // pide la respuesta; si no llega como JSON válido, intenta repararla y, si no alcanza, le pide a la IA que la corrija
+  const ask = messages => fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({
+      model,
+      max_tokens: 2500,
+      system: 'Respondé únicamente con un objeto JSON válido, sin texto antes ni después y sin bloques de código. Dentro de los textos no uses comillas dobles: si citás algo, usá «comillas latinas».',
+      messages,
+    }),
+  }).then(async r => ({ r, j: await r.json().catch(() => ({})) }));
+  const textOf = j => (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  const parse = text => {
+    const m = String(text || '').match(/\{[\s\S]*\}/), raw = m ? m[0] : String(text || '');
+    try { return JSON.parse(raw); } catch (e) {}
+    // reparaciones comunes: comillas tipográficas, comas colgando y saltos de línea dentro de los textos
+    try { return JSON.parse(raw.replace(/[\u201C\u201D]/g, '"').replace(/,\s*([}\]])/g, '$1').replace(/\n/g, ' ')); } catch (e) {}
+    return null;
+  };
+
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({
-        model,
-        max_tokens: 1500,
-        system: 'Respondé únicamente con un objeto JSON válido, sin texto antes ni después y sin bloques de código.',
-        messages: [{ role: 'user', content: prompt }],
-      }),
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      return res.status(r.status === 429 ? 429 : 502).json({ message: (j.error && j.error.message) || `error ${r.status}` });
+    const first = await ask([{ role: 'user', content: prompt }]);
+    if (!first.r.ok) {
+      return res.status(first.r.status === 429 ? 429 : 502).json({ message: (first.j.error && first.j.error.message) || `error ${first.r.status}` });
     }
-    const text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
-    const m = text.match(/\{[\s\S]*\}/);
-    try { return res.status(200).json(JSON.parse(m ? m[0] : text)); }
-    catch (e) { return res.status(502).json({ message: 'la IA no devolvió JSON válido' }); }
+    const text = textOf(first.j);
+    let out = parse(text);
+    if (!out) {
+      // queda registrado en los logs de Vercel para poder ver qué pasó
+      console.error('lectura: JSON inválido', JSON.stringify({ stop: first.j.stop_reason, largo: text.length, inicio: text.slice(0, 300), fin: text.slice(-300) }));
+      const fix = await ask([{ role: 'user', content: prompt }, { role: 'assistant', content: text },
+        { role: 'user', content: 'Tu respuesta no es JSON válido (puede tener comillas dobles sin escapar dentro de un texto, o estar cortada). Devolvé el mismo contenido como un único objeto JSON válido y completo.' }]);
+      if (fix.r.ok) out = parse(textOf(fix.j));
+      if (!out) console.error('lectura: la corrección tampoco fue JSON válido', fix.j.stop_reason);
+    }
+    if (out) return res.status(200).json(out);
+    return res.status(502).json({ message: first.j.stop_reason === 'max_tokens' ? 'la IA no devolvió JSON válido (la respuesta se cortó por largo)' : 'la IA no devolvió JSON válido' });
   } catch (e) {
     return res.status(502).json({ message: 'no pude conectarme con Anthropic' });
   }

@@ -1,27 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="sol" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FBE3A2"/><stop offset=".55" stop-color="#F2D07E"/><stop offset="1" stop-color="#D9AE55"/></radialGradient>
-    <radialGradient id="iris" cx="50%" cy="46%" r="56%"><stop offset="0" stop-color="#D9B46A"/><stop offset=".28" stop-color="#8E6A2E"/><stop offset=".62" stop-color="#3D6F86"/><stop offset="1" stop-color="#16303F"/></radialGradient>
-    <radialGradient id="esclera" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#FFFDF8"/><stop offset=".72" stop-color="#F1EADB"/><stop offset="1" stop-color="#C8B993"/></radialGradient>
-    <clipPath id="ojo"><path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z"/></clipPath>
+    <radialGradient id="f" cx="42%" cy="35%" r="75%"><stop offset="0" stop-color="#FFE7A6"/><stop offset=".6" stop-color="#F5C55E"/><stop offset="1" stop-color="#DDA33C"/></radialGradient>
+    <radialGradient id="iris" cx="45%" cy="42%" r="60%"><stop offset="0" stop-color="#7FA4E6"/><stop offset=".6" stop-color="#3F64B8"/><stop offset="1" stop-color="#22397A"/></radialGradient>
+    <clipPath id="ojo"><path d="M5 32C12 20 21 14 32 14s20 6 27 18c-7 12-16 18-27 18S12 44 5 32z"/></clipPath>
   </defs>
-  <!-- fondo: el índigo oscuro de la tirada -->
-  <rect width="64" height="64" rx="14" fill="#14123F"/>
-  <!-- rayos del sol del oráculo -->
-  <g stroke="#F2C66A" stroke-width="2" stroke-linecap="round" opacity=".7">
-    <path d="M32 4v6M32 54v6M4 32h6M54 32h6M12.2 12.2l4.2 4.2M47.6 47.6l4.2 4.2M51.8 12.2l-4.2 4.2M16.4 47.6l-4.2 4.2"/>
+  <!-- fondo amarillo y el ojo grande del oráculo -->
+  <rect width="64" height="64" rx="14" fill="url(#f)"/>
+  <path d="M5 32C12 20 21 14 32 14s20 6 27 18c-7 12-16 18-27 18S12 44 5 32z" fill="#FFFDF7"/>
+  <g clip-path="url(#ojo)">
+    <circle cx="32" cy="32" r="13" fill="url(#iris)"/>
+    <circle cx="32" cy="32" r="6" fill="#0C1226"/>
+    <circle cx="27.5" cy="27.5" r="3" fill="#fff" opacity=".95"/>
   </g>
-  <circle cx="32" cy="32" r="20" fill="url(#sol)"/>
-  <!-- el ojo, igual al del oráculo, a escala -->
-  <g transform="translate(32 32) scale(.56) translate(-32 -32)">
-    <path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z" fill="url(#esclera)"/>
-    <g clip-path="url(#ojo)">
-      <circle cx="32" cy="32" r="10.5" fill="url(#iris)"/>
-      <circle cx="32" cy="32" r="10.5" fill="none" stroke="#0B1722" stroke-width="1.4"/>
-      <circle cx="32" cy="32" r="4.3" fill="#04070B"/>
-      <circle cx="28.4" cy="28.2" r="2.2" fill="#fff" opacity=".92"/>
-    </g>
-    <path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z" fill="none" stroke="#14132E" stroke-width="3"/>
-    <path d="M9.5 29.5c6-7 13.5-10.6 22.5-10.6s16.5 3.6 22.5 10.6" fill="none" stroke="#14132E" stroke-width="4" stroke-linecap="round"/>
-  </g>
+  <path d="M5 32C12 20 21 14 32 14s20 6 27 18" fill="none" stroke="#2B1D3A" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M5 32c7 12 16 18 27 18s20-6 27-18" fill="none" stroke="#2B1D3A" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
 </svg>

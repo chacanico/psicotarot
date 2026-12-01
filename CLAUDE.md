@@ -96,7 +96,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `t` ojo arriba + lugares I-II-III, `s` ojo al costado del texto de la carta. `immEye()` mueve el
   ojo existente (`#oracle`) con variables CSS `--ex/--ey/--es`.
 - Pantalla principal (capa `h`): el saludo del oráculo y, después, tres cartas (`IMM_HOME_HTML`: Tirada, Mesa libre,
-  Explorar) con ilustración, título, texto y flecha. «Tirada» → `immStart`; las otras → `immBootTo`.
+  Explorar). Si existen `ui/menu-tirada.png`, `ui/menu-libre.png` y `ui/menu-explorar.png` (2:3), la carta es la imagen
+  y el texto va en su pergamino (`.hc-png`); si no, el diseño dibujado. Hover: escala, giro, brillo y chispas;
+  sonido al pasar (`Sfx.shimmer`) y al elegir (`Sfx.magic`). «Tirada» → `immStart`; las otras → `immBootTo`.
 - Arranque: la página abre directo en la tirada (la mesa clásica no se ve). `immBoot` muestra el ojo
   y «Preparando la mesa»; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra la presentación
   («Hola. Soy el oráculo…», `IMM_HELLO`) con «Comenzar». Si el navegador ya deja sonar audio, el oráculo saluda
@@ -108,6 +110,18 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Tocar una carta boca arriba que esté al frente (no las desenfocadas) abre `#immCard` con todo su texto (sin
   vínculos ni acciones) y la carta se acerca un poco (`immFocusFx`); la cámara no se mueve. `immCardPersonal` pide a
   la IA (Haiku) una versión del texto escrita para la persona con su pregunta y respuestas (se guarda por tirada).
+- Globo del oráculo (`orBubble`): uno solo a la vez —una frase al tocarlo (`orSay`, `OR_CLICK`), un aviso corto de
+  espera (`OR.waitText`, sin puntos suspensivos) o la oreja mientras escucha—, con entrada y salida elásticas.
+  Párpados 2D: el de arriba baja con su línea de pestañas y el de abajo sube con una línea fina y translúcida;
+  el hover cierra el ojo solo sobre el ojo; el clic vibra. Al pensar, la órbita ondula (`orWave`) y emana ecos de luz.
+- Lo último que respondiste queda abajo en letra chica (`immHeard`). Después de la tercera carta se puede «Sumar
+  una carta» (hasta 5; `immMore`, `RD.roles` extiende las posiciones; usar `rdRoles()`, no `RD_ROLES[RD.n]`).
+- Abrir una carta acerca la cámara y la deja a un costado (arriba en celular) y desenfoca las demás (`IMM.focus`
+  en `immCam` y en `renderScene`). Los subtítulos del detalle llevan íconos (`SEC_ICO`).
+- En el final, «Ver las cartas de la tirada» intercambia frente y fondo: las de adelante salen por un costado y las
+  de atrás por el otro, y entran cruzadas (`immRotate`, `immFront`, `immFrontRow`).
+- Exploración: tocar el panel o el nombre de un grupo abre su descripción y cómo se conecta (`expGroupOpen`,
+  `EXP_LINKS`, `EXP_ZONES`).
 - El oráculo se traslada y cambia de escala de a poco: `immEye` fija el destino (`OR.tx/ty/ts`) y `oracleTick` lo
   acerca cuadro a cuadro (`--ox/--oy/--os`); sin transiciones CSS de posición. Al pensar cierra el ojo.
 - Pasos: `immWelcome` (única bienvenida) → `immAskName` → `immGreet(nombre)` = `immQuestion(nombre)` («Hola, X.
@@ -209,7 +223,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 1. `claude.use('sample')` si existe `window.claude`.
 2. `api/lectura` (GET devuelve `{configured, modelo, modelos}`; POST `{prompt, model}` → JSON).
    Modelos permitidos: lista `MODELOS` en `api/lectura.js`; default por `MODELO_IA` o Sonnet.
-   Claude debe responder **solo JSON**; la función extrae el primer `{…}`. El prompt se corta a 60 000
+   Claude debe responder **solo JSON**; la función extrae el primer `{…}`, si no es válido intenta repararlo y, si
+   no alcanza, le pide a la IA que lo corrija una vez (y deja el motivo en los logs de Vercel). El prompt se corta a 60 000
    caracteres (en la tirada va el mazo entero, ~24 000).
 3. Ollama local (`ollamaDetect`), si está corriendo.
 4. Sin IA: cada carta se lee con su propio texto.
