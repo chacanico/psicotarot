@@ -1204,7 +1204,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·10</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·11</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1586,7 +1586,7 @@ function applyScene(id, applyTable, music){
 /* ---------- cielo cósmico (2D, detrás del 3D): estrellas con parallax, nebulosas, constelaciones, cometas,
    galaxias, agujeros negros, planetas y ovnis. Lo elige el admin en el menú («Fondo»); el resto ve el original ---------- */
 const BG_MODES = {original:'Original', cosmico:'Cósmico'};
-function bgMode(){ if (!ADMIN.on) return 'original'; try { const v = localStorage.getItem('mesa-fondo'); return BG_MODES[v] ? v : 'original'; } catch(e){ return 'original'; } }
+function bgMode(){ if (!ADMIN.on) return 'cosmico'; try { const v = localStorage.getItem('mesa-fondo'); return BG_MODES[v] ? v : 'cosmico'; } catch(e){ return 'cosmico'; } }
 function bgSet(v){ try { localStorage.setItem('mesa-fondo', BG_MODES[v] ? v : 'original'); } catch(e){} bgLabel(); }
 function bgLabel(){ const b = document.getElementById('immBg'); if (b) b.textContent = 'Fondo: ' + BG_MODES[bgMode()]; }
 const COS = (() => {
