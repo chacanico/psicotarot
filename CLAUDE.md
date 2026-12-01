@@ -281,7 +281,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   flotan aparte y centradas (`immPlacePractices`, `IMM.prac`), delante de la tirada desenfocada, sin alinearse con
   ninguna carta; capa `p`: el oráculo arriba sin texto, «Para llevar a la práctica» sobre las cartas y debajo de cada
   una solo qué hacer (`#immPr`). «Ver las cartas de la tirada» / «Ver las prácticas» alterna (`immRotate`,
-  `IMM.pracView`). En el sí/no de la lectura final, cualquier respuesta que no sea «no» sigue. «Comenzar de nuevo» en el sí/no de la lectura final empieza otra tirada.
+  `IMM.pracView`). En el sí/no de la lectura final, cualquier respuesta que no sea «no» sigue. Un «no» dicho en voz alta (en «Seguir» o en la
+  lectura final) se responde en voz alta (`immNoThen`, `IMM_NO_SEGUIR`, `IMM_NO_RESUMEN`) y la mesa sigue escuchando sin avanzar;
+  nunca empieza otra tirada (eso queda en la barra).
   `IMM.yn` marca qué respuesta se espera (resumen / practicas / seguir); `immYN` interpreta sí o no.
 - Exploración: el mapa sigue el esquema del mazo (`EXP_GRID`: cada categoría es un bloque en grilla, en filas y
   columnas; Realidad y Conciencia van solas). `expGridLabels` dibuja nombres sutiles, paneles por bloque, nombres de

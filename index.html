@@ -1264,7 +1264,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·17</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·18</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7825,6 +7825,14 @@ function immAskYN(q){
   RD.pending = q; immLayout('s'); rdSpeak(q); immSet({lead:`<span class="q" style="margin-top:0">${esc(q)}</span>`, end:'yn', say:true});
   immInput(null);
 }
+// un «no» dicho en voz alta tiene respuesta: el oráculo lo dice, y después sigue escuchando sin avanzar
+const IMM_NO_SEGUIR = ['Está bien, tomate tu tiempo. Cuando quieras, decime y seguimos.', 'Dale, sin apuro. Avisame cuando quieras seguir.', 'Tranqui, nos quedamos acá un rato. Decime cuando sigamos.'];
+const IMM_NO_RESUMEN = ['Está bien. Cuando quieras, pedime la lectura final o sumamos otra carta.', 'Dale, sin apuro. Si querés, sumamos otra carta o te doy la lectura final.'];
+function immNoThen(list){
+  const t = list[Math.floor(Math.random()*list.length)];
+  $('#rdA').value = ''; immInput(null); rdSpeak(t); oracleMood('glad', 2500);
+  const yn = IMM.yn; immAfterSpeech(() => { if (IMM.yn === yn){ $('#rdA').value = ''; immInput(immMicSync() ? null : 'rdA'); } }, 1200, 15000);
+}
 function immYesNo(a){
   AUTO.target = null; if (rdRec) rdRec.stop();
   if (IMM.yn === 'practicas'){
@@ -7836,13 +7844,14 @@ function immYesNo(a){
     // «¿seguimos?», «¿dale?»: la transcripción a veces les pone signos de pregunta, pero son para seguir
     const go = IMM_GO.test(' ' + rdNorm(a).replace(/[^a-z0-9ñ ]/g, ' ') + ' ');
     if (rdIsQuestion(a) && !go) return immNoQuestions();
-    if (immYN(a) === false){ $('#rdA').value = ''; return immInput(immMicSync() ? null : 'rdA'); }   // «no, esperá»: sigue en la lectura
+    if (immYN(a) === false) return immNoThen(IMM_NO_SEGUIR);   // «no, esperá»: lo dice y sigue en la lectura
     return immAskNext();
   }
   if (IMM.yn === 'resumen'){
     if (RD.cards.length < 5 && /otra carta|una (carta )?mas|sumar|suma(me|mos)?\b|agreg|ampli/.test(rdNorm(a))) return immMore();
-    // «sí» o cualquier otra cosa sigue a la lectura final; solo un «no» claro empieza otra tirada
-    if (immYN(a) === false){ IMM.yn = null; return rdNewTirada(); }
+    // «sí» o cualquier otra cosa sigue a la lectura final; un «no» claro se responde y la mesa sigue esperando
+    // (empezar de nuevo queda en la barra de arriba)
+    if (immYN(a) === false) return immNoThen(IMM_NO_RESUMEN);
     return immSummary();
   }
   const v = immYN(a);
