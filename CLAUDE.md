@@ -175,7 +175,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   una carta de Necesidades); el prompt también lo pide.
 - Dorso por defecto (`defaultBackCanvas`): relieve muy sutil (`bumpScale` .016), enrejado fino satinado sobre fondo
   mate; el color se elige en el menú (`BACK_COLORS`, `mesa-dorso-color`, `backSetColor`). Por defecto, bordó (`#3A0A16`).
-- Cada tirada nueva (`immStart`, `rdNewTirada`) pasa a la pista de música siguiente (`musNext`, guarda `mesa-track`).
+- Cada tirada nueva (`immStart`, `rdNewTirada`) cambia la música alternando familia: una con melodía (Bruma, Raíces, Cosmos,
+  Ritual) y otra con frecuencias (432 Hz, 528 Hz); cada familia sigue su orden (`musNext`, `mesa-rot-m`/`mesa-rot-f`, `mesa-track`).
 - Con nombre guardado, la primera pregunta ofrece «No soy X» debajo de la onda (`#immNotMe` en `#immAns`, `immNotMe`): borra el
   nombre y vuelve a `immAskName`.
 - Pantalla principal: un `ResizeObserver` sobre `.imm-head` y `#immEnd` vuelve a llamar a `immEye` cuando cambia el alto del
