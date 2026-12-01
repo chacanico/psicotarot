@@ -222,6 +222,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   tirada es más baja, para que no se vean quemados. La versión y los fps quedan siempre por encima de los desenfoques.
 - Mesa libre: en celular la cámara está más cerca; un toque en una carta de la mesa la acerca y abre su detalle (doble toque la
   devuelve a la mano).
+- La estrella de cristal debajo del oráculo (`.or4-star`) se puede tocar: vibra y brilla un momento (`OR4.starHit` en `or4Tick`) y
+  suena como una campana (`Sfx.bell`, parciales inarmónicos); no dispara el toque del oráculo.
 - La pupila del oráculo ilustrado sigue más al cursor (más recorrido y llega antes al borde).
 - Celular, al elegir carta: la tocada (y la que la mesa pone en su lugar, que hereda su tamaño) crece de a poco del tamaño del
   abanico al de la mesa (`immGrow`/`immGrowTick`, empieza cuando ya cayeron las otras) y la cámara se mueve lento (`IMM.camSlow`).
