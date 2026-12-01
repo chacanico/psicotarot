@@ -159,10 +159,14 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - En la tirada los frentes usan un material sencillo, sin holograma, metálico ni brillo (`frontMat` con `IMM.on`;
   `immFronts` los cambia al entrar y salir).
 - Final de la tirada: la lectura final va centrada y grande en la capa `f` (escena desenfocada); después pregunta por
-  las prácticas (por voz o tocando) con «Volver a mis cartas». `IMM.fin.view` (lectura / cartas / practicas) y
-  `immFinEnd` arman las opciones; en las prácticas, al alternar a la tirada cada carta muestra `rdShortDesc`.
-  «Compartir» (`immShare`) arma un JPG con la pregunta, cada carta con su lectura, tus respuestas, la lectura final y
-  las prácticas, y lo comparte (celular) o lo descarga.
+  las prácticas (por voz o tocando). Con la lectura dicha, el final es un carrusel de tres vistas: «Lectura final», «Tu tirada» y
+  «Prácticas» (`FIN_NOM`, `immFinViews`, `immFinGo`, `immFinStep`; `#immCar`: flechas a los costados —en celular, abajo junto a
+  los puntos—, puntos con el nombre, flechas del teclado y deslizar en el celular). Lo que no se ve sale de cuadro
+  (`immFrontOut`). Abajo quedan solo «Compartir» y «Nueva tirada» (`immFinEnd`). `immCarUpdate` (en `immWaveLoop`) lo muestra
+  solo sin preguntas pendientes ni carta abierta.
+  «Compartir» (`immShare`) arma una imagen de story (1080 × 1920 JPG): las cartas que salieron en abanico, sus nombres y la lectura
+  final (letra y cartas se achican hasta entrar; todo centrado). No incluye la pregunta ni las respuestas. La comparte (celular)
+  o la descarga.
 - Tu respuesta grande sube y se desvanece; la chica entra por abajo y empuja a la anterior (`immFlyDown`, `immHeard`).
   Las zonas con scroll (`.sc-auto`) muestran la barra solo mientras se desplazan. «Ampliar» se desenfoca con el fondo.
 - Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og3.jpg` (1200 × 630, JPG liviano; el original es `ui/og3.png`, fuera de git; `og.png` y `og2.jpg` son las anteriores).

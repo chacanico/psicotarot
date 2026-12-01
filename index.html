@@ -85,6 +85,20 @@ body.ia-caida-on .oracle{z-index:65}
 .ia-caida button{font:inherit; background:none; border:0; padding:.3em .2em; cursor:pointer; color:rgba(255,255,255,.6)}
 .ia-caida .icb-r{color:#F2CE7E}
 .ia-caida button:hover, .ia-caida button:focus-visible{color:#fff; outline:none}
+/* carrusel del final: flechas a los costados y puntos con el nombre de cada vista */
+.imm-car{position:fixed; inset:0; z-index:9; pointer-events:none; opacity:0; transition:opacity .5s ease}
+.imm-car.on{opacity:1}
+.imm-car .car-a{position:absolute; top:50%; translate:0 -50%; width:52px; height:52px; border-radius:50%; display:grid; place-items:center; cursor:pointer; pointer-events:auto;
+  background:rgba(20,16,44,.45); border:1px solid rgba(255,255,255,.14); color:#fff; opacity:.7; transition:opacity .2s, background .2s; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
+.imm-car:not(.on) .car-a, .imm-car:not(.on) .car-d{pointer-events:none}
+.imm-car .car-a:hover, .imm-car .car-a:focus-visible{opacity:1; background:rgba(60,44,120,.6); outline:none}
+.imm-car .car-a svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.imm-car .car-p{left:clamp(10px, 3vw, 48px)} .imm-car .car-n{right:clamp(10px, 3vw, 48px)}
+.imm-car .car-d{position:absolute; left:50%; translate:-50% 0; bottom:calc(env(safe-area-inset-bottom,0px) + 12dvh); display:flex; gap:18px; pointer-events:auto}
+.imm-car .car-d button{display:flex; align-items:center; gap:7px; background:none; border:0; padding:4px 2px; cursor:pointer; color:rgba(255,255,255,.42); font:400 clamp(13px, 1.6dvh, 17px) "IM Fell DW Pica", Georgia, serif}
+.imm-car .car-d i{width:7px; height:7px; border-radius:50%; background:currentColor; transition:transform .3s}
+.imm-car .car-d [aria-selected="true"]{color:#F2CE7E} .imm-car .car-d [aria-selected="true"] i{transform:scale(1.35)}
+@media (max-width:760px){ .imm-car .car-a{width:38px; height:38px; top:auto; translate:0 0; bottom:calc(env(safe-area-inset-bottom,0px) + 15dvh - 8px)} .imm-car .car-p{left:16px} .imm-car .car-n{right:16px} .imm-car .car-d{gap:12px; bottom:calc(env(safe-area-inset-bottom,0px) + 15dvh)} .imm-car .car-d span{display:none} .imm-car .car-d [aria-selected="true"] span{display:inline} }
 #bootVeil{position:fixed; inset:0; z-index:5; background:#000; pointer-events:none; transition:opacity 2.6s cubic-bezier(.45,0,.2,1)}
 #bootVeil.off{opacity:0}
 body.imm-on .oracle.or-pre{opacity:0; visibility:hidden}
@@ -1317,7 +1331,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·37</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·38</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7378,10 +7392,8 @@ function immText(el, html, words, big, say){
 }
 // opciones del final según lo que se está viendo (lectura o cartas)
 function immFinEnd(){
-  const v = (IMM.fin || {}).view, pr = (IMM.pr || []).length, prT = (IMM.fin || {}).prShown ? 'Ver las prácticas' : 'Recomendame prácticas';
   const b = (a, t, ico) => `<button class="imm-link" data-a="${a}">${ico || ''}${t}</button>`;
-  return (v === 'cartas' ? b('lect', 'Volver a la lectura') : b('cartas', 'Volver a mis cartas')) + (pr ? b('verpr', prT) : '')
-    + b('share', 'Compartir', IMM_ICO.compartir) + b('new', 'Nueva tirada', IMM_ICO.nueva);
+  return b('share', 'Compartir', IMM_ICO.compartir) + b('new', 'Nueva tirada', IMM_ICO.nueva);
 }
 // la onda chica que acompaña a las opciones que se pueden decir en voz alta (si hay micrófono)
 function immSegWave(){ return RD.noMic || RD.micBlocked ? '' : `<span class="seg-wave" aria-hidden="true">${'<i></i>'.repeat(56)}</span>`; }
@@ -7403,7 +7415,7 @@ function immSet(o){
     : o.end === 'one' ? '<button class="imm-link imm-opt" data-a="one">Leer solo esta</button>'
     : o.end === 'seguir' ? `<button class="imm-link imm-opt" data-a="seguir">${RD.noMic || RD.micBlocked ? 'Seguir' : (matchMedia('(pointer: coarse)').matches ? 'Hablá para responder o tocá para escribir tu respuesta' : 'Hablá para responder o clickeá para escribir tu respuesta')}</button>${immSegWave()}`
     : o.end === 'fin' ? immFinEnd()
-    : o.end === 'pfin' ? `<button class="imm-link" data-a="rot">${IMM.pracView === 'tirada' ? 'Ver las prácticas' : 'Ver las cartas de la tirada'}</button><button class="imm-link" data-a="lect">Ver lectura final</button><button class="imm-link" data-a="share">${IMM_ICO.compartir}Compartir</button><button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button>`
+    : o.end === 'pfin' ? immFinEnd()
     : o.end === 'yp' ? `<p class="imm-q2">${esc(immPrQ())}</p><button class="imm-link imm-opt" data-a="si">Ver las prácticas</button><button class="imm-link imm-opt" data-a="cartas">Volver a mis cartas</button>${immSegWave()}`
     : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button>${RD.cards.length ? `<button class="imm-link" data-a="share">${IMM_ICO.compartir}Compartir</button>` : `<button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>`}` : '');
 }
@@ -8038,7 +8050,7 @@ function immFinLectura(first){
   if (first){
     rdSpeak(text); immSet({title:'', sub:'', ask:'', lead:esc(text), big:true, end:false, say:true});
     immAfterSpeech(() => { if (IMM.fin && IMM.fin.view === 'lectura'){ if ((IMM.pr || []).length) immAskPractices(); else immSet({end:'fin'}); } }, 1800, 90000);
-  } else { if ((IMM.prac || []).length) (innerWidth < 760 ? immFrontOut() : immFrontTo(.76, .62)); immSet({title:'', sub:'', ask:'', lead:esc(text), big:true, end:'fin'}); }
+  } else { if ((IMM.prac || []).length) immFrontOut(); immSet({title:'', sub:'', ask:'', lead:esc(text), big:true, end:'fin'}); }
 }
 // las cartas que están al frente en el final se corren a otra altura de la pantalla (sy): con la lectura final
 // abierta bajan para dejarle lugar al texto; al volver a las cartas suben a su lugar
@@ -8055,6 +8067,48 @@ function immFrontOut(){
   f.forEach((c, j) => { c.anim = null; moveTo(c, c.g.position.clone().addScaledVector(down, 8), c.g.rotation.clone(), {dur:650, delay:j*50}); });
   Sfx.slide(.05);
 }
+// final de la tirada: la lectura, las cartas de la tirada y las prácticas son tres vistas de un carrusel (flechas a los
+// costados, puntos abajo, teclado y deslizar en el celular); lo que no se ve sale de cuadro
+const FIN_NOM = {lectura:'Lectura final', cartas:'Tu tirada', practicas:'Prácticas'};
+function immFinViews(){ return ['lectura', 'cartas', ...((IMM.pr || []).length ? ['practicas'] : [])]; }
+function immFinGo(v){
+  if (!IMM.on || !IMM.sum || IMM.rotBusy || !IMM.fin) return;
+  immCardClose(); rdStopVoice(); IMM.yn = null; immInput(null);
+  if (v === 'lectura') return immFinLectura(false);
+  if (v === 'cartas') return immFinCartas();
+  if (!IMM.fin.prShown) return immShowPractices();
+  IMM.fin.view = 'practicas'; immLayout('p'); immSet({title:'', sub:'', lead:''});
+  if (IMM.pracView === 'tirada') immRotate(); else { if (IMM.frontY > .6) immFrontTo(.47); immSet({title:'', sub:'', lead:'', end:'pfin'}); }
+}
+function immFinStep(d){
+  const vs = immFinViews(), i = Math.max(0, vs.indexOf((IMM.fin || {}).view)); haptic('tap'); Sfx.slide(.05);
+  immFinGo(vs[(i + d + vs.length) % vs.length]);
+}
+function immCarBox(){
+  let b = document.getElementById('immCar'); if (b) return b;
+  b = document.createElement('div'); b.id = 'immCar'; b.className = 'imm-car';
+  b.innerHTML = `<button class="car-a car-p" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="car-a car-n" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="car-d" role="tablist"></div>`;
+  document.body.appendChild(b);
+  b.querySelector('.car-p').addEventListener('click', () => immFinStep(-1));
+  b.querySelector('.car-n').addEventListener('click', () => immFinStep(1));
+  b.querySelector('.car-d').addEventListener('click', e => { const d = e.target.closest('[data-v]'); if (d){ haptic('tap'); immFinGo(d.dataset.v); } });
+  return b;
+}
+// se muestra solo en el final, con la tirada terminada y sin preguntas pendientes
+function immCarUpdate(){
+  const on = !!(IMM.on && IMM.sum && IMM.fin && IMM.fin.view && !IMM.yn && !IMM.focus && document.querySelector('#immEnd [data-a="share"]'));
+  const b = document.getElementById('immCar'); if (!on && !b) return;
+  const box = immCarBox(); box.classList.toggle('on', on); document.body.classList.toggle('fin-car', on); if (!on) return;
+  const vs = immFinViews(), key = vs.join() + '|' + IMM.fin.view;
+  if (box.dataset.k !== key){ box.dataset.k = key; box.querySelector('.car-d').innerHTML = vs.map(v => `<button role="tab" data-v="${v}" aria-selected="${v === IMM.fin.view}"><i></i><span>${FIN_NOM[v]}</span></button>`).join(''); }
+}
+addEventListener('keydown', e => { if (!document.body.classList.contains('fin-car') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) return;
+  if (e.key === 'ArrowLeft') immFinStep(-1); else if (e.key === 'ArrowRight') immFinStep(1); });
+{ let sx = 0, sy = 0, st = 0;
+  addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = performance.now(); }, {passive:true});
+  addEventListener('touchend', e => { if (!document.body.classList.contains('fin-car') || IMM.focus) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)*1.6 && performance.now() - st < 700) immFinStep(dx < 0 ? 1 : -1); }, {passive:true}); }
 // después de la lectura: ¿prácticas? (por voz o tocando)
 function immAskPractices(){
   if (!IMM.on || !IMM.sum) return;
@@ -8064,7 +8118,7 @@ function immAskPractices(){
 // volver a ver las cartas (antes de las prácticas: la mesa; con prácticas: la vista de la tirada)
 function immFinCartas(){
   IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {};
-  if ((IMM.prac || []).length){ IMM.fin.view = 'practicas'; immLayout('p'); if (IMM.pracView !== 'tirada') immRotate(); else { if (IMM.frontY > .6) immFrontTo(.47); immSet({title:'', lead:'', end:'pfin'}); } return; }
+  if ((IMM.prac || []).length){ IMM.fin.view = 'cartas'; immLayout('p'); immSet({title:'', sub:'', lead:''}); if (IMM.pracView !== 'tirada') immRotate(); else { if (IMM.frontY > .6) immFrontTo(.47); immSet({title:'', lead:'', end:'pfin'}); } return; }
   IMM.fin.view = 'cartas'; immLayout('s'); immSet({title:'', sub:'', lead:'', end:'fin'}); defaultCam();
 }
 // una descripción cortita de una carta (su esencia o la primera frase de su descripción)
@@ -8300,57 +8354,49 @@ function immRotate(){
 ['#immLead'].forEach(q => { const e = $(q); if (e) e.classList.add('sc-auto'); });
 document.addEventListener('scroll', e => { const t = e.target; if (!t || !t.classList || !t.classList.contains('sc-auto')) return;
   t.classList.add('scrolling'); clearTimeout(t._scT); t._scT = setTimeout(() => t.classList.remove('scrolling'), 900); }, true);
-// arma una imagen (JPG) con la tirada completa: tu pregunta, cada carta con su lectura, tus respuestas,
-// la lectura final y las prácticas; la comparte (en el celular) o la descarga
+// arma una imagen para story (1080 × 1920): las cartas que salieron y la lectura final, nada de lo que respondiste;
+// la comparte (en el celular) o la descarga
 async function immShare(){
   track('compartir', {cartas:RD.cards.length});
   Sfx.tap(); orSay('Preparando tu imagen', 2600);
-  try { await Promise.all(['400 40px "IM Fell DW Pica"', '600 30px Figtree'].map(f => document.fonts.load(f))); } catch(e){}
-  const W = 1080, P = 80, F = '"IM Fell DW Pica", Georgia, serif', TW = W - P*2;
-  const groups = [];
-  (RD.reads || []).forEach(r => { const g = groups[groups.length - 1]; if (g && g.lectura === r.lectura) g.cards.push(r.c); else groups.push({cards:[r.c], lectura:r.lectura}); });
-  groups.forEach((g, i) => { g.ans = (RD.answers || [])[i]; g.ext = g.cards.flatMap(c => (RD.ext || {})[RD.cards.indexOf(c)] || []); });
-  const pr = (IMM.fin && IMM.fin.prShown) || (IMM.pr || []).length ? (IMM.pr || []) : [], cierre = (RD.final && RD.final.cierre) || IMM.sumText || '';
-  const imgOf = c => c.data.comp || (c.front.material.map && c.front.material.map.image) || null;
-  const run = (g, draw) => {
-    let y = P;
-    const font = (sz, w) => { if (draw) g.font = `${w || 400} ${sz}px ${F}`; else g.font = `${w || 400} ${sz}px ${F}`; };
-    const text = (t, sz, col, lh, x0 = P, maxW = TW, align = 'left') => {
-      font(sz); g.fillStyle = col; g.textAlign = align; const words = String(t || '').split(/\s+/); let line = '';
-      const put = l => { if (draw) g.fillText(l, align === 'center' ? x0 + maxW/2 : x0, y + sz); y += sz*lh; };
-      words.forEach(w => { const tt = line ? line + ' ' + w : w; if (g.measureText(tt).width > maxW && line){ put(line); line = w; } else line = tt; });
-      if (line) put(line); g.textAlign = 'left';
-    };
-    const cardsRow = (cs, cw) => {
-      const ch = cw*CH/CW, gap = 22;
-      cs.forEach((c, i) => { const x = P + i*(cw + gap), im = imgOf(c);
-        if (draw){ g.save(); g.beginPath(); rr(g, x, y, cw, ch, cw*.07); g.clip(); if (im) g.drawImage(im, x, y, cw, ch); else { g.fillStyle = '#2a2350'; g.fillRect(x, y, cw, ch); } g.restore();
-          g.strokeStyle = 'rgba(242,206,126,.55)'; g.lineWidth = 2; g.beginPath(); rr(g, x, y, cw, ch, cw*.07); g.stroke(); } });
-      y += ch + 26;
-    };
-    text('Psicotarot', 64, '#F2CE7E', 1.2); y += 4;
-    text(new Date().toLocaleDateString('es-AR', {day:'numeric', month:'long', year:'numeric'}) + (RD.name ? ' · ' + RD.name : ''), 26, 'rgba(255,255,255,.45)', 1.4); y += 30;
-    text('Tu pregunta', 26, 'rgba(242,206,126,.8)', 1.5); text('«' + (RD.q || '') + '»', 44, '#fff', 1.3); y += 40;
-    groups.forEach(gr => {
-      cardsRow(gr.cards, gr.cards.length > 1 ? 210 : 240);
-      text(gr.cards.length > 1 ? 'Salieron ' + gr.cards.map(cardName).join(' y ') : 'Salió ' + cardName(gr.cards[0]), 38, '#fff', 1.3); y += 6;
-      text(String(gr.lectura || '').replace(/^\s*Sali[oó]\s[^.]*\.\s*/i, ''), 31, 'rgba(255,255,255,.82)', 1.42); y += 10;
-      gr.ext.forEach(x => { text('Ampliación · ' + cardName(x.c), 27, 'rgba(242,206,126,.8)', 1.4); text(x.lectura, 28, 'rgba(255,255,255,.72)', 1.4); y += 8; });
-      if (gr.ans){ y += 8; text(gr.ans.q || '', 29, 'rgba(242,206,126,.9)', 1.4); text('«' + (gr.ans.a || '…') + '»', 30, '#fff', 1.4); }
-      y += 44;
-    });
-    if (cierre){ text('Lectura final', 30, '#F2CE7E', 1.5); y += 4; text(cierre, 34, '#fff', 1.42); y += 40; }
-    if (pr.length){ text('Para llevar a la práctica', 30, '#F2CE7E', 1.5); y += 10; cardsRow(pr.map(x => x.c), 170);
-      pr.forEach(x => { text(cardName(x.c), 30, '#fff', 1.35); if (x.why) text(x.why, 28, 'rgba(255,255,255,.75)', 1.4); y += 12; }); y += 24; }
-    text('psicotarot.vercel.app · Para reflexionar sobre vos: no es una predicción ni un diagnóstico.', 24, 'rgba(255,255,255,.4)', 1.4);
-    return y + P;
-  };
-  const m = document.createElement('canvas').getContext('2d'), H = Math.min(16000, Math.ceil(run(m, false)));
+  try { await Promise.all(['400 40px "IM Fell DW Pica"', 'italic 400 40px "IM Fell DW Pica"'].map(f => document.fonts.load(f))); } catch(e){}
+  const W = 1080, H = 1920, P = 96, F = '"IM Fell DW Pica", Georgia, serif', TW = W - P*2;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1c1650'); bg.addColorStop(.5, '#14123f'); bg.addColorStop(1, '#0b0a24'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 180; i++){ g.fillStyle = `rgba(255,255,255,${(.15 + Math.random()*.4).toFixed(2)})`; g.beginPath(); g.arc(Math.random()*W, Math.random()*H, Math.random()*1.4 + .3, 0, 7); g.fill(); }
-  run(g, true);
-  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9)); if (!blob) return toast('No pude armar la imagen.');
+  // fondo: cielo violeta con estrellas y un halo detrás de las cartas
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#221a5c'); bg.addColorStop(.55, '#151140'); bg.addColorStop(1, '#0a0922'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 260; i++){ g.fillStyle = `rgba(255,255,255,${(.12 + Math.random()*.45).toFixed(2)})`; g.beginPath(); g.arc(Math.random()*W, Math.random()*H, Math.random()*1.6 + .3, 0, 7); g.fill(); }
+  const halo = g.createRadialGradient(W/2, 640, 40, W/2, 640, 700); halo.addColorStop(0, 'rgba(150,110,255,.30)'); halo.addColorStop(1, 'rgba(150,110,255,0)'); g.fillStyle = halo; g.fillRect(0, 0, W, H);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#F2CE7E'; g.font = `400 64px ${F}`; g.fillText('Psicotarot', W/2, 168);
+  g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `400 30px ${F}`; g.fillText(new Date().toLocaleDateString('es-AR', {day:'numeric', month:'long', year:'numeric'}), W/2, 218);
+  // las cartas en abanico (hasta 5)
+  const cs = RD.cards.slice(0, 5), n = cs.length || 1, imgOf = c => c.data.comp || (c.front.material.map && c.front.material.map.image) || null;
+  const cierre = String((RD.final && RD.final.cierre) || IMM.sumText || '').trim();
+  let cw = n <= 3 ? 330 : n === 4 ? 270 : 235, sz = 46, L = [];
+  const fit = () => { L = lines(cierre, sz); return (cw*CH/CW + n*16) + 84 + 44 + 70 + L.length*sz*1.36; };
+  // se achica primero la letra y después las cartas, hasta que todo entre entre el encabezado (260) y el pie (H - 200)
+  const AV = H - 200 - 280; while (fit() > AV && sz > 30) sz -= 2; while (fit() > AV && cw > 180) cw -= 10; while (fit() > AV && sz > 24) sz -= 2;
+  const maxL = Math.floor((AV - (cw*CH/CW + n*16) - 200)/(sz*1.36)); if (L.length > maxL){ L = L.slice(0, Math.max(1, maxL)); L[L.length - 1] = L[L.length - 1].replace(/\s*\S*$/, '') + '…'; }
+  const ch = cw*CH/CW, step = Math.min(cw*.82, (TW - cw)/Math.max(1, n - 1)), cy = 280 + Math.max(0, (AV - fit())/2) + ch/2;
+  cs.forEach((c, i) => {
+    const t = n > 1 ? i/(n - 1) - .5 : 0, x = W/2 + t*step*(n - 1), y = cy + Math.abs(t)*n*16, a = t*n*.07, im = imgOf(c);
+    g.save(); g.translate(x, y); g.rotate(a); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 40; g.shadowOffsetY = 18;
+    g.beginPath(); rr(g, -cw/2, -ch/2, cw, ch, cw*.07); g.fillStyle = '#2a2350'; g.fill(); g.shadowColor = 'transparent';
+    g.save(); g.beginPath(); rr(g, -cw/2, -ch/2, cw, ch, cw*.07); g.clip(); if (im) g.drawImage(im, -cw/2, -ch/2, cw, ch); g.restore();
+    g.strokeStyle = 'rgba(242,206,126,.6)'; g.lineWidth = 3; g.beginPath(); rr(g, -cw/2, -ch/2, cw, ch, cw*.07); g.stroke(); g.restore();
+  });
+  let y = cy + ch/2 + n*16 + 84;
+  g.fillStyle = 'rgba(255,255,255,.78)'; g.font = `italic 400 34px ${F}`;
+  const names = cs.map(cardName).join(' · '); wrap(names, 34, 1.3, 'rgba(255,255,255,.78)', 'italic ');
+  y += 40;
+  // la lectura final: se achica hasta entrar antes del pie
+  g.fillStyle = '#F2CE7E'; g.font = `400 34px ${F}`; g.fillText('Lectura final', W/2, y); y += 30;
+  g.fillStyle = '#fff'; g.font = `400 ${sz}px ${F}`; L.forEach(l => { y += sz*1.36; g.fillText(l, W/2, y); });
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `400 32px ${F}`; g.fillText('psicotarot.vercel.app', W/2, H - 112);
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.font = `400 22px ${F}`; g.fillText('Para reflexionar sobre vos: no es una predicción ni un diagnóstico.', W/2, H - 70);
+  function lines(t, sz){ g.font = `400 ${sz}px ${F}`; const out = []; let line = ''; String(t).split(/\s+/).forEach(w => { const tt = line ? line + ' ' + w : w; if (g.measureText(tt).width > TW && line){ out.push(line); line = w; } else line = tt; }); if (line) out.push(line); return out; }
+  function wrap(t, sz, lh, col, st){ g.font = `${st || ''}400 ${sz}px ${F}`; g.fillStyle = col; const out = []; let line = ''; String(t).split(/\s+/).forEach(w => { const tt = line ? line + ' ' + w : w; if (g.measureText(tt).width > TW && line){ out.push(line); line = w; } else line = tt; }); if (line) out.push(line); out.forEach(l => { g.fillText(l, W/2, y); y += sz*lh; }); }
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92)); if (!blob) return toast('No pude armar la imagen.');
   const file = new File([blob], 'psicotarot-tirada.jpg', {type:'image/jpeg'});
   try { if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Mi tirada · Psicotarot'}); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
   const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'psicotarot-tirada.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -8469,6 +8515,7 @@ function immWaveLoop(){
   const nw = performance.now();
   if (IMM.input && AUTO.target && !rdRec && MIC.stream && !RD.speaking && !RD.speakPending && nw - (IMM.kickAt || 0) > 1600){ IMM.kickAt = nw; autoKick(); }
   immVoxLoop();
+  immCarUpdate();
   const mute = !!(RD.speaking || RD.speakPending); $('#immAns').classList.toggle('mute', mute); document.body.classList.toggle('rd-mute', mute);
   const turno = !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || IMM.yn);
   if (turno && !document.body.classList.contains('tu-turno')) haptic('turno');   // empieza tu turno: un toque doble y suave
