@@ -105,6 +105,7 @@ body.ia-caida-on .oracle{z-index:65}
 /* el área que se puede señalar queda fija; solo se mueve la imagen adentro (así el hover no se pierde y no tiembla) */
 .llama img{position:absolute; right:-14px; bottom:8px; width:32px; height:32px; display:block; pointer-events:none; transform:rotate(-24deg) scale(.6); transform-origin:100% 100%; opacity:.5; filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
   transition:right .45s cubic-bezier(.34,1.5,.5,1), transform .45s cubic-bezier(.34,1.5,.5,1), opacity .3s}
+@media (max-width:760px){ .llama img{transform:rotate(-24deg) scale(.42); right:-10px} }
 .llama:hover img, .llama:focus-visible img{right:14px; transform:rotate(0) scale(1.15); opacity:1}
 .llama:focus-visible{outline:none}
 body.janet .llama img{right:12px; transform:none; opacity:.9}
@@ -1362,7 +1363,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·48</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·50</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -3941,6 +3942,7 @@ const Music = {
 const btnMusic = $('#btnMusic');
 let trackIdx = 0;
 try { trackIdx = Math.max(0, TRACKS.findIndex(t => t.id === localStorage.getItem('mesa-track'))); } catch(e){}
+if (TRACKS[trackIdx] && TRACKS[trackIdx].tone) trackIdx = 0;   // las de solo frecuencias no suenan solas: se eligen a mano
 Music.trk = TRACKS[trackIdx];
 const selTrack = $('#selTrack');
 selTrack.innerHTML = TRACKS.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
@@ -3959,12 +3961,8 @@ selTrack.addEventListener('change', () => switchTrack(selTrack.value, true));
 // cada tirada nueva alterna familia: una con melodía (Bruma, Raíces, Cosmos, Ritual) y otra con frecuencias (432 Hz, 528 Hz);
 // dentro de cada familia sigue su propio orden (guardado en «mesa-rot-m» / «mesa-rot-f»)
 function musNext(){
-  if (TRACKS.length < 2) return;
-  const fam = Music.trk && Music.trk.tone ? 'm' : 'f', pool = TRACKS.filter(t => fam === 'f' ? !!t.tone : !t.tone);
-  if (!pool.length) return switchTrack(TRACKS[(trackIdx + 1) % TRACKS.length].id);
-  let i = -1; try { i = +(localStorage.getItem('mesa-rot-' + fam) ?? -1); } catch(e){}
-  i = (i + 1) % pool.length; try { localStorage.setItem('mesa-rot-' + fam, String(i)); } catch(e){}
-  switchTrack(pool[i].id);
+  const pool = TRACKS.filter(t => !t.tone && t !== Music.trk); if (!pool.length) return;
+  switchTrack(pool[Math.floor(Math.random()*pool.length)].id);
 }
 try { if (localStorage.getItem('mesa-music') === '0') Music.want = false; } catch(e){}
 function syncMusic(){
@@ -7047,6 +7045,22 @@ function iaCaida(retry){
   immLayout('c2'); oracleMood('think', 4000); haptic('turno'); rdSpeak(IA_CAIDA_T);
 }
 // llamita escondida abajo a la derecha: activa (o apaga) el modo Janet Tucumana — su voz, tonos naranja y marrón y un chuyo
+// al prender o apagar el modo, el oráculo saluda con la voz nueva; la frase va en el texto blanco debajo de él
+const JANET_HOLA = ['¡Epa! Se me pegó la tonada del norte. ¿Me escuchás bien, changa?', 'Me fui un finde a Tucumán y volví así. ¿Qué le vas a hacer?',
+  'Ahora te leo como la vecina de tu mamá, mamita. Preparate.', '¡Ah, bueno! Ahora sí hablamos en serio… bah, en serio, en serio, no tanto.', 'Mirá vos: me cambió la voz y todo. Contame, ¿qué hay de nuevo?'];
+const JANET_CHAU = ['Listo, volví a mi voz de siempre. Un poco más formal, pero igual te quiero.', 'Se me pasó la tonada. Acá estoy otra vez.',
+  'Volví del norte. Traje empanadas, pero me las comí en el viaje.', 'Bueno, se terminó la chusma. Volvamos a lo nuestro.'];
+function janetHola(on){
+  const L = on ? JANET_HOLA : JANET_CHAU; let k; do { k = Math.floor(Math.random()*L.length); } while (L.length > 1 && k === janetHola.k); janetHola.k = k; const t = L[k];
+  RD.acted = true; Sfx.init(); rdStopVoice(); rdSpeak(t);
+  if (!IMM.on) return;
+  const tt = $('#immTitle'), prev = tt.dataset.v || '', home = IMM.l === 'h' || IMM.mode === 'boot';
+  // en el inicio (o donde no hay texto) la frase reemplaza un rato al texto blanco y después vuelve lo que había
+  if (!home && prev) return;
+  const seq = (janetHola.seq = (janetHola.seq || 0) + 1);
+  immSet({title:esc(t), say:true});
+  immAfterSpeech(() => { if (janetHola.seq !== seq || !IMM.on) return; if (($('#immTitle').dataset.v || '') !== esc(t)) return; immSet({title:home ? IMM_HELLO_HTML : prev}); if (home) [120, 760].forEach(ms => setTimeout(() => { if (IMM.l === 'h') immEye(); }, ms)); }, 2600, 14000);
+}
 function janetSet(on){
   document.body.classList.toggle('janet', on); try { localStorage.setItem('mesa-janet', on ? '1' : '0'); } catch(e){}
   // también en una cookie de un año: si el navegador pierde el almacenamiento local, el modo sigue
@@ -7058,7 +7072,7 @@ function janetSet(on){
   l.innerHTML = '<img src="ui/llama.png" alt="" width="32" height="32" draggable="false">';
   document.body.appendChild(l);
   l.addEventListener('click', e => { e.stopPropagation(); const on = !document.body.classList.contains('janet'); janetSet(on); track(on ? 'noa_on' : 'noa_off'); haptic('magia'); Sfx.init(); Sfx.bell && Sfx.bell();
-    if (typeof orSay === 'function') orSay(on ? '¡Epa! Me cambió la tonada, ahora hablo como del norte' : 'Volví a mi tonada de siempre', 3200); oracleMood('glad', 2600); });
+    oracleMood('glad', 2600); janetHola(on); });
   let j = false; try { j = localStorage.getItem('mesa-janet') === '1'; } catch(e){}
   if (!j) try { j = /(^|;\s*)mesa-janet=1/.test(document.cookie) && localStorage.getItem('mesa-janet') !== '0'; } catch(e){}
   if (j) janetSet(true); }
@@ -8923,8 +8937,14 @@ function orBubble(listen, m){
   if (espera !== OR.espK){ OR.espK = espera; OR.espT = now; OR.espI = Math.floor(Math.random()*6); }
   const TBL = document.body.classList.contains('janet') ? OR_INSISTE_NOA : OR_INSISTE, lst = espera ? (TBL[espera] || TBL.rdA) : null, dt0 = now - (OR.espT || now);
   const seg = lst && (espera === 'seguir' || dt0 > 3500) ? lst[(OR.espI + Math.floor(Math.max(0, dt0 - (espera === 'seguir' ? 0 : 3500))/3600)) % lst.length] : '';
-  const want = say ? 't:' + say : think ? 't:' + think : OR.waitText && IMM.on ? 't:' + OR.waitText : seg ? 't:' + seg : listen && IMM.on ? 't:Te escucho' : '';
+  let want = say ? 't:' + say : think ? 't:' + think : OR.waitText && IMM.on ? 't:' + OR.waitText : seg ? 't:' + seg : listen && IMM.on ? 't:Te escucho' : '';
   b.classList.toggle('alt', !!(IMM.on && ($('#immLead').dataset.v || '').trim()));
+  // el globo nunca dice lo mismo que el texto de abajo (título, lectura o pregunta grande)
+  if (want.startsWith('t:')){
+    const nrm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const w = nrm(want.slice(2)), below = ['#immTitle', '#immLead', '#immAsk', '#immSub'].map(q => nrm($(q).textContent)).filter(Boolean);
+    if (w && below.some(b => b === w || b.includes(w) || (w.length > 12 && w.includes(b)))) want = listen && IMM.on && w !== 'te escucho' && !below.some(b => b.includes('te escucho')) ? 't:Te escucho' : '';
+  }
   if (want === OR.bub) return;
   const put = () => { OR.bubT = 0; if (!OR.bubWant){ b.classList.remove('show'); return; }
     b.classList.toggle('k-ear', OR.bubWant === 'ear'); b.querySelector('.ob-t').textContent = OR.bubWant.startsWith('t:') ? OR.bubWant.slice(2) : '';

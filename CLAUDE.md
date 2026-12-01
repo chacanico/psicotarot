@@ -180,8 +180,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   una carta de Necesidades); el prompt también lo pide.
 - Dorso por defecto (`defaultBackCanvas`): relieve muy sutil (`bumpScale` .016), enrejado fino satinado sobre fondo
   mate; el color se elige en el menú (`BACK_COLORS`, `mesa-dorso-color`, `backSetColor`). Por defecto, bordó (`#3A0A16`).
-- Cada tirada nueva (`immStart`, `rdNewTirada`) cambia la música alternando familia: una con melodía (Bruma, Raíces, Cosmos,
-  Ritual) y otra con frecuencias (432 Hz, 528 Hz); cada familia sigue su orden (`musNext`, `mesa-rot-m`/`mesa-rot-f`, `mesa-track`).
+- Cada tirada nueva (`immStart`, `rdNewTirada`) elige al azar otra pista con melodía (Bruma, Raíces, Cosmos, Ritual; `musNext`).
+  Las de solo frecuencias (432 Hz, 528 Hz) nunca suenan solas: solo si alguien las elige en el menú (ni siquiera al recargar).
 - Con nombre guardado, la primera pregunta ofrece «No soy X» debajo de la onda (`#immNotMe` en `#immAns`, `immNotMe`): borra el
   nombre y vuelve a `immAskName`.
 - Pantalla principal: un `ResizeObserver` sobre `.imm-head` y `#immEnd` vuelve a llamar a `immEye` cuando cambia el alto del
@@ -192,6 +192,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   (`OR_SEGUIR`, una por carta, `IMM.segQ`). La onda de las opciones es más larga (56 barras) y el texto de «Seguir» más tenue.
   Al pasar a la pregunta o al abanico se cierra la carta abierta. «Seguir» dice «Hablá para responder o clickeá (tocá) para escribir tu respuesta»: tocándolo aparece el
   campo (`immTypeNow`); Enter vacío o «sí» sigue. Mientras escribís se ocultan la onda, «Te escucho» y esa instrucción. Sin micrófono, el botón dice «Seguir» y sigue directo.
+- El globo nunca dice lo mismo que el texto blanco de abajo (título, lectura, pregunta o subtítulo): si coincide, no aparece.
 - Globo del oráculo: si hay texto de lectura en pantalla (`#immLead`), va abajo a la izquierda (`.alt`; en celular, a la izquierda
   a media altura). En celular compensa la escala del oráculo (`calc(15px / var(--os))`) para leerse bien.
 - En las opciones que se pueden decir en voz alta (Seguir, lectura final, prácticas) va una onda chica (`immSegWave`,
@@ -232,7 +233,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   directos a Haiku; lo delicado se toma en serio), las frases fijas del globo también cambian (`OR_INSISTE_NOA`, `OR_CLICK_NOA`;
   al activarlo dice que le cambió la tonada, sin nombrar a Janet), el cielo cósmico y
   la bruma pasan a naranja y marrón, y el oráculo lleva un chuyo (`.or4-chuyo`, SVG dentro de `.or4-body`).
-  La llama tiene un área fija de 60 × 52 px y solo se mueve la imagen de adentro (sin temblequeo); escondida se ve más chica.
+  Al prenderlo o apagarlo, el oráculo saluda con la voz nueva y la frase (al azar de `JANET_HOLA`/`JANET_CHAU`) reemplaza un
+  rato el texto blanco de abajo (`janetHola`). La llama tiene un área fija de 60 × 52 px y solo se mueve la imagen de adentro (sin temblequeo); escondida se ve más chica.
   El modo se guarda en `mesa-janet` y además en una cookie de un año (por si el navegador pierde el almacenamiento local). Analíticas: eventos `noa_on`
   y `noa_off`, y `tirada`/`nueva_tirada` con `{noa:1}` suman `pt:tot.tirada_noa`; el panel muestra cuántas personas lo activaron,
   el % de tiradas en NOA y una columna NOA en la tabla de personas.
