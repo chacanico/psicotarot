@@ -44,8 +44,8 @@ const EL_MODEL = process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2';
 let elCache = null;
 // voces que la mesa usa aunque no estén guardadas en la cuenta (Noemí: la voz por defecto)
 // la lista de voces solo la ve el admin (el selector está oculto para el resto), así que una voz de prueba acá no le llega a nadie más
-const EL_FIJAS = [{ id: 'l9scF0fFaLRCM19Qek4d', nombre: 'Noemí', nota: 'la voz de la mesa' },
-  { id: 'oOoAgeUfFOj88oh8A3k0', nombre: 'Voz a probar', nota: 'solo admin, en prueba' }];   // voces de ElevenLabs de la cuenta (se piden una vez por instancia)
+const EL_FIJAS = [{ id: 'oOoAgeUfFOj88oh8A3k0', nombre: 'Tarotista', nota: 'la voz de la mesa' },
+  { id: 'l9scF0fFaLRCM19Qek4d', nombre: 'Noemí', nota: 'la anterior' }];   // voces de ElevenLabs de la cuenta (se piden una vez por instancia)
 
 async function vocesEleven(key) {
   if (elCache) return elCache;

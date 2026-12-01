@@ -1304,7 +1304,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·34</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·35</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6513,12 +6513,12 @@ function rdDuck(on){
 }
 // --- voces de OpenAI: la función api/voz del sitio genera el audio con la clave guardada en Vercel ---
 // voz elegida; sin elección, la de OpenAI (rápida y se puede precargar) si está, y si no Daniela
-const VOZ_NOEMI = 'el:l9scF0fFaLRCM19Qek4d';
-// una sola vez: la voz por defecto pasa a ser Noemí (ElevenLabs); después se respeta lo que elijas
-try { if (!localStorage.getItem('mesa-voz-noemi')){ localStorage.removeItem('mesa-rd-voice'); localStorage.setItem('mesa-voz-noemi', '1'); } } catch(e){}
+const VOZ_NOEMI = 'el:l9scF0fFaLRCM19Qek4d', VOZ_TAROTISTA = 'el:oOoAgeUfFOj88oh8A3k0';
+// una sola vez: la voz por defecto pasa a ser Tarotista (ElevenLabs); después se respeta lo que elijas
+try { if (!localStorage.getItem('mesa-voz-tarotista')){ localStorage.removeItem('mesa-rd-voice'); localStorage.setItem('mesa-voz-tarotista', '1'); } } catch(e){}
 function rdVoiceKey(){
   let v = ''; try { if (ADMIN.on) v = localStorage.getItem('mesa-rd-voice') || ''; } catch(e){}
-  if (!v && STANDALONE) v = OAI.ok ? (OAI.el.length ? VOZ_NOEMI : OAI.voces.length ? 'oai:coral' : OAI.gem.length ? 'gem:Kore' : '__piper__') : OAI.ok === false ? '__piper__' : '';
+  if (!v && STANDALONE) v = OAI.ok ? (OAI.el.length ? VOZ_TAROTISTA : OAI.voces.length ? 'oai:coral' : OAI.gem.length ? 'gem:Kore' : '__piper__') : OAI.ok === false ? '__piper__' : '';
   return v;
 }
 function oaiWanted(){ const v = rdVoiceKey(); return STANDALONE ? (v.startsWith('oai:') ? v.slice(4) : /^(gem|el):/.test(v) ? v : '') : ''; }

@@ -149,11 +149,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - El oráculo nunca queda sobre la barra de arriba (`immEye` lo baja; `orExt` = cuánto sube y baja lo visible).
   En celular la lectura empieza debajo del oráculo (`--lt`); si es larga, `immLeadFit` limita su alto hasta el borde
   de arriba de las cartas y hace scroll.
-- Voces fijas de ElevenLabs en `EL_FIJAS` (`api/voz.js`): Noemí y una «Voz a probar» (`oOoAgeUfFOj88oh8A3k0`), que solo aparece en
-  el selector del admin; nadie más la recibe. Si la lista de la cuenta falla, igual se ofrecen las fijas.
-- Voz por defecto: Noemí de ElevenLabs (`VOZ_NOEMI`, `el:l9scF0fFaLRCM19Qek4d`; aparece en la lista aunque no esté en
-  la cuenta). Es una voz de la biblioteca: requiere plan pago de ElevenLabs. Si Gemini o ElevenLabs fallan, la mesa
-  usa OpenAI (`coral`) antes que la voz del navegador.
+- Voces fijas de ElevenLabs en `EL_FIJAS` (`api/voz.js`): Tarotista (la de la mesa) y Noemí (la anterior). Si la lista de la cuenta
+  falla, igual se ofrecen las fijas.
+- Voz por defecto: Tarotista de ElevenLabs (`VOZ_TAROTISTA`, `el:oOoAgeUfFOj88oh8A3k0`; desde v2026.12.01·35, antes era Noemí,
+  `VOZ_NOEMI`). Una vez por navegador se borra la voz guardada (`mesa-voz-tarotista`) para que tome la nueva. Es una voz de la
+  biblioteca: requiere plan pago de ElevenLabs. Si ElevenLabs falla, la mesa usa OpenAI (`coral`) antes que la voz del navegador.
 - Gemini tiene poca cuota (modelos de voz en vista previa): no se le piden audios por adelantado (`oaiPrefetch` lo
   saltea) y, si responde 429, descansa un minuto (`OAI.gemPause`) y mientras tanto habla OpenAI.
 - En la tirada los frentes usan un material sencillo, sin holograma, metálico ni brillo (`frontMat` con `IMM.on`;
