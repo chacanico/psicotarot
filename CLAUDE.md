@@ -188,6 +188,13 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Paneles y modales sin cruz (`.imc-x`, `.dclose` ocultos): se cierran tocando afuera (un `pointerdown` global para el DOM;
   sobre la mesa, cada modo decide) o con Escape.
 - Nunca texto en mayúsculas sostenidas (ni `text-transform:uppercase` ni `toUpperCase`), tampoco en el panel.
+- Celular, al elegir carta: la tocada (y la que la mesa pone en su lugar, que hereda su tamaño) crece de a poco del tamaño del
+  abanico al de la mesa (`immGrow`/`immGrowTick`, empieza cuando ya cayeron las otras) y la cámara se mueve lento (`IMM.camSlow`).
+  Sin «Ampliar». La lectura muestra 4 líneas y baja sola siguiendo la última palabra (`immLeadScroll`, sin barra; si la tocás,
+  espera 4 s). «Hablá para responder o tocá acá para seguir» (en compu, «clickeá») va más chico y con aire a los costados.
+  La onda y «Te escucho» entran desde abajo cuando el oráculo termina de hablar (`.mute`, `body.rd-mute`). El fondo de las
+  opciones de abajo es un `::before` desenfocado con máscara radial: sin borde. El título de prácticas/tirada se ubica en el
+  hueco entre el oráculo y las cartas (`immPrUpdate`).
 - Celular: las cartas del inicio toman su ancho del alto que queda debajo del saludo (`--hcw` en `immEye`), así se ven
   enteras; el saludo es más chico. Las opciones de abajo van en una caja oscura y desenfocada, con la onda arriba
   (`.seg-wave` con `order:-1`). Al volver a la lectura final con prácticas, las cartas salen de cuadro (`immFrontOut`) y la
