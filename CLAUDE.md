@@ -127,6 +127,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   afuera (u otra carta) cierra. Categoría y subcategoría son etiquetas (`.imc-tag`): piden confirmación en un modal
   centrado (`immAskMap`) y llevan al mapa del mazo arrancando encima de su grupo (`immGoExplore` →
   `expEnter({focus, slow})`, cámara lenta con `EXP.slowUntil`), con el panel del grupo y la carta resaltada (`EXP.mark`).
+- Desenfoque (`renderScene`): radio más ancho y cuatro vueltas, para que las cartas de atrás queden como manchas sin borde;
+  `fxTex.soft` es un degradado que llega a cero antes del borde.
 - `immFocusFx` (llamada en el bucle, junto a `immLightUpdate`) aplica y deshace cada cuadro la elevación, escala e
   inclinación de la carta abierta (`z.f`) y de la carta en hover (`z.h`, `IMM.hovT`: se levanta y se inclina apenas),
   un haz de luz sobre la señalada (`IMM.beam`) y baja un poco el brillo de las demás. El hover suena a cartón
@@ -178,8 +180,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   nombre y vuelve a `immAskName`.
 - Pantalla principal: un `ResizeObserver` sobre `.imm-head` y `#immEnd` vuelve a llamar a `immEye` cuando cambia el alto del
   saludo o de las cartas, así las cartas del menú nunca pisan el texto.
-- Tu turno (la mesa escucha o hay opciones): `body.tu-turno` (en `immWaveLoop`) muestra `#immMist`, una bruma violeta abajo y un
-  velo sutil en los bordes. «Seguir» dice «Hablá para responder o clickeá (tocá) para escribir tu respuesta»: tocándolo aparece el
+- Tu turno (solo cuando el oráculo espera una respuesta: escucha un campo o espera un sí/no, `IMM.input || IMM.yn`, y no está
+  hablando): `body.tu-turno` (en `immWaveLoop`) muestra `#immMist`, una bruma violeta que sube desde abajo y un velo en los bordes
+  que se abre y respira (`mistBreath`); al terminar bajan y se apagan. En «Seguir», el globo pregunta «¿Seguimos?», «¿Continúo?»…
+  (`OR_SEGUIR`, una por carta, `IMM.segQ`). La onda de las opciones es más larga (56 barras) y el texto de «Seguir» más tenue.
+  Al pasar a la pregunta o al abanico se cierra la carta abierta. «Seguir» dice «Hablá para responder o clickeá (tocá) para escribir tu respuesta»: tocándolo aparece el
   campo (`immTypeNow`); Enter vacío o «sí» sigue. Mientras escribís se ocultan la onda, «Te escucho» y esa instrucción. Sin micrófono, el botón dice «Seguir» y sigue directo.
 - Globo del oráculo: si hay texto de lectura en pantalla (`#immLead`), va abajo a la izquierda (`.alt`; en celular, a la izquierda
   a media altura). En celular compensa la escala del oráculo (`calc(15px / var(--os))`) para leerse bien.

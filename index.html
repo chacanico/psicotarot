@@ -59,12 +59,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* arranque: la página abre en negro, después se develan las estrellas y por último nace el oráculo */
 #expHud{display:none !important}   /* exploración sin panel de abajo: todas las cartas ya están a la vista */
 /* tu turno (la mesa escucha o espera que elijas): una bruma violeta abajo, detrás de las opciones, y un velo sutil en los bordes */
-#immMist{position:fixed; inset:0; z-index:7; pointer-events:none; opacity:0; transition:opacity 1.1s ease}
+#immMist{position:fixed; inset:0; z-index:7; pointer-events:none; opacity:0; transition:opacity .9s ease}
 body.tu-turno #immMist{opacity:1}
+/* al empezar tu turno la bruma sube desde abajo y el velo de los bordes se abre; al terminar, bajan y se apagan */
+#immMist::before{transform:translateY(34%); transition:transform 1.1s cubic-bezier(.2,.8,.25,1)}
+#immMist::after{opacity:0; transform:scale(1.06); transition:opacity 1.2s ease .15s, transform 1.4s cubic-bezier(.2,.8,.25,1) .1s}
+body.tu-turno #immMist::before{transform:none}
+body.tu-turno #immMist::after{opacity:1; transform:none; animation:mistBreath 4.5s ease-in-out 1.4s infinite}
+@keyframes mistBreath{50%{opacity:.7}}
 #immMist::before{content:''; position:absolute; left:0; right:0; bottom:0; height:48vh;
-  background:radial-gradient(ellipse 78% 85% at 50% 100%, rgba(132,96,255,.34), rgba(132,96,255,.14) 45%, rgba(132,96,255,0) 78%);
+  background:radial-gradient(ellipse 82% 88% at 50% 100%, rgba(132,96,255,.48), rgba(132,96,255,.22) 45%, rgba(132,96,255,0) 80%);
   -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); -webkit-mask-image:linear-gradient(to top, #000 25%, transparent 92%); mask-image:linear-gradient(to top, #000 25%, transparent 92%)}
-#immMist::after{content:''; position:absolute; inset:0; box-shadow:inset 0 0 160px 34px rgba(132,96,255,.15)}
+#immMist::after{content:''; position:absolute; inset:0; box-shadow:inset 0 0 180px 46px rgba(132,96,255,.26)}
 @media (pointer: coarse){ body{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none} input, textarea, select{-webkit-user-select:text; user-select:text} }
 #bootVeil{position:fixed; inset:0; z-index:5; background:#000; pointer-events:none; transition:opacity 2.6s cubic-bezier(.45,0,.2,1)}
 #bootVeil.off{opacity:0}
@@ -818,6 +824,7 @@ body.rd-mute .imm-end .seg-wave{opacity:0 !important; transform:translateY(14px)
 /* la onda chica que acompaña a «Hablá para responder…» */
 .imm-end:has(.seg-wave){flex-wrap:wrap; justify-content:center; row-gap:0}
 .imm-end .seg-wave{flex-basis:100%; order:-1}
+.imm-end [data-a="seguir"]{opacity:.5;} .imm-end [data-a="seguir"]:hover, .imm-end [data-a="seguir"]:focus-visible{opacity:.85}
 .imm-end [data-a="seguir"]{font-size:.86em; padding:4px 14%; text-wrap:balance; line-height:1.35}
 .imm-end .seg-wave{display:flex; justify-content:center; align-items:center; gap:2px; height:clamp(26px, 3.4dvh, 46px); margin:0 auto .25em; width:max-content; filter:blur(1.5px); opacity:.4; pointer-events:none}
 .imm-end .seg-wave i{width:3px; height:3px; border-radius:8px; background:#fff; transition:transform .09s linear}
@@ -1297,7 +1304,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·32</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·34</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -2710,7 +2717,8 @@ const EFFECTS = [['ninguno','Sin efecto'],['brasas','Brasas'],['burbujas','Burbu
   ['electrico','Eléctrico'],['vegetal','Hojas'],['mistico','Runas místicas'],['estelar','Estelar'],['neon','Neón']];
 const fxTex = (() => {
   const mk = (size, draw) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); return new THREE.CanvasTexture(c); };
-  const soft = mk(128, (g,S) => { const gr = g.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.3,'rgba(255,255,255,.6)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0,0,S,S); });
+  // halo suave: cae de a poco y llega a cero antes del borde (sin óvalo marcado)
+  const soft = mk(256, (g,S) => { const gr = g.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2); [[0,1],[.15,.78],[.32,.46],[.5,.22],[.68,.08],[.84,.02],[1,0]].forEach(([o,a]) => gr.addColorStop(o,`rgba(255,255,255,${a})`)); g.fillStyle = gr; g.fillRect(0,0,S,S); });
   const star = mk(128, (g,S) => {
     const c = S/2, gr = g.createRadialGradient(c,c,0,c,c,c*.45); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)');
     g.fillStyle = gr; g.fillRect(0,0,S,S);
@@ -5181,10 +5189,12 @@ function renderScene(dt){
   renderer.setRenderTarget(DOF.rtA); renderer.render(scene, camera);
   hid.forEach(o => o.visible = true);
   // 2) desenfoque gaussiano separable, dos vueltas: el radio crece con la transición
-  const r = DOF.k*(innerWidth < 760 ? .8 : 1);
+  // radio más ancho y una vuelta más: las cartas de atrás quedan como manchas sin borde (antes se veía un contorno)
+  const r = DOF.k*(innerWidth < 760 ? 1.3 : 1.5);
   dofPass(DOF.rtA, DOF.rtB, r, 0, 1); dofPass(DOF.rtB, DOF.rtA, 0, r, 1);
   dofPass(DOF.rtA, DOF.rtB, r*2, 0, 1); dofPass(DOF.rtB, DOF.rtA, 0, r*2, 1);
-  dofPass(DOF.rtA, DOF.rtB, r*3, 0, 1); dofPass(DOF.rtB, null, 0, r*3, 1 - .42*DOF.k);
+  dofPass(DOF.rtA, DOF.rtB, r*3, 0, 1); dofPass(DOF.rtB, DOF.rtA, 0, r*3, 1);
+  dofPass(DOF.rtA, DOF.rtB, r*4.5, 0, 1); dofPass(DOF.rtB, null, 0, r*4.5, 1 - .5*DOF.k);
   // 3) el abanico, nítido, encima
   const on = []; fan.forEach(c => [c.g, c.shadow].forEach(o => o.traverse(k => { k.layers.enable(1); on.push(k); })));
   const ac = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth();
@@ -7330,7 +7340,7 @@ function immFinEnd(){
     + b('share', 'Compartir', IMM_ICO.compartir) + b('new', 'Nueva tirada', IMM_ICO.nueva);
 }
 // la onda chica que acompaña a las opciones que se pueden decir en voz alta (si hay micrófono)
-function immSegWave(){ return RD.noMic || RD.micBlocked ? '' : `<span class="seg-wave" aria-hidden="true">${'<i></i>'.repeat(24)}</span>`; }
+function immSegWave(){ return RD.noMic || RD.micBlocked ? '' : `<span class="seg-wave" aria-hidden="true">${'<i></i>'.repeat(56)}</span>`; }
 function immSet(o){
   IMM.sayNext = !!o.say;
   if ('title' in o) immText($('#immTitle'), o.title, true, undefined, o.say);
@@ -7570,6 +7580,7 @@ function immRowIntro(){
   }, flipAt);
 }
 function immFan(){
+  immCardClose();
   if (RD.flyQ){ const q = RD.flyQ; RD.flyQ = null; return immFlyDown(q, immFan); }
   const pool = allDecks().flatMap(d => d.cards);
   if (!pool.length){ immInput(null); immSet({lead:'No quedan cartas en los mazos.', end:true}); return; }
@@ -7886,6 +7897,7 @@ function immContinue(){
 }
 // la pregunta de la mesa, sola, grande y centrada (como la primera), con la escena desenfocada detrás
 function immAskNext(){
+  immCardClose();
   IMM.yn = null; IMM.mode = 'answer'; immInput(null); immLayout('a');
   const q = RD.pending || '¿Algo para agregar antes de la próxima carta?', ex = RD.pendingEx || [];
   // los ejemplos van chiquitos y tenues, aparecen después de la pregunta y no se leen en voz alta
@@ -8196,7 +8208,7 @@ function immFocusFx(dt){
     if (hc){ IMM.beamC = hc; }
     const bc = IMM.beamC;
     if (bc){ IMM.beam.position.set(bc.g.position.x, bc.g.position.y + T/2 + .01, bc.g.position.z); IMM.beam.scale.setScalar(bc.g.scale.x); }
-    IMM.beam.material.opacity = .32*IMM.hovK; IMM.beam.visible = IMM.hovK > .01;
+    IMM.beam.material.opacity = .26*IMM.hovK; IMM.beam.visible = IMM.hovK > .01;
   }
   const dim = 1 - .2*IMM.hovK, list = [...RD.cards, ...(IMM.prac || []), ...Object.values(RD.ext || {}).flat().map(x => x && x.c).filter(Boolean)];
   for (const c of list){ const m = c.front.material; if (!m || !m.color) continue; m.color.setScalar(c === IMM.beamC && hc ? 1 : dim); }
@@ -8413,7 +8425,7 @@ function immWaveLoop(){
   if (IMM.input && AUTO.target && !rdRec && MIC.stream && !RD.speaking && !RD.speakPending && nw - (IMM.kickAt || 0) > 1600){ IMM.kickAt = nw; autoKick(); }
   immVoxLoop();
   const mute = !!(RD.speaking || RD.speakPending); $('#immAns').classList.toggle('mute', mute); document.body.classList.toggle('rd-mute', mute);
-  const turno = !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || document.querySelector('#immEnd .imm-opt'));
+  const turno = !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || IMM.yn);
   if (turno && !document.body.classList.contains('tu-turno')) haptic('turno');   // empieza tu turno: un toque doble y suave
   document.body.classList.toggle('tu-turno', turno);
   if (!IMM.input || mute) return;
@@ -8647,6 +8659,8 @@ function or4Tick(dt, m, glad){
 }
 // mientras piensa, el globo va diciendo qué está haciendo (rota cada tanto)
 const OR_THINK = ['Tomando perspectiva', 'Dejame pensar', 'Observando bien', 'Atando cabos', 'Mirando más hondo', 'Escuchando a las cartas', 'Uniendo los hilos'];
+// lo que dice el globo mientras espera, después de leer una carta (una por vez, cambia en cada carta)
+const OR_SEGUIR = ['¿Seguimos?', '¿Continúo?', '¿Vamos con la próxima?', '¿Te tiro otra carta?', '¿Seguimos un poco más?', '¿Avanzamos?'];
 function orBubble(listen, m){
   const now = performance.now(), b = document.querySelector('#oracle .oracle-bubble'); if (!b) return;
   if (m === 'think'){ if (!OR.thinkAt) OR.thinkAt = now; } else OR.thinkAt = 0;
@@ -8655,7 +8669,9 @@ function orBubble(listen, m){
   if (IMM.on && tk > 700){ const lead = OR.waitText ? 2600 : 0, k = Math.floor(Math.max(0, tk - lead)/3000);
     if (tk >= lead){ if (OR.thinkK0 === undefined || OR.thinkSeq !== OR.thinkAt){ OR.thinkSeq = OR.thinkAt; OR.thinkK0 = Math.floor(Math.random()*OR_THINK.length); } think = OR_THINK[(OR.thinkK0 + k) % OR_THINK.length]; } }
   const say = OR.say && OR.sayUntil > now ? OR.say : '';
-  const want = say ? 't:' + say : think ? 't:' + think : OR.waitText && IMM.on ? 't:' + OR.waitText : listen && IMM.on ? 't:Te escucho' : '';
+  const seg = IMM.on && IMM.yn === 'seguir' && !RD.speaking && !RD.speakPending ? (IMM.segQ || (IMM.segQ = OR_SEGUIR[Math.floor(Math.random()*OR_SEGUIR.length)])) : '';
+  if (IMM.yn !== 'seguir') IMM.segQ = '';
+  const want = say ? 't:' + say : think ? 't:' + think : OR.waitText && IMM.on ? 't:' + OR.waitText : seg ? 't:' + seg : listen && IMM.on ? 't:Te escucho' : '';
   b.classList.toggle('alt', !!(IMM.on && ($('#immLead').dataset.v || '').trim()));
   if (want === OR.bub) return;
   const put = () => { OR.bubT = 0; if (!OR.bubWant){ b.classList.remove('show'); return; }
