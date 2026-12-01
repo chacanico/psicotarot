@@ -165,6 +165,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `EXP_LINKS`, `EXP_ZONES`).
 - El oráculo se traslada y cambia de escala de a poco: `immEye` fija el destino (`OR.tx/ty/ts`) y `oracleTick` lo
   acerca cuadro a cuadro (`--ox/--oy/--os`); sin transiciones CSS de posición. Al pensar cierra el ojo.
+- En la primera pregunta los ejemplos van cambiando cada ~3,4 s (`IMM_Q_EX`, `immQuestionEx`) hasta que preguntás.
 - Pasos: `immWelcome` (única bienvenida) → `immAskName` → `immGreet(nombre)` = `immQuestion(nombre)` («Hola, X.
   Preguntale…»; `immRowIntro`: fila de lado a lado, boca arriba, ±2° y alturas desparejas, que se da vuelta
   como dominó) → `rdStart` (capa `q`: la pregunta sola al centro, escena desenfocada con `body.imm-q`, espera
@@ -315,10 +316,16 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   y soltar archivos no hacen nada. `api/lectura` solo acepta otro modelo que el de por defecto o Haiku con la clave
   (`adminHeaders`).
 - `track(evento, datos)` manda a `api/evento` un id por navegador (`mesa-vid`), uno por visita, la versión y el
-  dispositivo; nunca nombre ni textos. Eventos: visita, tirada, explorar, mesa_libre, pregunta (cantidad de palabras),
-  carta, sumar_carta, lectura_final, practicas, compartir, nueva_tirada. El admin no se registra; dentro de Claude
-  tampoco. Para sumar un evento nuevo, agregarlo también a la lista de `api/evento.js` y a `NOM` en `admin.html`.
-- Panel: `/admin.html`. Una «persona» es un navegador (otro dispositivo o incógnito cuenta como otra).
+  dispositivo; país, región y ciudad los pone Vercel. Eventos: visita (`ref`: utm_source o sitio de origen), tirada,
+  explorar, mesa_libre, pregunta, respuesta (palabras, voz/texto; nunca el texto), carta (nombre), dos_cartas,
+  sumar_carta, ampliar, abrir_carta, lectura_final (`seg` desde que empezó, `TRK.t0`), practicas, compartir,
+  nueva_tirada. El admin no se registra; dentro de Claude tampoco. Para sumar un evento nuevo, agregarlo también a la
+  lista de `api/evento.js` y a `NOM` en `admin.html`.
+- Preguntas: el texto viaja en `pregunta` (`d.texto`) pero `api/evento` lo guarda **aparte** (`pt:preguntas`), sin el
+  id de la persona y con la hora redondeada; Haiku le quita nombres/lugares/mails/teléfonos y lo clasifica
+  (`categoria` de una lista fija, `tema`, `tono`, `grave`). Sin IA: palabras clave y solo se borran mails y teléfonos.
+- Panel: `/admin.html` (embudo, temas y tonos de las preguntas con filtro por categoría, lugares, origen, cartas que
+  más salen y se amplían, días, personas y eventos). Una «persona» es un navegador.
 
 ## Correr y probar
 

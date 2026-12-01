@@ -1,9 +1,62 @@
-// Registro anónimo de uso de la mesa: un identificador al azar por navegador (sin nombre ni textos de la tirada),
-// el evento, el dispositivo y el país aproximado. Sirve para ver en el panel si una misma persona volvió o hizo
-// varias tiradas. Si la base no está configurada, no guarda nada y responde igual.
+// Registro anónimo de uso de la mesa: un identificador al azar por navegador (sin nombre), el evento, el dispositivo
+// y el lugar aproximado (país y ciudad según Vercel). Sirve para ver en el panel si una misma persona volvió, cuántas
+// tiradas hizo y hasta dónde llegó.
+// Las preguntas se guardan aparte y SIN el identificador de la persona: la IA (Haiku) les quita nombres, lugares,
+// mails y teléfonos y las agrupa por categoría, tema y tono. Si la base no está configurada, no guarda nada.
 import { db, dbListo } from './_datos.js';
 
-const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'carta', 'sumar_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada']);
+const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'carta', 'dos_cartas', 'sumar_carta',
+  'ampliar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada']);
+const CATEGORIAS = ['Pareja y amor', 'Familia', 'Amistades y vínculos', 'Trabajo y vocación', 'Dinero', 'Autoestima e identidad',
+  'Emociones y ansiedad', 'Duelo y pérdidas', 'Decisiones y cambios', 'Propósito y sentido', 'Cuerpo y salud', 'Espiritualidad', 'Otro'];
+const TONOS = ['curiosidad', 'búsqueda', 'confusión', 'inquietud', 'angustia', 'tristeza', 'enojo', 'esperanza'];
+
+// sin IA: palabras clave y limpieza básica
+const CLAVES = [
+  ['Pareja y amor', /pareja|novi[oa]|amor|enamor|ex\b|relaci[oó]n|cita|casar|separ|divorci|celos|infiel/i],
+  ['Familia', /famili|madre|padre|mam[aá]|pap[aá]|herman|hij[oa]|abuel|t[ií][oa]\b/i],
+  ['Amistades y vínculos', /amig|v[ií]nculo|gente|personas|soledad|solo\b|sola\b/i],
+  ['Trabajo y vocación', /trabaj|laburo|empleo|jefe|carrera|vocaci|estudi|facultad|proyecto|emprend/i],
+  ['Dinero', /plata|dinero|deuda|econ[oó]m|sueldo|pagar/i],
+  ['Duelo y pérdidas', /muri|muert|duelo|p[eé]rdida|perd[ií]|extra[ñn]o/i],
+  ['Emociones y ansiedad', /ansied|miedo|angust|triste|enojo|bronca|culpa|verg[uü]enza|estr[eé]s|llor/i],
+  ['Autoestima e identidad', /autoestima|valgo|merezco|qui[eé]n soy|confiar en m[ií]|exij|perfecc|l[ií]mites/i],
+  ['Decisiones y cambios', /decid|decisi|cambi|mudar|elegir|dejar|empezar|camino/i],
+  ['Propósito y sentido', /prop[oó]sito|sentido|para qu[eé]|misi[oó]n|vida/i],
+  ['Cuerpo y salud', /cuerpo|salud|enferm|dorm|cansad|comer|peso/i],
+  ['Espiritualidad', /esp[ií]ritu|alma|universo|dios|energ[ií]a|destino/i],
+];
+const limpiar = t => String(t).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[mail]').replace(/\+?\d[\d\s-]{6,}\d/g, '[número]').slice(0, 400);
+const sinIA = t => ({ categoria: (CLAVES.find(([, r]) => r.test(t)) || ['Otro'])[0], tema: '', tono: '', grave: false, anonima: limpiar(t), ia: false });
+
+async function clasificar(texto) {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return sinIA(texto);
+  const prompt = `Una persona le hizo esta pregunta a un mazo de cartas de reflexión personal:
+"""${texto.replace(/"""/g, '')}"""
+Respondé SOLO un objeto JSON con:
+- "categoria": exactamente una de ${JSON.stringify(CATEGORIAS)}
+- "tema": el tema concreto en 2 a 4 palabras, en minúscula (ej. "poner límites", "miedo al cambio")
+- "tono": exactamente uno de ${JSON.stringify(TONOS)}
+- "grave": true solo si habla de autolesión, ideas de muerte, violencia, abuso o una crisis aguda
+- "anonima": la misma pregunta, con las mismas palabras, pero reemplazando nombres de personas por [nombre], lugares y empresas por [lugar], y mails o teléfonos por [dato]`;
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 7000);
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, messages: [{ role: 'user', content: prompt }] }),
+    });
+    const j = await r.json();
+    const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    const o = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+    return {
+      categoria: CATEGORIAS.includes(o.categoria) ? o.categoria : sinIA(texto).categoria,
+      tema: String(o.tema || '').toLowerCase().slice(0, 40), tono: TONOS.includes(o.tono) ? o.tono : '',
+      grave: o.grave === true, anonima: limpiar(o.anonima || texto), ia: true,
+    };
+  } catch (e) { return sinIA(texto); } finally { clearTimeout(to); }
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ message: 'Método no permitido' });
@@ -14,22 +67,50 @@ export default async function handler(req, res) {
   if (!/^[a-z0-9]{8,40}$/.test(v) || !/^[a-z0-9]{4,40}$/.test(s) || !EVENTOS.has(e)) return res.status(400).json({ message: 'evento inválido' });
   if (!dbListo()) return res.status(200).json({ ok: false, motivo: 'sin base' });
   const ts = Date.now(), dia = new Date(ts - 3 * 3600e3).toISOString().slice(0, 10);   // día de Argentina (UTC-3)
-  const dev = b.dev === 'm' ? 'celular' : 'compu', pais = String(req.headers['x-vercel-ip-country'] || '').slice(0, 2);
-  let d = {}; try { d = JSON.parse(JSON.stringify(b.d || {}).slice(0, 300)); } catch (x) { d = {}; }
+  const H = req.headers, dev = b.dev === 'm' ? 'celular' : 'compu', pais = String(H['x-vercel-ip-country'] || '').slice(0, 2);
+  let ciudad = ''; try { ciudad = decodeURIComponent(String(H['x-vercel-ip-city'] || '')).slice(0, 40); } catch (x) {}
+  const region = String(H['x-vercel-ip-country-region'] || '').slice(0, 8);
+  const raw = b.d && typeof b.d === 'object' ? b.d : {};
+  const texto = e === 'pregunta' ? String(raw.texto || '').trim().slice(0, 600) : '';
+  // lo que queda en el registro de eventos (ligado a la persona) nunca lleva el texto de la pregunta
+  const d = {}; for (const [k, x] of Object.entries(raw)) if (k !== 'texto' && (typeof x === 'number' || typeof x === 'boolean' || typeof x === 'string')) d[k] = typeof x === 'string' ? x.slice(0, 60) : x;
   const ver = String(b.ver || '').slice(0, 24);
   try {
-    await db([
+    const cmds = [
       ['HSETNX', `pt:v:${v}`, 'first', ts],
-      ['HSET', `pt:v:${v}`, 'last', ts, 'dev', dev, 'pais', pais],
+      ['HSET', `pt:v:${v}`, 'last', ts, 'dev', dev, 'pais', pais, 'ciudad', ciudad, 'region', region],
       ['HINCRBY', `pt:v:${v}`, e, 1],
       ['SADD', `pt:vs:${v}`, s],
       ['ZADD', 'pt:visitors', ts, v],
       ['HINCRBY', `pt:dia:${dia}`, e, 1],
       ['SADD', `pt:diav:${dia}`, v],
       ['EXPIRE', `pt:diav:${dia}`, 60 * 60 * 24 * 200],
-      ['LPUSH', 'pt:eventos', JSON.stringify({ t: ts, v, s, e, d, ver, dev, pais })],
-      ['LTRIM', 'pt:eventos', 0, 4999],
-    ]);
+      ['HINCRBY', 'pt:tot', e, 1],
+    ];
+    if (e === 'carta' && d.n) cmds.push(['HINCRBY', 'pt:tot', 'carta' + Math.min(5, +d.n || 0), 1]);
+    if (e === 'carta' && d.carta) cmds.push(['HINCRBY', 'pt:cartas', d.carta, 1]);
+    if (e === 'ampliar' && d.carta) cmds.push(['HINCRBY', 'pt:ampliadas', d.carta, 1]);
+    if (e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', Math.min(7200, Math.round(+d.seg) || 0)]);
+    if (e === 'respuesta' && d.modo) cmds.push(['HINCRBY', 'pt:tot', 'resp_' + (d.modo === 'voz' ? 'voz' : 'texto'), 1]);
+    if (e === 'visita') cmds.push(['HINCRBY', 'pt:ref', d.ref || 'directo', 1]);
+    if (texto) {
+      const c = await clasificar(texto);
+      cmds.push(
+        // la hora va redondeada para que no se pueda cruzar con el evento de la persona
+        ['LPUSH', 'pt:preguntas', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, q: c.anonima, cat: c.categoria, tema: c.tema, tono: c.tono, grave: c.grave, ia: c.ia, palabras: d.palabras || 0, pais, dev })],
+        ['LTRIM', 'pt:preguntas', 0, 1999],
+        ['HINCRBY', 'pt:cat', c.categoria, 1],
+        ['HINCRBY', `pt:catdia:${dia}`, c.categoria, 1],
+        ['EXPIRE', `pt:catdia:${dia}`, 60 * 60 * 24 * 200],
+      );
+      if (c.tono) cmds.push(['HINCRBY', 'pt:tono', c.tono, 1]);
+      if (c.tema) cmds.push(['HINCRBY', 'pt:temas', c.tema, 1]);
+      if (c.grave) cmds.push(['HINCRBY', 'pt:tot', 'grave', 1]);
+    }
+    cmds.push(['LPUSH', 'pt:eventos', JSON.stringify({ t: ts, v, s, e, d, ver, dev, pais, ciudad })], ['LTRIM', 'pt:eventos', 0, 4999]);
+    const r = await db(cmds);
+    // primera vez de este navegador: suma al conteo por lugar (personas distintas, no visitas)
+    if (r[0] === 1) await db([['HINCRBY', 'pt:paises', pais || '??', 1], ['HINCRBY', 'pt:ciudades', `${pais || '??'}|${ciudad || 'sin dato'}`, 1]]);
     return res.status(200).json({ ok: true });
   } catch (x) {
     return res.status(200).json({ ok: false, motivo: 'base no disponible' });
