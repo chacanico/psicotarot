@@ -236,7 +236,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   La pregunta de la mesa trae 2 o 3 ejemplos (`ejemplos` → `RD.pendingEx`), chiquitos y tenues, sin voz.
   Después de la primera pregunta el oráculo hace un comentario corto (`rdQuip`); la invitación a la lectura final
   rota entre varias frases (`rdFinalQ`).
-  Si respondés con una pregunta (`rdIsQuestion`), `immNoQuestions` dice con calma que las preguntas las hace el oráculo.
+  Si respondés con una pregunta (`rdIsQuestion`), cuenta como tu respuesta (`preg` en `RD.answers`): el prompt le pide a la IA que
+  la tome como lo que te preocupa, elija una carta acorde y la recoja con calidez. En «Seguir», una pregunta va directo a elegir carta.
+  Cada carta se amplía hasta 2 veces (`EXT_MAX`).
   `IMM.mode`: boot / ask / pick / read. `IMM.fanTok` cancela mezclas viejas.
 - Abanico (`immFanSpots`): flota a `IMM_FAN_Y` sobre la mesa, centrado en pantalla, calculado desde la
   cámara destino; en celular las cartas se achican a la mitad (`g.scale`, `S` .5). `immFanSwap` cambia cartas boca abajo

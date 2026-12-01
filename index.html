@@ -1293,7 +1293,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·28</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·29</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6705,7 +6705,7 @@ function rdDeckCands(pool){
 }
 const RD_PRACT_CATS = ['Prácticas', 'Recursos', 'Capacidades', 'Actitudes'];
 function rdPrompt(last, cands, two){
-  const conv = RD.answers.map((a, i) => `Después de la carta ${i+1}, la mesa preguntó: «${a.q}». La persona respondió: «${a.a || '(no respondió)'}»${a.rel ? `. Conceptos del mazo cercanos a su respuesta: ${a.rel}` : ''}`).join('\n');
+  const conv = RD.answers.map((a, i) => `Después de la carta ${i+1}, la mesa preguntó: «${a.q}». La persona respondió${a.preg ? ' con una pregunta' : ''}: «${a.a || '(no respondió)'}»${a.preg ? ' (tomala como su respuesta: lo que pregunta muestra lo que le preocupa o le falta; elegí una carta acorde a eso y, en la lectura, recogé su pregunta con calidez, sin cortarla ni decirle que las preguntas las hacés vos, y sin predecir ni dar respuestas cerradas)' : ''}${a.rel ? `. Conceptos del mazo cercanos a su respuesta: ${a.rel}` : ''}`).join('\n');
   const idx = cands ? RD.cards.length : RD.cards.length - (two ? 2 : 1), role = rdRoles()[idx], role2 = rdRoles()[idx + 1];
   const full = !!cands && cands.length > 30;
   const candList = full ? cands.map(({c}) => rdDeckLine(c)).join('\n') : cands ? cands.map(({c}) => {
@@ -7159,10 +7159,10 @@ function rdAnswer(skip){
   if (IMM.on && IMM.yn){ const t = skip ? '' : $('#rdA').value.trim(); if (t) immHeard(t); return immYesNo(t); }
   AUTO.target = null; if (rdRec) rdRec.stop();
   const a = skip ? '' : $('#rdA').value.trim();
-  if (IMM.on && rdIsQuestion(a)){ immHeard(a); return immNoQuestions(); }
   const rel = a && !IMM.on ? rdRelatedPick(a) : [];
   if (rel.length) rdRelatedShow(rel); else rdRelatedClear();
-  RD.answers.push({q:RD.pending, a, rel:rel.map(cardName).join(', ')});
+  // si respondés con una pregunta, cuenta como tu respuesta: la IA la lee como lo que te preocupa y elige una carta acorde
+  RD.answers.push({q:RD.pending, a, rel:rel.map(cardName).join(', '), preg:rdIsQuestion(a)});
   if (a) track('respuesta', {palabras:a.split(/\s+/).length, modo:$('#rdA').dataset.typed === '1' ? 'texto' : 'voz'});
   $('#rdReply').hidden = true; RD.step++; rdStopVoice();
   if (IMM.on){
@@ -7881,11 +7881,6 @@ function rdIsQuestion(t){
   const x = String(t || '').trim(); if (!x) return false;
   return /\?\s*$/.test(x) || /^¿/.test(x);
 }
-function immNoQuestions(){
-  const t = 'Acá las preguntas las hago yo. Contame qué te pasa a vos con esto y seguimos.';
-  rdSpeak(t); immSet({sub:esc(t), say:true});
-  $('#rdA').value = ''; immAfterSpeech(() => { if (IMM.input === 'rdA') immInput('rdA'); }, 800, 15000);
-}
 // después de la última carta: ¿lectura final? y, si no, ¿otra tirada?
 const IMM_GO = / (ok|okay|oka|dale|listo|lista|segui|sigue|siga|sigamos|seguir|continua|continuar|adelante|vamos|bueno|si|sii|va|perfecto|genial|joya|de una) /;
 function immYN(a){
@@ -7922,7 +7917,7 @@ function immYesNo(a){
   if (IMM.yn === 'seguir'){
     // «¿seguimos?», «¿dale?»: la transcripción a veces les pone signos de pregunta, pero son para seguir
     const go = IMM_GO.test(' ' + rdNorm(a).replace(/[^a-z0-9ñ ]/g, ' ') + ' ');
-    if (rdIsQuestion(a) && !go) return immNoQuestions();
+    if (rdIsQuestion(a) && !go){ IMM.yn = null; $('#rdA').value = a; return rdAnswer(); }
     if (immYN(a) === false) return immNoThen(IMM_NO_SEGUIR);   // «no, esperá»: lo dice y sigue en la lectura
     return immAskNext();
   }
