@@ -29,6 +29,7 @@ api/lectura.js        función Vercel: lectura de la tirada con Claude (ANTHROPI
 api/voz.js            función Vercel: texto a voz con OpenAI gpt-4o-mini-tts (OPENAI_API_KEY)
 api/transcribir.js    función Vercel: voz a texto con OpenAI gpt-4o-mini-transcribe (OPENAI_API_KEY)
 api/evento.js         función Vercel: registro de uso anónimo (Upstash Redis; KV_REST_API_URL/_TOKEN)
+api/clima.js          función Vercel: temperatura actual aproximada (Open-Meteo) para el modo NOA
 api/admin.js          función Vercel: datos del panel, solo con ADMIN_TOKEN («Authorization: Bearer …»)
 api/_datos.js         acceso a Redis (`db`) y chequeo de la clave (`esAdmin`); el «_» hace que no sea una ruta
 admin.html            panel privado de uso (noindex): pide la clave y la guarda en `mesa-admin`
@@ -218,6 +219,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   mesa toma ese lugar (comparten dorso) y se da vuelta (`placeTable`).
 - Debajo de «Elegí una carta», tu frase lleva un lápiz (`.said-ed`, `immSaidEdit`): se corrige ahí mismo (Enter guarda, Esc
   cancela), se actualiza `RD.q` o tu última respuesta y la carta se vuelve a pensar (`rdPrefetch`).
+- Modo NOA y clima: al prenderlo se pide `api/clima` (temperatura actual por la ubicación aproximada que da Vercel en
+  `x-vercel-ip-latitude/longitude`, vía Open-Meteo, sin clave ni registro). Con más de 30 °C se suman a las frases de espera las de
+  `NOA_CALOR`; con menos de 15 °C, las de `NOA_FRIO`. Janet dice que es «del norte» y cada tanto nombra Catamarca, Tucumán, La Rioja,
+  Santiago del Estero, Salta o Jujuy (en el prompt y en algunas frases fijas).
 - Mientras piensa, el globo rota frases cada ~4,8 s (`OR_THINK`; en NOA, `OR_THINK_NOA`, con siestas, mate y apuro). Mientras
   espera tu respuesta, el globo cambia de frase cada ~5,4 s (`OR_INSISTE` por tipo de espera: seguir,
   resumen, prácticas, respuesta, pregunta, nombre).
