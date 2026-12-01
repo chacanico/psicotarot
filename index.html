@@ -1144,7 +1144,9 @@ body.imm-focus #immLead, body.imm-focus #immWait{transition:opacity .4s ease}
 @media (max-width:760px){ .imm-card{right:3vw; left:3vw; width:auto; top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 3dvh); translate:none; max-height:55dvh; transform:translateY(16px)} .imm-card.on{transform:none} }
 .imm.imm .imm-wait{top:calc(var(--ey, 50dvh) + 74px*var(--es, 1)); bottom:auto; left:clamp(8px, calc(var(--ex, 50vw) - min(36vw, 280px)), calc(100vw - min(72vw, 560px) - 8px)); right:auto; margin:0; width:min(72vw, 560px); text-align:center; font-size:clamp(14px, min(1.8dvh, 1.3vw), 24px)}
 /* la escucha (onda y «Te escucho») va siempre debajo de la pregunta de la mesa y sus ejemplos, aunque sea larga */
-.imm[data-l="a"] .imm-ans, .imm.imm.ext[data-l="a"] .imm-ans{top:max(58dvh, calc(var(--hb, 0px) + 3dvh)); bottom:auto; transition:top .5s ease}
+.imm[data-l="a"] .imm-ans, .imm.imm.ext[data-l="a"] .imm-ans{top:max(81dvh, calc(var(--hb, 0px) + 3dvh)); bottom:auto; transition:top .5s ease}
+/* celular: como en el resto de los pasos, la escucha va abajo, dentro de la bruma violeta (si la pregunta es muy larga, debajo de ella) */
+@media (max-width:760px){ .imm[data-l="a"] .imm-ans, .imm.imm.ext[data-l="a"] .imm-ans{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 7dvh)} }
 .imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:13.7dvh; left:39.3vw; right:auto; margin:0; width:min(44vw, 900px); text-align:left}
 body.imm-on .oracle{left:var(--ox, 50vw); top:var(--oy, 44dvh); transform:translate(-50%, -50%) scale(var(--os, 2)); pointer-events:none;
   transition:opacity .6s}   /* la posición y la escala las mueve oracleTick, de a poco */
@@ -1340,7 +1342,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·41</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·42</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -8223,6 +8225,8 @@ function immShowPractices(){
 // cartas de la tirada que se pueden abrir: las apoyadas, sus ampliaciones y las prácticas (boca arriba)
 function immCardShown(c){
   if (!c.faceUp || IMM.mode === 'pick' || IMM.rotBusy) return false;
+  // con la escena desenfocada detrás de una pregunta o de la lectura final, las cartas no se señalan ni se abren
+  if (document.body.classList.contains('imm-q')) return false;
   if ((IMM.prac || []).length) return immFront().includes(c);
   return RD.cards.includes(c) || Object.values(RD.ext || {}).some(l => l.some(x => x.c === c));
 }

@@ -242,7 +242,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - La oferta de prácticas varía (`IMM_PR_QS`, `immPrQ`, una por tirada) y las prácticas llevan «Tocá una carta para ver
   más» debajo de las cartas (`.prh`, lo ubica `immPrUpdate`). Volver a la lectura final con prácticas en la mesa las baja y achica (`immFrontTo(.76, .62)`, clase `prl`, la
   lectura queda entre el oráculo y las cartas); al volver a las cartas suben (`immFrontTo(.47)`).
-- En la capa `a`, la escucha (onda y «Te escucho») queda siempre debajo de la pregunta y sus ejemplos (`--hb`, `immHB`).
+- En la capa `a`, la escucha (onda y «Te escucho») va abajo, dentro de la bruma, en el mismo lugar que en los demás pasos (en
+  compu, si la pregunta es muy larga, debajo de ella: `--hb`, `immHB`). Con la escena desenfocada (`body.imm-q`: capas q, a, f) las
+  cartas no se señalan ni se abren (`immCardShown`).
   Títulos, preguntas y lecturas usan `text-wrap: balance/pretty` para no dejar palabras huérfanas.
 - Después de la tercera carta se puede «Sumar
   una carta» (hasta 5; `immMore`, `RD.roles` extiende las posiciones; usar `rdRoles()`, no `RD_ROLES[RD.n]`).
