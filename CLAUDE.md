@@ -106,16 +106,23 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Explorar). Si existen `ui/menu-tirada.png`, `ui/menu-libre.png` y `ui/menu-explorar.png` (2:3), la carta es la imagen
   y el texto va en su pergamino (`.hc-png`); si no, el diseño dibujado. Hover: escala, giro, brillo y chispas;
   sonido al pasar (`Sfx.shimmer`) y al elegir (`Sfx.magic`). «Tirada» → `immStart`; las otras → `immBootTo`.
-- Arranque: la página abre directo en la tirada (la mesa clásica no se ve). `immBoot` muestra el ojo
-  y «Preparando la mesa»; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra la presentación
+- Arranque: la página abre directo en la tirada (la mesa clásica no se ve). Abre en negro (`#bootVeil`); a los
+  ~0,5 s el velo se corre y se develan las estrellas (`bootUnveil`) y, cuando la mesa está lista, el oráculo nace en su
+  lugar de la pantalla principal: chico y transparente, y crece con el resorte de `oracleTick` (`immBorn`,
+  clases `or-pre`/`or-in`; sin pasar por la capa `c1`). «Preparando la mesa» aparece solo si tarda más de 3 s; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra la presentación
   («Hola. Soy el oráculo…», `IMM_HELLO`) con «Comenzar». Si el navegador ya deja sonar audio, el oráculo saluda
   en ese momento (`IMM.greeted`); si no (lo normal sin un toque previo), lo dice al tocar «Comenzar». Mesa clásica y exploración
   están en el menú.
 - Primera pregunta: un mazo fino (las cartas del abanico apiladas, `immDeckIntro`) con halo y chispas
   (`IMM_DFX`, `immDeckFx`); al elegir se abre en abanico. El comentario tras tu pregunta lo escribe la IA según el
   contenido y la gravedad (`rdQuipFor`, Haiku, 2,6 s máx.; si no, `RD_QUIPS`/`RD_QUIPS_SOFT` según `rdGrave`).
-- Tocar una carta boca arriba que esté al frente (no las desenfocadas) abre `#immCard` con todo su texto (sin
-  vínculos ni acciones) y la carta se acerca un poco (`immFocusFx`); la cámara no se mueve. `immCardPersonal` pide a
+- Tocar una carta boca arriba que esté al frente (no las desenfocadas) abre `#immCard` como diálogo centrado
+  (`.imc-dlg`): la imagen de la carta (copia de `c.data.comp` en un canvas) sale volando desde la mesa y queda pegada al
+  texto, con un velo detrás (`immCardBg`, tocarlo cierra) y una inclinación sutil con el mouse (`.imc-tilt`, `--rx/--ry`).
+  Categoría y subcategoría van como etiquetas (`.imc-tag`): tocarlas pide confirmación y lleva al mapa del mazo con el
+  grupo abierto y la carta resaltada (`immGoExplore`, `EXP.mark` en `hlUpdate`). El panel de exploración usa el mismo
+  `#immCard` sin `.imc-dlg`. Al pasar el mouse por una carta abrible, se levanta un poco y suena (`IMM.hovT`,
+  `immFocusFx`, `Sfx.cardHover`). `immCardPersonal` pide a
   la IA (Haiku) una versión del texto escrita para la persona con su pregunta y respuestas (se guarda por tirada).
 - Globo del oráculo (`orBubble`): uno solo a la vez —una frase al tocarlo (`orSay`, `OR_CLICK`), un aviso corto de
   espera (`OR.waitText`, sin puntos suspensivos) o la oreja mientras escucha—, con entrada y salida elásticas.
@@ -154,11 +161,20 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - `rdRedundant` saca del mazo las cartas que repiten o engloban a una que ya salió (p. ej. «Necesidad» después de
   una carta de Necesidades); el prompt también lo pide.
 - Dorso por defecto (`defaultBackCanvas`): relieve muy sutil (`bumpScale` .016), enrejado fino satinado sobre fondo
-  mate; el color se elige en el menú (`BACK_COLORS`, `mesa-dorso-color`, `backSetColor`).
+  mate; el color se elige en el menú (`BACK_COLORS`, `mesa-dorso-color`, `backSetColor`). Por defecto, bordó (`#3A0A16`).
+- Cada tirada nueva (`immStart`, `rdNewTirada`) pasa a la pista de música siguiente (`musNext`, guarda `mesa-track`).
+- Con nombre guardado, la primera pregunta ofrece «No soy X» (`immNotMe`): borra el nombre y vuelve a `immAskName`.
+- Al elegir carta, tu última frase (la pregunta o la respuesta) se ve mediana debajo de «Elegí una carta» (`.said` en
+  `#immSub`; la de abajo queda oculta con `.held`); al elegir, `immSaidDown` la baja al pie como siempre.
+- Los menús desplegables (`.imm-menu`) llevan un fondo oscuro desenfocado.
+- La oferta de prácticas varía (`IMM_PR_QS`, `immPrQ`, una por tirada) y las prácticas llevan «Tocá una carta para ver
+  más» (`.prh`). Volver a la lectura final con prácticas en la mesa las baja y achica (`immFrontTo(.76, .62)`, clase `prl`, la
+  lectura queda entre el oráculo y las cartas); al volver a las cartas suben (`immFrontTo(.47)`).
+- En la capa `a`, la escucha (onda y «Te escucho») queda siempre debajo de la pregunta y sus ejemplos (`--hb`, `immHB`).
+  Títulos, preguntas y lecturas usan `text-wrap: balance/pretty` para no dejar palabras huérfanas.
 - Después de la tercera carta se puede «Sumar
   una carta» (hasta 5; `immMore`, `RD.roles` extiende las posiciones; usar `rdRoles()`, no `RD_ROLES[RD.n]`).
-- Abrir una carta acerca la cámara y la deja a un costado (arriba en celular) y desenfoca las demás (`IMM.focus`
-  en `immCam` y en `renderScene`). Los subtítulos del detalle llevan íconos (`SEC_ICO`).
+- Abrir una carta desenfoca las demás (`IMM.focus` en `renderScene`). Los subtítulos del detalle llevan íconos (`SEC_ICO`).
 - En el final, «Ver las cartas de la tirada» intercambia frente y fondo: las de adelante salen por un costado y las
   de atrás por el otro, y entran cruzadas (`immRotate`, `immFront`, `immFrontRow`).
 - Exploración: tocar el panel o el nombre de un grupo abre su descripción y cómo se conecta (`expGroupOpen`,
@@ -183,7 +199,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Si respondés con una pregunta (`rdIsQuestion`), `immNoQuestions` dice con calma que las preguntas las hace el oráculo.
   `IMM.mode`: boot / ask / pick / read. `IMM.fanTok` cancela mezclas viejas.
 - Abanico (`immFanSpots`): flota a `IMM_FAN_Y` sobre la mesa, centrado en pantalla, calculado desde la
-  cámara destino; en celular las cartas se achican (`g.scale`). `immFanSwap` cambia cartas boca abajo
+  cámara destino; en celular las cartas se achican a la mitad (`g.scale`, `S` .5). `immFanSwap` cambia cartas boca abajo
   sin que se note (comparten dorso). Hover levanta la carta (`immFanHover`); sin carteles de mazo.
   Con cartas en la mesa, la fila sube y todo lo de atrás (cartas, lugares, cielo) se desenfoca como una lente:
   `renderScene` dibuja la escena sin el abanico a ¼ de resolución, la desenfoca (`dofPass`, gaussiano separable) y pone
