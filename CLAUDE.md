@@ -160,8 +160,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `immFronts` los cambia al entrar y salir).
 - Final de la tirada: la lectura final va centrada y grande en la capa `f` (escena desenfocada); después pregunta por
   las prácticas (por voz o tocando). Con la lectura dicha, el final es un carrusel de tres vistas: «Lectura final», «Tu tirada» y
-  «Prácticas» (`FIN_NOM`, `immFinViews`, `immFinGo`, `immFinStep`; `#immCar`: flechas a los costados —en celular, abajo junto a
-  los puntos—, puntos con el nombre, flechas del teclado y deslizar en el celular). Lo que no se ve sale de cuadro
+  «Prácticas» (`FIN_NOM`, `immFinViews`, `immFinGo`, `immFinStep`; `#immCar`: flechas a los costados —en celular, abajo—, flechas
+  del teclado y deslizar en el celular; sin pestañas: cada vista tiene su título). Al volver a la lectura, lleva el título «Lectura
+  final» (`.fin-t`), arranca a la misma altura que «Tu tirada»/«Para llevar a la práctica» (`.fin2`) y se dibuja rápido (`.fast`). Lo que no se ve sale de cuadro
   (`immFrontOut`). Abajo quedan solo «Compartir» y «Nueva tirada» (`immFinEnd`). `immCarUpdate` (en `immWaveLoop`) lo muestra
   solo sin preguntas pendientes ni carta abierta.
   «Compartir» (`immShare`) arma una imagen de story (1080 × 1920 JPG): las cartas que salieron en abanico, sus nombres y la lectura
