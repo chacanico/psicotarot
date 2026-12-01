@@ -193,6 +193,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Paneles y modales sin cruz (`.imc-x`, `.dclose` ocultos): se cierran tocando afuera (un `pointerdown` global para el DOM;
   sobre la mesa, cada modo decide) o con Escape.
 - Nunca texto en mayúsculas sostenidas (ni `text-transform:uppercase` ni `toUpperCase`), tampoco en el panel.
+- Celular (puntero grueso): no se puede seleccionar texto salvo en los campos. Hápticos con `haptic(tipo)` (`HAP`: tap, pick,
+  reveal, turno, magia): vibración en Android; en iPhone (Safari 18+), un interruptor oculto `<input type=checkbox switch>`, que
+  solo responde si viene de un toque. Suenan al tocar opciones y cartas del inicio, elegir carta, revelarla, tocar el oráculo,
+  abrir una carta y cuando empieza tu turno.
 - Celular, al elegir carta: la tocada (y la que la mesa pone en su lugar, que hereda su tamaño) crece de a poco del tamaño del
   abanico al de la mesa (`immGrow`/`immGrowTick`, empieza cuando ya cayeron las otras) y la cámara se mueve lento (`IMM.camSlow`).
   Sin «Ampliar». La lectura muestra 4 líneas y baja sola siguiendo la última palabra (`immLeadScroll`, sin barra; si la tocás,

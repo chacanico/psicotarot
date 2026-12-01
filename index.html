@@ -65,6 +65,7 @@ body.tu-turno #immMist{opacity:1}
   background:radial-gradient(ellipse 78% 85% at 50% 100%, rgba(132,96,255,.34), rgba(132,96,255,.14) 45%, rgba(132,96,255,0) 78%);
   -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); -webkit-mask-image:linear-gradient(to top, #000 25%, transparent 92%); mask-image:linear-gradient(to top, #000 25%, transparent 92%)}
 #immMist::after{content:''; position:absolute; inset:0; box-shadow:inset 0 0 160px 34px rgba(132,96,255,.15)}
+@media (pointer: coarse){ body{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none} input, textarea, select{-webkit-user-select:text; user-select:text} }
 #bootVeil{position:fixed; inset:0; z-index:5; background:#000; pointer-events:none; transition:opacity 2.6s cubic-bezier(.45,0,.2,1)}
 #bootVeil.off{opacity:0}
 body.imm-on .oracle.or-pre{opacity:0; visibility:hidden}
@@ -1293,7 +1294,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·29</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·30</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -2615,6 +2616,19 @@ let layer = 0, busy = false, demo = true, hoverHand = null, drag = null, lastTap
 const EXP = {on:false, tx:0, tz:0, dist:14, press:null, tap:{c:null, t:0}, core:[], labels:[], glow:null, sig:'', bb:null, done:false};
 // estado de las voces de OpenAI: va acá arriba porque la ventana de la tirada lo consulta apenas abre la página
 const OAI = {ok:undefined, voces:[], gem:[], el:[], err:''};
+// hápticos en celular: vibración en Android (navigator.vibrate); en iPhone (Safari 18+), un interruptor oculto que da un toque
+// háptico al cambiar (solo funciona si viene de un toque del usuario). Patrones: toque, elegir, revelar, tu turno, magia.
+const HAP = {tap:8, pick:[14, 30, 10], reveal:[6, 50, 6, 50, 12], turno:[6, 70, 6], magia:[10, 40, 10, 40, 20]};
+let hapSw = null;
+function haptic(k = 'tap'){
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  try { if (navigator.vibrate){ navigator.vibrate(HAP[k] || HAP.tap); return; } } catch(e){}
+  try {
+    if (!hapSw){ const l = document.createElement('label'); l.setAttribute('aria-hidden', 'true'); l.style.cssText = 'position:fixed; width:1px; height:1px; opacity:0; pointer-events:none; overflow:hidden; left:-9px; top:0';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; l.appendChild(i); document.body.appendChild(l); hapSw = l; }
+    hapSw.click();
+  } catch(e){}
+}
 // modo administrador: con la clave guardada (admin.html la guarda en «mesa-admin») y confirmada por api/admin.
 // Sin él no se ven ni se cambian el modelo de IA, la voz ni el oráculo, y no se puede cargar ni editar cartas.
 const ADMIN = {on:false, tok:'', checked:false};
@@ -5764,7 +5778,7 @@ document.querySelectorAll('.rd-badge').forEach(b => {
 const OR_CLICK = ['Noto que me estás tocando', 'Puedo observar que llamás mi atención', 'Acá estoy. Te veo', 'Percibo cierta curiosidad', 'Mmm, ¿me buscabas?', 'Siento tus toques, eh', 'Te estoy mirando también'];
 // al tocar el ojo del oráculo: una vibración corta, su sonido y una frase de observación
 document.querySelector('#oracle .rd-badge').addEventListener('click', e => {
-  const b = e.currentTarget; Sfx.init(); Sfx.boing(); oracleMood('surprise', 700);
+  const b = e.currentTarget; Sfx.init(); Sfx.boing(); haptic('tap'); oracleMood('surprise', 700);
   if (OR.ilu){ OR4.spv = (OR4.spv || 0) + 9; b.classList.remove('jelly'); }
   let k; do { k = Math.floor(Math.random()*OR_CLICK.length); } while (k === OR.clickK && OR_CLICK.length > 1); OR.clickK = k; orSay(OR_CLICK[k], 2400);
   if (!OR.ilu){ b.classList.remove('jelly'); void b.offsetWidth; b.classList.add('jelly'); }
@@ -7014,7 +7028,7 @@ async function rdNext(forced, slot){
     allDecks().forEach(d => { const k = d.cards.indexOf(c); if (k >= 0) d.cards.splice(k, 1); });
     c.dk = null; ensureFront(c); c.faceUp = true; c.yaw = 0; c.rev = 0;
     if (IMM.on) IMM.cnt = Math.max(IMM.cnt || 0, RD.cards.length + 1);
-    placeTable(c, tirXs()[RD.cards.length], TIR_ROWZ, {dur:900, arc:1.5}); c.revealAt = performance.now(); if (IMM.on) IMM.xs = tirXs(); Sfx.slide(); Sfx.place(.85*SPEED); updateStatus();
+    placeTable(c, tirXs()[RD.cards.length], TIR_ROWZ, {dur:900, arc:1.5}); setTimeout(() => haptic('reveal'), 650); c.revealAt = performance.now(); if (IMM.on) IMM.xs = tirXs(); Sfx.slide(); Sfx.place(.85*SPEED); updateStatus();
     RD.cards.push(c); defaultCam(); track('carta', {n:RD.cards.length, carta:cardName(c)});
     // si la carta que salió estaba flotando como relacionada, deja su lugar
     const fl = document.querySelector(`#rdRelated .rel-card[data-uid="${c.data.uid}"]`);
@@ -7336,7 +7350,7 @@ function immSet(o){
     : o.end === 'yp' ? `<p class="imm-q2">${esc(immPrQ())}</p><button class="imm-link imm-opt" data-a="si">Ver las prácticas</button><button class="imm-link imm-opt" data-a="cartas">Volver a mis cartas</button>${immSegWave()}`
     : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button>${RD.cards.length ? `<button class="imm-link" data-a="share">${IMM_ICO.compartir}Compartir</button>` : `<button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>`}` : '');
 }
-$('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+$('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a; haptic(a === 'start' || a === 'free' || a === 'explore' ? 'magia' : 'tap');
   if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir'){ if (RD.noMic || RD.micBlocked) immYesNo('seguir'); else immTypeNow(); } else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'mas') immMore(); else if (a === 'lect') immFinLectura(false); else if (a === 'cartas') immFinCartas(); else if (a === 'verpr') immShowPractices(); else if (a === 'share') immShare(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
 var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
@@ -7623,11 +7637,11 @@ function immPick(c){
   if (IMM.pickMax === 2){
     const i = IMM.sel.indexOf(c);
     if (i >= 0){ IMM.sel.splice(i, 1); c.sel = false; immSet({title:'Elegí una o dos cartas', end:false}); Sfx.tap(); return; }
-    if (!IMM.sel.length){ IMM.sel = [c]; c.sel = true; Sfx.pick(); immSet({title:'Podés elegir otra', end:'one'}); return; }
+    if (!IMM.sel.length){ IMM.sel = [c]; c.sel = true; Sfx.pick(); haptic('tap'); immSet({title:'Podés elegir otra', end:'one'}); return; }
     return immPickTwo([IMM.sel[0], c]);
   }
   IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; oracleMood('surprise', 650);
-  immGrow([c]);
+  immGrow([c]); haptic('pick');
   immFanDrop([c]);
   IMM.fan = [];
   immBlur(false); immSaidDown(); immCamSoft();
@@ -7681,7 +7695,7 @@ function immPickTwo(cs){
   rdExtendRoles(); IMM.queue = [];
   IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; oracleMood('surprise', 650);
   IMM.cnt = RD.cards.length + 2; immRelayout();
-  immGrow(cs);
+  immGrow(cs); haptic('pick');
   immFanDrop(cs);
   IMM.fan = []; immBlur(false); immSaidDown(); immCamSoft();
   cs.forEach((c, j) => moveTo(c, c.g.position.clone().add(V(0, .4, -.15)), V(0, 0, 0), {dur:380, delay:j*80})); Sfx.flip();
@@ -8050,7 +8064,7 @@ function immCardOpen(c){
     ${k.pregunta ? `<p class="imc-q">${esc(k.pregunta)}</p>` : ''}`;
   immCardPlace(m);
   m.hidden = false; requestAnimationFrame(() => m.classList.add('on')); m.scrollTop = 0;
-  IMM.focus = c; Sfx.tap(); defaultCam(); immCardPersonal(c, m);
+  IMM.focus = c; Sfx.tap(); haptic('tap'); defaultCam(); immCardPersonal(c, m);
 }
 // la carta abierta y su texto forman un solo bloque centrado: la cámara corre la carta (immCam) y el panel va pegado
 function immFocusGeo(){
@@ -8396,7 +8410,9 @@ function immWaveLoop(){
   if (IMM.input && AUTO.target && !rdRec && MIC.stream && !RD.speaking && !RD.speakPending && nw - (IMM.kickAt || 0) > 1600){ IMM.kickAt = nw; autoKick(); }
   immVoxLoop();
   const mute = !!(RD.speaking || RD.speakPending); $('#immAns').classList.toggle('mute', mute); document.body.classList.toggle('rd-mute', mute);
-  document.body.classList.toggle('tu-turno', !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || document.querySelector('#immEnd .imm-opt')));
+  const turno = !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || document.querySelector('#immEnd .imm-opt'));
+  if (turno && !document.body.classList.contains('tu-turno')) haptic('turno');   // empieza tu turno: un toque doble y suave
+  document.body.classList.toggle('tu-turno', turno);
   if (!IMM.input || mute) return;
   const w = $('#immWave'), bars = w.children, n = bars.length, half = n/2, t = performance.now()/1000;
   if (MIC.an) MIC.an.getByteFrequencyData(MIC.data);
