@@ -116,13 +116,17 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Primera pregunta: un mazo fino (las cartas del abanico apiladas, `immDeckIntro`) con halo y chispas
   (`IMM_DFX`, `immDeckFx`); al elegir se abre en abanico. El comentario tras tu pregunta lo escribe la IA según el
   contenido y la gravedad (`rdQuipFor`, Haiku, 2,6 s máx.; si no, `RD_QUIPS`/`RD_QUIPS_SOFT` según `rdGrave`).
-- Tocar una carta boca arriba que esté al frente (no las desenfocadas) abre `#immCard` como diálogo centrado
-  (`.imc-dlg`): la imagen de la carta (copia de `c.data.comp` en un canvas) sale volando desde la mesa y queda pegada al
-  texto, con un velo detrás (`immCardBg`, tocarlo cierra) y una inclinación sutil con el mouse (`.imc-tilt`, `--rx/--ry`).
-  Categoría y subcategoría van como etiquetas (`.imc-tag`): tocarlas pide confirmación y lleva al mapa del mazo con el
-  grupo abierto y la carta resaltada (`immGoExplore`, `EXP.mark` en `hlUpdate`). El panel de exploración usa el mismo
-  `#immCard` sin `.imc-dlg`. Al pasar el mouse por una carta abrible, se levanta un poco y suena (`IMM.hovT`,
-  `immFocusFx`, `Sfx.cardHover`). `immCardPersonal` pide a
+- Tocar una carta boca arriba que esté al frente (no las desenfocadas) la acerca en la mesa (la cámara, en `immCam`) y
+  abre `#immCard` (`.imc-side`) pegado a su derecha: carta y panel forman un bloque centrado (`immFocusGeo`; cada cuadro
+  `immFocusFx` ajusta `--ml` al borde real de la carta). En celular la carta queda arriba y el panel abajo. Mientras está
+  abierta, el oráculo y la lectura se apartan (`body.imm-focus`); la carta sigue apenas al mouse (`IMM.px/py`). Tocar
+  afuera (u otra carta) cierra. Categoría y subcategoría son etiquetas (`.imc-tag`): piden confirmación en un modal
+  centrado (`immAskMap`) y llevan al mapa del mazo arrancando encima de su grupo (`immGoExplore` →
+  `expEnter({focus, slow})`, cámara lenta con `EXP.slowUntil`), con el panel del grupo y la carta resaltada (`EXP.mark`).
+- `immFocusFx` (llamada en el bucle, junto a `immLightUpdate`) aplica y deshace cada cuadro la elevación, escala e
+  inclinación de la carta abierta (`z.f`) y de la carta en hover (`z.h`, `IMM.hovT`: se levanta y se inclina apenas),
+  un haz de luz sobre la señalada (`IMM.beam`) y baja un poco el brillo de las demás. El hover suena a cartón
+  (`Sfx.cardHover`). `immCardPersonal` pide a
   la IA (Haiku) una versión del texto escrita para la persona con su pregunta y respuestas (se guarda por tirada).
 - Globo del oráculo (`orBubble`): uno solo a la vez —una frase al tocarlo (`orSay`, `OR_CLICK`), un aviso corto de
   espera (`OR.waitText`, sin puntos suspensivos) o la oreja mientras escucha—, con entrada y salida elásticas.
@@ -167,7 +171,14 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   nombre y vuelve a `immAskName`.
 - Pantalla principal: un `ResizeObserver` sobre `.imm-head` y `#immEnd` vuelve a llamar a `immEye` cuando cambia el alto del
   saludo o de las cartas, así las cartas del menú nunca pisan el texto.
-- En «Seguir», junto al botón va una onda chica (`.seg-wave`) que copia a la grande en `immWaveLoop`.
+- En las opciones que se pueden decir en voz alta (Seguir, lectura final, prácticas) va una onda chica (`immSegWave`,
+  `.seg-wave`) que copia a la grande en `immWaveLoop`. Los resultados parciales ya no ofrecen «Comenzar de nuevo»
+  (está en la barra).
+- Una sola barra arriba en todos los modos: la de la tirada (`.imm-nav`, `#immSnd`, `#immMenu`) se mueve a `#immTop` y la
+  barra clásica (`.bar`) no se muestra. El menú ☰ cambia según el modo (`.mm-free` mesa libre: barajar, robar, recoger,
+  escenario; `.mm-exp` exploración: encuadrar; `adm-only`: configurar, cargar, actualizar, exportar) y sus ítems con
+  `data-k` aprietan los botones de la barra clásica. «Comenzar de nuevo» y la voz solo se ven en la tirada.
+- Exploración: todas las cartas a la vista desde el principio y sin panel de abajo (`#expHud` oculto).
 - Al elegir carta, tu última frase (la pregunta o la respuesta) se ve mediana debajo de «Elegí una carta» (`.said` en
   `#immSub`; la de abajo queda oculta con `.held`); al elegir, `immSaidDown` la baja al pie como siempre.
 - Los menús desplegables (`.imm-menu`) llevan un fondo oscuro desenfocado.
@@ -340,6 +351,9 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   `iaPref` → auto, `rdVoiceKey`/`rdVoicePick` ignoran la voz guardada, `or3Mode` → 'ilu', `openEditor`, `loadFronts`
   y soltar archivos no hacen nada. `api/lectura` solo acepta otro modelo que el de por defecto o Haiku con la clave
   (`adminHeaders`).
+- No se registran navegadores automáticos (pruebas headless, robots) ni dispositivos marcados con `mesa-notrack` (se marca
+  al confirmarse la clave de admin, al abrir el panel o entrando con `?notrack=1`). En el panel, «Soy yo» (POST
+  `api/admin {excluir:id}`) saca a esa persona, descuenta lo que sumó y la agrega a `pt:excluidos`, que `api/evento` ignora.
 - `track(evento, datos)` manda a `api/evento` un id por navegador (`mesa-vid`), uno por visita, la versión y el
   dispositivo; país, región y ciudad los pone Vercel. Eventos: visita (`ref`: utm_source o sitio de origen), tirada,
   explorar, mesa_libre, pregunta, respuesta (palabras, voz/texto; nunca el texto), carta (nombre), dos_cartas,

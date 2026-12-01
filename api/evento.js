@@ -66,6 +66,8 @@ export default async function handler(req, res) {
   const v = String(b.v || ''), s = String(b.s || ''), e = String(b.e || '');
   if (!/^[a-z0-9]{8,40}$/.test(v) || !/^[a-z0-9]{4,40}$/.test(s) || !EVENTOS.has(e)) return res.status(400).json({ message: 'evento inválido' });
   if (!dbListo()) return res.status(200).json({ ok: false, motivo: 'sin base' });
+  // navegadores marcados con «Soy yo» en el panel (el admin, sus dispositivos, pruebas): no se registran
+  try { const [ex] = await db([['SISMEMBER', 'pt:excluidos', v]]); if (ex === 1) return res.status(200).json({ ok: false, motivo: 'excluido' }); } catch (x) {}
   const ts = Date.now(), dia = new Date(ts - 3 * 3600e3).toISOString().slice(0, 10);   // día de Argentina (UTC-3)
   const H = req.headers, dev = b.dev === 'm' ? 'celular' : 'compu', pais = String(H['x-vercel-ip-country'] || '').slice(0, 2);
   let ciudad = ''; try { ciudad = decodeURIComponent(String(H['x-vercel-ip-city'] || '')).slice(0, 40); } catch (x) {}

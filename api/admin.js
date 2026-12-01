@@ -9,6 +9,7 @@ export default async function handler(req, res) {
   if (!esAdmin(req)) return res.status(401).json({ message: 'clave incorrecta' });
   if (req.query && req.query.check) return res.status(200).json({ ok: true, base: dbListo() });
   if (!dbListo()) return res.status(200).json({ base: false, message: 'falta conectar la base (Vercel → Storage → Upstash for Redis)' });
+  if (req.method === 'POST') return excluir(req, res);
   try {
     const [total, ids] = await db([['ZCARD', 'pt:visitors'], ['ZREVRANGE', 'pt:visitors', 0, 299]]);
     const lista = ids || [];
@@ -35,5 +36,46 @@ export default async function handler(req, res) {
       tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia });
   } catch (e) {
     return res.status(502).json({ message: 'no pude leer la base' });
+  }
+}
+
+// «Soy yo»: saca a una persona (un navegador) del registro y descuenta lo que había sumado. Su id queda en
+// pt:excluidos y api/evento ya no le registra nada. Las preguntas no se pueden quitar: se guardan sin el id.
+const META = new Set(['first', 'last', 'dev', 'pais', 'ciudad', 'region']);
+async function excluir(req, res) {
+  let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+  const id = String((b && b.excluir) || '');
+  if (!/^[a-z0-9]{8,40}$/.test(id)) return res.status(400).json({ message: 'id inválido' });
+  try {
+    const [arr, ev] = await db([['HGETALL', `pt:v:${id}`], ['LRANGE', 'pt:eventos', 0, 4999]]);
+    const o = {}; for (let k = 0; k < (arr || []).length; k += 2) o[arr[k]] = arr[k + 1];
+    const cmds = [];
+    for (const [k, n] of Object.entries(o)) if (!META.has(k) && +n) cmds.push(['HINCRBY', 'pt:tot', k, -n]);
+    if (o.first) cmds.push(['HINCRBY', 'pt:paises', o.pais || '??', -1], ['HINCRBY', 'pt:ciudades', `${o.pais || '??'}|${o.ciudad || 'sin dato'}`, -1]);
+    // lo que se puede recalcular desde el registro de eventos (los últimos 5000)
+    const todos = (ev || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } });
+    const suyos = todos.filter(x => x && x.v === id), dias = new Set();
+    for (const x of suyos) {
+      const dia = new Date(x.t - 3 * 3600e3).toISOString().slice(0, 10), d = x.d || {}; dias.add(dia);
+      cmds.push(['HINCRBY', `pt:dia:${dia}`, x.e, -1]);
+      if (x.e === 'carta' && d.carta) cmds.push(['HINCRBY', 'pt:cartas', d.carta, -1]);
+      if (x.e === 'carta' && d.n) cmds.push(['HINCRBY', 'pt:tot', 'carta' + Math.min(5, +d.n || 0), -1]);
+      if (x.e === 'ampliar' && d.carta) cmds.push(['HINCRBY', 'pt:ampliadas', d.carta, -1]);
+      if (x.e === 'visita') cmds.push(['HINCRBY', 'pt:ref', d.ref || 'directo', -1]);
+      if (x.e === 'respuesta' && d.modo) cmds.push(['HINCRBY', 'pt:tot', 'resp_' + (d.modo === 'voz' ? 'voz' : 'texto'), -1]);
+      if (x.e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', -Math.min(7200, Math.round(+d.seg) || 0)]);
+    }
+    for (const dia of dias) cmds.push(['SREM', `pt:diav:${dia}`, id]);
+    cmds.push(['ZREM', 'pt:visitors', id], ['DEL', `pt:v:${id}`, `pt:vs:${id}`], ['SADD', 'pt:excluidos', id]);
+    // el registro de eventos se reescribe sin los suyos
+    if (suyos.length) {
+      const resto = (ev || []).filter((x, i) => !(todos[i] && todos[i].v === id));
+      cmds.push(['DEL', 'pt:eventos']);
+      for (let i = 0; i < resto.length; i += 500) cmds.push(['RPUSH', 'pt:eventos', ...resto.slice(i, i + 500)]);
+    }
+    await db(cmds);
+    return res.status(200).json({ ok: true, eventos: suyos.length });
+  } catch (e) {
+    return res.status(502).json({ message: 'no pude actualizar la base' });
   }
 }
