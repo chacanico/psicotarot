@@ -65,7 +65,7 @@ function wavDe(pcm, rate = 24000) {
 }
 
 export default async function handler(req, res) {
-  const key = process.env.OPENAI_API_KEY, gkey = process.env.GEMINI_API_KEY, ekey = process.env.ELEVENLABS_API_KEY;
+  const key = process.env.OPENAI_API_KEY, gkey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY, ekey = process.env.ELEVENLABS_API_KEY;
 
   if (req.method === 'GET') {
     return res.status(200).json({
