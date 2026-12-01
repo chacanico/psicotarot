@@ -803,7 +803,7 @@ body.imm-on .imm{opacity:1}
 .imm-ans.mute .imm-wave, .imm-ans.mute .imm-status{opacity:0 !important}
 .imm-wave{pointer-events:auto; cursor:text; display:flex; align-items:center; gap:2px; height:clamp(44px, 5.5dvh, 85px); filter:blur(clamp(3px, .36dvh, 5.5px)); opacity:.32; transition:opacity .25s}
 .imm-wave i{width:4px; height:4px; border-radius:16px; background:#fff; transition:transform .09s linear}
-/* la onda chica que acompaña a «Decime si querés seguir…» */
+/* la onda chica que acompaña a «Hablá para responder…» */
 .imm-end:has(.seg-wave){flex-wrap:wrap; justify-content:center; row-gap:0}
 .imm-end .seg-wave{flex-basis:100%; order:-1}
 .imm-end .seg-wave{display:flex; justify-content:center; align-items:center; gap:2px; height:clamp(26px, 3.4dvh, 46px); margin:0 auto .25em; width:max-content; filter:blur(1.5px); opacity:.4; pointer-events:none}
@@ -1264,7 +1264,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·16</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·17</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7287,7 +7287,7 @@ function immSet(o){
   if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? '<button class="imm-link imm-opt" data-a="si">Dame mi lectura final</button>' + (RD.cards.length < 5 ? '<button class="imm-link imm-opt" data-a="mas">Sumar una carta</button>' : '') + immSegWave()
     : o.end === 'start' ? IMM_HOME_HTML
     : o.end === 'one' ? '<button class="imm-link imm-opt" data-a="one">Leer solo esta</button>'
-    : o.end === 'seguir' ? `<button class="imm-link imm-opt" data-a="seguir">${RD.noMic || RD.micBlocked ? 'Seguir' : 'Decime si querés seguir o clickeá para hacerlo'}</button>${immSegWave()}`
+    : o.end === 'seguir' ? `<button class="imm-link imm-opt" data-a="seguir">${RD.noMic || RD.micBlocked ? 'Seguir' : 'Hablá para responder o clickeá acá para seguir'}</button>${immSegWave()}`
     : o.end === 'fin' ? immFinEnd()
     : o.end === 'pfin' ? `<button class="imm-link" data-a="rot">${IMM.pracView === 'tirada' ? 'Ver las prácticas' : 'Ver las cartas de la tirada'}</button><button class="imm-link" data-a="lect">Ver lectura final</button><button class="imm-link" data-a="share">${IMM_ICO.compartir}Compartir</button><button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button>`
     : o.end === 'yp' ? `<p class="imm-q2">${esc(immPrQ())}</p><button class="imm-link imm-opt" data-a="si">Ver las prácticas</button><button class="imm-link imm-opt" data-a="cartas">Volver a mis cartas</button>${immSegWave()}`

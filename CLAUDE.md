@@ -160,8 +160,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og.png` (1200 × 630).
 - Respuestas: tu pregunta y cada respuesta se ven grandes en el centro y después bajan, chicas, al pie
   (`immFlyDown` → `immHeard`). Antes de irse esperan a escribirse enteras (`immWriteMs`: palabra por palabra + un rato para leer;
-  en la pregunta, junto con la voz en `immAfterSpeech`). El globo dice «Te escucho» mientras escucha. En «Seguir», el botón dice «Decime si
-  querés seguir o clickeá para hacerlo»; si la escucha se cortó, `immWaveLoop` la vuelve a encender.
+  en la pregunta, junto con la voz en `immAfterSpeech`). El globo dice «Te escucho» mientras escucha. En «Seguir», el botón (entero clickeable) dice
+  «Hablá para responder o clickeá acá para seguir» (sin micrófono, «Seguir»); si la escucha se cortó, `immWaveLoop` la vuelve a encender.
 - `rdRedundant` saca del mazo las cartas que repiten o engloban a una que ya salió (p. ej. «Necesidad» después de
   una carta de Necesidades); el prompt también lo pide.
 - Dorso por defecto (`defaultBackCanvas`): relieve muy sutil (`bumpScale` .016), enrejado fino satinado sobre fondo
