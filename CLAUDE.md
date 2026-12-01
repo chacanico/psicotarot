@@ -120,7 +120,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Lo último que respondiste queda abajo en letra chica (`immHeard`); tocándolo se despliega todo lo que respondiste
   (`immHistory`). Mientras piensa, el globo rota frases («Tomando perspectiva», `OR_THINK`).
 - Si la última respuesta tiene bastante contexto (9+ palabras), el abanico deja elegir una o dos cartas
-  (`IMM.pickMax`, `immPickTwo`): se leen seguidas (`IMM.queue`) y la tirada suma un lugar (`rdExtendRoles`).
+  (`IMM.pickMax`, `immPickTwo`): `rdNextTwo` pide a la IA las dos a la vez (`rdPrompt(..., two)`, campos `id` e
+  `id2`), las revela juntas una tras otra y da una sola lectura; la tirada suma un lugar (`rdExtendRoles`).
+- La lectura (y el nombre de la carta) espera a que la carta termine de revelarse (`c.revealAt`).
+- Respuestas: tu pregunta y cada respuesta se ven grandes en el centro y después bajan, chicas, al pie
+  (`immFlyDown` → `immHeard`). El globo dice «Te escucho» mientras escucha. En «Seguir», el botón dice «Decime si
+  querés seguir o clickeá para hacerlo»; si la escucha se cortó, `immWaveLoop` la vuelve a encender.
 - `rdRedundant` saca del mazo las cartas que repiten o engloban a una que ya salió (p. ej. «Necesidad» después de
   una carta de Necesidades); el prompt también lo pide.
 - Dorso por defecto (`defaultBackCanvas`): relieve muy sutil (`bumpScale` .016), enrejado fino satinado sobre fondo
@@ -168,7 +173,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Los avisos de espera hablan en primera persona («Estoy leyendo tu carta») y van debajo del oráculo.
 - Oráculo ilustrado (por defecto; `mesa-oraculo` = 'ilu'|'3d'|'2d', `OR_MODES`): las partes de Figma en `.or4`
   (posiciones en % de la caja del dibujo, 1194 × 1367). `or4Tick` anima: mirada (traslada `.or4-iris`, recortado por
-  la forma del ojo `#or4Eye`), parpadeo y cierre al pensar (escala `.or4-ball` hacia la línea de abajo), corona con su
+  la forma del ojo `#or4Eye`), parpadeo y cierre al pensar con dos párpados propios (`.or4-lu` con pestañas oscuras,
+  `.or4-ll` con línea sutil) que se encuentran sin estirar el iris; resorte elástico al tocarlo (`OR4.sp`); al hablar el
+  cuerpo se estira en varios ejes; corona con su
   propio vaivén y brillo, cuerpo que flota, estrella y una órbita horizontal (delante/detrás, ondula al pensar).
 - Oráculo 3D ( `mesa-oraculo` = '3d'|'2d'; se elige en «Oráculo» abajo o en el menú de la tirada):
   `or3Load` carga `ui/oraculo.glb` con GLTFLoader (jsDelivr, three@0.128.0) en un renderer propio, transparente,
@@ -246,7 +253,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 
 ### Voz — orden de preferencia
 
-1. OpenAI vía `api/voz` (GET `{configured, voces}`; POST `{text, voice}` → MP3, máx. 1500
+1. Voz en la nube vía `api/voz`: OpenAI (`oai:coral`), Gemini (`gem:Kore`, `GEMINI_API_KEY`, modelo `GEMINI_TTS_MODEL`,
+   devuelve WAV) o ElevenLabs (`el:<voice_id>`, `ELEVENLABS_API_KEY`, modelo `ELEVENLABS_MODEL`; las voces se listan
+   de la cuenta). GET `{configured, voces, gemini:{voces}, elevenlabs:{voces}}`; POST `{text, voice}` → audio, máx. 1500
    caracteres por pedido; el front parte el texto en trozos, el primero de una sola frase para arrancar antes).
    Tono por `VOZ_TONO`. Es la voz por defecto cuando `api/voz` está configurada (`rdVoiceKey`: sin elección →
    `oai:coral`). `oaiPrefetch` pide el audio antes de usarlo (`OAI_CACHE`): saludo, «Decime tu nombre», la lectura
@@ -283,7 +292,8 @@ vercel dev                              # con api/; necesita las claves en el en
 
 No abrir `index.html` con doble clic (`file://`): fallan fetch, wasm y encabezados.
 
-Variables en Vercel: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, opcionales `MODELO_IA` y `VOZ_TONO`.
+Variables en Vercel: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, opcionales `MODELO_IA`, `VOZ_TONO`, `GEMINI_API_KEY`,
+`GEMINI_TTS_MODEL`, `ELEVENLABS_API_KEY` y `ELEVENLABS_MODEL`.
 Nunca escribir claves en el repo ni en `index.html`.
 
 ## Cuidados
