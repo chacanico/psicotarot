@@ -40,7 +40,9 @@ const VOCES_GEMINI = [
 ];
 const GEM_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
 const EL_MODEL = process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2';
-let elCache = null;   // voces de ElevenLabs de la cuenta (se piden una vez por instancia)
+let elCache = null;
+// voces que la mesa usa aunque no estén guardadas en la cuenta (Noemí: la voz por defecto)
+const EL_FIJAS = [{ id: 'l9scF0fFaLRCM19Qek4d', nombre: 'Noemí', nota: 'la voz de la mesa' }];   // voces de ElevenLabs de la cuenta (se piden una vez por instancia)
 
 async function vocesEleven(key) {
   if (elCache) return elCache;
@@ -50,7 +52,7 @@ async function vocesEleven(key) {
     clearTimeout(t);
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return [];
-    elCache = (j.voices || []).slice(0, 40).map(v => ({ id: v.voice_id, nombre: v.name, nota: (v.labels && (v.labels.accent || v.labels.description || v.labels.gender)) || v.category || '' }));
+    elCache = EL_FIJAS.concat((j.voices || []).filter(v => !EL_FIJAS.some(f => f.id === v.voice_id)).slice(0, 40).map(v => ({ id: v.voice_id, nombre: v.name, nota: (v.labels && (v.labels.accent || v.labels.description || v.labels.gender)) || v.category || '' })));
     return elCache;
   } catch (e) { return []; }
 }

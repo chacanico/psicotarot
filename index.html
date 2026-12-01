@@ -694,8 +694,8 @@ body.imm-on .imm{opacity:1}
 /* «Comenzar»: solo texto, sin línea ni caja */
 .imm-start{opacity:.75; font-size:1.3em; letter-spacing:.01em}
 /* pantalla principal: tres cartas para elegir el modo */
-.imm[data-l="h"] .imm-head{top:24dvh}
-.imm[data-l="h"] .imm-end{top:36dvh; display:block}
+.imm[data-l="h"] .imm-head{top:var(--hh, 24dvh)}
+.imm[data-l="h"] .imm-end{top:var(--he, 36dvh); display:block}
 .home{display:flex; gap:clamp(14px, 2vw, 34px); justify-content:center; align-items:stretch; pointer-events:auto; padding:0 16px}
 .hc{position:relative; flex:none; width:min(330px, 23vw, 39dvh); padding:0; white-space:normal; min-width:0; display:flex; flex-direction:column; align-items:stretch; border-radius:24px; overflow:hidden; cursor:pointer; font:inherit; color:#2a1f3d; text-align:center;
   border:1.5px solid rgba(242,206,126,.6); background:linear-gradient(180deg, #2c1f63, #1d1546);
@@ -743,8 +743,8 @@ body.imm-on .imm{opacity:1}
 .hc-p{white-space:normal; overflow-wrap:anywhere; font-size:clamp(14px, 1.65dvh, 19px); line-height:1.35; color:#3b2e4c; min-height:4.1em; display:flex; align-items:center}
 .hc-go{display:grid; place-items:center; width:78px; height:32px; border-radius:18px; background:#5a4383; color:#fff; font-size:19px; line-height:1}
 @media (max-width:760px){
-  .imm[data-l="h"] .imm-head{top:16dvh}
-  .imm[data-l="h"] .imm-end, .imm.imm[data-l="h"] .imm-end{top:27dvh; bottom:auto}
+  .imm.imm[data-l="h"] .imm-head{top:var(--hh, 16dvh)}
+  .imm.imm[data-l="h"] .imm-end{top:var(--he, 27dvh); bottom:auto; left:0; right:0; width:100vw; padding:0}
   .home{flex-direction:column; gap:10px}
   .hc{width:auto; flex-direction:row; align-items:stretch; border-radius:18px}
   .hc-art{width:34%; padding:8px; display:flex; align-items:center}
@@ -752,8 +752,11 @@ body.imm-on .imm{opacity:1}
   .hc-t{margin-top:0; padding:2px 12px; font-size:19px}
   .hc-p{font-size:13.5px; min-height:0}
   .hc-go{width:54px; height:26px; font-size:16px; align-self:flex-end}
-  .hc-png .home{flex-direction:row; overflow-x:auto; scroll-snap-type:x mandatory; justify-content:flex-start; padding:4px 18vw 18px; gap:14px; scrollbar-width:none}
-  .hc-png .hc{width:64vw; flex-direction:column; scroll-snap-align:center}
+  .hc-png .home{flex-direction:row; overflow-x:auto; scroll-snap-type:x mandatory; justify-content:flex-start; padding:4px 0 18px; gap:10px; scrollbar-width:none}
+  .hc-png .home::-webkit-scrollbar{display:none}
+  .hc-png .hc{width:84vw; flex-direction:column; scroll-snap-align:center}
+  /* la imagen trae un margen transparente: la primera y la última se corren para tocar el borde de la pantalla */
+  .hc-png .hc:first-child{scroll-snap-align:start; margin-left:-5vw} .hc-png .hc:last-child{scroll-snap-align:end; margin-right:-5vw}
   .hc-png .hc-b{flex:none; margin:0; text-align:center; align-items:center}
   .hc-png .hc-t{font-size:20px} .hc-png .hc-p{font-size:13px}
 }
@@ -911,6 +914,7 @@ body.imm-on .oracle .rd-badge{pointer-events:auto; cursor:pointer}
 #oracle .rd-badge.jelly{animation:jelly .5s linear}
 @keyframes jelly{0%{transform:none} 8%{transform:translateX(-3px) rotate(-2.5deg) scale(.97)} 18%{transform:translateX(3px) rotate(2.5deg)} 28%{transform:translateX(-2.5px) rotate(-2deg)} 38%{transform:translateX(2px) rotate(1.6deg)} 50%{transform:translateX(-1.5px) rotate(-1.2deg)} 62%{transform:translateX(1px) rotate(.8deg)} 76%{transform:translateX(-.5px) rotate(-.4deg)} 100%{transform:none}}
 /* la lectura queda centrada en altura con el ojo y crece hacia arriba y hacia abajo */
+.imm[data-l="s"] .imm-lead{overflow-y:auto; overscroll-behavior:contain; pointer-events:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.25) transparent}
 @media (min-width:761px){ .imm.imm[data-l="s"] .imm-lead{top:20dvh; translate:0 -50%; left:43vw; width:min(41vw, 860px)} }
 .imm-lead .pr{display:flex; flex-direction:column; gap:.25em; margin-top:1em; font-size:.78em; line-height:1.35}
 .imm-lead .pr > span:first-child{margin-bottom:.15em}
@@ -1001,7 +1005,7 @@ body.imm-on .rd-expand button{transform:translate(-50%, 0); background:none; bor
 body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible{background:none; opacity:.8; outline:none}
 .imm.ext .imm-ans, .imm.ext .imm-end{top:87dvh}
 @media (max-width:760px){
-  .imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:12.5dvh; left:0; right:0; margin-inline:auto; width:90vw; text-align:center}
+  .imm[data-l="s"] .imm-lead, .imm[data-l="s"] .imm-wait{top:var(--lt, 12.5dvh); left:0; right:0; margin-inline:auto; width:90vw; text-align:center}
   .imm[data-l="s"] .imm-lead{font-size:15px; line-height:1.32}
   .imm[data-l="s"] .imm-lead.big{font-size:18px}
   .imm-ans, .imm[data-l="t"] .imm-ans, .imm[data-l="s"] .imm-ans{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 7dvh)}
@@ -1177,7 +1181,7 @@ body.imm-on .rd-expand button:hover, body.imm-on .rd-expand button:focus-visible
 <div class="fps" id="fps" aria-hidden="true"></div>
 <div class="diag" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·3</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·4</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -4717,6 +4721,7 @@ function frame(now){
   oracleTick(dt);
   immDeckFx(dt);
   immPrUpdate();
+  immLeadFit();
 
   tiradaApply(dt);
   rdExpandUI();
@@ -6163,9 +6168,12 @@ function rdDuck(on){
 }
 // --- voces de OpenAI: la función api/voz del sitio genera el audio con la clave guardada en Vercel ---
 // voz elegida; sin elección, la de OpenAI (rápida y se puede precargar) si está, y si no Daniela
+const VOZ_NOEMI = 'el:l9scF0fFaLRCM19Qek4d';
+// una sola vez: la voz por defecto pasa a ser Noemí (ElevenLabs); después se respeta lo que elijas
+try { if (!localStorage.getItem('mesa-voz-noemi')){ localStorage.removeItem('mesa-rd-voice'); localStorage.setItem('mesa-voz-noemi', '1'); } } catch(e){}
 function rdVoiceKey(){
   let v = ''; try { v = localStorage.getItem('mesa-rd-voice') || ''; } catch(e){}
-  if (!v && STANDALONE) v = OAI.ok ? (OAI.voces.length ? 'oai:coral' : OAI.gem.length ? 'gem:Kore' : OAI.el.length ? 'el:' + OAI.el[0].id : '__piper__') : OAI.ok === false ? '__piper__' : '';
+  if (!v && STANDALONE) v = OAI.ok ? (OAI.el.length ? VOZ_NOEMI : OAI.voces.length ? 'oai:coral' : OAI.gem.length ? 'gem:Kore' : '__piper__') : OAI.ok === false ? '__piper__' : '';
   return v;
 }
 function oaiWanted(){ const v = rdVoiceKey(); return STANDALONE ? (v.startsWith('oai:') ? v.slice(4) : /^(gem|el):/.test(v) ? v : '') : ''; }
@@ -6198,8 +6206,8 @@ function oaiChunks(text){
   parts.forEach(p => { if (out.length && (out[out.length-1] + ' ' + p).length <= 1000) out[out.length-1] += ' ' + p; else out.push(p); });
   return out;
 }
-async function oaiSpeak(text){
-  piperStop(); const tok = PIPER.token, voz = oaiWanted();
+async function oaiSpeak(text, vozForzada){
+  piperStop(); const tok = PIPER.token, voz = vozForzada || oaiWanted();
   Sfx.init(); const ctx = Sfx.ctx; if (!ctx || !voz) return false;
   // se piden todos los tramos a la vez y se reproducen en orden apenas llega cada uno
   const reqs = oaiChunks(text).map(t => oaiFetch(t, voz).then(ab => ctx.decodeAudioData(ab.slice(0))));
@@ -6223,7 +6231,8 @@ function rdSpeak(text){
   if (!RD.voice || !text) return;
   // «por hablar»: desde que se pide la voz hasta que empieza a sonar (la de OpenAI tarda un poco)
   RD.speakPending = true; clearTimeout(RD.spT); RD.spT = setTimeout(() => { RD.speakPending = false; autoKick(); immRelease(); }, 8000);
-  if (oaiWanted() && OAI.ok !== false){ oaiSpeak(text).then(ok => { if (!ok) rdBrowserSpeak(text); }); return; }
+  // si la voz de Gemini o ElevenLabs no responde, prueba con OpenAI antes de caer en la del navegador
+  if (oaiWanted() && OAI.ok !== false){ oaiSpeak(text).then(ok => ok ? ok : (/^(gem|el):/.test(oaiWanted()) && OAI.voces.length ? oaiSpeak(text, 'coral') : false)).then(ok => { if (!ok) rdBrowserSpeak(text); }); return; }
   if (piperWanted()){
     // si Daniela todavía se está cargando, la mesa no espera: dice esto con la voz del navegador
     if (PIPER.sess){ piperSpeak(text).then(ok => { if (!ok) rdBrowserSpeak(text); }); return; }
@@ -6906,15 +6915,30 @@ function immOff(){
 }
 // cada paso cambia la disposición: c1/c2 ojo grande al centro, t ojo arriba y lugares, s ojo al costado del texto
 function immLayout(l){ IMM.l = l; $('#imm').dataset.l = l; document.body.classList.toggle('imm-q', l === 'q' || l === 'a'); immEye(); }
+// alto del oráculo respecto de su centro (en px a escala 1): cuánto sube y cuánto baja lo visible
+const orExt = () => OR.ilu ? [112, 82] : [80, 72];
 function immEye(){
   const o = document.getElementById('oracle'), H = innerHeight, W = innerWidth, narrow = W < 760;
   // tamaño del disco del ojo (96 px en el CSS) como fracción del alto, y su centro en pantalla
   const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], a:[.5, .25, .085], p:[.5, .13, .075], h:narrow ? [.5, .1, .07] : [.5, .14, .085], s:narrow ? [.5, .075, .055] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
-  o.style.setProperty('--ex', (P[0]*W).toFixed(1) + 'px'); o.style.setProperty('--ey', (P[1]*H).toFixed(1) + 'px');
-  o.style.setProperty('--es', (P[2]*H/96).toFixed(3));
-  OR.tx = P[0]*W; OR.ty = P[1]*H; OR.ts = P[2]*H/96;
+  const im = $('#imm'), ts = P[2]*H/96, [up, dn] = orExt(), nv = document.querySelector('.imm-nav'), navB = (nv ? nv.getBoundingClientRect().bottom : 56) + 6;
+  let ty = P[1]*H;
+  // pantalla principal: oráculo + saludo + cartas, centrados como un bloque en el alto disponible
+  if (IMM.l === 'h'){
+    const head = (im.querySelector('.imm-head') || {}).offsetHeight || 100, home = im.querySelector('#immEnd .home');
+    const cards = home ? home.offsetHeight : (narrow ? W*.84*1.5 + 22 : Math.min(330, .23*W, .39*H)*1.5);
+    const total = (up + dn)*ts + 12 + head + 22 + cards, start = navB + Math.max(0, (H - 12 - navB - total)/2);
+    ty = start + up*ts;
+    im.style.setProperty('--hh', (start + (up + dn)*ts + 12).toFixed(1) + 'px'); im.style.setProperty('--he', (start + (up + dn)*ts + 12 + head + 22).toFixed(1) + 'px');
+  }
+  // el oráculo nunca queda encima de la barra de arriba
+  ty = Math.max(ty, navB + up*ts);
+  // en celular, la lectura empieza debajo del oráculo
+  im.style.setProperty('--lt', (ty + dn*ts + 8).toFixed(1) + 'px');
+  o.style.setProperty('--ex', (P[0]*W).toFixed(1) + 'px'); o.style.setProperty('--ey', ty.toFixed(1) + 'px'); o.style.setProperty('--es', ts.toFixed(3));
+  OR.tx = P[0]*W; OR.ty = ty; OR.ts = ts;
   // los avisos de espera («Estoy leyendo tu carta») van debajo del oráculo: la capa conoce su posición
-  const im = $('#imm'); im.style.setProperty('--ex', (P[0]*W).toFixed(1) + 'px'); im.style.setProperty('--ey', (P[1]*H).toFixed(1) + 'px'); im.style.setProperty('--es', (P[2]*H/96).toFixed(3));
+  im.style.setProperty('--ex', (P[0]*W).toFixed(1) + 'px'); im.style.setProperty('--ey', ty.toFixed(1) + 'px'); im.style.setProperty('--es', ts.toFixed(3));
 }
 addEventListener('resize', () => { if (IMM.on) immEye(); });
 // cambia un texto flotante: el anterior se desvanece desenfocándose y el nuevo aparece en su lugar
@@ -6955,6 +6979,7 @@ function immSet(o){
     else { OR.waitText = ''; immText($('#immWait'), o.wait); }
   }
   if ('ask' in o) immText($('#immAsk'), o.ask, true);
+  if (o.end === 'start') [120, 760, 1600].forEach(ms => setTimeout(() => { if (IMM.l === 'h') immEye(); }, ms));
   if ('end' in o) $('#imm').classList.toggle('seg', o.end === 'seguir' || o.end === 'yn' || o.end === 'yp');
   if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? '<button class="imm-link imm-opt" data-a="si">Dame mi lectura final</button>' + (RD.cards.length < 5 ? '<button class="imm-link imm-opt" data-a="mas">Sumar una carta</button>' : '') + '<button class="imm-link imm-opt" data-a="no">Comenzar de nuevo</button>'
     : o.end === 'start' ? IMM_HOME_HTML
@@ -7610,6 +7635,19 @@ function immRotate(){
 function immPrBox(){ let b = document.getElementById('immPr'); if (!b){ b = document.createElement('div'); b.id = 'immPr'; b.className = 'imm-pr'; $('#imm').appendChild(b); } return b; }
 function immPrClear(){ const b = document.getElementById('immPr'); if (b){ b.classList.remove('on'); b.innerHTML = ''; } }
 const _pp = new THREE.Vector3();
+// la lectura nunca pisa las cartas: su alto máximo llega hasta el borde de arriba de la fila (si no entra, scroll)
+const _lf = new THREE.Vector3();
+function immLeadFit(){
+  const el = $('#immLead'); if (!el) return;
+  if (!IMM.on || IMM.l !== 's' || !RD.cards.length){ if (el.style.maxHeight) el.style.maxHeight = ''; return; }
+  let top = innerHeight;
+  RD.cards.forEach(c => { if (!c.g.visible) return; _lf.set(c.g.position.x, c.g.position.y, c.g.position.z - CH*c.g.scale.x/2).project(camera); top = Math.min(top, (1 - _lf.y)/2*innerHeight); });
+  const narrow = innerWidth < 760, H = innerHeight;
+  const lt = parseFloat(getComputedStyle($('#imm')).getPropertyValue('--lt')) || .125*H;
+  const nv = document.querySelector('.imm-nav'), navB = (nv ? nv.getBoundingClientRect().bottom : 56) + 6;
+  const max = narrow ? top - 14 - lt : 2*Math.max(40, Math.min(.2*H - navB, top - 18 - .2*H));
+  const v = Math.max(70, max).toFixed(0) + 'px'; if (el.style.maxHeight !== v) el.style.maxHeight = v;
+}
 function immPrUpdate(){
   const b = document.getElementById('immPr'); if (!b || !b.children.length) return;
   if (!IMM.on || IMM.l !== 'p'){ immPrClear(); return; }
@@ -7994,10 +8032,10 @@ function immCam(){
   // con ampliaciones (cartas apoyadas debajo) la cámara se aleja para que todo entre en la franja media
   const ext = Math.max(0, ...Object.values(RD.ext || {}).map(l => l.length)), D = CH + ext*EXT_SHIFT;
   // frac: alto que ocupa todo lo apoyado (fila + ampliaciones); top: dónde empieza. Ambos como fracción de la pantalla
-  const frac = narrow ? (ext ? .36 : .32) : (ext ? .37 : .314);
+  const frac = narrow ? (ext ? .42 : .4) : (ext ? .37 : .314);
   // mientras elegís del abanico, la fila sube: se ve detrás, en penumbra, y el abanico queda delante
   const picking = IMM.mode === 'pick' && RD.cards.length > 0, top = picking ? (narrow ? .3 : .33) : narrow ? .42 : .418;
-  const dist = Math.max(D/(2*tf*frac), (rowW + (narrow ? .5 : 0))/(2*tf*camera.aspect*(narrow ? .9 : .8)))*zoomF;
+  const dist = Math.max(D/(2*tf*frac), (rowW + (narrow ? .15 : 0))/(2*tf*camera.aspect*(narrow ? .98 : .8)))*zoomF;
   $('#imm').classList.toggle('ext', ext > 0);   // la onda y los enlaces bajan para dejar lugar a «Ampliar otra»
   const dir = V(0, 1, .14).normalize(), vh = 2*tf*dist;
   const up = V(0, 0, -1).addScaledVector(dir, dir.z).normalize();   // «arriba» en pantalla = hacia el fondo de la escena

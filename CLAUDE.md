@@ -123,6 +123,14 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   (`IMM.pickMax`, `immPickTwo`): `rdNextTwo` pide a la IA las dos a la vez (`rdPrompt(..., two)`, campos `id` e
   `id2`), las revela juntas una tras otra y da una sola lectura; la tirada suma un lugar (`rdExtendRoles`).
 - La lectura (y el nombre de la carta) espera a que la carta termine de revelarse (`c.revealAt`).
+- Pantalla principal: oráculo + saludo + cartas se centran como un bloque (`immEye` con capa `h` calcula `--hh`/`--he`);
+  en celular las cartas del menú van de borde a borde (carrusel, 84vw).
+- El oráculo nunca queda sobre la barra de arriba (`immEye` lo baja; `orExt` = cuánto sube y baja lo visible).
+  En celular la lectura empieza debajo del oráculo (`--lt`); si es larga, `immLeadFit` limita su alto hasta el borde
+  de arriba de las cartas y hace scroll.
+- Voz por defecto: Noemí de ElevenLabs (`VOZ_NOEMI`, `el:l9scF0fFaLRCM19Qek4d`; aparece en la lista aunque no esté en
+  la cuenta). Es una voz de la biblioteca: requiere plan pago de ElevenLabs. Si Gemini o ElevenLabs fallan, la mesa
+  usa OpenAI (`coral`) antes que la voz del navegador.
 - En la tirada los frentes usan un material sencillo, sin holograma, metálico ni brillo (`frontMat` con `IMM.on`;
   `immFronts` los cambia al entrar y salir).
 - Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og.png` (1200 × 630).
