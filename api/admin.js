@@ -19,7 +19,7 @@ export default async function handler(req, res) {
       const n = k => +(o[k] || 0);
       return { id, first: n('first'), last: n('last'), dev: o.dev || '', so: o.so || '', pais: o.pais || '', ciudad: o.ciudad || '', sesiones: hs[i * 2 + 1] || 0,
         visitas: n('visita'), tiradas: n('tirada'), preguntas: n('pregunta'), cartas: n('carta'), finales: n('lectura_final'),
-        practicas: n('practicas'), compartidas: n('compartir'), explorar: n('explorar'), mesa: n('mesa_libre'), ampliadas: n('ampliar'), abiertas: n('abrir_carta'), respuestas: n('respuesta') };
+        practicas: n('practicas'), compartidas: n('compartir'), explorar: n('explorar'), mesa: n('mesa_libre'), ampliadas: n('ampliar'), abiertas: n('abrir_carta'), respuestas: n('respuesta'), noa: n('noa_on') };
     });
     const dias = [], hoy = Date.now() - 3 * 3600e3;
     for (let k = 0; k < 30; k++) dias.push(new Date(hoy - k * 864e5).toISOString().slice(0, 10));

@@ -230,6 +230,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   ElevenLabs (`VOZ_JANET`, `el:r3lotmx3BZETVvcKm6R6`, para todos), la IA escribe más informal, tucumana, rápida y ocurrente
   (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos directos a Haiku; las reglas de cuidado siguen), el cielo cósmico y
   la bruma pasan a naranja y marrón, y el oráculo lleva un chuyo (`.or4-chuyo`, SVG dentro de `.or4-body`).
+  La llama tiene un área fija de 60 × 52 px y solo se mueve la imagen de adentro (sin temblequeo). Analíticas: eventos `noa_on`
+  y `noa_off`, y `tirada`/`nueva_tirada` con `{noa:1}` suman `pt:tot.tirada_noa`; el panel muestra cuántas personas lo activaron,
+  el % de tiradas en NOA y una columna NOA en la tabla de personas.
+- La voz guardada por el admin vale desde el arranque: antes de confirmarse la clave, `rdVoiceKey`/`rdVoicePick` ya leen
+  `mesa-rd-voice` si hay clave guardada, e `immReady` espera a `ADMIN.checked` antes de saludar.
 - La pupila del oráculo ilustrado sigue más al cursor (más recorrido y llega antes al borde).
 - Celular, al elegir carta: la tocada (y la que la mesa pone en su lugar, que hereda su tamaño) crece de a poco del tamaño del
   abanico al de la mesa (`immGrow`/`immGrowTick`, empieza cuando ya cayeron las otras) y la cámara se mueve lento (`IMM.camSlow`).
