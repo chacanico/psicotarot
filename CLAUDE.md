@@ -238,7 +238,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   oráculo son más exagerados (`X` en `or4Tick`).
   Al prenderlo o apagarlo, el oráculo saluda con la voz nueva y la frase (al azar de `JANET_HOLA`/`JANET_CHAU`) reemplaza un
   rato el texto blanco de abajo (`janetHola`). Al prenderlo suena un acorde de charango (`ui/noa/charango.mp3`, `janetCharango`,
-  respeta «Efectos») y la voz entra 1,5 s después. La llama tiene un área fija de 60 × 52 px y solo se mueve la imagen de adentro (sin temblequeo); escondida se ve más chica.
+  respeta «Efectos») y la voz entra 1,5 s después. La llama tiene un área fija chica (30 × 42 px; 52 px de ancho con el modo activo) y solo se mueve la imagen de adentro;
+  escondida se ve más chica, al pasar el mouse se asoma hasta la mitad y con el modo activo se ve entera.
   El modo se guarda en `mesa-janet` y además en una cookie de un año (por si el navegador pierde el almacenamiento local). Analíticas: eventos `noa_on`
   y `noa_off`, y `tirada`/`nueva_tirada` con `{noa:1}` suman `pt:tot.tirada_noa`; el panel muestra cuántas personas lo activaron,
   el % de tiradas en NOA y una columna NOA en la tabla de personas.
