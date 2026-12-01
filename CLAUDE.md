@@ -232,7 +232,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   natural, consejos al punto y para divertirse más que para entender (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos
   directos a Haiku; lo delicado se toma en serio), las frases fijas del globo también cambian (`OR_INSISTE_NOA`, `OR_CLICK_NOA`;
   al activarlo dice que le cambió la tonada, sin nombrar a Janet), el cielo cósmico y
-  la bruma pasan a naranja y marrón, y el oráculo lleva un chuyo (`.or4-chuyo`, SVG dentro de `.or4-body`).
+  la bruma pasan a naranja y marrón, y el oráculo se viste de NOA con las piezas de Figma («Psicotarot», nodo 180:10355): chuyo,
+  dos tiras con pompón y poncho (`ui/noa/`, originales en `assets/noa-originales/`; `.or4-noa` dentro de `.or4-body`, posiciones
+  en % del cuerpo). Sin corona ni órbita. Cada tira se balancea con su propio resorte (`or4Noa`) y todos los movimientos del
+  oráculo son más exagerados (`X` en `or4Tick`).
   Al prenderlo o apagarlo, el oráculo saluda con la voz nueva y la frase (al azar de `JANET_HOLA`/`JANET_CHAU`) reemplaza un
   rato el texto blanco de abajo (`janetHola`). La llama tiene un área fija de 60 × 52 px y solo se mueve la imagen de adentro (sin temblequeo); escondida se ve más chica.
   El modo se guarda en `mesa-janet` y además en una cookie de un año (por si el navegador pierde el almacenamiento local). Analíticas: eventos `noa_on`
