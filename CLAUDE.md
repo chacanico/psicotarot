@@ -217,7 +217,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   mesa toma ese lugar (comparten dorso) y se da vuelta (`placeTable`).
 - Debajo de «Elegí una carta», tu frase lleva un lápiz (`.said-ed`, `immSaidEdit`): se corrige ahí mismo (Enter guarda, Esc
   cancela), se actualiza `RD.q` o tu última respuesta y la carta se vuelve a pensar (`rdPrefetch`).
-- Mientras el oráculo espera tu respuesta, el globo cambia de frase cada ~3,6 s (`OR_INSISTE` por tipo de espera: seguir,
+- Mientras piensa, el globo rota frases cada ~4,8 s (`OR_THINK`; en NOA, `OR_THINK_NOA`, con siestas, mate y apuro). Mientras
+  espera tu respuesta, el globo cambia de frase cada ~5,4 s (`OR_INSISTE` por tipo de espera: seguir,
   resumen, prácticas, respuesta, pregunta, nombre).
 - Menú ☰: bordes difuminados (máscara radial, sin línea); las acciones de admin van aparte, bajo «Admin».
 - El marco del dorso sigue el radio de la esquina del modelo 3D (`CORNER*w`). Los frentes tienen menos emisión y la luz de la
@@ -228,14 +229,15 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   suena como una campana (`Sfx.bell`, parciales inarmónicos); no dispara el toque del oráculo.
 - Modo NOA (easter egg): una llamita (`#llama`, `ui/llama.png` 128 × 128, original en `assets/llama-original/`) se asoma abajo a la
   derecha y aparece al pasar el mouse. Tocarla alterna `body.janet` (`janetSet`, `mesa-janet`): la voz pasa a Janet Tucumana de
-  ElevenLabs (`VOZ_JANET`, `el:r3lotmx3BZETVvcKm6R6`, para todos), la IA escribe como la vecina chusma de tu mamá: simple,
-  natural, consejos al punto y para divertirse más que para entender (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos
+  ElevenLabs (`VOZ_JANET`, `el:r3lotmx3BZETVvcKm6R6`, para todos), la IA escribe como la vecina chusma de tu mamá: cortísimo
+  (la mitad o menos de lo pedido), directo, sin poesía, gracioso y canchero para convencer, para divertirse más que para entender (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos
   directos a Haiku; lo delicado se toma en serio), las frases fijas del globo también cambian (`OR_INSISTE_NOA`, `OR_CLICK_NOA`; sus apelativos `{ape}` salen del género que
   sugiere el nombre: `nomGenero`, `noaApe` — mamita/changa, papito/mijito/chango, o neutros si no está claro; la IA hace lo mismo;
   al activarlo dice que le cambió la tonada, sin nombrar a Janet), el cielo cósmico y
   la bruma pasan a naranja y marrón, y el oráculo se viste de NOA con las piezas de Figma («Psicotarot», nodo 180:10355): chuyo,
   dos tiras con pompón y poncho (`ui/noa/`, originales en `assets/noa-originales/`; `.or4-noa` dentro de `.or4-body`, posiciones
-  en % del cuerpo). Sin corona ni órbita. Cada tira se balancea con su propio resorte (`or4Noa`) y todos los movimientos del
+  en % del cuerpo). Sin corona, órbita ni estrella: en su lugar, un mate (`.or4-mate`, `ui/noa/mate.png`) que flota y echa
+  humito (volutas CSS `.humo i`, animación `humo`). Cada tira se balancea con su propio resorte (`or4Noa`) y todos los movimientos del
   oráculo son más exagerados (`X` en `or4Tick`).
   Al prenderlo o apagarlo, el oráculo saluda con la voz nueva y la frase (al azar de `JANET_HOLA`/`JANET_CHAU`) reemplaza un
   rato el texto blanco de abajo (`janetHola`). Al prenderlo suena un acorde de charango (`ui/noa/charango.mp3`, `janetCharango`,
