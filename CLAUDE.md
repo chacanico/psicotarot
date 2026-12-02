@@ -489,6 +489,17 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   cámara sigue a la última carta: las anteriores pueden quedar a medias a la izquierda.
 - Con micrófono, la onda y «Te escucho» van con la bruma (`body.tu-turno`): suben juntas desde abajo cuando es tu turno y bajan al
   terminar. En celular la onda está más abajo (2,5 dvh del borde).
+- Celular según el diseño del usuario en Figma (v2026.12.02·25, «Psicotarot», Section 2, nodo 203:13383; compu no cambia):
+  la carta (o el mazo) ocupa toda la franja libre entre los textos de arriba y las opciones de abajo. `immBand()` da esa franja
+  (eligiendo carta: debajo del título hasta `H-166`; mazo de la primera pregunta: debajo del ejemplo hasta `H-208`; lectura: desde
+  35,3 % del alto, fijo, hasta `H-106`) e `immCam` saca `frac`/`top` de ahí (`IMM.band`; el mazo flota más cerca: `IMM_DECK_K`);
+  `immFanSpots` centra el mazo en la franja e `immDeckIntro` prende `IMM.stack` antes de calcularlo. El oráculo nace más grande
+  (capa `c1` en el arranque) y en la lectura final va arriba (capa `f`). Eligiendo carta, tu frase va abajo con «Modificar
+  pregunta/respuesta» como texto (`.said-lb`, sin lápiz). Profundizar/Seguir van más abajo. Detalle: la carta arriba (`fd` .37,
+  -.213) y el panel desde 56 dvh con la etiqueta y el nombre centrados. Final con cartas: título arriba y «Tocá una carta para ver
+  más» debajo de él (`immFinTitle`, `immPrUpdate`), sin el texto debajo de cada práctica, cartas grandes que se pisan (paso 72 %;
+  con dos, inclinadas: `row.rot`), flechas centradas en las cartas y abajo Compartir, «¿Cómo te resultó…?», Nueva tirada y «Volver
+  al menú» (`.fin-menu`, `data-a="menu"` → `immHome`; solo en celular).
 
 ### Tirada especial (beta) — motor experimental, solo admin
 

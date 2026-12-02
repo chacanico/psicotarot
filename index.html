@@ -1477,6 +1477,33 @@ body.fin-cards .beta-fb .beta-op{display:none}
   .imm-card.imc-side.fb .imc-in{--mb:64px}
   .imm-card.imc-side h3{display:none}
 }
+
+/* ---------- v2026.12.02·25: celular según el diseño del usuario en Figma ---------- */
+.imm-sub .said-ed .said-lb, .imm-end .fin-menu{display:none}
+@media (max-width:759px){
+  /* eligiendo carta: lo que dijiste va abajo y debajo, «Modificar pregunta» como texto */
+  .imm[data-l="t"] .imm-sub .said{position:fixed; left:14px; right:14px; bottom:calc(env(safe-area-inset-bottom,0px) + 40px); margin:0; max-width:none; font-size:16px; color:rgba(255,255,255,.88)}
+  .imm-sub .said-ed{display:block; width:auto; height:auto; margin:.45em auto 0; border-radius:6px; padding:2px 8px}
+  .imm-sub .said-ed svg{display:none}
+  .imm-sub .said-ed .said-lb{display:inline; font:400 12px/1.4 Inter, system-ui, sans-serif; font-style:normal; color:rgba(255,255,255,.5)}
+  /* Profundizar / Seguir, más abajo */
+  .imm:not([data-l="h"]) .imm-end:has(.pe-ops){bottom:calc(env(safe-area-inset-bottom,0px) + 2.4dvh)}
+  /* detalle de la carta: el panel empieza debajo de la carta, con la etiqueta y el nombre centrados */
+  .imm-card.imc-side{top:56dvh}
+  .imm-card.imc-side .imc-tags{justify-content:center}
+  .imm-card.imc-side h3{display:block; text-align:center; margin:.15em 0 .5em; font-size:22px}
+  /* final, viendo cartas o prácticas: sin el texto debajo de cada carta; «Tocá una carta…» debajo del título */
+  .imm-pr .prc{display:none !important}
+  .imm-pr .prh{font-size:10px}
+  .imm-fint{font-size:24px}
+  .imm-car .car-a, body.fin-car .imm-car .car-a{top:47dvh; bottom:auto; translate:0 -50%}
+  /* opciones del final: Compartir, ¿Cómo te resultó?, Nueva tirada y Volver al menú */
+  .imm-end:has(.fin-share){bottom:calc(env(safe-area-inset-bottom,0px) + 2.4dvh) !important}
+  .imm-end:has(.fin-share) .fin-share{order:1}
+  .imm-end:has(.fin-share) .beta-fb{order:2; margin:0}
+  .imm-end:has(.fin-share) [data-a="new"]{order:3}
+  .imm-end .fin-menu{display:inline-block; order:4; opacity:.5; margin-top:.6em}
+}
 </style>
 </head>
 <body>
@@ -1642,7 +1669,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·24</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·25</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -8290,7 +8317,7 @@ const orExt = () => OR.ilu ? [112, 82] : [80, 72];
 function immEye(){
   const o = document.getElementById('oracle'), H = innerHeight, W = innerWidth, narrow = W < 760;
   // tamaño del disco del ojo (96 px en el CSS) como fracción del alto, y su centro en pantalla
-  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], a:[.5, .25, .085], p:[.5, .13, .075], f:[.5, .12, .07], fs:narrow ? [.5, .1, .062] : [.5, .115, .072], h:narrow ? [.5, .1, .07] : [.5, .14, .085], s:narrow ? [.5, .075, .055] : immSideText() ? [.296, .21, .119] : [.5, .17, .1]}[IMM.l] || [.5, .44, .15];
+  const P = {c1:narrow && IMM.mode === 'boot' ? [.5, .5, .223] : [.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], a:[.5, .25, .085], p:[.5, .13, .075], f:narrow ? [.5, .25, .085] : [.5, .12, .07], fs:narrow ? [.5, .1, .062] : [.5, .115, .072], h:narrow ? [.5, .1, .07] : [.5, .14, .085], s:narrow ? [.5, .075, .055] : immSideText() ? [.296, .21, .119] : [.5, .17, .1]}[IMM.l] || [.5, .44, .15];
   const im = $('#imm'), ts = P[2]*H/96, [up, dn] = orExt(), nv = document.querySelector('.imm-nav'), navB = (nv ? nv.getBoundingClientRect().bottom : 56) + 6;
   let ty = P[1]*H;
   // pantalla principal: oráculo + saludo + cartas, centrados como un bloque en el alto disponible
@@ -8350,7 +8377,7 @@ function immText(el, html, words, big, say){
 // opciones del final según lo que se está viendo (lectura o cartas)
 function immFinEnd(){
   const b = (a, t, ico) => `<button class="imm-link" data-a="${a}">${ico || ''}${t}</button>`;
-  return finSatHTML() + `<button class="imm-link fin-share" data-a="share">${IMM_ICO.compartir}Compartir</button>` + b('new', 'Nueva tirada');
+  return finSatHTML() + `<button class="imm-link fin-share" data-a="share">${IMM_ICO.compartir}Compartir</button>` + b('new', 'Nueva tirada') + `<button class="imm-link fin-menu" data-a="menu">Volver al menú</button>`;
 }
 // devolución al final de toda tirada (normal, especial y profunda): «¿Cómo te resultó?», una vez por tirada; va al panel como «satisfaccion»
 function finSatHTML(){
@@ -8386,7 +8413,7 @@ function immSet(o){
     : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button>${RD.cards.length ? `<button class="imm-link" data-a="share">${IMM_ICO.compartir}Compartir</button>` : `<button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>`}` : '');
 }
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.classList.contains('soon')) return; const a = b.dataset.a; haptic(a === 'start' || a === 'free' || a === 'explore' ? 'magia' : 'tap');
-  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir'){ if (RD.noMic || RD.micBlocked || RD.beta === true) immYesNo('seguir'); else immTypeNow(); } else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'prof') immYesNo('profundizar'); else if (a === 'exp') immExpand(); else if (a === 'lect') immFinLectura(false); else if (a === 'cartas') immFinCartas(); else if (a === 'verpr') immShowPractices(); else if (a === 'share') immShare(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else rdClose(); });
+  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir'){ if (RD.noMic || RD.micBlocked || RD.beta === true) immYesNo('seguir'); else immTypeNow(); } else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'prof') immYesNo('profundizar'); else if (a === 'exp') immExpand(); else if (a === 'lect') immFinLectura(false); else if (a === 'cartas') immFinCartas(); else if (a === 'verpr') immShowPractices(); else if (a === 'share') immShare(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else if (a === 'menu') immHome(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
 var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
 function immMicSync(){
@@ -8494,7 +8521,7 @@ function immFanSpots(K){
   _fc.copy(camera); _fc.position.copy(cam.gpos); _fc.lookAt(cam.glook); _fc.updateMatrixWorld();
   _fp.constant = -IMM_FAN_Y;
   const narrow = innerWidth < 760, hit = (x, y) => { _fv.set(x, y); _fr.setFromCamera(_fv, _fc); const p = V(0, 0, 0); return _fr.ray.intersectPlane(_fp, p) ? p : V(0, IMM_FAN_Y, 0); };
-  const lift = IMM.mode === 'pick' && RD.cards.length > 0, yN = 1 - 2*(lift ? (narrow ? .655 : .65) : narrow ? .6 : .6), c = hit(0, yN), visW = (c.x - hit(-1, yN).x)*2;
+  const lift = IMM.mode === 'pick' && RD.cards.length > 0, yN = narrow && IMM.band && IMM.band.deck ? 1 - 2*((IMM.band.top + IMM.band.bot)/2/innerHeight) : 1 - 2*(lift ? (narrow ? .655 : .65) : narrow ? .6 : .6), c = hit(0, yN), visW = (c.x - hit(-1, yN).x)*2;
   // en celular la cámara encuadra la mesa con cartas chicas (immCam), así el abanico entra sin achicarlas
   // y la carta elegida va a la mesa del mismo tamaño: solo se desliza
   const S = 1, cw = CW*S, ch = CH*S;
@@ -8551,6 +8578,7 @@ function immRowSpots(K){
 function immDeckIntro(){
   const pool = allDecks().flatMap(d => d.cards); if (!pool.length) return;
   IMM.fanTok = (IMM.fanTok || 0) + 1;
+  IMM.stack = true; if (innerWidth < 760) defaultCam();   // celular: la cámara ya encuadra el mazo en su franja (immBand)
   const K = immFanCount(pool), shown = immRandomCards(pool, K), spots = immFanSpots(K), mid = spots[Math.floor(K/2)];
   if (IMM.fan && IMM.fan.length) immFanSwap([]);
   IMM.fan = shown; IMM.hov = null; IMM.stack = true; IMM.stackC = mid.p.clone();
@@ -8673,7 +8701,7 @@ function immAutoPick(tok){
 }
 // lo que dijiste, con un lápiz chiquito para corregirlo si se entendió mal (antes de elegir la carta)
 const ICO_EDIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
-function immSaidHTML(t){ return `<span class="said">«${esc(t)}»<button class="said-ed" data-a="saided" title="Cambiar lo que dije" aria-label="Cambiar lo que dije">${ICO_EDIT}</button></span>`; }
+function immSaidHTML(t){ return `<span class="said">«${esc(t)}»<button class="said-ed" data-a="saided" title="Cambiar lo que dije" aria-label="Cambiar lo que dije">${ICO_EDIT}<span class="said-lb">Modificar ${RD.cards.length ? 'respuesta' : 'pregunta'}</span></button></span>`; }
 function immSaidEdit(){
   if (IMM.mode !== 'pick' || RD.busy) return;
   const sp = $('#immSub .said'); if (!sp) return;
@@ -9213,7 +9241,7 @@ function immSecCards(list){
 function immFrontTo(sy, k = 1){
   const f = immFront(); if (!f.length || IMM.rotBusy) return;
   const row = immFrontRow(f.length, sy, f.some(c => IMM.prac.includes(c))); IMM.frontY = sy;
-  f.forEach((c, j) => { c.anim = null; c.g.scale.setScalar(row.S*k); moveTo(c, row.pts[j].clone(), V(Math.PI, c.g.rotation.y, 0), {dur:700, delay:j*60}); if (IMM.prac.includes(c)) c.pracPos = row.pts[j].clone(); });
+  f.forEach((c, j) => { c.anim = null; c.g.scale.setScalar(row.S*k); moveTo(c, row.pts[j].clone(), V(Math.PI, row.rot ? row.rot[j] : c.g.rotation.y, 0), {dur:700, delay:j*60}); if (IMM.prac.includes(c)) c.pracPos = row.pts[j].clone(); });
   $('#imm').classList.toggle('prl', sy > .6 && sy < 1.2);
 }
 // celular: las cartas del frente bajan hasta salir de cuadro (la lectura queda sola); immFrontTo(finY()) las vuelve a traer
@@ -9228,7 +9256,7 @@ function immFrontOut(){
 const FIN_NOM = {lectura:'Lectura final', mapa:'Tu mapa', cartas:'Tu tirada', practicas:'Prácticas'};
 const finNom = v => /^s\d+$/.test(v) ? ((IMM.slides || [])[+v.slice(1)] || {}).n || '' : FIN_NOM[v];
 // celular: al ver cartas (tirada o prácticas) el oráculo se oculta y las cartas suben; en la lectura final vuelve
-const finY = () => innerWidth < 760 ? .38 : .47;
+const finY = () => .47;
 const finNoOr = () => innerWidth < 760 && !!(IMM.on && IMM.fin && !IMM.slides && !IMM.yn && (IMM.fin.view === 'cartas' || IMM.fin.view === 'practicas'));
 const finTopY = () => finNoOr() ? ((document.querySelector('#immTop .imm-nav') || {getBoundingClientRect:() => ({bottom:52})}).getBoundingClientRect().bottom || 52) + 8 : null;
 function immFinViews(){ if (IMM.slides) return IMM.slides.map((_, i) => 's' + i); return ['lectura', ...(RD.beta === 'pro' && RD.map ? ['mapa'] : []), 'cartas', ...((IMM.pr || []).length ? ['practicas'] : [])]; }
@@ -9257,7 +9285,7 @@ function immFinTitle(on){
   if (k === 'lectura'){ const l = $('#immLead'); if (l) top = l.getBoundingClientRect().top; }
   else if (k === 'mapa'){ const m = document.getElementById('immMap'); if (m) top = m.getBoundingClientRect().top; }
   else { const cs = immFront().length ? immFront() : RD.cards; let tp = 1e9; cs.forEach(c => { _pc2.set(c.g.position.x, c.g.position.y, c.g.position.z - CH*c.g.scale.x/2).project(camera); tp = Math.min(tp, (1 - _pc2.y)/2*innerHeight); }); if (tp < 1e9) top = tp; }
-  const th = t.offsetHeight || 30, y = Math.max(ob + 6, Math.min(top - th - 12, (ob + top)/2 - th/2));
+  const th = t.offsetHeight || 30, y = innerWidth < 760 && k !== 'lectura' && k !== 'mapa' ? ob + 30 : Math.max(ob + 6, Math.min(top - th - 12, (ob + top)/2 - th/2));
   if (Math.abs((parseFloat(t.style.top) || 0) - y) > .5) t.style.top = y.toFixed(1) + 'px';
 }
 function immFinStep(d){
@@ -9528,7 +9556,9 @@ function immFrontRow(n, sy, pr){
   // celular: el tamaño sale del ancho visible (la cámara de la mesa cambia de distancia según cuántas cartas hay)
   let S = Math.min(1, 5.4/(n*CW*f));
   if (narrow){ _fv.set(-1, 1 - 2*(sy || .6)); _fr.setFromCamera(_fv, _fc); const l = V(0, IMM_FAN_Y, 0); _fr.ray.intersectPlane(_fp, l); const visW = Math.abs(c0.x - l.x)*2;
-    S = Math.min(.4*visW/CW, .93*visW/(n*CW*f)); }
+    // v·25 (Figma): las cartas se pisan (paso de 72 % del ancho) y llenan casi todo el ancho; el alto no pasa de ~55 % de la pantalla
+    _pc2.set(c0.x, c0.y, c0.z - CH/2).project(_fc); _pc3.set(c0.x, c0.y, c0.z + CH/2).project(_fc); const hpx = Math.abs(_pc3.y - _pc2.y)/2*innerHeight || 1;
+    S = Math.min(.7*visW/CW, .98*visW/((1 + .72*(n - 1))*CW), .55*innerHeight/hpx); }
   if (!narrow && sy && sy < .6){
     const ob = ((document.querySelector('#oracle .or4') || document.querySelector('#oracle .rd-badge') || {getBoundingClientRect:() => ({bottom:150})}).getBoundingClientRect().bottom || 150) + 60,
       eb = innerHeight - 250 - (pr ? 140 : 40), av = eb - ob;
@@ -9537,8 +9567,8 @@ function immFrontRow(n, sy, pr){
     if (av > 120 && hpx > 0){ S = Math.min(S, av/hpx);
       _fv.set(0, 1 - 2*((ob + av/2)/innerHeight)); _fr.setFromCamera(_fv, _fc); _fr.ray.intersectPlane(_fp, c0); }
   }
-  const gap = CW*S*f;
-  return {S, pts:Array.from({length:n}, (_, j) => V(c0.x + (j - (n - 1)/2)*gap, IMM_FAN_Y + j*.01, c0.z))};
+  const gap = narrow ? CW*S*.72 : CW*S*f;
+  return {S, rot:narrow && n === 2 ? [.087, -.065] : null, pts:Array.from({length:n}, (_, j) => V(c0.x + (j - (n - 1)/2)*gap, IMM_FAN_Y + j*.01, c0.z))};
 }
 // alternar: las del frente salen por un costado y las del fondo por el otro; después las del frente entran al fondo
 // y las del fondo al frente, a la vez. El fondo sigue desenfocado y en penumbra
@@ -9556,7 +9586,7 @@ function immRotate(){
     IMM.pracView = toTirada ? 'tirada' : 'prac';
     const nf = immFront(), nb = toTirada ? IMM.prac : RD.cards, row = immFrontRow(nf.length, finY(), nf.some(c => IMM.prac.includes(c))); IMM.frontY = finY(); $('#imm').classList.remove('prl');
     nf.forEach((c, j) => { c.anim = null; c.g.scale.setScalar(row.S); c.g.position.set(row.pts[j].x + 12, row.pts[j].y, row.pts[j].z);
-      moveTo(c, row.pts[j], V(Math.PI, (Math.random() - .5)*.07, 0), {dur:680, delay:j*70}); if (!toTirada) c.pracPos = row.pts[j].clone(); });
+      moveTo(c, row.pts[j], V(Math.PI, row.rot ? row.rot[j] : (Math.random() - .5)*.07, 0), {dur:680, delay:j*70}); if (!toTirada) c.pracPos = row.pts[j].clone(); });
     const xs = tirXs(), cx = (xs[0] + xs[xs.length - 1])/2;
     nb.forEach((c, j) => { c.anim = null; c.g.scale.setScalar(1);
       const dest = toTirada ? V(cx + (j - (nb.length - 1)/2)*(CW + .4), T/2 + .004, TIR_ROWZ) : c.tablePos || c.g.position.clone();
@@ -9672,8 +9702,10 @@ function immPrUpdate(){
     (IMM.pracView === 'tirada' ? tEls : pEls).forEach(e => { const r = e.getBoundingClientRect(); if (r.height && getComputedStyle(e).opacity !== '0') bot = Math.max(bot, r.bottom - 12); });
     // nunca encima de las opciones de abajo (devolución, compartir): si no hay lugar entre las cartas y ellas, no se muestra
     const eb = [...document.querySelectorAll('#immEnd > *')].map(e => e.getBoundingClientRect()).filter(r => r.height).reduce((m, r) => Math.min(m, r.top), innerHeight);
-    const hh = h.offsetHeight || 18, y = Math.min(bot + 44, eb - hh - 12);
-    h.style.top = y.toFixed(1) + 'px'; h.style.visibility = y < bot + 8 ? 'hidden' : ''; }
+    const hh = h.offsetHeight || 18, y = Math.min(bot + 44, eb - hh - 12), ft = innerWidth < 760 && document.getElementById('immFinT');
+    // celular (v·25): va debajo del título de la vista
+    if (ft && ft.offsetHeight){ h.style.top = (ft.getBoundingClientRect().bottom + 6).toFixed(1) + 'px'; h.style.visibility = ''; }
+    else { h.style.top = y.toFixed(1) + 'px'; h.style.visibility = y < bot + 8 ? 'hidden' : ''; } }
   b.classList.toggle('alt', IMM.pracView === 'tirada'); b.style.opacity = IMM.focus ? '0' : '';
 }
 const _pc2 = new THREE.Vector3(), _pc3 = new THREE.Vector3();
@@ -9705,7 +9737,7 @@ function immPlacePractices(pr, sy){
     c.dk = null; ensureFront(c); c.faceUp = true; c.yaw = 0; c.rev = 0; c.anim = null; c.g.scale.setScalar(S);
     if (!table.includes(c)) table.push(c); c.state = 'table';
     c.pracPos = row.pts[j].clone(); c.hideAt = 0;
-    moveTo(c, c.pracPos.clone(), V(Math.PI, (Math.random() - .5)*.07, 0), {dur:900, delay:j*240, arc:.7});
+    moveTo(c, c.pracPos.clone(), V(Math.PI, row.rot ? row.rot[j] : (Math.random() - .5)*.07, 0), {dur:900, delay:j*240, arc:.7});
     Sfx.slide(j*.24); Sfx.place(.8*SPEED + j*.24);
     IMM.prac.push(c);
   });
@@ -10112,6 +10144,19 @@ function immSlotsUpdate(dt){
   for (let i = xs.length; i < immSlots.length; i++) immSlots[i].visible = false;
 }
 // cámara casi cenital: las cartas se ven de frente, con un leve ángulo, en la franja media de la pantalla
+// celular: la franja (px) donde va la carta o el mazo, según el paso (pedido del usuario, v·25: como en Figma)
+const IMM_DECK_K = 1.05;
+function immBand(){
+  const H = innerHeight, W = innerWidth, r = id => { const e = document.getElementById(id), b = e ? e.getBoundingClientRect() : null; return b && b.height ? b : null; };
+  const lim = (top, bot) => { const hmax = .7*W*CH/CW; if (bot - top > hmax){ const c = (top + bot)/2; top = c - hmax/2; bot = c + hmax/2; } return {top, bot}; };
+  // eligiendo carta: el mazo, debajo de «Sacá una carta» y encima de lo que dijiste (que va abajo)
+  if (IMM.mode === 'pick'){ const t = r('immTitle'); return {...lim(Math.max(H*.28, Math.min(H*.36, t ? t.bottom + 36 : H*.34)), H - 166), deck:true}; }
+  // la primera pregunta: el mazo, debajo del ejemplo y encima de la onda
+  if (IMM.l === 't' && IMM.stack && !RD.cards.length){ const s = r('immSub') || r('immTitle'); return {...lim(Math.max(H*.28, Math.min(H*.36, s ? s.bottom + 5 : H*.34)), H - 208), deck:true}; }
+  // la carta que salió: debajo de la lectura (4 líneas y «¿Seguimos?») y encima de las opciones
+  // la lectura muestra 4 líneas debajo del oráculo: la carta empieza a ~35 % del alto (fijo, así no salta cuando entra el texto)
+  return lim(H*.353, H - 106);
+}
 function immCam(){
   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), narrow = innerWidth < 760;
   // celular: la cámara sigue a la última carta (o al lugar de la próxima); las anteriores pueden quedar a medias a la izquierda
@@ -10121,9 +10166,13 @@ function immCam(){
   // frac: alto que ocupa todo lo apoyado (fila + ampliaciones); top: dónde empieza. Ambos como fracción de la pantalla
   // en celular la carta ocupa ~22 % del alto: el mismo tamaño que en el abanico (pedido del usuario, 02/12/2026)
   // celular: la carta ocupa ~30 % del alto, el tamaño del mazo (pedido del usuario, 02/12/2026, v·21)
-  const frac = narrow ? .3 : (ext ? .37 : .314);
+  let frac = narrow ? .3 : (ext ? .37 : .314);
   // mientras elegís del abanico, la fila sube: se ve detrás, en penumbra, y el abanico queda delante
-  const picking = IMM.mode === 'pick' && RD.cards.length > 0, top = picking ? (narrow ? .39 : .33) : narrow ? (finNoOr() ? .26 : .515) : .418;
+  const picking = IMM.mode === 'pick' && RD.cards.length > 0; let top = picking ? (narrow ? .39 : .33) : narrow ? (finNoOr() ? .26 : .515) : .418;
+  // celular (v2026.12.02·25, diseño del usuario en Figma): la carta (o el mazo) ocupa toda la franja libre entre los textos de
+  // arriba y las opciones de abajo. El mazo flota un poco más cerca de la cámara (IMM_FAN_Y): se compensa con IMM_DECK_K
+  if (narrow && !IMM.fin && !finNoOr()){ const b = immBand(); IMM.band = b; const k = b.deck ? IMM_DECK_K : 1; frac = (b.bot - b.top)/innerHeight/k; top = b.top/innerHeight; }
+  else IMM.band = null;
   const dist = Math.max(D/(2*tf*frac), (rowW + (narrow ? .15 : 0))/(2*tf*camera.aspect*(narrow ? .98 : .8)))*zoomF;
   $('#imm').classList.toggle('ext', ext > 0);   // la onda y los enlaces bajan para dejar lugar a «Ampliar otra»
   const dir = V(0, 1, .14).normalize(), vh = 2*tf*dist;
@@ -10133,10 +10182,10 @@ function immCam(){
   // carta abierta: la cámara se acerca y la deja a un costado (arriba en celular) para que el panel no la tape
   if (IMM.focus){
     // celular: la carta ocupa la mitad de arriba (debajo de la barra) y el panel, la de abajo
-    const c = IMM.focus, p = c.g.position, s = c.g.scale.x || 1, fd = (CH*s)/(2*tf*(narrow ? .39 : .56)), fvh = 2*tf*fd, fvw = fvh*camera.aspect;
+    const c = IMM.focus, p = c.g.position, s = c.g.scale.x || 1, fd = (CH*s)/(2*tf*(narrow ? .37 : .56)), fvh = 2*tf*fd, fvw = fvh*camera.aspect;
     const right = V(1, 0, 0);
     cam.glook.copy(p).setY(p.y*.5);
-    if (narrow) cam.glook.addScaledVector(up, -.215*fvh); else cam.glook.addScaledVector(right, (.5 - immFocusGeo().cx/innerWidth)*fvw);
+    if (narrow) cam.glook.addScaledVector(up, -.213*fvh); else cam.glook.addScaledVector(right, (.5 - immFocusGeo().cx/innerWidth)*fvw);
     cam.gpos.copy(cam.glook).addScaledVector(dir, fd);
   }
 }
