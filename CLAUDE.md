@@ -137,7 +137,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - `immFocusFx` (llamada en el bucle, junto a `immLightUpdate`) aplica y deshace cada cuadro la elevación, escala e
   inclinación de la carta abierta (`z.f`) y de la carta en hover (`z.h`, `IMM.hovT`: se levanta y se inclina apenas),
   un haz de luz sobre la señalada (`IMM.beam`) y baja un poco el brillo de las demás. El hover suena a cartón
-  (`Sfx.cardHover`). En el panel de la carta, «Adaptar a mi caso» (`.imc-adapt`, solo exportada con IA y pregunta) llama a
+  (`Sfx.cardHover`). En el panel de la carta, «Adaptar a mi caso» (`.imc-adapt`, solo exportada con IA y pregunta, y recién en el final: `IMM.fin`) llama a
   `immCardPersonal(c, m, true)`: pide a la IA (Haiku) una versión del texto escrita para la persona con su pregunta y respuestas,
   con barra de progreso (`.imc-prog`) y nota «Adaptado a tu caso» (se guarda por tirada; si ya está, se muestra al abrir). Las
   etiquetas son solo la categoría (sin subcategoría como «Con otros»).
@@ -199,7 +199,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Pantalla principal: un `ResizeObserver` sobre `.imm-head` y `#immEnd` vuelve a llamar a `immEye` cuando cambia el alto del
   saludo o de las cartas, así las cartas del menú nunca pisan el texto.
 - Tu turno (solo cuando el oráculo espera una respuesta: escucha un campo o espera un sí/no, `IMM.input || IMM.yn`, y no está
-  hablando): `body.tu-turno` (en `immWaveLoop`) muestra `#immMist`, una bruma violeta que sube desde abajo y un velo en los bordes
+  hablando, y solo con el micrófono encendido: `MIC.stream` sin `RD.noMic`/`RD.micBlocked`): `body.tu-turno` (en `immWaveLoop`) muestra `#immMist`, una bruma violeta que sube desde abajo y un velo en los bordes
   que se abre y respira (`mistBreath`); al terminar bajan y se apagan. En «Seguir», «¿Seguimos?», «¿Continúo?»…
   (`OR_SEGUIR`, una por carta, `IMM.segQ`) va debajo de la lectura (`.seg-q`), no en el globo. La onda de las opciones es más larga (56 barras) y el texto de «Seguir» más tenue.
   Al pasar a la pregunta o al abanico se cierra la carta abierta. «Seguir» dice «Hablá para responder o clickeá (tocá) para escribir tu respuesta»: tocándolo aparece el
@@ -310,7 +310,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `suficiente` (`RD_DECIDE`); si es false y hay pregunta, `rdMoreNeeded` → `rdExtendOne` suma un lugar (`RD.roles`; usar `rdRoles()`, no
   `RD_ROLES[RD.n]`; evento `sumar_carta {auto:1}`). Ya no se pregunta «¿Sumar una carta?». La primera carta nunca es de Prácticas
   (`rdDeckCands`), y el tono es más incisivo. Entre carta y carta (`end:'pe'`, `.pe-ops`): «Profundizar» (ir más hondo en la carta: la
-  pregunta de la mesa, `RD_PREG_PROF`, puede llevar al cuerpo o a una sensación) y «Expandir» (`immExpand`: otra carta aledaña sin
+  pregunta de la mesa, `RD_PREG_PROF`, puede llevar al cuerpo o a una sensación) y «Seguir» (antes «Expandir»; `immExpand`: otra carta aledaña sin
   pregunta, `{exp:true}` en `RD.answers`, evento `expandir`). También se dicen en voz alta. La especial sigue con «Seguir».
 - Abrir una carta desenfoca las demás (`IMM.focus` en `renderScene`). Los subtítulos del detalle llevan íconos (`SEC_ICO`).
 - En el final, «Ver las cartas de la tirada» intercambia frente y fondo: las de adelante salen por un costado y las
@@ -452,6 +452,20 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - «Comenzar de nuevo» pide confirmación en la misma barra.
 - Fuera de la tirada, la mesa clásica sigue igual. El panel viejo (`#reading`, `#rdWelcome`,
   `#rdResult`) queda en el HTML pero no se muestra en este modo.
+
+- Opciones abajo (v2026.12.02·17, pedido del usuario): `immSet` pone en `#imm` las clases `ops` (hay opciones), `pe` y `yp`. Siempre
+  llevan detrás un fondo oscuro y desenfocado (`::before` de `.imm-end`, con máscara radial). Entre carta y carta: solo «Profundizar»
+  y «Seguir», botones de una línea, sin onda, sin bruma y sin tu última frase (`#imm.pe .imm-heard`). En celular, con opciones abajo
+  nunca se ve tu última frase.
+- Modal de la carta en celular: la carta ocupa la mitad de arriba (`immCam` con `fd` a ~39 % del alto) y el panel va de la mitad hasta
+  abajo, de borde a borde, sin bordes ni radio: fondo desenfocado con el borde de arriba difuminado y el texto en `.imc-in`, que se
+  desvanece arriba o abajo cuando hay más para desplazar (clases `ft`/`fb`). Sin el nombre (ya está en la carta) y con menos aire.
+  La etiqueta de categoría lleva el color de la carta (`cat.edge`, texto oscuro o claro según `lum`).
+- Lectura final en celular: «Hay algunas prácticas…» no se muestra (solo «Ver las prácticas», con contenedor, y «Volver a mis cartas»,
+  sin), «Compartir» y las opciones son más compactos. Viendo cartas o prácticas (`finNoOr`) el oráculo se oculta (`body.fin-noor`),
+  las cartas suben (`finY()` .38 en celular, .47 en compu; la cámara con `top` .26) y el título va debajo de la barra (`finTopY`).
+  En la lectura el oráculo vuelve.
+- La llama está más abajo (16 px del borde) y más tenue (opacidad .5).
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
