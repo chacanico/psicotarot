@@ -165,6 +165,13 @@ body.janet .imm-card, body.janet .imc-ask-box, body.janet .ia-caida{background-c
 /* mientras carga, todo en negro: la barra y la llama aparecen con el oráculo */
 #immTop, .llama{transition:opacity 1.2s ease}
 body.booting #immTop, body.booting .llama{opacity:0; pointer-events:none; transition:none}
+/* arranque: el logo grande al centro mientras carga; cuando todo está listo se va y nace el oráculo */
+#bootLogo{position:fixed; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; pointer-events:none;
+  font:400 clamp(52px, 15vw, 150px)/1 "IM Fell DW Pica", Georgia, serif; letter-spacing:-.01em; color:rgba(255,255,255,.92);
+  text-shadow:0 0 40px rgba(190,160,255,.35); opacity:0; filter:blur(10px); transform:scale(.97);
+  transition:opacity 1.3s ease, filter 1.3s ease, transform 1.6s cubic-bezier(.2,.8,.25,1)}
+#bootLogo.in{opacity:1; filter:blur(0); transform:none}
+#bootLogo.out{opacity:0; filter:blur(14px); transform:scale(1.04); transition:opacity .8s ease, filter .8s ease, transform .9s ease}
 body.imm-on .oracle.or-pre{opacity:0; visibility:hidden}
 body.imm-on .oracle.or-in{transition:opacity 1.8s ease}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none;outline:none;position:relative}
@@ -954,24 +961,31 @@ body.rd-beta.imm-on #immTop::after{content:'Tirada especial · beta'; position:f
   opacity:0; translate:0 22px; animation:hcIn 1s cubic-bezier(.2,.7,.2,1) forwards; animation-delay:calc(1.5s + var(--d)*.2s); transition:transform .35s cubic-bezier(.3,1.4,.5,1), box-shadow .35s}
 .hc{--rot:-1.4deg}
 .hc:nth-child(2){--rot:1.2deg} .hc:nth-child(3){--rot:-1deg}
-.hc:hover, .hc:focus-visible{transform:translateY(-8px) scale(1.045) rotate(var(--rot)); box-shadow:inset 0 0 0 5px rgba(18,12,42,.55), inset 0 0 0 6.5px rgba(242,206,126,.5), 0 24px 54px rgba(0,0,0,.5), 0 0 34px rgba(242,190,90,.3); outline:none}
+.hc:not(.soon):hover, .hc:not(.soon):focus-visible{transform:translateY(-8px) scale(1.045) rotate(var(--rot)); box-shadow:inset 0 0 0 5px rgba(18,12,42,.55), inset 0 0 0 6.5px rgba(242,206,126,.5), 0 24px 54px rgba(0,0,0,.5), 0 0 34px rgba(242,190,90,.3); outline:none}
 .hc:active{transform:translateY(-4px) scale(1.02) rotate(var(--rot))}
 /* un brillo que cruza la carta y chispas que suben, solo con el cursor encima */
 .hc::before{content:""; position:absolute; inset:0; z-index:2; pointer-events:none; border-radius:inherit; background:linear-gradient(115deg, transparent 35%, rgba(255,240,200,.32) 48%, transparent 60%); background-size:250% 100%; background-position:120% 0; opacity:0; transition:opacity .3s}
-.hc:hover::before{opacity:1; animation:hcShine 1.4s ease-out}
+.hc:not(.soon):hover::before{opacity:1; animation:hcShine 1.4s ease-out}
 @keyframes hcShine{from{background-position:120% 0} to{background-position:-60% 0}}
 .hc-fx{position:absolute; inset:0; z-index:3; pointer-events:none; overflow:visible}
 .hc-fx i{position:absolute; width:7px; height:7px; opacity:0; background:radial-gradient(circle, #FFF3C8 0 30%, rgba(255,210,120,.6) 45%, transparent 70%);
   clip-path:polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%)}
 .hc-fx i:nth-child(1){left:12%; top:30%} .hc-fx i:nth-child(2){left:82%; top:22%; transform:scale(1.4)} .hc-fx i:nth-child(3){left:70%; top:52%} .hc-fx i:nth-child(4){left:22%; top:58%; transform:scale(.8)}
 .hc-fx i:nth-child(5){left:48%; top:12%; transform:scale(1.2)} .hc-fx i:nth-child(6){left:90%; top:66%; transform:scale(.7)} .hc-fx i:nth-child(7){left:6%; top:78%} .hc-fx i:nth-child(8){left:56%; top:40%; transform:scale(.9)}
-.hc:hover .hc-fx i{animation:hcSpark 1.8s ease-in-out infinite}
+.hc:not(.soon):hover .hc-fx i{animation:hcSpark 1.8s ease-in-out infinite}
 .hc-fx i:nth-child(2n){animation-delay:.35s !important} .hc-fx i:nth-child(3n){animation-delay:.7s !important} .hc-fx i:nth-child(4n){animation-delay:1.05s !important}
 @keyframes hcSpark{0%{opacity:0; translate:0 6px} 30%{opacity:1} 70%{opacity:.8} 100%{opacity:0; translate:0 -18px}}
 /* con las imágenes del menú: la imagen es la carta y el texto va adentro del pergamino */
 .hc-png .hc{aspect-ratio:2/3; background:var(--img) center/100% 100% no-repeat; border:0; box-shadow:none; border-radius:9%; filter:drop-shadow(0 16px 34px rgba(0,0,0,.45))}
-.hc-png .hc:hover, .hc-png .hc:focus-visible{box-shadow:none; filter:drop-shadow(0 22px 40px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(255,200,110,.45))}
+.hc-png .hc:not(.soon):hover, .hc-png .hc:not(.soon):focus-visible{box-shadow:none; filter:drop-shadow(0 22px 40px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(255,200,110,.45))}
 .hc-png .hc-art{display:none}
+/* «Pronto»: Mesa libre y Explorar todavía no se pueden elegir (más oscuras, sin efectos al pasar) */
+.hc.soon{cursor:default; filter:brightness(.42) saturate(.45)}
+.hc-png .hc.soon{filter:drop-shadow(0 16px 34px rgba(0,0,0,.45)) brightness(.42) saturate(.45)}
+.hc-soon{position:absolute; z-index:3; filter:brightness(2.38) saturate(2.2); left:50%; top:50%; translate:-50% -50%; padding:.32em .9em; border-radius:99px; white-space:nowrap;
+  font:400 clamp(15px, 1.9dvh, 22px)/1 "IM Fell DW Pica", Georgia, serif; color:#fff; background:rgba(10,6,24,.72); box-shadow:inset 0 0 0 1px rgba(242,206,126,.45)}
+.imm-link.soon{opacity:.4; cursor:default; pointer-events:none}
+.imm-link.soon .mm-soon{margin-left:.5em; font-size:.82em; opacity:.8}
 .hc-png .hc-b{position:absolute; left:11%; right:11%; top:61%; bottom:7%; margin:0; padding:0; background:none; border:0; gap:0; justify-content:flex-start}
 .hc-png .hc-t{margin:0; padding:0; height:24%; display:flex; align-items:center; background:none; border:0; box-shadow:none; font-size:clamp(18px, 2.4dvh, 30px)}
 .hc-png .hc-p{margin:5% 9% 0; min-height:0; font-size:clamp(12.5px, 1.5dvh, 17px); line-height:1.3; justify-content:center; text-align:center}
@@ -1468,6 +1482,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <body>
 <div id="stage" aria-label="Mesa de cartas en 3D"></div>
 <div id="bootVeil" role="progressbar" aria-label="Cargando la mesa"></div>
+<div id="bootLogo" aria-hidden="true">Psicotarot</div>
 
 <div id="immMist" aria-hidden="true"></div>
 
@@ -1627,7 +1642,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·21</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·22</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1705,8 +1720,8 @@ body.fin-cards .beta-fb .beta-op{display:none}
     <button class="imm-link" id="immSfx"></button>
   </div>
   <div class="imm-menu" id="immMenu" hidden>
-    <button class="imm-link" id="immExit">Mesa libre</button>
-    <button class="imm-link" id="immExplore">Explorar el mazo</button>
+    <button class="imm-link soon" id="immExit" disabled>Mesa libre<span class="mm-soon">Pronto</span></button>
+    <button class="imm-link soon" id="immExplore" disabled>Explorar el mazo<span class="mm-soon">Pronto</span></button>
     <button class="imm-link" id="immNotMeMenu" hidden></button>
     <button class="imm-link mm-free" data-k="btnShuffle">Barajar</button>
     <button class="imm-link mm-free" data-k="btnDraw">Robar carta</button>
@@ -7712,10 +7727,10 @@ function rdDedupe(res){
 // indicadores temporales de prueba: qué IA redacta y qué voz habla
 const IND = {ai:'idle'};
 // modo NOA (la llamita): Janet escribe todo con su estilo; se antepone al pedido, las reglas de cuidado siguen valiendo
-const NOA_STYLE = `MODO NOA: escribí como Janet, la vecina del norte argentino de tu mamá, chusma y divertida. No digas que sos de un lugar en particular: sos «del norte». Cada tanto (no en todos los textos) podés tirar un comentario al pasar que nombre alguna provincia del norte —Catamarca, Tucumán, La Rioja, Santiago del Estero, Salta o Jujuy—; cuando nombres una, que la mayoría de las veces sea Catamarca, y cada tanto alguna de las otras. Reglas de estilo, por encima de cualquier largo o tono pedido más abajo:
+const NOA_STYLE = `MODO NOA: escribí como Janet, una vecina de tu mamá, chusma y divertida. En lo que escribís no menciones el norte, ninguna provincia ni ciudad, ni de dónde sos (eso queda para otros comentarios de la mesa, no para la lectura ni las preguntas). Reglas de estilo, por encima de cualquier largo o tono pedido más abajo:
 - CORTÍSIMO: cada texto, la mitad o menos de lo que se pide. Una o dos frases, de esas que se dicen en la vereda.
 - Directo y al pie: decí el mensaje de una, sin vueltas, sin metáforas ni poesía, sin palabras de psicología ni explicaciones.
-- Graciosa y descansadora: alguna exageración simpática o una salida de chusma («ay, no sabés…», «entre nos…», «mirá, yo que vos…»), y canchera para convencer («hacéme caso», «dale, que no te vas a morir», «decíselo y listo»).
+- Graciosa y descansadora: alguna exageración simpática, y canchera para convencer. Nada de muletillas ni frases hechas de chusma: no digas «entre nos», «no te vas a morir», «ay, no sabés» ni parecidas; si alguna vez usás un giro así, que sea excepcional (como mucho uno en toda la tirada) y nunca el mismo dos veces. Que la gracia salga de lo que la persona contó, no de fórmulas.
 - Informal y con voseo, con expresiones del NOA con naturalidad (ni ahí, de una, al toque, ¡ah, bueno!, qué lo tiró), sin burlarte de nadie ni de su tonada. Apelativos según el género que deducís del nombre o de cómo habla: a una mujer «mamita», «changa», «mija»; a un varón «papito», «mijito», «chango», «papá»; si no está claro, «corazón», «cielo», «che», sin adivinar.
 - Las preguntas también: cortitas y de chusma («¿y vos qué le dijiste?», «¿y eso desde cuándo, eh?»), con ejemplos de respuesta de una o dos palabras.
 Lo único que no cambia: no predecís el futuro, no diagnosticás, no inventás personas, y si el tema es delicado (dolor fuerte, violencia, crisis, ideas de hacerse daño) dejás la chusma y acompañás con cariño y en serio. Mantené exactamente el formato de respuesta pedido (las mismas claves del JSON).\n\n`;
@@ -8184,7 +8199,8 @@ function rdAnswer(skip){
   // si respondés con una pregunta, cuenta como tu respuesta: la IA la lee como lo que te preocupa y elige una carta acorde
   if (IMM.on && IMM.betaFb){ immInput(null); if (a){ immHeard(a); track('revision', {fb:IMM.betaFb.k || '', modo:RD.beta === 'pro' ? 'profunda' : 'especial', texto:a}); } return betaFinalThen(Object.assign({}, IMM.betaFb, {t:a})); }
   RD.answers.push({q:RD.pending, a, rel:rel.map(cardName).join(', '), preg:rdIsQuestion(a), n:RD.cards.length, fn:RD.pendingFn || ''}); RD.pendingFn = '';
-  if (a) track('respuesta', {palabras:a.split(/\s+/).length, modo:$('#rdA').dataset.typed === '1' ? 'texto' : 'voz'});
+  // el texto de la respuesta y la pregunta de la mesa se guardan aparte, anonimizados y sin tu id (api/evento)
+  if (a) track('respuesta', {palabras:a.split(/\s+/).length, modo:$('#rdA').dataset.typed === '1' ? 'texto' : 'voz', texto:a, pq:String(RD.answers[RD.answers.length - 1].q || ''), lista:RD.cards.map(cardName).join(', '), n:RD.cards.length, noa:document.body.classList.contains('janet') ? 1 : 0});
   $('#rdReply').hidden = true; RD.step++; rdStopVoice();
   if (IMM.on){
     oracleMood('glad', 2200); immInput(null); rdPrefetch();
@@ -8369,7 +8385,7 @@ function immSet(o){
     : o.end === 'yp' ? `<p class="imm-q2">${esc(immPrQ())}</p><button class="imm-link imm-opt seg-btn" data-a="si">Ver las prácticas</button><button class="imm-link imm-opt" data-a="cartas">Volver a mis cartas</button>${immSegWave()}`
     : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button>${RD.cards.length ? `<button class="imm-link" data-a="share">${IMM_ICO.compartir}Compartir</button>` : `<button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>`}` : '');
 }
-$('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a; haptic(a === 'start' || a === 'free' || a === 'explore' ? 'magia' : 'tap');
+$('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.classList.contains('soon')) return; const a = b.dataset.a; haptic(a === 'start' || a === 'free' || a === 'explore' ? 'magia' : 'tap');
   if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir'){ if (RD.noMic || RD.micBlocked || RD.beta === true) immYesNo('seguir'); else immTypeNow(); } else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'prof') immYesNo('profundizar'); else if (a === 'exp') immExpand(); else if (a === 'lect') immFinLectura(false); else if (a === 'cartas') immFinCartas(); else if (a === 'verpr') immShowPractices(); else if (a === 'share') immShare(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
 var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
@@ -8873,6 +8889,9 @@ function immBoot(){
   setTimeout(bootUnveil, 14000);   // por las dudas: el negro nunca dura más que esto aunque algo no responda
   setTimeout(() => immBorn(), 17000);   // y el oráculo nunca queda invisible
 }
+// el logo aparece apenas está la tipografía (así no se ve en otra letra)
+(() => { const show = () => { const l = document.getElementById('bootLogo'); if (l && !l.classList.contains('out')) l.classList.add('in'); };
+  try { Promise.race([document.fonts.load('400 80px "IM Fell DW Pica"'), sleep(1500)]).then(show, show); } catch(e){ setTimeout(show, 300); } })();
 // la carga se ve como el cielo que se va dibujando: BOOT.p es lo cargado (0–1), BOOT.d lo que se muestra (lo sigue suave)
 const BOOT = {p:.04, d:0, t:0};
 BOOT.ready = new Promise(r => BOOT.done = r);
@@ -8886,10 +8905,14 @@ function bootTick(now){
 }
 requestAnimationFrame(bootTick);
 // terminar la carga (o saltearla): el cielo termina de abrirse
-function bootUnveil(){ bootProg(1); }
+function bootUnveil(){ bootProg(1);
+  // fuera de la pantalla de inicio (otro modo, el chat de prueba) el logo se va igual
+  if (typeof IMM !== 'undefined' && IMM.mode !== 'boot'){ const l = document.getElementById('bootLogo'); if (l){ l.classList.add('out'); setTimeout(() => l.remove(), 1000); } } }
 // el oráculo crece desde chico y desenfocado en su lugar de la pantalla principal
 async function immBorn(){
   if (IMM.born) return; IMM.born = true; bootUnveil();
+  // primero se va el logo y recién después nace el oráculo
+  { const l = document.getElementById('bootLogo'); if (l){ l.classList.add('out'); setTimeout(() => l.remove(), 1000); await sleep(l.classList.contains('in') ? 750 : 0); } }
   document.body.classList.remove('booting');
   const o = document.getElementById('oracle'); immEye();
   OR.ox = OR.tx; OR.oy = OR.ty + 18; OR.os = OR.ts*.42;   // el resorte de oracleTick lo lleva a su tamaño
@@ -8960,11 +8983,11 @@ document.querySelectorAll('.bar-inner button').forEach(b => { const l = b.queryS
   el.addEventListener('click', e => { e.stopPropagation(); immHome(); });
   el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); immHome(); } }); });
 // las tres cartas de la pantalla principal (aparecen después del saludo); si están las imágenes, las usan
-$('#immEnd').addEventListener('pointerover', e => { const h = e.target.closest('.hc'); if (h && !h.contains(e.relatedTarget)){ Sfx.shimmer(); } });
+$('#immEnd').addEventListener('pointerover', e => { const h = e.target.closest('.hc:not(.soon)'); if (h && !h.contains(e.relatedTarget)){ Sfx.shimmer(); } });
 Promise.all(['ui/menu-tirada.png', 'ui/menu-libre.png', 'ui/menu-explorar.png'].map(src => new Promise((res, rej) => { const im = new Image(); im.onload = res; im.onerror = rej; im.src = src; })))
   .then(() => $('#imm').classList.add('hc-png')).catch(() => {});
 // las tres cartas de la pantalla principal (aparecen después del saludo)
-const IMM_HOME_HTML = '<div class="home"><button class="hc" data-a="start" style="--img:url(ui/menu-tirada.png); --d:0"><span class="hc-art"><svg viewBox="0 0 200 150" aria-hidden="true"><g class="ln"><path d="M100 22v-14M100 46v10M76 30l-10-8M124 30l10-8M64 46h-12M136 46h12M82 18l-4-10M118 18l4-10"/><path d="M106 34a10 10 0 1 1-8-12 8 8 0 1 0 8 12z" class="fl"/><g transform="rotate(-14 62 98)"><rect x="40" y="66" width="44" height="64" rx="5" class="cd"/><circle cx="62" cy="98" r="9"/><path d="M62 84v28M48 98h28"/></g><g transform="rotate(14 138 98)"><rect x="116" y="66" width="44" height="64" rx="5" class="cd"/><circle cx="138" cy="98" r="9"/><path d="M138 84v28M124 98h28"/></g><rect x="78" y="56" width="44" height="64" rx="5" class="cd"/><circle cx="100" cy="88" r="10"/><path d="M100 72v32M84 88h32M89 77l22 22M111 77l-22 22"/></g></svg></span><span class="hc-b"><span class="hc-t">Tirada</span><span class="hc-p">Hacé una tirada de cartas con una guía para interpretarla.</span><span class="hc-go" aria-hidden="true">→</span></span><span class="hc-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button><button class="hc" data-a="free" style="--img:url(ui/menu-libre.png); --d:1"><span class="hc-art"><svg viewBox="0 0 200 150" aria-hidden="true"><g class="ln"><g transform="rotate(-18 92 98)"><rect x="58" y="76" width="70" height="48" rx="5" class="cd"/><rect x="62" y="72" width="70" height="48" rx="5" class="cd"/><rect x="66" y="68" width="70" height="48" rx="5" class="cd"/><circle cx="101" cy="92" r="10"/><path d="M101 76v32M85 92h32"/></g><rect x="146" y="58" width="22" height="40" rx="3" class="cd"/><path d="M157 58v-6" /><path d="M157 50c-5-6-2-12 0-16 2 4 5 10 0 16z" class="flame"/><path d="M36 118l8-18 9 6 2 14-12 6z" class="gem"/><path d="M160 122l6-12 7 4 1 10-9 4z" class="gem"/><path d="M28 40c10-4 16 2 18 10M30 30c8 2 12 8 10 14M48 26c4 6 2 12-4 16" class="leaf"/></g></svg></span><span class="hc-b"><span class="hc-t">Mesa libre</span><span class="hc-p">Explorá el mazo a tu ritmo. Sacá las cartas que quieras y conocelas en profundidad.</span><span class="hc-go" aria-hidden="true">→</span></span><span class="hc-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button><button class="hc" data-a="explore" style="--img:url(ui/menu-explorar.png); --d:2"><span class="hc-art"><svg viewBox="0 0 200 150" aria-hidden="true"><g class="ln"><rect x="30" y="58" width="38" height="56" rx="4" class="cd"/><circle cx="49" cy="86" r="8"/><rect x="118" y="18" width="34" height="50" rx="4" class="cd" transform="rotate(8 135 43)"/><path d="M135 34l3 7 7 1-6 4 2 7-6-4-6 4 2-7-6-4 7-1z"/><rect x="150" y="74" width="32" height="46" rx="4" class="cd" transform="rotate(-6 166 97)"/><path d="M170 90a7 7 0 1 1-6-8 5 5 0 1 0 6 8z"/><rect x="96" y="96" width="34" height="46" rx="4" class="cd" transform="rotate(4 113 119)"/><path d="M70 80c18-14 34-24 48-34M70 96c22 6 44 14 80 2M132 70c4 8 8 14 20 18M96 118c-10-2-18-6-26-14" class="dash"/><circle cx="96" cy="58" r="5" class="lock"/><circle cx="142" cy="128" r="5" class="lock"/></g></svg></span><span class="hc-b"><span class="hc-t">Explorar</span><span class="hc-p">Descubrí las cartas de a poco y cómo se conectan entre sí.</span><span class="hc-go" aria-hidden="true">→</span></span><span class="hc-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button></div>';
+const IMM_HOME_HTML = '<div class="home"><button class="hc" data-a="start" style="--img:url(ui/menu-tirada.png); --d:0"><span class="hc-art"><svg viewBox="0 0 200 150" aria-hidden="true"><g class="ln"><path d="M100 22v-14M100 46v10M76 30l-10-8M124 30l10-8M64 46h-12M136 46h12M82 18l-4-10M118 18l4-10"/><path d="M106 34a10 10 0 1 1-8-12 8 8 0 1 0 8 12z" class="fl"/><g transform="rotate(-14 62 98)"><rect x="40" y="66" width="44" height="64" rx="5" class="cd"/><circle cx="62" cy="98" r="9"/><path d="M62 84v28M48 98h28"/></g><g transform="rotate(14 138 98)"><rect x="116" y="66" width="44" height="64" rx="5" class="cd"/><circle cx="138" cy="98" r="9"/><path d="M138 84v28M124 98h28"/></g><rect x="78" y="56" width="44" height="64" rx="5" class="cd"/><circle cx="100" cy="88" r="10"/><path d="M100 72v32M84 88h32M89 77l22 22M111 77l-22 22"/></g></svg></span><span class="hc-b"><span class="hc-t">Tirada</span><span class="hc-p">Hacé una tirada de cartas con una guía para interpretarla.</span><span class="hc-go" aria-hidden="true">→</span></span><span class="hc-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button><button class="hc soon" data-a="free" aria-disabled="true" style="--img:url(ui/menu-libre.png); --d:1"><span class="hc-soon">Pronto</span><span class="hc-art"><svg viewBox="0 0 200 150" aria-hidden="true"><g class="ln"><g transform="rotate(-18 92 98)"><rect x="58" y="76" width="70" height="48" rx="5" class="cd"/><rect x="62" y="72" width="70" height="48" rx="5" class="cd"/><rect x="66" y="68" width="70" height="48" rx="5" class="cd"/><circle cx="101" cy="92" r="10"/><path d="M101 76v32M85 92h32"/></g><rect x="146" y="58" width="22" height="40" rx="3" class="cd"/><path d="M157 58v-6" /><path d="M157 50c-5-6-2-12 0-16 2 4 5 10 0 16z" class="flame"/><path d="M36 118l8-18 9 6 2 14-12 6z" class="gem"/><path d="M160 122l6-12 7 4 1 10-9 4z" class="gem"/><path d="M28 40c10-4 16 2 18 10M30 30c8 2 12 8 10 14M48 26c4 6 2 12-4 16" class="leaf"/></g></svg></span><span class="hc-b"><span class="hc-t">Mesa libre</span><span class="hc-p">Explorá el mazo a tu ritmo. Sacá las cartas que quieras y conocelas en profundidad.</span><span class="hc-go" aria-hidden="true">→</span></span><span class="hc-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button><button class="hc soon" data-a="explore" aria-disabled="true" style="--img:url(ui/menu-explorar.png); --d:2"><span class="hc-soon">Pronto</span><span class="hc-art"><svg viewBox="0 0 200 150" aria-hidden="true"><g class="ln"><rect x="30" y="58" width="38" height="56" rx="4" class="cd"/><circle cx="49" cy="86" r="8"/><rect x="118" y="18" width="34" height="50" rx="4" class="cd" transform="rotate(8 135 43)"/><path d="M135 34l3 7 7 1-6 4 2 7-6-4-6 4 2-7-6-4 7-1z"/><rect x="150" y="74" width="32" height="46" rx="4" class="cd" transform="rotate(-6 166 97)"/><path d="M170 90a7 7 0 1 1-6-8 5 5 0 1 0 6 8z"/><rect x="96" y="96" width="34" height="46" rx="4" class="cd" transform="rotate(4 113 119)"/><path d="M70 80c18-14 34-24 48-34M70 96c22 6 44 14 80 2M132 70c4 8 8 14 20 18M96 118c-10-2-18-6-26-14" class="dash"/><circle cx="96" cy="58" r="5" class="lock"/><circle cx="142" cy="128" r="5" class="lock"/></g></svg></span><span class="hc-b"><span class="hc-t">Explorar</span><span class="hc-p">Descubrí las cartas de a poco y cómo se conectan entre sí.</span><span class="hc-go" aria-hidden="true">→</span></span><span class="hc-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button></div>';
 // desde la pantalla principal también se puede ir a explorar el mazo o a la mesa libre (la clásica)
 function immBootTo(a){
   if (IMM.mode !== 'boot') return;

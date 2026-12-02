@@ -2,7 +2,8 @@
 // y el lugar aproximado (país y ciudad según Vercel). Sirve para ver en el panel si una misma persona volvió, cuántas
 // tiradas hizo y hasta dónde llegó.
 // Las preguntas se guardan aparte y SIN el identificador de la persona: la IA (Haiku) les quita nombres, lugares,
-// mails y teléfonos y las agrupa por categoría, tema y tono. Si la base no está configurada, no guarda nada.
+// mails y teléfonos y las agrupa por categoría, tema y tono. Las respuestas a las preguntas de la mesa, igual: aparte, sin el
+// identificador, anonimizadas y con tema, emoción y apertura (desde v2026.12.02·22). Si la base no está configurada, no guarda nada.
 import { db, dbListo, uso } from './_datos.js';
 
 const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'carta', 'dos_cartas', 'sumar_carta', 'expandir',
@@ -27,7 +28,7 @@ const CLAVES = [
   ['Cuerpo y salud', /cuerpo|salud|enferm|dorm|cansad|comer|peso/i],
   ['Espiritualidad', /esp[ií]ritu|alma|universo|dios|energ[ií]a|destino/i],
 ];
-const limpiar = t => String(t).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[mail]').replace(/\+?\d[\d\s-]{6,}\d/g, '[número]').slice(0, 400);
+const limpiar = (t, n = 400) => String(t).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[mail]').replace(/\+?\d[\d\s-]{6,}\d/g, '[número]').slice(0, n);
 const sinIA = t => ({ categoria: (CLAVES.find(([, r]) => r.test(t)) || ['Otro'])[0], tema: '', tono: '', grave: false, anonima: limpiar(t), ia: false });
 
 async function clasificar(texto) {
@@ -60,6 +61,41 @@ Respondé SOLO un objeto JSON con:
   } catch (e) { return sinIA(texto); } finally { clearTimeout(to); }
 }
 
+// respuestas: qué emoción trae y cuánto se abre la persona (evita, breve, concreta, profunda)
+const EMOCIONES = ['calma', 'alivio', 'esperanza', 'curiosidad', 'confusión', 'ambivalencia', 'miedo', 'angustia', 'tristeza', 'enojo', 'culpa', 'vergüenza', 'cansancio', 'neutral'];
+const APERTURA = ['evita', 'breve', 'concreta', 'profunda'];
+async function clasificarResp(texto, pq) {
+  const base = { tema: '', emocion: '', apertura: texto.split(/\s+/).length < 5 ? 'breve' : '', grave: false, anonima: limpiar(texto, 700), pq: limpiar(pq, 300), ia: false };
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return base;
+  const prompt = `En una tirada de cartas de reflexión personal, la mesa le preguntó a una persona:
+"""${pq.replace(/"""/g, '')}"""
+y la persona respondió:
+"""${texto.replace(/"""/g, '')}"""
+Respondé SOLO un objeto JSON con:
+- "tema": de qué habla la respuesta, en 2 a 4 palabras, en minúscula (ej. "miedo a decepcionar", "cansancio del trabajo")
+- "emocion": exactamente una de ${JSON.stringify(EMOCIONES)}
+- "apertura": exactamente una de ${JSON.stringify(APERTURA)} — evita: esquiva, dice «no sé» o cambia de tema; breve: responde sin desarrollar; concreta: da hechos, situaciones o ejemplos; profunda: se mira a sí misma, nombra lo que siente o un patrón propio
+- "grave": true solo si habla de autolesión, ideas de muerte, violencia, abuso o una crisis aguda
+- "anonima": la misma respuesta, con las mismas palabras, pero reemplazando nombres de personas por [nombre], lugares y empresas por [lugar], y mails o teléfonos por [dato]
+- "pregunta_anonima": la pregunta de la mesa con el mismo reemplazo`;
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 7000);
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 600, messages: [{ role: 'user', content: prompt }] }),
+    });
+    const j = await r.json();
+    await uso('clasificar', 'claude-haiku-5-5', { in: (j.usage || {}).input_tokens, out: (j.usage || {}).output_tokens });
+    const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    const o = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+    return { tema: String(o.tema || '').toLowerCase().slice(0, 40), emocion: EMOCIONES.includes(o.emocion) ? o.emocion : '',
+      apertura: APERTURA.includes(o.apertura) ? o.apertura : base.apertura, grave: o.grave === true,
+      anonima: limpiar(o.anonima || texto, 700), pq: limpiar(o.pregunta_anonima || pq, 300), ia: true };
+  } catch (e) { return base; } finally { clearTimeout(to); }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ message: 'Método no permitido' });
   let b = req.body;
@@ -78,8 +114,9 @@ export default async function handler(req, res) {
     : /Macintosh|Mac OS X/.test(ua) ? (dev === 'celular' ? 'iPad' : 'Mac') : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'otro';
   const raw = b.d && typeof b.d === 'object' ? b.d : {};
   const texto = e === 'pregunta' ? String(raw.texto || '').trim().slice(0, 600) : '';
-  // lo que queda en el registro de eventos (ligado a la persona) nunca lleva el texto de la pregunta
-  const d = {}; for (const [k, x] of Object.entries(raw)) if (k !== 'texto' && k !== 'lista' && (typeof x === 'number' || typeof x === 'boolean' || typeof x === 'string')) d[k] = typeof x === 'string' ? x.slice(0, 60) : x;
+  const rtexto = e === 'respuesta' ? String(raw.texto || '').trim().slice(0, 800) : '';
+  // lo que queda en el registro de eventos (ligado a la persona) nunca lleva el texto de la pregunta ni de la respuesta
+  const d = {}; for (const [k, x] of Object.entries(raw)) if (k !== 'texto' && k !== 'lista' && k !== 'pq' && (typeof x === 'number' || typeof x === 'boolean' || typeof x === 'string')) d[k] = typeof x === 'string' ? x.slice(0, 60) : x;
   const ver = String(b.ver || '').slice(0, 24);
   try {
     const cmds = [
@@ -124,6 +161,17 @@ export default async function handler(req, res) {
       if (c.tono) cmds.push(['HINCRBY', 'pt:tono', c.tono, 1]);
       if (c.tema) cmds.push(['HINCRBY', 'pt:temas', c.tema, 1]);
       if (c.grave) cmds.push(['HINCRBY', 'pt:tot', 'grave', 1]);
+    }
+    if (rtexto) {
+      const c = await clasificarResp(rtexto, String(raw.pq || '').trim().slice(0, 400));
+      // igual que las preguntas: sin el id de la persona y con la hora redondeada
+      cmds.push(['LPUSH', 'pt:respuestas', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, r: c.anonima, pq: c.pq, tema: c.tema, emocion: c.emocion,
+        apertura: c.apertura, grave: c.grave, ia: c.ia, cartas: String(raw.lista || '').slice(0, 200), n: +d.n || 0, palabras: d.palabras || 0,
+        modo: d.modo === 'voz' ? 'voz' : 'texto', noa: !!d.noa, pais, dev })], ['LTRIM', 'pt:respuestas', 0, 1999]);
+      if (c.emocion) cmds.push(['HINCRBY', 'pt:resp_emo', c.emocion, 1]);
+      if (c.apertura) cmds.push(['HINCRBY', 'pt:resp_ap', c.apertura, 1]);
+      if (c.tema) cmds.push(['HINCRBY', 'pt:resp_temas', c.tema, 1]);
+      if (c.grave) cmds.push(['HINCRBY', 'pt:tot', 'resp_grave', 1]);
     }
     cmds.push(['LPUSH', 'pt:eventos', JSON.stringify({ t: ts, v, s, e, d, ver, dev, pais, ciudad })], ['LTRIM', 'pt:eventos', 0, 4999]);
     const r = await db(cmds);

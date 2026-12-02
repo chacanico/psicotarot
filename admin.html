@@ -94,6 +94,15 @@ button.yo{padding:3px 9px; font-size:12px; white-space:nowrap}
 .tag{display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
 .tag.grave{border-color:#e7a597; color:#b4422c; background:#fdf0ed}
 .nota{color:var(--muted); font-size:12px; margin:6px 0 0}
+/* insights de las respuestas (IA) */
+.ai-h{display:flex; align-items:center; gap:12px; flex-wrap:wrap} .ai-h h3{margin:0; flex:1}
+.ai-h button{font-size:13px} .ai-h button:disabled{opacity:.6; cursor:wait}
+.ai .res{font-size:15px; line-height:1.5; margin:12px 0 4px}
+.ai .pat{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin:12px 0}
+.ai .pat > div{border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:var(--soft)}
+.ai .pat b{display:block; margin-bottom:4px} .ai .pat p{margin:0 0 6px; font-size:13px; line-height:1.45}
+.ai .pat q{display:block; font-size:12px; color:var(--muted); font-style:italic; margin-top:4px}
+.ai h4{margin:14px 0 4px; font-size:13px} .ai ul{margin:4px 0; padding-left:18px; font-size:13px; line-height:1.5} .ai .txt2{font-size:13px; line-height:1.5; margin:0}
 /* consumo de ElevenLabs: área acumulada contra el límite del plan (un solo eje: caracteres) */
 .elc svg{display:block; width:100%; height:auto; overflow:visible}
 .elc .ax{stroke:var(--line); stroke-width:1} .elc .lim{stroke:#b4422c; stroke-width:1.5; stroke-dasharray:5 4}
@@ -155,6 +164,16 @@ td.n small{color:var(--muted)}
     <div class="chips" id="pqChips"></div>
     <div class="tw" style="max-height:520px; overflow:auto"><table id="pq"></table></div>
     <p class="nota">Las preguntas se guardan sin el identificador de la persona; la IA les quita nombres, lugares, mails y teléfonos antes de guardarlas.</p>
+    <h2>Qué responden <small class="muted" id="rpN"></small></h2>
+    <div class="ins" id="rpKpis"></div>
+    <div class="card ai" style="margin-top:16px"><div class="ai-h"><h3>Insights de las respuestas (IA)</h3><span class="muted" id="aiT"></span><button id="aiGo">Generar insights</button></div><div id="aiBody"><p class="muted">Todavía no se generaron. La IA lee las últimas respuestas (hasta 300) y preguntas, ya anonimizadas, y busca patrones.</p></div></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><h3>Emoción en las respuestas</h3><div class="hb" id="rpEmo"></div></div>
+      <div class="card"><h3>Cuánto se abren · concreta: hechos o ejemplos; profunda: se mira a sí misma</h3><div class="hb" id="rpAp"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Temas de las respuestas</h3><div class="hb" id="rpTemas"></div></div>
+    <div class="tw" style="max-height:520px; overflow:auto; margin-top:16px"><table id="rpT"></table></div>
+    <p class="nota">Desde v2026.12.02·22. Igual que las preguntas: cada respuesta se guarda sin el identificador de la persona, con la hora redondeada, y la IA le quita nombres, lugares, mails y teléfonos (también a la pregunta de la mesa que la provocó). Se ven desenfocadas como las preguntas.</p>
     <h2>Devoluciones del final <small class="muted" id="rvN"></small></h2>
     <div class="tw" style="max-height:520px; overflow:auto"><table id="rvT"></table></div>
     <p class="nota">«¿Cómo te resultó esta lectura?» al final de cada tirada (desde v2026.12.02·13). En las tiradas especial y profunda, si la lectura no encajó, la persona cuenta qué no encajó y la mesa la revisa: ese texto aparece debajo. Se guardan sin el identificador de la persona.</p>
@@ -189,7 +208,7 @@ td.n small{color:var(--muted)}
     <div class="tw"><table id="vis"></table></div>
     <h2>Últimos eventos</h2>
     <div class="tw" style="max-height:420px; overflow:auto"><table id="ev"></table></div>
-    <p class="muted">Cada «persona» es un navegador: el mismo usuario en otro dispositivo, otro navegador o en modo incógnito cuenta como otra. No se guardan nombres ni respuestas; las preguntas se guardan aparte, anonimizadas y sin ligarlas a la persona.</p>
+    <p class="muted">Cada «persona» es un navegador: el mismo usuario en otro dispositivo, otro navegador o en modo incógnito cuenta como otra. No se guardan nombres; las preguntas y las respuestas se guardan aparte, anonimizadas y sin ligarlas a la persona.</p>
   </main>
 </div>
 <script>
@@ -321,7 +340,7 @@ async function top10(cartas){
   el.innerHTML = rows.map(([k, n], i) => `<figure><div class="im"><span class="pos">${i + 1}</span>${im[k] ? `<img src="${esc(im[k])}" alt="${esc(k)}" loading="lazy">` : ''}</div><figcaption>${esc(k)}<small>${n} ${+n === 1 ? 'vez' : 'veces'} · ${Math.round(n / tot * 100)} %</small></figcaption></figure>`).join('');
 }
 // consumo de las APIs: llamadas, tokens y caracteres por API y modelo (pt:uso), y tokens por día
-const API_NOM = {lectura:'Lecturas y textos (Claude)', clasificar:'Clasificar preguntas (Claude)', voz:'Voz', dictado:'Dictado (tu voz a texto)'};
+const API_NOM = {lectura:'Lecturas y textos (Claude)', clasificar:'Clasificar preguntas y respuestas (Claude)', insights:'Insights de las respuestas (Claude)', voz:'Voz', dictado:'Dictado (tu voz a texto)'};
 // ElevenLabs: caracteres acumulados por día (de nuestro registro, todos los modelos eleven_*) contra el límite del plan
 function elChart(j){
   const el = $('#elChart'); if (!el) return;
@@ -413,8 +432,49 @@ function extras(j){
   hbars('#ciudades', j.ciudades, {flag:k => k.split('|')[0], label:k => { const [p, c] = k.split('|'); return lugar(p === '??' ? '' : p, c === 'sin dato' ? '' : c) || 'Sin dato'; }});
   hbars('#origen', j.ref, {});
   hbars('#cartasTop', j.cartas, {}); hbars('#ampTop', j.ampliadas, {}); top10(j.cartas);
-  pintarPQ();
+  pintarPQ(); pintarResp(j);
 }
+// qué responden: indicadores, emoción, apertura, temas, la tabla (desenfocada) y los insights de la IA
+const AP_NOM = {evita:'Evita o esquiva', breve:'Breve', concreta:'Concreta', profunda:'Profunda'};
+function pintarResp(j){
+  const R = j.respuestas || [], T = j.tot || {}, E = j.respEmo || {}, A = j.respAp || {};
+  const totA = Object.values(A).reduce((a, b) => a + b, 0), pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
+  const top = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1])[0], te = top(E), tt = top(j.respTemas);
+  const pal = R.length ? Math.round(R.reduce((a, x) => a + (+x.palabras || 0), 0) / R.length) : 0;
+  $('#rpN').textContent = R.length ? `· ${R.length} guardadas` : '';
+  $('#rpKpis').innerHTML = [[te ? te[0] : '—', 'la emoción más común'], [pc((A.concreta || 0) + (A.profunda || 0), totA), 'se abren (concreta o profunda)'],
+    [pc(A.evita || 0, totA), 'esquivan o dicen «no sé»'], [tt ? '«' + tt[0] + '»' : '—', 'el tema que más se repite'],
+    [pal ? pal + ' palabras' : '—', 'largo promedio de una respuesta'], [String(T.resp_grave || 0), 'respuestas delicadas']]
+    .map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
+  hbars('#rpEmo', E, {});
+  hbars('#rpAp', Object.fromEntries(['evita', 'breve', 'concreta', 'profunda'].filter(k => A[k]).map(k => [AP_NOM[k], A[k]])), {});
+  hbars('#rpTemas', j.respTemas, {max:15});
+  $('#rpT').innerHTML = R.length ? `<tr><th>Cuándo</th><th>Pregunta de la mesa</th><th>Respuesta</th><th>Emoción</th><th>Apertura</th><th>Cartas</th><th>Lugar</th></tr>` + R.map(x =>
+      `<tr><td>${fecha(x.t)}</td><td class="q"><span class="txt">${esc(x.pq)}</span></td><td class="q"><span class="txt">${esc(x.r)}</span> ${x.grave ? '<span class="tag grave">delicada</span>' : ''}</td><td>${esc(x.emocion)}</td><td>${esc(x.apertura)}</td><td>${esc(x.cartas)}</td><td>${flag(x.pais)}${esc(pais(x.pais))} · ${esc(x.dev || '')}${x.modo === 'voz' ? ' · voz' : ''}${x.noa ? ' · NOA' : ''}</td></tr>`).join('')
+    : '<tr><td class="muted">Todavía no hay respuestas guardadas (se guardan desde v2026.12.02·22).</td></tr>';
+  pintarIns(j.insights);
+}
+function pintarIns(I){
+  if (!I || !I.data) return;
+  const d = I.data, L = a => Array.isArray(a) && a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  $('#aiT').textContent = `${fecha(I.t)} · sobre ${I.n} respuestas`;
+  $('#aiBody').innerHTML = `<p class="res">${esc(d.resumen)}</p>`
+    + (Array.isArray(d.patrones) && d.patrones.length ? `<div class="pat">${d.patrones.map(p => `<div><b>${esc(p.titulo)}</b><p>${esc(p.detalle)}</p>${p.cuantas ? `<span class="muted" style="font-size:12px">≈ ${esc(p.cuantas)} respuestas</span>` : ''}${(p.citas || []).map(c => `<q>«${esc(String(c).replace(/^[«"]|[»"]$/g, ''))}»</q>`).join('')}</div>`).join('')}</div>` : '')
+    + (d.clima ? `<h4>Clima emocional</h4><p class="txt2">${esc(d.clima)}</p>` : '')
+    + (d.apertura ? `<h4>Dónde se abren y dónde se cierran</h4><p class="txt2">${esc(d.apertura)}</p>` : '')
+    + (L(d.evitan) ? `<h4>Lo que evitan o dejan sin decir</h4>${L(d.evitan)}` : '')
+    + (L(d.para_la_mesa) ? `<h4>Para mejorar la mesa</h4>${L(d.para_la_mesa)}` : '')
+    + (d.cuidado ? `<h4>Cuidado</h4><p class="txt2">${esc(d.cuidado)}</p>` : '');
+}
+$('#aiGo').addEventListener('click', async () => {
+  const b = $('#aiGo'); b.disabled = true; b.textContent = 'Generando… (puede tardar medio minuto)';
+  try {
+    const r = await fetch('api/admin', {method:'POST', headers:{authorization:'Bearer ' + localStorage.getItem(K), 'content-type':'application/json'}, body:JSON.stringify({insights:1})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) alert('No pude generar los insights: ' + (j.message || 'error ' + r.status)); else pintarIns(j);
+  } catch(e){ alert('No pude generar los insights.'); }
+  b.disabled = false; b.textContent = 'Generar insights';
+});
 function pintarPQ(){
   if (DATA) hbars('#cats', DATA.cat, {max:13, click:k => { FILTRO = FILTRO === k ? '' : k; pintarPQ(); }, on:FILTRO});
   const cats = [...new Set(PQ.map(q => q.cat))];
@@ -429,6 +489,7 @@ $('#f').addEventListener('submit', e => { e.preventDefault(); localStorage.setIt
 $('#ref').addEventListener('click', cargar);
 // las preguntas se ven desenfocadas: una se descubre tocándola; el botón las muestra (o vuelve a ocultar) todas
 $('#pq').addEventListener('click', e => { const td = e.target.closest('td.q'); if (td) td.classList.toggle('ver'); });
+$('#rpT').addEventListener('click', e => { const td = e.target.closest('td.q'); if (td) td.classList.toggle('ver'); });
 $('#verQ').addEventListener('click', () => { const on = document.body.classList.toggle('ver-q'); $('#verQ').textContent = on ? 'Ocultar preguntas' : 'Mostrar preguntas'; $('#verQ').setAttribute('aria-pressed', String(on)); });
 // «Soy yo»: saca a esa persona del registro (y descuenta lo que sumó); no se puede deshacer
 $('#vis').addEventListener('click', async e => {

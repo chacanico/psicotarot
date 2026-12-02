@@ -111,6 +111,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Explorar). Si existen `ui/menu-tirada.png`, `ui/menu-libre.png` y `ui/menu-explorar.png` (2:3), la carta es la imagen
   y el texto va en su pergamino (`.hc-png`); si no, el diseño dibujado. Hover: escala, giro, brillo y chispas;
   sonido al pasar (`Sfx.shimmer`) y al elegir (`Sfx.magic`). «Tirada» → `immStart`; las otras → `immBootTo`.
+  Mesa libre y Explorar están deshabilitadas (v·22, pedido del usuario): clase `.soon` (más oscuras, sin hover ni sonido) con la
+  etiqueta «Pronto» (`.hc-soon`); en el menú ☰, `#immExit` e `#immExplore` van `disabled` con «Pronto». Para volver a habilitarlas,
+  sacar `soon`/`aria-disabled` de `IMM_HOME_HTML` y `soon`/`disabled` de esos dos botones.
 - Arranque (v2026.12.02·15, pedido del usuario): la página abre directo en la tirada (la mesa clásica no se ve), todo en negro
   (`body.booting` oculta la barra y la llama). La carga es el cielo que se va dibujando desde el centro: `#bootVeil` es un degradado
   radial cuyo radio (`--r`) sigue a lo cargado (`BOOT.p` con `bootProg`: fuentes .15, mazo .3, escena .4, chequeos de voz, dictado y
@@ -121,7 +124,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   oráculo sube y se achica a su lugar y, 420 ms después, aparecen las cartas (pedido del usuario, v·20) y saluda enseguida, sin quedar «pensando». Si el
   navegador todavía no deja sonar audio (lo normal sin un toque previo), el saludo solo se escribe y la voz lo dice al elegir una opción
   (`immWelcome`). No hay «Tocá para entrar» (se sacó en v·21: el usuario no lo pidió). Por las dudas,
-  `bootUnveil` (= `bootProg(1)`) a los 14 s. Después del saludo (`IMM_HELLO`, `immHelloThenMenu`) aparecen las tres cartas; volviendo
+  `bootUnveil` (= `bootProg(1)`) a los 14 s.
+  Logo (v2026.12.02·22, pedido del usuario): mientras carga se ve «Psicotarot» grande al centro (`#bootLogo`, IM Fell DW Pica; en Figma
+  no hay logo gráfico, la marca es esa palabra). Entra cuando está la tipografía y, con todo cargado, `immBorn` lo desvanece (750 ms) y
+  recién entonces nace el oráculo. Fuera del inicio (otro modo, chat), `bootUnveil` lo saca igual. Después del saludo (`IMM_HELLO`, `immHelloThenMenu`) aparecen las tres cartas; volviendo
   al inicio, enseguida. Mesa clásica y exploración están en el menú.
 - Primera pregunta (en celular el mazo ocupa ~44 % del ancho, `IMM.deckS` en `immDeckIntro`, y al abrirse en abanico vuelve a su escala;
   el halo del mazo es un degradado propio, muy suave, sin borde visible): un mazo fino (las cartas del abanico apiladas, `immDeckIntro`) con halo y chispas
@@ -233,8 +239,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   cancela), se actualiza `RD.q` o tu última respuesta y la carta se vuelve a pensar (`rdPrefetch`).
 - Modo NOA y clima: al prenderlo se pide `api/clima` (temperatura actual por la ubicación aproximada que da Vercel en
   `x-vercel-ip-latitude/longitude`, vía Open-Meteo, sin clave ni registro). Con más de 30 °C se suman a las frases de espera las de
-  `NOA_CALOR`; con menos de 15 °C, las de `NOA_FRIO`. Janet dice que es «del norte» y cada tanto nombra (casi siempre Catamarca, a veces) Tucumán, La Rioja,
-  Santiago del Estero, Salta o Jujuy (en el prompt y en algunas frases fijas).
+  `NOA_CALOR`; con menos de 15 °C, las de `NOA_FRIO`. Las referencias al norte (Catamarca, a veces Tucumán, La Rioja, Santiago del Estero, Salta o
+  Jujuy) van solo en las frases fijas del oráculo (saludos, espera, pensando), no en lo que escribe la IA.
 - Mientras piensa, el globo rota frases cada ~8 s (`OR_THINK`; en NOA, `OR_THINK_NOA`, con siestas, mate y apuro). Mientras
   espera tu respuesta, el globo cambia de frase cada tanto (`OR_INSISTE` por tipo de espera: seguir,
   resumen, prácticas, respuesta, pregunta, nombre).
@@ -248,7 +254,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Modo NOA (easter egg): una llamita (`#llama`, `ui/llama.png` 128 × 128, original en `assets/llama-original/`) se asoma abajo a la
   izquierda (la imagen va reflejada para que asome la cabeza) y aparece al pasar el mouse. Tocarla alterna `body.janet` (`janetSet`, `mesa-janet`): la voz pasa a Janet Tucumana de
   ElevenLabs (`VOZ_JANET`, `el:r3lotmx3BZETVvcKm6R6`, para todos), la IA escribe como la vecina chusma de tu mamá: cortísimo
-  (la mitad o menos de lo pedido), directo, sin poesía, gracioso y canchero para convencer, para divertirse más que para entender (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos
+  (la mitad o menos de lo pedido), directo, sin poesía, gracioso y canchero para convencer, para divertirse más que para entender; en lo que
+  escribe la IA (lecturas, preguntas) nunca nombra el norte, provincias ni de dónde es, y no usa muletillas de chusma («entre nos», «no te vas a
+  morir»…; como mucho una vez por tirada y nunca repetida) (v·22, pedido del usuario; el norte queda solo en las frases fijas del oráculo) (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos
   directos a Haiku; lo delicado se toma en serio), las frases fijas del globo también cambian (`OR_INSISTE_NOA`, `OR_CLICK_NOA`; sus apelativos `{ape}` salen del género que
   sugiere el nombre: `nomGenero`, `noaApe` — mamita/changa, papito/mijito/chango, o neutros si no está claro; la IA hace lo mismo;
   al activarlo dice que le cambió la tonada, sin nombrar a Janet), el cielo cósmico y
@@ -625,13 +633,20 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   `api/admin {excluir:id}`) saca a esa persona, descuenta lo que sumó y la agrega a `pt:excluidos`, que `api/evento` ignora.
 - `track(evento, datos)` manda a `api/evento` un id por navegador (`mesa-vid`), uno por visita, la versión y el
   dispositivo; país, región y ciudad los pone Vercel. Eventos: visita (`ref`: utm_source o sitio de origen), tirada,
-  explorar, mesa_libre, pregunta, respuesta (palabras, voz/texto; nunca el texto), carta (nombre), dos_cartas,
+  explorar, mesa_libre, pregunta, respuesta (palabras, voz/texto; el texto va aparte, ver abajo), carta (nombre), dos_cartas,
   sumar_carta (`auto` si la decidió la mesa), expandir, ampliar, abrir_carta, satisfaccion, revision, lectura_final (`seg` desde que empezó, `TRK.t0`), practicas, compartir,
   nueva_tirada. El admin no se registra; dentro de Claude tampoco. Para sumar un evento nuevo, agregarlo también a la
   lista de `api/evento.js` y a `NOM` en `admin.html`.
 - Preguntas: el texto viaja en `pregunta` (`d.texto`) pero `api/evento` lo guarda **aparte** (`pt:preguntas`), sin el
   id de la persona y con la hora redondeada; Haiku le quita nombres/lugares/mails/teléfonos y lo clasifica
   (`categoria` de una lista fija, `tema`, `tono`, `grave`). Sin IA: palabras clave y solo se borran mails y teléfonos.
+- Respuestas (v2026.12.02·22, pedido del usuario): `respuesta` manda el texto (`d.texto`), la pregunta de la mesa (`d.pq`) y las cartas
+  (`d.lista`); `api/evento` no los deja en `pt:eventos` y los guarda **aparte** en `pt:respuestas` (últimas 2000), sin el id y con la hora
+  redondeada. Haiku (`clasificarResp`) anonimiza respuesta y pregunta y les pone `tema`, `emocion` (`EMOCIONES`), `apertura` (evita, breve,
+  concreta, profunda) y `grave`; se cuentan en `pt:resp_emo`, `pt:resp_ap`, `pt:resp_temas` y `pt:tot.resp_grave`. En el panel, «Qué
+  responden»: indicadores, emoción, apertura, temas, la tabla desenfocada y «Generar insights» (POST `api/admin {insights:1}`: Sonnet lee las
+  últimas 300 respuestas y 150 preguntas y devuelve resumen, patrones con citas, clima, dónde se abren, qué evitan y sugerencias para la
+  mesa; queda en `pt:insights`; `vercel.json` le da 60 s a `api/admin`).
 - Consumo de las APIs: `uso(api, modelo, {in, out, car, seg})` en `api/_datos.js` suma llamadas, tokens, caracteres y
   segundos en `pt:uso` y `pt:usodia:<día>` (campos «api|modelo|dato»). Lo llaman `api/lectura` (tokens de Claude, también la
   corrección), `api/evento` (clasificar), `api/voz` (caracteres; tokens en Gemini) y `api/transcribir` (tokens o segundos).
