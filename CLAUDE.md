@@ -153,9 +153,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   de arriba de las cartas y hace scroll.
 - Voces fijas de ElevenLabs en `EL_FIJAS` (`api/voz.js`): Tarotista (la de la mesa) y Noemí (la anterior). Si la lista de la cuenta
   falla, igual se ofrecen las fijas.
-- Voz por defecto fuera del modo NOA: Sulafat de Gemini (`VOZ_SULAFAT`, `gem:Sulafat`; desde v2026.12.02·2, para ahorrar créditos
-  de ElevenLabs; antes Tarotista, `VOZ_TAROTISTA`, `el:oOoAgeUfFOj88oh8A3k0`, y antes Noemí, `VOZ_NOEMI`). Una vez por navegador se
-  borra la voz guardada (`mesa-voz-sulafat`) para que tome la nueva. Gemini es la más lenta y no se precarga (ver «Auditoría de voces»).
+- Voz por defecto fuera del modo NOA: Sage de OpenAI (`VOZ_SAGE`, `oai:sage`; desde v2026.12.02·3, para ahorrar créditos de
+  ElevenLabs; en ·2 fue Sulafat de Gemini, `VOZ_SULAFAT`, demasiado lenta; antes Tarotista, `VOZ_TAROTISTA`, `el:oOoAgeUfFOj88oh8A3k0`, y antes Noemí, `VOZ_NOEMI`). Una vez por navegador se
+  borra la voz guardada (`mesa-voz-sage`) para que tome la nueva. Gemini es la más lenta y no se precarga (ver «Auditoría de voces»).
   Tarotista es una voz de la biblioteca: requiere plan pago de ElevenLabs. Si ElevenLabs falla, la mesa usa OpenAI (`coral`) antes que la voz del navegador.
 - Gemini tiene poca cuota (modelos de voz en vista previa): no se le piden audios por adelantado (`oaiPrefetch` lo
   saltea) y, si responde 429, descansa un minuto (`OAI.gemPause`) y mientras tanto habla OpenAI.
@@ -251,7 +251,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   oráculo son más exagerados (`X` en `or4Tick`).
   Cada personalidad habla con su voz: las frases de `JANET_CHAU` las dice el oráculo de siempre (sin chistes del norte) y, al
   cambiar de modo, `janetSet` vuelve a pensar la carta precalculada (`rdPrefetch`) para que no quede escrita con la otra.
-  Música propia: `ui/noa/musica.m4a` (original en `assets/music/noa-music.mp3`), en loop y baja (`noaMus`, `NOA_MUS.V` .1, con
+  Música propia: al prenderlo elige al azar una de `NOA_MUS.L` (`ui/noa/musica.m4a` y `musica2.m4a`; originales en
+  `assets/music/noa-music*.mp3`), en loop y baja (`noaMus`, `NOA_MUS.V` .1, con
   fundido). Pasa por Web Audio porque el iPhone no deja cambiar el volumen de un `<audio>`. Mientras dura el modo reemplaza a la música
   generativa (`Music.start`/`stop` la derivan) y respeta el botón de música.
   Fondo propio, «Ocaso norteño» (`OCASO.draw`, portado de `ocaso-norteno-v5.html`): con el modo activo `COS.draw` dibuja eso en su

@@ -1463,7 +1463,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·2</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·3</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6783,15 +6783,15 @@ function rdDuck(on){
 }
 // --- voces de OpenAI: la función api/voz del sitio genera el audio con la clave guardada en Vercel ---
 // voz elegida; sin elección, la de OpenAI (rápida y se puede precargar) si está, y si no Daniela
-const VOZ_NOEMI = 'el:l9scF0fFaLRCM19Qek4d', VOZ_TAROTISTA = 'el:oOoAgeUfFOj88oh8A3k0', VOZ_SULAFAT = 'gem:Sulafat';
+const VOZ_NOEMI = 'el:l9scF0fFaLRCM19Qek4d', VOZ_TAROTISTA = 'el:oOoAgeUfFOj88oh8A3k0', VOZ_SULAFAT = 'gem:Sulafat', VOZ_SAGE = 'oai:sage';
 // una sola vez: la voz por defecto pasa a ser Tarotista (ElevenLabs); después se respeta lo que elijas
-// desde v2026.12.02·2 la voz por defecto (fuera del modo NOA) es Sulafat de Gemini, para ahorrar créditos de ElevenLabs: una vez por navegador se borra la elegida
-try { if (!localStorage.getItem('mesa-voz-sulafat')){ localStorage.removeItem('mesa-rd-voice'); localStorage.setItem('mesa-voz-sulafat', '1'); localStorage.setItem('mesa-voz-tarotista', '1'); } } catch(e){}
+// desde v2026.12.02·3 la voz por defecto (fuera del modo NOA) es Sage de OpenAI (antes Sulafat de Gemini, lenta): una vez por navegador se borra la elegida
+try { if (!localStorage.getItem('mesa-voz-sage')){ localStorage.removeItem('mesa-rd-voice'); ['mesa-voz-sage', 'mesa-voz-sulafat', 'mesa-voz-tarotista'].forEach(k => localStorage.setItem(k, '1')); } } catch(e){}
 const VOZ_JANET = 'el:r3lotmx3BZETVvcKm6R6';
 function rdVoiceKey(){
   if (STANDALONE && document.body.classList.contains('janet') && OAI.ok) return VOZ_JANET;   // modo Janet Tucumana (la llama)
   let v = ''; try { if (ADMIN.on || (!ADMIN.checked && localStorage.getItem('mesa-admin'))) v = localStorage.getItem('mesa-rd-voice') || ''; } catch(e){}
-  if (!v && STANDALONE) v = OAI.ok ? (OAI.gem.some(x => x.id === 'Sulafat') ? VOZ_SULAFAT : OAI.el.length ? VOZ_TAROTISTA : OAI.voces.length ? 'oai:coral' : OAI.gem.length ? 'gem:Kore' : '__piper__') : OAI.ok === false ? '__piper__' : '';
+  if (!v && STANDALONE) v = OAI.ok ? (OAI.voces.some(x => x.id === 'sage') ? VOZ_SAGE : OAI.el.length ? VOZ_TAROTISTA : OAI.voces.length ? 'oai:coral' : OAI.gem.length ? 'gem:Kore' : '__piper__') : OAI.ok === false ? '__piper__' : '';
   return v;
 }
 function oaiWanted(){ const v = rdVoiceKey(); return STANDALONE ? (v.startsWith('oai:') ? v.slice(4) : /^(gem|el):/.test(v) ? v : '') : ''; }
@@ -7590,16 +7590,18 @@ const JANET_CHAU = ['Listo, volví a mi voz de siempre. Un poco más formal, per
   'De vuelta a mi voz. Las cartas siguen esperando.', 'Bueno, se terminó la tontería. Volvamos a lo nuestro.'];
 // al prender el modo NOA suena un acorde de charango (respeta «Efectos»); la voz entra un poco después
 let charango = null;
-// música del modo NOA: ui/noa/musica.m4a (original en assets/music/noa-music.mp3), en loop y baja. Pasa por Web Audio porque el
+// música del modo NOA: una de NOA_MUS.L al azar cada vez que se prende (originales en assets/music/noa-music*.mp3), en loop y baja. Pasa por Web Audio porque el
 // iPhone no deja cambiar el volumen de un <audio>; reemplaza a la música generativa mientras dura el modo y respeta el botón de música
-const NOA_MUS = {a:null, g:null, on:false, t:0, V:.1};
+const NOA_MUS = {a:null, g:null, on:false, t:0, V:.1, L:['ui/noa/musica.m4a', 'ui/noa/musica2.m4a']};
 function noaMus(on){
-  if (on && !NOA_MUS.a){ const a = NOA_MUS.a = new Audio('ui/noa/musica.m4a'); a.loop = true; a.preload = 'auto';
+  if (on && !NOA_MUS.a){ const a = NOA_MUS.a = new Audio(); a.loop = true; a.preload = 'auto';
     try { Sfx.init(); const c = Sfx.ctx; if (c){ const s = c.createMediaElementSource(a), g = c.createGain(); g.gain.value = 0; s.connect(g); g.connect(c.destination); NOA_MUS.g = g; } } catch(e){} }
   const a = NOA_MUS.a; if (!a || NOA_MUS.on === on) return; NOA_MUS.on = on;
   const c = Sfx.ctx, g = NOA_MUS.g; clearTimeout(NOA_MUS.t);
   const ramp = (v, s) => { if (g && c){ const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + s); } else a.volume = v; };
-  if (on){ if (c && c.state !== 'running') c.resume().catch(() => {}); const p = a.play(); if (p && p.catch) p.catch(() => { NOA_MUS.on = false; }); ramp(NOA_MUS.V, 3); }
+  if (on){ if (c && c.state !== 'running') c.resume().catch(() => {});
+    const L = NOA_MUS.L, src = L[Math.floor(Math.random()*L.length)]; if (!a.src.endsWith(src)) a.src = src;
+    const p = a.play(); if (p && p.catch) p.catch(() => { NOA_MUS.on = false; }); ramp(NOA_MUS.V, 3); }
   else { ramp(0, 1.5); NOA_MUS.t = setTimeout(() => { if (!NOA_MUS.on) a.pause(); }, 1600); }
 }
 function janetCharango(){
