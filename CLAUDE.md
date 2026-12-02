@@ -116,7 +116,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   radial cuyo radio (`--r`) sigue a lo cargado (`BOOT.p` con `bootProg`: fuentes .15, mazo .3, escena .4, chequeos de voz, dictado y
   admin hasta .7, audio del saludo .92, todo 1; `bootTick` lo suaviza en `BOOT.d`). Ya no hay puntitos (`#bootLoad`). `immReady`
   espera esos chequeos y el audio del saludo (hasta 7 s, también con Gemini) y, recién con el cielo completo (`BOOT.ready`), el
-  oráculo nace en su lugar (`immBorn`, clases `or-pre`/`or-in`, sin pasar por `c1`) y saluda enseguida, sin quedar «pensando». Si el
+  oráculo nace en su lugar (`immBorn`, clases `or-pre`/`or-in`, sin pasar por `c1`; desde v·19 la capa `h` se fija antes de nacer y
+  `immEye` mide el saludo con una copia invisible de `.imm-head`, así no se mueve ni cambia de tamaño cuando entran el saludo y las cartas) y saluda enseguida, sin quedar «pensando». Si el
   navegador todavía no deja sonar audio (lo normal sin un toque previo), al completarse el cielo aparece «Tocá para entrar» / «Hacé clic
   para entrar» (`bootTap`, `#bootTap`): ese toque habilita el audio y el oráculo nace y dice el saludo con voz y texto. Por las dudas,
   `bootUnveil` (= `bootProg(1)`) a los 14 s. Después del saludo (`IMM_HELLO`, `immHelloThenMenu`) aparecen las tres cartas; volviendo
