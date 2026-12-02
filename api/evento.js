@@ -6,7 +6,7 @@
 import { db, dbListo, uso } from './_datos.js';
 
 const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'carta', 'dos_cartas', 'sumar_carta',
-  'ampliar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off']);
+  'ampliar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion']);
 const CATEGORIAS = ['Pareja y amor', 'Familia', 'Amistades y vínculos', 'Trabajo y vocación', 'Dinero', 'Autoestima e identidad',
   'Emociones y ansiedad', 'Duelo y pérdidas', 'Decisiones y cambios', 'Propósito y sentido', 'Cuerpo y salud', 'Espiritualidad', 'Otro'];
 const TONOS = ['curiosidad', 'búsqueda', 'confusión', 'inquietud', 'angustia', 'tristeza', 'enojo', 'esperanza'];
@@ -98,6 +98,9 @@ export default async function handler(req, res) {
     if (e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', Math.min(7200, Math.round(+d.seg) || 0)]);
     if (e === 'respuesta' && d.modo) cmds.push(['HINCRBY', 'pt:tot', 'resp_' + (d.modo === 'voz' ? 'voz' : 'texto'), 1]);
     if (e === 'visita') cmds.push(['HINCRBY', 'pt:ref', d.ref || 'directo', 1]);
+    // satisfacción (1 a 5) al final de la tirada: total, suma y conteo por nota y por modo, en pt:tot
+    const nota = e === 'satisfaccion' ? Math.round(+d.nota) : 0, modo = ['normal', 'especial', 'profunda'].includes(d.modo) ? d.modo : 'normal';
+    if (nota >= 1 && nota <= 5) cmds.push(['HINCRBY', 'pt:tot', 'sat_sum', nota], ['HINCRBY', 'pt:tot', 'sat_' + nota, 1], ['HINCRBY', 'pt:tot', `sat_${modo}_n`, 1], ['HINCRBY', 'pt:tot', `sat_${modo}_sum`, nota]);
     // modo NOA: el nombre que escribió la persona (solo viene en estos eventos) queda en su ficha y en una lista aparte
     if ((e === 'noa_on' || e === 'noa_off') && d.nombre){ cmds.push(['HSET', `pt:v:${v}`, 'nombre', d.nombre], ['LPUSH', 'pt:noa', JSON.stringify({ t: ts, v, e, nombre: d.nombre, pais, ciudad })], ['LTRIM', 'pt:noa', 0, 999]); }
     if ((e === 'tirada' || e === 'nueva_tirada') && d.noa) cmds.push(['HINCRBY', 'pt:tot', 'tirada_noa', 1]);   // tiradas en modo NOA

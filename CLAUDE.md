@@ -253,7 +253,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Cada personalidad habla con su voz: las frases de `JANET_CHAU` las dice el oráculo de siempre (sin chistes del norte) y, al
   cambiar de modo, `janetSet` vuelve a pensar la carta precalculada (`rdPrefetch`) para que no quede escrita con la otra.
   Música propia: al prenderlo elige al azar una de `NOA_MUS.L` (`ui/noa/musica.m4a` y `musica2.m4a`; originales en
-  `assets/music/noa-music*.mp3`), en loop y baja (`noaMus`, `NOA_MUS.V` .1, con
+  `assets/music/noa-music*.mp3`), en loop y baja (`noaMus`, `NOA_MUS.V` .07, con
   fundido). Pasa por Web Audio porque el iPhone no deja cambiar el volumen de un `<audio>`. Mientras dura el modo reemplaza a la música
   generativa (`Music.start`/`stop` la derivan) y respeta el botón de música.
   Fondo propio, «Ocaso norteño» (`OCASO.draw`, portado de `ocaso-norteno-v5.html`): con el modo activo `COS.draw` dibuja eso en su
@@ -364,9 +364,19 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   ampliaciones al prompt de las cartas siguientes y del cierre.
   «Ampliar» (ícono de ojo, pegado a la carta) aparece recién cuando el oráculo deja de hablar; elige entre todo el
   mazo priorizando conceptos (las prácticas quedan para el final) y renueva la pregunta de la mesa (`pregunta`).
-- Tono de la IA en las tres tiradas (`RD_FILO`, en `rdPrompt` y en `BETA_ESTILO`; pedido del usuario, 02/12/2026): nada complaciente,
-  señala contradicciones y lo que se evita, preguntas que hagan pensar, todo breve. Lecturas: 1 o 2 frases (30 palabras; dos cartas, 45;
-  beta, 35); cierre 50 palabras (65 si se amplió). El usuario prefiere más preguntas y cartas antes que textos largos.
+- Tono de las tiradas beta (`RD_FILO`, en `BETA_ESTILO`; pedido del usuario, 02/12/2026): nada complaciente, señala contradicciones y lo
+  que se evita, preguntas que hagan pensar, lecturas de hasta 35 palabras. La tirada normal volvió a su tono y largo de antes (·6: «estaba
+  bien así»): lectura 45 palabras, dos cartas 70, cierre 70 (95 si se sumaron cartas).
+- «Ampliar» está apagado en todos los modos (`rdExpandUI` sale enseguida; el código de `rdExpand` queda por si vuelve).
+- Satisfacción: al final de toda tirada, «¿Cuánto te sirvió esta tirada?» con 5 estrellas (`finSatHTML` en `immFinEnd`, una vez por tirada,
+  `RD.sat`). Evento `satisfaccion` `{nota, modo: normal|especial|profunda, cartas, noa}`; `api/evento` suma en `pt:tot` `sat_sum`, `sat_<nota>`,
+  `sat_<modo>_n`/`_sum` (y «Soy yo» los descuenta); el panel muestra el promedio, la distribución y el promedio por modo.
+- «No soy X» está en el menú ☰ (`#immNotMeMenu`, solo con nombre guardado; `immNotMe`): en el inicio cambia el saludo, en la primera
+  pregunta vuelve a pedir el nombre. El saludo inicial lleva el nombre si se conoce (`immHello()`/`immHelloHtml()`); la primera pregunta ya no.
+- Globos: pensando o procesando (frases de `OR_THINK` y avisos de espera) usan el globo de pensamiento (`k-think`: nube oscura, letra
+  itálica clara, cola de burbujitas). Rotan cada ~8 s; las de espera empiezan a los 7 s y cambian cada 9 s. «¿Seguimos?» no va en el globo:
+  aparece debajo de la lectura (`.seg-q` en `#immLead`, desde `immContinue`).
+- Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - La IA tiene prohibido ubicar cartas («debajo», «arriba»: van una al lado de la otra) e inventar personas que
   la persona no nombró.
 - Durante la tirada no hay efectos por categoría (`fxUpdate`) ni hilos entre cartas (`linkUpdate`, `hlUpdate`).

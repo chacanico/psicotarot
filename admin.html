@@ -193,7 +193,7 @@ td.n small{color:var(--muted)}
 const $ = s => document.querySelector(s), K = 'mesa-admin';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha = ts => ts ? new Date(+ts).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
-const NOM = {noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', ampliar:'Amplió una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
+const NOM = {satisfaccion:'Calificó la tirada', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', ampliar:'Amplió una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
 async function cargar(){
   const tok = localStorage.getItem(K); if (!tok) return mostrarLogin();
   const r = await fetch('api/admin', {headers:{authorization:'Bearer ' + tok}, cache:'no-store'});
@@ -215,7 +215,11 @@ async function cargar(){
     [logoDev('celular') + pct(V.filter(v => v.dev === 'celular').length, V.length), `en celular (${V.filter(v => v.dev === 'celular').length}) · ${V.filter(v => v.dev !== 'celular').length} en compu`],
     [(() => { const c = {}; V.forEach(v => { if (v.so) c[v.so] = (c[v.so] || 0) + 1; }); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return t ? logoSO(t[0]) + esc(t[0]) : '—'; })(), 'el sistema más usado'],
     [`<img src="ui/llama.png" alt="" style="width:24px; height:24px; vertical-align:-3px; margin-right:8px">${V.filter(v => v.noa > 0).length}`, `activaron el modo NOA (${T.noa_on || 0} veces, ${T.noa_off || 0} lo apagaron)`],
-    [pct(T.tirada_noa || 0, (T.tirada || 0) + (T.nueva_tirada || 0)), `de las tiradas fueron en modo NOA (${T.tirada_noa || 0})`]];
+    [pct(T.tirada_noa || 0, (T.tirada || 0) + (T.nueva_tirada || 0)), `de las tiradas fueron en modo NOA (${T.tirada_noa || 0})`],
+    // satisfacción: promedio de 1 a 5 (cuántas personas calificaron, cuántas en cada nota y el promedio por modo)
+    [T.satisfaccion ? '★ ' + ((T.sat_sum || 0) / T.satisfaccion).toFixed(1).replace('.', ',') + ' / 5' : '—',
+      `satisfacción promedio (${T.satisfaccion || 0} ${T.satisfaccion === 1 ? 'calificación' : 'calificaciones'}${T.satisfaccion ? ': ' + [5, 4, 3, 2, 1].map(n => (T['sat_' + n] || 0) + '×' + n + '★').join(' · ') : ''})`
+      + ['normal', 'especial', 'profunda'].filter(m => +T[`sat_${m}_n`] > 0).map(m => `<br>${m}: ${(T[`sat_${m}_sum`] / T[`sat_${m}_n`]).toFixed(1).replace('.', ',')} (${T[`sat_${m}_n`]})`).join('')]];
   $('#kpis').innerHTML = kp.map(([n, t]) => `<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join('');
   extras(j);
   const D = j.porDia || [], mx = Math.max(1, ...D.map(d => Math.max(d.unicos || 0, d.tirada || 0)));

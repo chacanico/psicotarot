@@ -125,7 +125,9 @@ body.janet .or4-noa{display:block}
 body.janet .or4-corona, body.janet .or4-orbit, body.janet .or4-star{display:none}
 /* el mate (Figma, nodo 182:13379), en lugar de la estrella; flota apenas y le sale humito */
 .or4-mate{left:34.18%; top:78.93%; width:32.78%; height:28.64%; display:none; pointer-events:none; z-index:3; animation:mateFlota 4.2s ease-in-out infinite}
-body.janet .or4-mate{display:block}
+body.janet .or4-mate{display:block; transition:opacity .5s ease}
+/* mientras piensa, el oráculo NOA deja el mate (pedido del usuario, 02/12/2026) */
+body.janet #oracle[data-mood="think"] .or4-mate{opacity:0}
 .or4-mate img{position:absolute; inset:0; width:100%; height:100%; transform:rotate(-9.92deg); filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
 @keyframes mateFlota{50%{transform:translateY(-3%) rotate(2deg)}}
 /* sorbo: el mate sube hacia el oráculo, se inclina, se aprieta un poco al chupar y vuelve; el oráculo entorna el ojo de gusto */
@@ -806,6 +808,12 @@ body.imm-on .imm{opacity:1}
 .imm-sub .beta-ops{display:flex; justify-content:center; gap:.6em; margin-top:.8em; pointer-events:auto}
 .beta-op{pointer-events:auto; font:inherit; font-size:.82em; color:rgba(255,255,255,.72); background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:.35em .95em; cursor:pointer; transition:background .2s, color .2s}
 .beta-op:hover, .beta-op:focus-visible{color:#fff; background:rgba(255,255,255,.14); outline:none}
+.fin-sat{display:flex; flex-direction:column; align-items:center; gap:.25em; margin:0 0 .4em; font-size:15px; color:rgba(255,255,255,.62); animation:segQ .8s ease both}
+.fin-sat.done{font-style:italic; color:rgba(243,230,196,.8)}
+.fin-sat .st{display:flex; gap:.15em}
+.fin-sat button{background:none; border:0; padding:.1em .18em; font-size:24px; line-height:1; color:rgba(255,255,255,.28); cursor:pointer; transition:color .2s, transform .2s}
+.fin-sat button.hv, .fin-sat button.on{color:#F3D58A; transform:scale(1.12)}
+body.janet .fin-sat button.hv, body.janet .fin-sat button.on{color:#F0A65A}
 .beta-fb{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.5em; margin:0 0 1.1em; font-size:15px; color:rgba(255,255,255,.6)}
 .beta-fb > span:first-child{flex-basis:100%; text-align:center; margin-bottom:.1em}
 .beta-fb .bf-ok{color:rgba(255,255,255,.7)}
@@ -1021,6 +1029,16 @@ body.imm-on .oracle .rd-badge::after{scale:calc(1 + var(--vx, 0)*.22)}
   /* con texto, a la izquierda del oráculo y a media altura (abajo se pisaría con la lectura); entra en el ancho del celular */
   .oracle-bubble.alt{right:104%; top:22%; max-width:min(calc(150px / var(--os, 1)), calc((50vw - 58px) / var(--os, 1))); transform-origin:100% 50%; border-radius:calc(12px / var(--os, 1))}
   .oracle-bubble.alt::after{left:auto; right:calc(-7px / var(--os, 1)); bottom:auto; top:calc(50% - 5px / var(--os, 1)); width:calc(8px / var(--os, 1)); height:calc(10px / var(--os, 1)); clip-path:polygon(0 0, 100% 50%, 0 100%)} }
+/* globo de pensamiento (pensando o procesando): nube oscura y translúcida, letra itálica clara y una cola de burbujitas */
+.oracle-bubble.k-think{background:rgba(30,20,56,.84); color:#EDE4FF; font-style:italic; border-radius:22px; box-shadow:inset 0 0 0 1px rgba(214,196,255,.3), 0 0 18px rgba(160,130,255,.22); filter:none;
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.oracle-bubble.k-think::after{clip-path:none; width:9px; height:9px; border-radius:50%; left:16px; bottom:-13px; background:rgba(30,20,56,.84);
+  box-shadow:inset 0 0 0 1px rgba(214,196,255,.3), -7px 8px 0 -2px rgba(30,20,56,.84)}
+.oracle-bubble.alt.k-think::after{left:auto; right:16px; bottom:auto; top:-13px; box-shadow:inset 0 0 0 1px rgba(214,196,255,.3), 7px -8px 0 -2px rgba(30,20,56,.84)}
+@media (max-width:760px){ .oracle-bubble.k-think::after{clip-path:none; width:calc(9px / var(--os, 1)); height:calc(9px / var(--os, 1))} }
+/* «¿Seguimos?» debajo de la lectura: es la instrucción de cómo sigue, no un comentario del globo */
+#immLead .seg-q{display:block; margin-top:.7em; font-style:italic; color:#F3E6C4; opacity:0; animation:segQ .8s ease .2s forwards}
+@keyframes segQ{from{opacity:0; transform:translateY(6px)} to{opacity:.95; transform:none}}
 .oracle-bubble .ear{width:22px; height:22px; flex:none; display:none}
 .oracle-bubble.k-ear .ear{display:block}
 .oracle-bubble .ear path{fill:none; stroke:#14132E; stroke-width:4.6; stroke-linecap:round; stroke-linejoin:round}
@@ -1472,7 +1490,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·5</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·6</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1552,6 +1570,7 @@ body:not(.is-admin) .adm-only{display:none !important}
   <div class="imm-menu" id="immMenu" hidden>
     <button class="imm-link" id="immExit">Mesa libre</button>
     <button class="imm-link" id="immExplore">Explorar el mazo</button>
+    <button class="imm-link" id="immNotMeMenu" hidden></button>
     <button class="imm-link mm-free" data-k="btnShuffle">Barajar</button>
     <button class="imm-link mm-free" data-k="btnDraw">Robar carta</button>
     <button class="imm-link mm-free" data-k="btnCollect">Recoger todo</button>
@@ -6386,6 +6405,7 @@ function rdFocusBox(){
 }
 function rdExpandUI(){
   const box = document.getElementById('rdExpandBtns'); if (!box) return;
+  box.hidden = true; return;   // «Ampliar» quedó fuera en todos los modos (pedido del usuario, 02/12/2026); el resto del código queda por si vuelve
   const show = TIR.on && RD.cards && RD.cards.length && (IMM.on ? IMM.mode !== 'pick' && IMM.l !== 'a' && !(IMM.prac || []).length : !rdEl.hidden) && TIR.t > .95;
   box.hidden = !show; if (!show) return;
   const xs = tirXs(), placed = [];
@@ -7087,7 +7107,7 @@ function betaLine(t){
 function betaConv(){
   return (RD.answers || []).map(a => `${a.n ? `Después de la carta ${a.n}` : 'Antes de sacar cartas'}, el oráculo preguntó «${a.q}»${a.fn ? ` (función: ${a.fn})` : ''}. Respuesta: «${a.a || '(no respondió)'}»${a.preg ? ' (respondió con una pregunta: tomala como lo que le preocupa)' : ''}`).join('\n');
 }
-// criterio común de las tres tiradas (pedido del usuario, 02/12/2026): no ser complaciente, hacer pensar, ser breve
+// criterio de las tiradas beta (pedido del usuario, 02/12/2026): no ser complaciente, hacer pensar, ser breve; la tirada normal conserva su tono
 const RD_FILO = `No seas complaciente: no le des la razón ni la consueles por reflejo, no repitas lo que dijo con palabras lindas. Con respeto, señalá lo que no cierra: una contradicción, lo que da por sentado, lo que evita mirar, su propia parte. Que cada lectura deje algo para pensar y cada pregunta incomode un poco: apuntá a lo que no dijo, a qué ganaría o perdería, a qué haría distinto; nada de preguntas que se respondan con lo obvio. Breve siempre: mejor una frase que pica que tres que acarician.`;
 const BETA_ESTILO = `Sos la voz del oráculo de Psicotarot, una mesa de cartas psicológicas para el autoconocimiento. No es adivinación, ni diagnóstico, ni psicoterapia.
 Estilo: curioso, cálido, perspicaz, cercano, capaz de cuestionar, humilde sobre lo que sabe, respetuoso de la autonomía y apenas misterioso. Hablale directamente a la persona, de vos y en segunda persona: nunca hables de ella en tercera persona («Laura dice…», «la persona cuenta…»). Español rioplatense con voseo, también en el imperativo (probá, cebá, anotá), natural, frases cortas que suenen bien en voz alta. Nada de gurú, adivino, terapeuta que diagnostica, coach motivacional ni chatbot que valida todo. Sin frases vacías, sin exceso de metáforas, sin solemnidad, sin listas ni markdown ni emojis. Evitá las muletillas de IA («no es X, es Y», «no se trata de… sino…»).
@@ -7407,8 +7427,7 @@ function rdPrompt(last, cands, two){
     ? `Primero ELEGÍ la carta ${idx+1} de la lista de candidatas. Tiene que ser la más directa y evidente para el tema central de la pregunta, no la más original: si la pregunta habla de miedo, elegí Miedo o lo que lo nombre directamente, no otra emoción; si habla del trabajo o de otra persona, elegí lo que refleje esa situación. Evitá conexiones rebuscadas.`
     : `Primero ELEGÍ la carta ${idx+1} de la lista de candidatas: la que mejor encaje en la posición «${role}», que siga el hilo de las cartas anteriores y de lo que respondió la persona. Preferí las que están vinculadas con las cartas anteriores. Evitá conexiones rebuscadas.`;
   return `Sos la voz de una mesa de cartas psicoeducativa basada en el circuito mente-cuerpo: algo capta la atención, la mente interpreta, el cuerpo reacciona y la persona actúa. No es tarot adivinatorio: no predecís el futuro ni afirmás hechos sobre la vida de la persona. Ofrecés lecturas posibles, relaciones entre las cartas, preguntas y perspectivas para que la persona se lleve un panorama propio.
-Hablás en español rioplatense (voseo), con claridad, en frases cortas y concretas que suenen bien leídas en voz alta. Sé conciso: decí lo justo.
-${RD_FILO} Evitá las muletillas típicas de IA: nada de «no es X, es Y», «no se trata de X sino de Y», «más que X, Y», ni frases grandilocuentes o de autoayuda. No uses listas, emojis ni markdown. No des diagnósticos ni indicaciones médicas o terapéuticas. Si la persona expresa riesgo de hacerse daño o de dañar a otros, dejá la tirada de lado, respondé con cuidado y sugerile hablar ya con alguien de confianza o con una línea de ayuda de su país.
+Hablás en español rioplatense (voseo), con calidez y claridad, en frases cortas y concretas que suenen bien leídas en voz alta. Sé conciso: decí lo justo. Evitá las muletillas típicas de IA: nada de «no es X, es Y», «no se trata de X sino de Y», «más que X, Y», ni frases grandilocuentes o de autoayuda. No uses listas, emojis ni markdown. No des diagnósticos ni indicaciones médicas o terapéuticas. Si la persona expresa riesgo de hacerse daño o de dañar a otros, dejá la tirada de lado, respondé con cuidado y sugerile hablar ya con alguien de confianza o con una línea de ayuda de su país.
 
 ${RD.name ? `La persona se llama ${RD.name}: podés nombrarla alguna vez, sin abusar.\n` : ''}Pregunta de la persona: «${RD.q}»
 Las posiciones de la tirada son sentidos de lectura, no lugares: las cartas están una al lado de la otra, así que nunca digas «debajo», «arriba», «al lado» ni «a la izquierda». No inventes personas ni situaciones: nombrá a alguien (un amigo, tu pareja, tu jefe, tu familia) solo si la persona lo mencionó.
@@ -7424,7 +7443,7 @@ ${cands ? `\n${full ? `Mazo completo: las ${cands.length} cartas que quedan (id:
 ${last ? (RD.n > 3 ? `La tirada se amplió a ${RD.n} cartas: el cierre puede ser un poco más rico e integrar todas. ` : '') + 'Es la última carta: además escribí un cierre: un resumen final de toda la tirada, que integre las cartas y lo que la persona contó, y la deje con un panorama claro. Si mencionás a alguien que la persona nombró, decí quién es (tu jefe, tu madre, tu pareja) y no «él» o «ella». Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' : 'Después hacé UNA pregunta breve y concreta a la persona que conecte esta carta con otro concepto del mazo y ayude a orientar la próxima carta. Variá el ángulo: recorré los conceptos de las cartas (necesidades, pensamientos y distorsiones, trampas y respuestas automáticas, vínculos, historia y heridas, valores y brújula, recursos, capacidades, prácticas, emociones, el cuerpo) y elegí el que más abra para esta persona y esta pregunta, distinto de los ángulos que la mesa ya preguntó. No preguntes por el cuerpo ni por lo que siente físicamente salvo que la carta sea de ese tema o la persona lo haya traído, y nunca más de una vez por tirada. Podés inspirarte en la «pregunta propia» de la carta, sin copiarla. Nada de preguntas de logística o anecdóticas (cuándo, dónde, qué día, en qué momento de la semana).'}${last && full ? `\nAdemás, para cerrar, elegí del mazo cartas que la persona pueda llevar a la práctica (preferí las de ${RD_PRACT_CATS.join(', ')}), que no hayan salido y que respondan a lo que apareció en la tirada: entre 1 y 3. Lo normal es 1 o 2; 3 solo si cada una responde a algo distinto y relevante de toda la tirada.` : ''}
 
 Respondé SOLO con JSON válido, sin texto antes ni después. Dentro de los textos no uses comillas dobles: si citás algo, usá «comillas latinas».
-{${cands ? (two ? '"id": "id exacto de la primera carta", "id2": "id exacto de la segunda carta", ' : '"id": "el id exacto de la carta elegida", ') : ''}"lectura": "${two ? '2 o 3 frases afirmativas, máximo 45 palabras, que lean las dos cartas juntas' : '1 o 2 frases afirmativas, máximo 30 palabras'}, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", "pregunta": ${last ? 'null' : '"una pregunta breve"'},${last ? '' : ' "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras: temas o situaciones posibles, no frases completas ni copias de la pregunta (ej. «en el trabajo», «miedo a decepcionar»)"],'} "cierre": ${last ? (RD.n > 3 ? '"3 o 4 frases, máximo 65 palabras"' : '"2 o 3 frases, máximo 50 palabras"') : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}${last && full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}}`;
+{${cands ? (two ? '"id": "id exacto de la primera carta", "id2": "id exacto de la segunda carta", ' : '"id": "el id exacto de la carta elegida", ') : ''}"lectura": "${two ? '3 o 4 frases afirmativas, máximo 70 palabras, que lean las dos cartas juntas' : '2 o 3 frases afirmativas, máximo 45 palabras'}, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", "pregunta": ${last ? 'null' : '"una pregunta breve"'},${last ? '' : ' "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras: temas o situaciones posibles, no frases completas ni copias de la pregunta (ej. «en el trabajo», «miedo a decepcionar»)"],'} "cierre": ${last ? (RD.n > 3 ? '"4 o 5 frases, máximo 95 palabras"' : '"3 o 4 frases, máximo 70 palabras"') : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}${last && full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}}`;
 }
 // --- azar con criterio: candidatas según la pregunta, la posición y los vínculos ---
 const RD_STOP = new Set('a al algo alguien algun alguna ante antes asi como con contra cual cuando de del desde donde dos el ella ellos en entre era es esa ese eso esta este esto estoy fue hace hacer hay la las le les lo los mas me mi mis mucho muy nada ni no nos o otra otro para pero poco por porque que quien se ser si sin sobre solo son su sus tan tanto te tengo tener tiene todo tu tus un una uno unos y ya yo vos sos estas queres quiero puedo hago siento siempre nunca cosa cosas vez veces cuesta cuestan'.split(' '));
@@ -7605,7 +7624,7 @@ const JANET_CHAU = ['Listo, volví a mi voz de siempre. Un poco más formal, per
 let charango = null;
 // música del modo NOA: una de NOA_MUS.L al azar cada vez que se prende (originales en assets/music/noa-music*.mp3), en loop y baja. Pasa por Web Audio porque el
 // iPhone no deja cambiar el volumen de un <audio>; reemplaza a la música generativa mientras dura el modo y respeta el botón de música
-const NOA_MUS = {a:null, g:null, on:false, t:0, V:.1, L:['ui/noa/musica.m4a', 'ui/noa/musica2.m4a']};
+const NOA_MUS = {a:null, g:null, on:false, t:0, V:.07, L:['ui/noa/musica.m4a', 'ui/noa/musica2.m4a']};
 function noaMus(on){
   if (on && !NOA_MUS.a){ const a = NOA_MUS.a = new Audio(); a.loop = true; a.preload = 'auto';
     try { Sfx.init(); const c = Sfx.ctx; if (c){ const s = c.createMediaElementSource(a), g = c.createGain(); g.gain.value = 0; s.connect(g); g.connect(c.destination); NOA_MUS.g = g; } } catch(e){} }
@@ -7645,7 +7664,7 @@ function janetHola(on){
   if (!home && prev) return;
   const seq = (janetHola.seq = (janetHola.seq || 0) + 1);
   immSet({title:esc(t), say:true});
-  immAfterSpeech(() => { if (janetHola.seq !== seq || !IMM.on) return; if (($('#immTitle').dataset.v || '') !== esc(t)) return; immSet({title:home ? IMM_HELLO_HTML : prev}); if (home) [120, 760].forEach(ms => setTimeout(() => { if (IMM.l === 'h') immEye(); }, ms)); }, 2600, 14000);
+  immAfterSpeech(() => { if (janetHola.seq !== seq || !IMM.on) return; if (($('#immTitle').dataset.v || '') !== esc(t)) return; immSet({title:home ? immHelloHtml() : prev}); if (home) [120, 760].forEach(ms => setTimeout(() => { if (IMM.l === 'h') immEye(); }, ms)); }, 2600, 14000);
 }
 function janetSet(on){
   if (on) noaClima();
@@ -8119,8 +8138,20 @@ function immText(el, html, words, big, say){
 function immFinEnd(){
   const b = (a, t, ico) => `<button class="imm-link" data-a="${a}">${ico || ''}${t}</button>`;
   const fb = RD.beta && IMM.fin && IMM.fin.view === 'lectura' ? `<div class="beta-fb"><span>¿Cómo te resultó?</span>${BETA_FB.map(([k, t]) => `<button class="beta-op" data-fb="${k}">${t}</button>`).join('')}</div>` : '';
-  return fb + `<button class="imm-link fin-share" data-a="share">${IMM_ICO.compartir}Compartir</button>` + b('new', 'Nueva tirada', IMM_ICO.nueva);
+  return fb + finSatHTML() + `<button class="imm-link fin-share" data-a="share">${IMM_ICO.compartir}Compartir</button>` + b('new', 'Nueva tirada', IMM_ICO.nueva);
 }
+// satisfacción al final de toda tirada (normal, especial y profunda): de 1 a 5 estrellas, una vez por tirada; va al panel como «satisfaccion»
+function finSatHTML(){
+  if (RD.sat) return `<div class="fin-sat done">Gracias por contarnos</div>`;
+  return `<div class="fin-sat"><span>¿Cuánto te sirvió esta tirada?</span><span class="st">${[1, 2, 3, 4, 5].map(n => `<button data-sat="${n}" aria-label="${n} de 5">★</button>`).join('')}</span></div>`;
+}
+$('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-sat]'); if (!b) return; e.stopPropagation();
+  if (RD.sat) return; const n = +b.dataset.sat; RD.sat = n; haptic('tap'); Sfx.tap && Sfx.tap();
+  track('satisfaccion', {nota:n, modo:RD.beta === 'pro' ? 'profunda' : RD.beta ? 'especial' : 'normal', cartas:RD.cards.length, ...(document.body.classList.contains('janet') ? {noa:1} : {})});
+  const box = b.closest('.fin-sat'); box.querySelectorAll('[data-sat]').forEach(x => x.classList.toggle('on', +x.dataset.sat <= n));
+  setTimeout(() => { box.classList.add('done'); box.innerHTML = 'Gracias por contarnos'; }, 700); }, true);
+$('#immEnd').addEventListener('mouseover', e => { const b = e.target.closest('[data-sat]'); const box = e.target.closest('.fin-sat'); if (!box || box.classList.contains('done')) return;
+  const n = b ? +b.dataset.sat : 0; box.querySelectorAll('[data-sat]').forEach(x => x.classList.toggle('hv', +x.dataset.sat <= n)); });
 // la onda chica que acompaña a las opciones que se pueden decir en voz alta (si hay micrófono)
 function immSegWave(){ return RD.noMic || RD.micBlocked ? '' : `<span class="seg-wave" aria-hidden="true">${'<i></i>'.repeat(56)}</span>`; }
 function immSet(o){
@@ -8187,11 +8218,13 @@ function immAfterSpeech(fn, min = 1800, max = 12000){
 }
 function immSay(text){ if (RD.acted) rdSpeak(text); else addEventListener('pointerdown', () => { if (IMM.on) rdSpeak(text); }, {once:true}); }
 // pasos
-const IMM_HELLO = 'Hola. Soy el oráculo. Te doy la bienvenida a la mesa.', IMM_HELLO_HTML = 'Hola. Soy el oráculo.<br>Te doy la bienvenida a la mesa';
+// saludo inicial: con nombre guardado, «Hola, X.» (la pregunta de la tirada ya no lo repite)
+const immHello = () => `Hola${RD.name ? ', ' + RD.name : ''}. Soy el oráculo. Te doy la bienvenida a la mesa.`,
+  immHelloHtml = () => `Hola${RD.name ? ', ' + esc(RD.name) : ''}. Soy el oráculo.<br>Te doy la bienvenida a la mesa`;
 function immWelcome(){
   IMM.slots = false; immInput(null); immLayout('c1');
   // si ya saludó al abrir, no lo repite; si no, el saludo vuelve a aparecer palabra por palabra junto con la voz
-  if (!IMM.greeted) immSay(IMM_HELLO);   // el saludo se dice, pero ya no se escribe: el oráculo queda solo, grande y al centro
+  if (!IMM.greeted) immSay(immHello());   // el saludo se dice, pero ya no se escribe: el oráculo queda solo, grande y al centro
   IMM.greeted = true;
   immSet({title:'', sub:'', lead:'', wait:'', ask:'', end:false});
   micEnable().then(() => rdMicState());   // el permiso del micrófono se pide una sola vez, al empezar
@@ -8203,10 +8236,13 @@ function immAskName(){
 }
 // la bienvenida se dice una sola vez (al abrir): después del nombre, el saludo va junto con la pregunta
 function immGreet(name){ if (name) oracleMood('glad', 3200); immQuestion(name); }
+// «No soy X» (menú ☰): olvida el nombre; en la primera pregunta vuelve a pedirlo, en el inicio cambia el saludo, en otro paso solo lo olvida
 function immNotMe(){
-  if (!IMM.on || IMM.mode !== 'ask' || IMM.l !== 't' || RD.cards.length) return;
-  Sfx.tap && Sfx.tap(); rdStopVoice(); clearInterval(IMM.exT); IMM.seq++;
   RD.name = ''; try { localStorage.removeItem('mesa-rd-nombre'); } catch(e){}
+  Sfx.tap && Sfx.tap();
+  if (IMM.on && IMM.mode === 'boot' && IMM.l === 'h'){ immSet({title:immHelloHtml()}); return; }
+  if (!IMM.on || IMM.mode !== 'ask' || IMM.l !== 't' || RD.cards.length) return;
+  rdStopVoice(); clearInterval(IMM.exT); IMM.seq++;
   $('#rdQ').value = ''; immSet({sub:''});
   if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false;
   immAskName();
@@ -8227,20 +8263,15 @@ function immQuestionEx(){
   }, 3400);
 }
 function immQuestion(name){
-  IMM.queue = []; IMM.sel = []; IMM.pickMax = 1; IMM.fin = null;
+  IMM.queue = []; IMM.sel = []; IMM.pickMax = 1; IMM.fin = null; RD.sat = 0;
   (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.pracView = null; IMM.rotBusy = false;
   allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } }); IMM.prac = []; IMM.sum = false; IMM.pr = null; IMM.frontY = 0; $('#imm').classList.remove('prl'); immPrClear(); immCardClose();
   IMM.mode = 'ask'; IMM.slots = false; IMM.cnt = 0; IMM.xs = null; immHeard(''); immHistory(false); immLayout('t'); defaultCam();
   immDeckIntro();
-  const hi = name ? `Hola, ${name}. ` : '';
-  immSay(hi + 'Preguntale a las cartas algo sobre vos.'); oaiPrefetch('Elegí una carta.');
-  // con nombre: «No soy X» vuelve a preguntarlo (por si la mesa recordó a otra persona de este navegador)
-  immSet({title:(hi ? esc(hi.trim()) + '<br>' : '') + 'Preguntale a las cartas algo sobre vos', sub:'Ej: ¿Por qué me cuesta poner límites?', lead:'', wait:'', ask:'', end:false, say:true});
+  immSay('Preguntale a las cartas algo sobre vos.'); oaiPrefetch('Elegí una carta.');
+  immSet({title:'Preguntale a las cartas algo sobre vos', sub:'Ej: ¿Por qué me cuesta poner límites?', lead:'', wait:'', ask:'', end:false, say:true});
   $('#rdQ').value = ''; immInput('rdQ'); immQuestionEx();
-  // con nombre: «No soy X», chiquito debajo de la onda, vuelve a preguntarlo
-  let nm = document.getElementById('immNotMe');
-  if (!nm){ nm = document.createElement('button'); nm.id = 'immNotMe'; nm.className = 'imm-link imm-notme'; nm.dataset.a = 'notme'; $('#immAns').appendChild(nm); }
-  nm.textContent = name ? `No soy ${name}` : ''; nm.hidden = !name;
+  // «No soy X» ahora vive en el menú ☰ (immNotMe)
 }
 // abanico: una fila levemente curva de cartas que flota sobre la mesa, centrada en pantalla; tocás una y esa se lee
 const _fc = new THREE.PerspectiveCamera(), _fr = new THREE.Raycaster(), _fp = new THREE.Plane(V(0, 1, 0), 0), _fv = new THREE.Vector2();
@@ -8622,9 +8653,9 @@ async function immReady(){
   while (performance.now() - t0 < 6000 && STANDALONE && (!STT.checked || OAI.ok === undefined || !ADMIN.checked)) await sleep(150);
   if (IMM.mode !== 'boot') return;
   // la voz del saludo y de lo que sigue se piden ya, así suenan apenas hacen falta
-  oaiPrefetch(IMM_HELLO); oaiPrefetch('Decime tu nombre.');
+  oaiPrefetch(immHello()); oaiPrefetch('Decime tu nombre.');
   // el oráculo aparece recién con el audio del saludo listo (hasta 6 s): así no nace «pensando» mientras llega la voz
-  { const voz = oaiWanted(); if (voz && RD.voice && OAI.ok && !/^gem:/.test(voz)) await Promise.race([Promise.all(oaiChunks(IMM_HELLO).map(t => oaiFetch(t, voz))).catch(() => {}), sleep(6000)]); }
+  { const voz = oaiWanted(); if (voz && RD.voice && OAI.ok && !/^gem:/.test(voz)) await Promise.race([Promise.all(oaiChunks(immHello()).map(t => oaiFetch(t, voz))).catch(() => {}), sleep(6000)]); }
   // el oráculo saluda apenas la mesa está lista; los navegadores solo dejan sonar audio si ya hubo un toque
   // (o si el sitio tiene permiso de reproducción automática): si no, lo dice al tocar «Comenzar»
   Sfx.init();
@@ -8632,7 +8663,7 @@ async function immReady(){
   if (IMM.mode !== 'boot') return;
   await immBorn(); if (IMM.mode !== 'boot') return;
   const can = Sfx.ctx && Sfx.ctx.state === 'running' && RD.voice;
-  if (can){ IMM.greeted = true; rdSpeak(IMM_HELLO); }
+  if (can){ IMM.greeted = true; rdSpeak(immHello()); }
   immLayout('h'); immSet({wait:''}); immHelloThenMenu(can);
 }
 // pantalla principal: primero se escribe el saludo y, recién cuando terminó la última palabra, aparecen las cartas del menú
@@ -8642,10 +8673,10 @@ function immHelloThenMenu(say){
   // la última palabra empieza a aparecer: un momento después (ya legible) entran las cartas
   const on = e => { const w = t.querySelectorAll('.imw'); if (e.target === w[w.length - 1]) setTimeout(show, 1300); };
   // si el saludo ya está escrito (volviendo al inicio), las cartas aparecen enseguida
-  if (t.dataset.v === IMM_HELLO_HTML && !t.classList.contains('out')){ immSet({sub:'', lead:'', ask:'', wait:'', end:false}); setTimeout(show, 300); return; }
+  if (t.dataset.v === immHelloHtml() && !t.classList.contains('out')){ immSet({sub:'', lead:'', ask:'', wait:'', end:false}); setTimeout(show, 300); return; }
   t.addEventListener('animationstart', on);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(show, 600);
-  immSet({title:IMM_HELLO_HTML, sub:'', lead:'', ask:'', wait:'', end:false, say});
+  immSet({title:immHelloHtml(), sub:'', lead:'', ask:'', wait:'', end:false, say});
   setTimeout(show, 9000);   // por las dudas (si la voz tarda o la animación no avisa)
 }
 // volver a la pantalla principal (Tirada · Explorar · Mesa libre) desde cualquier modo: deja la tirada en curso
@@ -8708,6 +8739,12 @@ function immContinue(){
   if (!IMM.on || IMM.mode !== 'read' || RD.busy) return;
   // con micrófono escucha tu «seguí» (la onda queda debajo); sin micrófono alcanza con tocar «Seguir»
   IMM.yn = 'seguir'; immSet({end:'seguir'}); $('#rdA').value = ''; immInput(immMicSync() ? null : 'rdA');
+  const lead = $('#immLead'), L = document.body.classList.contains('janet') ? OR_INSISTE_NOA.seguir : OR_SEGUIR.filter(t => t.endsWith('?'));
+  const txt = noaApe(L[(RD.cards.length + Math.floor(Math.random()*3)) % L.length]);
+  // si la lectura todavía está cambiando (fundido de immText), se reintenta: el texto nuevo borraría la línea
+  const put = k => { if (IMM.yn !== 'seguir' || !lead) return; if (!lead.querySelector('.seg-q') && !lead.classList.contains('out')){ const s = document.createElement('span'); s.className = 'seg-q'; s.textContent = txt; lead.appendChild(s); }
+    if (k < 4) setTimeout(() => put(k + 1), 700); };
+  put(0);
 }
 // la pregunta de la mesa, sola, grande y centrada (como la primera), con la escena desenfocada detrás
 function immAskNext(){
@@ -9569,27 +9606,27 @@ function orBubble(listen, m){
   if (m === 'think'){ if (!OR.thinkAt) OR.thinkAt = now; } else OR.thinkAt = 0;
   const tk = OR.thinkAt ? now - OR.thinkAt : 0;
   let think = '';
-  if (IMM.on && tk > 700){ const lead = OR.waitText ? 2600 : 0, k = Math.floor(Math.max(0, tk - lead)/4800);
+  if (IMM.on && tk > 700){ const lead = OR.waitText ? 2600 : 0, k = Math.floor(Math.max(0, tk - lead)/8000);   // cada ~8 s (antes 4,8)
     if (tk >= lead){ if (OR.thinkK0 === undefined || OR.thinkSeq !== OR.thinkAt){ OR.thinkSeq = OR.thinkAt; OR.thinkK0 = Math.floor(Math.random()*20); } const TL = document.body.classList.contains('janet') ? OR_THINK_NOA : OR_THINK; think = TL[(OR.thinkK0 + k) % TL.length]; } }
   const say = OR.say && OR.sayUntil > now ? OR.say : '';
   // mientras espera tu respuesta, cada par de segundos cambia la frase del globo («¿Continúo?», «¿Sigo?», «Podés responderme»…)
   const espera = IMM.on && !RD.speaking && !RD.speakPending && !RD.busy && !IMM.focus && (IMM.yn || IMM.input) && IMM.l !== 'h' ? (IMM.yn || IMM.input) : '';
   if (espera !== OR.espK){ OR.espK = espera; OR.espT = now; OR.espI = Math.floor(Math.random()*6); }
-  const TBL = document.body.classList.contains('janet') ? OR_INSISTE_NOA : OR_INSISTE, lst = espera ? (TBL[espera] || TBL.rdA) : null, dt0 = now - (OR.espT || now);
-  const segI = lst && (espera === 'seguir' || dt0 > 4500) ? (OR.espI + Math.floor(Math.max(0, dt0 - (espera === 'seguir' ? 0 : 4500))/5400)) % lst.length : -1;
+  const TBL = document.body.classList.contains('janet') ? OR_INSISTE_NOA : OR_INSISTE, lst = espera && espera !== 'seguir' ? (TBL[espera] || TBL.rdA) : null, dt0 = now - (OR.espT || now);   // «¿Seguimos?» va debajo de la lectura, no en el globo
+  const segI = lst && dt0 > 7000 ? (OR.espI + Math.floor((dt0 - 7000)/9000)) % lst.length : -1;   // empieza a los 7 s y cambia cada 9 s
   if (segI !== OR.segI){ OR.segI = segI; OR.segT = segI < 0 ? '' : noaApe(lst[segI]); }   // el apelativo se elige una vez por frase
   const seg = segI < 0 ? '' : OR.segT;
-  let want = say ? 't:' + say : think ? 't:' + think : OR.waitText && IMM.on ? 't:' + OR.waitText : seg ? 't:' + seg : listen && IMM.on ? 't:Te escucho' : '';
+  let want = say ? 't:' + say : think ? 'p:' + think : OR.waitText && IMM.on ? 'p:' + OR.waitText : seg ? 't:' + seg : listen && IMM.on ? 't:Te escucho' : '';   // p: globo de pensamiento
   b.classList.toggle('alt', !!(IMM.on && ($('#immLead').dataset.v || '').trim()));
   // el globo nunca dice lo mismo que el texto de abajo (título, lectura o pregunta grande)
-  if (want.startsWith('t:')){
+  if (want.startsWith('t:') || want.startsWith('p:')){
     const nrm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
     const w = nrm(want.slice(2)), below = ['#immTitle', '#immLead', '#immAsk', '#immSub'].map(q => nrm($(q).textContent)).filter(Boolean);
     if (w && below.some(b => b === w || b.includes(w) || (w.length > 12 && w.includes(b)))) want = listen && IMM.on && w !== 'te escucho' && !below.some(b => b.includes('te escucho')) ? 't:Te escucho' : '';
   }
   if (want === OR.bub) return;
   const put = () => { OR.bubT = 0; if (!OR.bubWant){ b.classList.remove('show'); return; }
-    b.classList.toggle('k-ear', OR.bubWant === 'ear'); b.querySelector('.ob-t').textContent = OR.bubWant.startsWith('t:') ? OR.bubWant.slice(2) : '';
+    b.classList.toggle('k-ear', OR.bubWant === 'ear'); b.classList.toggle('k-think', OR.bubWant.startsWith('p:')); b.querySelector('.ob-t').textContent = /^[tp]:/.test(OR.bubWant) ? OR.bubWant.slice(2) : '';
     requestAnimationFrame(() => b.classList.add('show')); };
   OR.bub = want; OR.bubWant = want; clearTimeout(OR.bubT);
   if (b.classList.contains('show')){ b.classList.remove('show'); OR.bubT = setTimeout(put, 240); } else put();
@@ -9682,7 +9719,9 @@ function immCam(){
 function immMenu(open, which = 'immMenu'){
   ['immMenu', 'immSnd'].forEach(id => { const on = !!open && id === which; $('#' + id).hidden = !on; $(id === 'immMenu' ? '#immMenuBtn' : '#immSndBtn').setAttribute('aria-expanded', String(on)); });
   if (open && which === 'immSnd') immVoiceLabel();
+  if (open && which === 'immMenu'){ const nm = $('#immNotMeMenu'); nm.hidden = !RD.name; nm.textContent = RD.name ? `No soy ${RD.name}` : ''; }
 }
+$('#immNotMeMenu').addEventListener('click', () => { immMenu(false); immNotMe(); });
 // sonido y música: música (y su pista), voz del oráculo (y cuál), efectos
 function immVoiceLabel(){
   $('#immMusic').textContent = Music.want ? 'Apagar la música' : 'Prender la música';
