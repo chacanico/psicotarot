@@ -114,7 +114,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Arranque: la página abre directo en la tirada (la mesa clásica no se ve). Abre en negro (`#bootVeil`); a los
   ~0,5 s el velo se corre y se develan las estrellas (`bootUnveil`) y, cuando la mesa está lista, el oráculo nace en su
   lugar de la pantalla principal: chico y transparente, y crece con el resorte de `oracleTick` (`immBorn`,
-  clases `or-pre`/`or-in`; sin pasar por la capa `c1`). «Preparando la mesa» aparece solo si tarda más de 3 s; `immReady` espera mazo, `api/transcribir` y `api/voz`, y muestra la presentación
+  clases `or-pre`/`or-in`; sin pasar por la capa `c1`). Mientras carga, tres puntitos que respiran (`#bootLoad`, con fundido; ya no hay «Preparando la mesa», que ponía al oráculo a pensar);
+  `immReady` espera mazo, `api/transcribir` y `api/voz` y el audio del saludo (hasta 6 s, así el oráculo no nace pensando), y muestra la presentación
   («Hola. Soy el oráculo…», `IMM_HELLO`) con «Comenzar». Si el navegador ya deja sonar audio, el oráculo saluda
   en ese momento (`IMM.greeted`); si no (lo normal sin un toque previo), lo dice al tocar «Comenzar». Mesa clásica y exploración
   están en el menú.
@@ -236,7 +237,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - La estrella de cristal debajo del oráculo (`.or4-star`) se puede tocar: vibra y brilla un momento (`OR4.starHit` en `or4Tick`) y
   suena como una campana (`Sfx.bell`, parciales inarmónicos); no dispara el toque del oráculo.
 - Modo NOA (easter egg): una llamita (`#llama`, `ui/llama.png` 128 × 128, original en `assets/llama-original/`) se asoma abajo a la
-  izquierda y aparece al pasar el mouse. Tocarla alterna `body.janet` (`janetSet`, `mesa-janet`): la voz pasa a Janet Tucumana de
+  izquierda (la imagen va reflejada para que asome la cabeza) y aparece al pasar el mouse. Tocarla alterna `body.janet` (`janetSet`, `mesa-janet`): la voz pasa a Janet Tucumana de
   ElevenLabs (`VOZ_JANET`, `el:r3lotmx3BZETVvcKm6R6`, para todos), la IA escribe como la vecina chusma de tu mamá: cortísimo
   (la mitad o menos de lo pedido), directo, sin poesía, gracioso y canchero para convencer, para divertirse más que para entender (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos
   directos a Haiku; lo delicado se toma en serio), las frases fijas del globo también cambian (`OR_INSISTE_NOA`, `OR_CLICK_NOA`; sus apelativos `{ape}` salen del género que
