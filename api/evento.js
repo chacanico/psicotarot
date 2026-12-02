@@ -7,7 +7,7 @@
 import { db, dbListo, uso } from './_datos.js';
 
 const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'carta', 'dos_cartas', 'sumar_carta', 'expandir',
-  'ampliar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision']);
+  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision']);
 const SAT_FB = ['descubri', 'parcial', 'sabia', 'no'];
 const CATEGORIAS = ['Pareja y amor', 'Familia', 'Amistades y vínculos', 'Trabajo y vocación', 'Dinero', 'Autoestima e identidad',
   'Emociones y ansiedad', 'Duelo y pérdidas', 'Decisiones y cambios', 'Propósito y sentido', 'Cuerpo y salud', 'Espiritualidad', 'Otro'];
@@ -132,7 +132,7 @@ export default async function handler(req, res) {
     ];
     if (e === 'carta' && d.n) cmds.push(['HINCRBY', 'pt:tot', 'carta' + Math.min(5, +d.n || 0), 1]);
     if (e === 'carta' && d.carta) cmds.push(['HINCRBY', 'pt:cartas', d.carta, 1]);
-    if (e === 'ampliar' && d.carta) cmds.push(['HINCRBY', 'pt:ampliadas', d.carta, 1]);
+    if ((e === 'ampliar' || e === 'profundizar') && d.carta) cmds.push(['HINCRBY', 'pt:ampliadas', d.carta, 1]);
     if (e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', Math.min(7200, Math.round(+d.seg) || 0)]);
     if (e === 'respuesta' && d.modo) cmds.push(['HINCRBY', 'pt:tot', 'resp_' + (d.modo === 'voz' ? 'voz' : 'texto'), 1]);
     if (e === 'visita') cmds.push(['HINCRBY', 'pt:ref', d.ref || 'directo', 1]);

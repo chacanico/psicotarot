@@ -189,7 +189,7 @@ td.n small{color:var(--muted)}
     <div class="card" style="margin-bottom:16px"><h3>Las 10 que más salen</h3><div class="top10" id="top10"></div></div>
     <div class="grid2">
       <div class="card"><h3>Las que más salen</h3><div class="hb" id="cartasTop"></div></div>
-      <div class="card"><h3>Las que más se amplían</h3><div class="hb" id="ampTop"></div></div>
+      <div class="card"><h3>Las que más se profundizan</h3><div class="hb" id="ampTop"></div></div>
     </div>
     <h2>Consumo de las APIs</h2>
     <div class="ins" id="cuotas" style="margin-bottom:12px"></div>
@@ -215,7 +215,7 @@ td.n small{color:var(--muted)}
 const $ = s => document.querySelector(s), K = 'mesa-admin';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha = ts => ts ? new Date(+ts).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
-const NOM = {satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
+const NOM = {satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
 async function cargar(){
   const tok = localStorage.getItem(K); if (!tok) return mostrarLogin();
   const r = await fetch('api/admin', {headers:{authorization:'Bearer ' + tok}, cache:'no-store'});
@@ -231,7 +231,7 @@ async function cargar(){
   const T = j.tot || {}, pct = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—', conT = V.filter(v => v.tiradas > 0);
   const kp = [[j.total, 'personas distintas'], [vuelven.length, 'volvieron o repitieron'], [V.filter(v => v.tiradas > 1).length, 'hicieron 2 o más tiradas'],
     [T.tirada || 0, 'tiradas empezadas'], [pct(T.lectura_final || 0, T.tirada || 0), 'de las tiradas se completan'],
-    [pct(conT.filter(v => v.ampliadas > 0).length, conT.length), 'de quienes tiraron ampliaron'], [pct(conT.filter(v => v.compartidas > 0).length, conT.length), 'de quienes tiraron compartieron'],
+    [pct(conT.filter(v => v.ampliadas > 0).length, conT.length), 'de quienes tiraron profundizaron'], [pct(conT.filter(v => v.compartidas > 0).length, conT.length), 'de quienes tiraron compartieron'],
     [T.lectura_final ? Math.round((T.seg_final || 0) / T.lectura_final / 60) + ' min' : '—', 'dura en promedio una tirada completa'],
     [pct(T.resp_voz || 0, (T.resp_voz || 0) + (T.resp_texto || 0)), 'de las respuestas son por voz'],
     [logoDev('celular') + pct(V.filter(v => v.dev === 'celular').length, V.length), `en celular (${V.filter(v => v.dev === 'celular').length}) · ${V.filter(v => v.dev !== 'celular').length} en compu`],
@@ -250,7 +250,7 @@ async function cargar(){
   const D = j.porDia || [], mx = Math.max(1, ...D.map(d => Math.max(d.unicos || 0, d.tirada || 0)));
   $('#chart').innerHTML = D.map(d => `<div class="d" title="${d.dia}: ${d.unicos || 0} personas, ${d.tirada || 0} tiradas"><div class="row" style="width:100%; gap:2px; align-items:flex-end; flex:1">
     <div class="b u" style="height:${(d.unicos || 0)/mx*100}%; flex:1"></div><div class="b t" style="height:${(d.tirada || 0)/mx*100}%; flex:1"></div></div><small>${d.dia.slice(8)}</small></div>`).join('');
-  $('#vis').innerHTML = `<tr><th>Persona</th><th>Primera vez</th><th>Última vez</th><th>Sesiones</th><th>Tiradas</th><th>Cartas</th><th>Lecturas finales</th><th>Amplió</th><th>Abrió cartas</th><th>Compartió</th><th>Explorar</th><th>Mesa libre</th><th>NOA</th><th>Dispositivo</th><th>Lugar</th><th></th></tr>`
+  $('#vis').innerHTML = `<tr><th>Persona</th><th>Primera vez</th><th>Última vez</th><th>Sesiones</th><th>Tiradas</th><th>Cartas</th><th>Lecturas finales</th><th>Profundizó</th><th>Abrió cartas</th><th>Compartió</th><th>Explorar</th><th>Mesa libre</th><th>NOA</th><th>Dispositivo</th><th>Lugar</th><th></th></tr>`
     + V.map(v => `<tr class="${v.sesiones > 1 || v.tiradas > 1 ? 'vuelve' : ''}"><td>${esc(v.id.slice(0, 8))}${v.nombre ? ` <b>${esc(v.nombre)}</b>` : ''}</td><td>${fecha(v.first)}</td><td>${fecha(v.last)}</td><td class="n">${v.sesiones}</td><td class="n">${v.tiradas}</td><td class="n">${v.cartas}</td><td class="n">${v.finales}</td><td class="n">${v.ampliadas || 0}</td><td class="n">${v.abiertas || 0}</td><td class="n">${v.compartidas}</td><td class="n">${v.explorar}</td><td class="n">${v.mesa}</td><td class="n">${v.noa || 0}</td><td class="lgs">${logoDev(v.dev)}${logoSO(v.so)}${esc((v.so ? v.so + ' · ' : '') + v.dev)}</td><td>${flag(v.pais)}${esc(lugar(v.pais, v.ciudad))}</td><td>${v.id === yo ? '<span class="tag">este navegador</span> ' : ''}<button class="yo" data-x="${esc(v.id)}" title="Sacar a esta persona del registro (vos, tus dispositivos o pruebas)">Soy yo</button></td></tr>`).join('');
   $('#ev').innerHTML = `<tr><th>Cuándo</th><th>Persona</th><th>Qué</th><th>Detalle</th><th>Versión</th></tr>`
     + (j.eventos || []).map(e => `<tr><td>${fecha(e.t)}</td><td>${esc(String(e.v).slice(0, 8))}</td><td>${esc(NOM[e.e] || e.e)}</td><td class="muted">${esc(Object.entries(e.d || {}).map(([k, x]) => k + ': ' + x).join(', '))}</td><td class="muted">${esc(e.ver || '')}</td></tr>`).join('');

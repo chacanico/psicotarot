@@ -634,7 +634,8 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
 - `track(evento, datos)` manda a `api/evento` un id por navegador (`mesa-vid`), uno por visita, la versión y el
   dispositivo; país, región y ciudad los pone Vercel. Eventos: visita (`ref`: utm_source o sitio de origen), tirada,
   explorar, mesa_libre, pregunta, respuesta (palabras, voz/texto; el texto va aparte, ver abajo), carta (nombre), dos_cartas,
-  sumar_carta (`auto` si la decidió la mesa), expandir, ampliar, abrir_carta, satisfaccion, revision, lectura_final (`seg` desde que empezó, `TRK.t0`), practicas, compartir,
+  sumar_carta (`auto` si la decidió la mesa), expandir, ampliar, profundizar (la carta sobre la que se tocó o dijo «Profundizar»; se
+  suma junto con ampliar en `pt:ampliadas`, «Las que más se profundizan» del panel, y en la columna «Profundizó» de personas), abrir_carta, satisfaccion, revision, lectura_final (`seg` desde que empezó, `TRK.t0`), practicas, compartir,
   nueva_tirada. El admin no se registra; dentro de Claude tampoco. Para sumar un evento nuevo, agregarlo también a la
   lista de `api/evento.js` y a `NOM` en `admin.html`.
 - Preguntas: el texto viaja en `pregunta` (`d.texto`) pero `api/evento` lo guarda **aparte** (`pt:preguntas`), sin el

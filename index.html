@@ -1642,7 +1642,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·22</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·23</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9084,7 +9084,7 @@ function immYesNo(a){
     // «¿seguimos?», «¿dale?»: la transcripción a veces les pone signos de pregunta, pero son para seguir
     const go = IMM_GO.test(' ' + rdNorm(a).replace(/[^a-z0-9ñ ]/g, ' ') + ' ');
     // tirada común: «Profundizar» pregunta más sobre esta carta; «Seguir» (o «dale», «sí», «otra carta») abre otra
-    if (!RD.beta && /profundiz|hondo|ampli/.test(rdNorm(a))) return immAskNext();
+    if (!RD.beta && /profundiz|hondo|ampli/.test(rdNorm(a))){ const c = RD.cards[RD.cards.length - 1]; if (c) track('profundizar', {carta:cardName(c), n:RD.cards.length}); return immAskNext(); }
     if (!RD.beta && (go || /expand|\babr(i|ir|amos|ime)\b|otra carta|sac(a|ame|amos) otra/.test(rdNorm(a)))) return immExpand();
     if (rdIsQuestion(a) && !go){ IMM.yn = null; $('#rdA').value = a; return rdAnswer(); }
     if (immYN(a) === false) return immNoThen(IMM_NO_SEGUIR);   // «no, esperá»: lo dice y sigue en la lectura

@@ -22,7 +22,7 @@ export default async function handler(req, res) {
       const n = k => +(o[k] || 0);
       return { id, first: n('first'), last: n('last'), dev: o.dev || '', so: o.so || '', nombre: o.nombre || '', pais: o.pais || '', ciudad: o.ciudad || '', sesiones: hs[i * 2 + 1] || 0,
         visitas: n('visita'), tiradas: n('tirada'), preguntas: n('pregunta'), cartas: n('carta'), finales: n('lectura_final'),
-        practicas: n('practicas'), compartidas: n('compartir'), explorar: n('explorar'), mesa: n('mesa_libre'), ampliadas: n('ampliar'), abiertas: n('abrir_carta'), respuestas: n('respuesta'), noa: n('noa_on') };
+        practicas: n('practicas'), compartidas: n('compartir'), explorar: n('explorar'), mesa: n('mesa_libre'), ampliadas: n('ampliar') + n('profundizar'), abiertas: n('abrir_carta'), respuestas: n('respuesta'), noa: n('noa_on') };
     });
     const dias = [], hoy = Date.now() - 3 * 3600e3;
     for (let k = 0; k < 30; k++) dias.push(new Date(hoy - k * 864e5).toISOString().slice(0, 10));
@@ -69,7 +69,7 @@ async function excluir(req, res) {
       cmds.push(['HINCRBY', `pt:dia:${dia}`, x.e, -1]);
       if (x.e === 'carta' && d.carta) cmds.push(['HINCRBY', 'pt:cartas', d.carta, -1]);
       if (x.e === 'carta' && d.n) cmds.push(['HINCRBY', 'pt:tot', 'carta' + Math.min(5, +d.n || 0), -1]);
-      if (x.e === 'ampliar' && d.carta) cmds.push(['HINCRBY', 'pt:ampliadas', d.carta, -1]);
+      if ((x.e === 'ampliar' || x.e === 'profundizar') && d.carta) cmds.push(['HINCRBY', 'pt:ampliadas', d.carta, -1]);
       if (x.e === 'visita') cmds.push(['HINCRBY', 'pt:ref', d.ref || 'directo', -1]);
       if (x.e === 'respuesta' && d.modo) cmds.push(['HINCRBY', 'pt:tot', 'resp_' + (d.modo === 'voz' ? 'voz' : 'texto'), -1]);
       if (x.e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', -Math.min(7200, Math.round(+d.seg) || 0)]);
