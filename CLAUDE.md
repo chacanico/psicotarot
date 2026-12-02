@@ -377,6 +377,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   itálica clara, cola de burbujitas). Rotan cada ~8 s; las de espera empiezan a los 7 s y cambian cada 9 s. «¿Seguimos?» no va en el globo:
   aparece debajo de la lectura (`.seg-q` en `#immLead`, desde `immContinue`).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
+- Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con
+  chispas (`.or4.morph`, `.or-burst`, `Sfx.magic`) y vuelve con rebote; en el destello (620 ms) corre `janetSet`, y una foto del cielo
+  anterior (`canvas.cos-fade`) se desvanece en 1,8 s sobre el nuevo. El saludo y la voz nuevos (`janetHola`) van al final; el charango, al tocar.
 - La IA tiene prohibido ubicar cartas («debajo», «arriba»: van una al lado de la otra) e inventar personas que
   la persona no nombró.
 - Durante la tirada no hay efectos por categoría (`fxUpdate`) ni hilos entre cartas (`linkUpdate`, `hlUpdate`).
