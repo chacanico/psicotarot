@@ -483,6 +483,20 @@ pero con su propio motor (sección `tirada profunda (beta)` de `index.html`); la
   simples, cartas reales como nodos; dorado = lo que contaste, punteado = vínculo entre cartas, violeta discontinuo = hipótesis).
   Tocar un nodo resalta sus relaciones y muestra la lectura de la carta, tus respuestas, las citas y «Ver la carta» (`openDetail`).
 
+### Chat de prueba — solo admin
+
+Para probar las respuestas de la tirada rápido: menú ☰ → «Admin» → «Chat de prueba» (`#immChat`, `chatOpen`), o entrando con
+`#chat` en la dirección (se abre solo si la clave de admin es válida). Sección `chat de prueba` de `index.html`: una capa propia
+(`#chatT`, `.chat-t`) con texto plano, sin escena, voz, micrófono ni animaciones; se escribe con el teclado.
+- Selector de modo (común, especial, profunda; `CHAT.mode`, `mesa-chat-modo`): cambiarlo empieza otra tirada (`chatNew`).
+- Usa el mismo motor que la tirada: `betaIntent` (especial y profunda), `rdQuipFor` (común), `rdDeckCands` + `rdPrompt` + `rdAsk`
+  por carta y `betaFinal` para el final de las beta (en la común, el `cierre` de la última carta). Las cartas no se mueven ni salen
+  del mazo: el pool es `allCards` menos `RD.cards`.
+- Cada respuesta de la IA muestra cuántas candidatas hubo, cuánto tardó y su JSON plegado. Las cartas se ven como miniatura con
+  nombre, categoría y posición. En las beta: «No sé» / «No me representa», y al final «¿Cómo te resultó?» («parcial» o «no me
+  representa» piden qué no encajó y revisan la lectura). No registra eventos ni guarda devoluciones.
+- «Cerrar» (o Escape) limpia `RD` y saca `#chat` de la dirección.
+
 ### Lectura (IA) — orden de preferencia
 
 1. `claude.use('sample')` si existe `window.claude`.
