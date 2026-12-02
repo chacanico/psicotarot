@@ -281,8 +281,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - La voz guardada por el admin vale desde el arranque: antes de confirmarse la clave, `rdVoiceKey`/`rdVoicePick` ya leen
   `mesa-rd-voice` si hay clave guardada, e `immReady` espera a `ADMIN.checked` antes de saludar.
 - La pupila del oráculo ilustrado sigue más al cursor (más recorrido y llega antes al borde).
-- Celular, al elegir carta: la tocada (y la que la mesa pone en su lugar, que hereda su tamaño) crece de a poco del tamaño del
-  abanico al de la mesa (`immGrow`/`immGrowTick`, empieza cuando ya cayeron las otras) y la cámara se mueve lento (`IMM.camSlow`).
+- Celular, al elegir carta (v2026.12.02·16, pedido del usuario): las cartas no cambian de tamaño, solo se deslizan. La cámara de la
+  mesa encuadra la carta en ~22 % del alto (`frac` .215 en `immCam`), el mismo tamaño que en el abanico, que ya no las achica
+  (`S` 1). La elegida va a su lugar en 620 ms con arco bajo (en compu, 950) y las otras caen fuera de cuadro (`immFanDrop`).
+  `immGrow` queda pero no actúa (todo está a escala 1) y `immCamSoft` no hace nada. En la mesa casi no se pisan (`tirStep` .92 CW).
+  Las filas del final (`immFrontRow`) toman su tamaño del ancho visible (1 carta ≈ 40 %, la fila hasta 93 %), no de la distancia
+  de la cámara. «Tocá una carta para ver más» nunca pisa las opciones de abajo: si no hay lugar, no se muestra.
   Sin «Ampliar». La lectura muestra 4 líneas y baja sola siguiendo la última palabra (`immLeadScroll`, sin barra; si la tocás,
   espera 4 s). «Hablá para responder o tocá acá para seguir» (en compu, «clickeá») va más chico y con aire a los costados.
   La onda y «Te escucho» entran desde abajo cuando el oráculo termina de hablar (`.mute`, `body.rd-mute`). El fondo de las
@@ -334,7 +338,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   la tome como lo que te preocupa, elija una carta acorde y la recoja con calidez. En «Seguir», una pregunta va directo a elegir carta.
   `IMM.mode`: boot / ask / pick / read. `IMM.fanTok` cancela mezclas viejas.
 - Abanico (`immFanSpots`): flota a `IMM_FAN_Y` sobre la mesa, centrado en pantalla, calculado desde la
-  cámara destino; en celular las cartas se achican a la mitad (`g.scale`, `S` .5). `immFanSwap` cambia cartas boca abajo
+  cámara destino; en celular, del mismo tamaño que en la mesa (ver arriba). `immFanSwap` cambia cartas boca abajo
   sin que se note (comparten dorso). Hover levanta la carta (`immFanHover`); sin carteles de mazo.
   Con cartas en la mesa, la fila sube y todo lo de atrás (cartas, lugares, cielo) se desenfoca como una lente:
   `renderScene` dibuja la escena sin el abanico a ¼ de resolución, la desenfoca (`dofPass`, gaussiano separable) y pone
@@ -442,7 +446,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - La mesa nunca avanza sola: la voz de OpenAI marca «hablando» hasta el último tramo, y `sttJunk(text, campo)`
   descarta ruido, muletillas, alucinaciones típicas de la transcripción, el eco de la mesa y respuestas
   demasiado cortas (pregunta: 3 palabras o más). `cloudListen` exige ~0,5 s de voz por encima del ruido.
-- Celular (< 760 px): las cartas se solapan (`tirStep`), la onda y las opciones se anclan abajo en `dvh`
+- Celular (< 760 px): las cartas casi no se solapan (`tirStep`), la onda y las opciones se anclan abajo en `dvh`
   (alto visible real), se ocultan los indicadores IA/Voz/fps; el campo no se enfoca solo; tocar la onda pasa a escribir.
 - Durante la tirada las cartas no se arrastran ni vuelven a la mano con doble clic.
 - «Comenzar de nuevo» pide confirmación en la misma barra.

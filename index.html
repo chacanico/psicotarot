@@ -1592,7 +1592,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·15</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·16</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6392,8 +6392,8 @@ const IMM = {on:false, l:'', slots:false, sk:0, input:null, seq:0};
 const TIR_CZ = -4.4, TIR_PAD = 1.15, TIR_GAP = 1.4, TIR_STEP = 1.42, MAIN_DECK = V(0, 0, -0.4);
 // cada carta principal puede tener hasta 2 ampliaciones, que se apoyan encima corridas medio cuerpo hacia abajo
 const EXT_MAX = 2, EXT_SHIFT = CH*.5, TIR_ROWZ = TIR_CZ - EXT_SHIFT;
-// en celular, durante la tirada, las cartas se solapan apenas para verse más grandes
-const tirStep = () => (typeof IMM !== 'undefined' && IMM.on && innerWidth < 760) ? CW*.64 : TIR_STEP;
+// celular: las cartas se ven del tamaño del abanico y casi no se pisan (hasta 4 entran sin achicarse)
+const tirStep = () => (typeof IMM !== 'undefined' && IMM.on && innerWidth < 760) ? CW*.92 : TIR_STEP;
 function tirLayout(n){
   const TIR_STEP = tirStep();
   const w = TIR_PAD*2 + CW + TIR_GAP + (n-1)*TIR_STEP + CW, d = CH + EXT_MAX*EXT_SHIFT + 2*1.25;
@@ -8437,8 +8437,9 @@ function immFanSpots(K){
   _fp.constant = -IMM_FAN_Y;
   const narrow = innerWidth < 760, hit = (x, y) => { _fv.set(x, y); _fr.setFromCamera(_fv, _fc); const p = V(0, 0, 0); return _fr.ray.intersectPlane(_fp, p) ? p : V(0, IMM_FAN_Y, 0); };
   const lift = IMM.mode === 'pick' && RD.cards.length > 0, yN = 1 - 2*(lift ? (narrow ? .655 : .65) : narrow ? .6 : .6), c = hit(0, yN), visW = (c.x - hit(-1, yN).x)*2;
-  // en celular las cartas del abanico se achican para que entre entero
-  const S = narrow ? .5 : 1, cw = CW*S, ch = CH*S;
+  // en celular la cámara encuadra la mesa con cartas chicas (immCam), así el abanico entra sin achicarlas
+  // y la carta elegida va a la mesa del mismo tamaño: solo se desliza
+  const S = 1, cw = CW*S, ch = CH*S;
   const step = Math.min(cw*.85, (visW*(narrow ? .92 : .93) - cw*1.2)/Math.max(1, K - 1)), half = (K - 1)/2 || 1;
   return Array.from({length:K}, (_, k) => { const t = (k - half)/half;
     return {p:V(c.x + t*half*step, IMM_FAN_Y + k*.012, c.z - ch*.06 + t*t*ch*.14), r:t, s:S, visW}; });
@@ -8644,7 +8645,8 @@ function immFanDrop(keep){
   if (rest.length) Sfx.slide(.1);
 }
 // celular: la cámara espera a que caigan las cartas que no elegiste y recién ahí se acerca, de a poco
-function immCamSoft(){ if (innerWidth >= 760) return; IMM.camSlow = performance.now() + 3400; }
+// (ya no: en celular las cartas no cambian de tamaño y la cámara casi no se mueve; queda por si vuelve)
+function immCamSoft(){}
 // la carta elegida pasa de su tamaño en el abanico al de la mesa de a poco, después de que cayeron las otras
 function immGrow(cs){
   const t0 = performance.now() + (innerWidth < 760 ? 450 : 150), dur = innerWidth < 760 ? 1500 : 700;
@@ -8673,7 +8675,8 @@ function immPick(c, auto){
   IMM.fan = [];
   immBlur(false); immSaidDown(); immCamSoft();
   IMM.cnt = RD.cards.length + 1; immRelayout(); const tx = tirXs()[RD.cards.length];
-  moveTo(c, V(tx, T/2 + .004, TIR_ROWZ), V(0, 0, 0), {dur:950, arc:1.1}); Sfx.slide(.1); Sfx.place(.95*SPEED);
+  const nr = innerWidth < 760;   // en celular el recorrido es corto: la animación también
+  moveTo(c, V(tx, T/2 + .004, TIR_ROWZ), V(0, 0, 0), {dur:nr ? 620 : 950, arc:nr ? .5 : 1.1}); Sfx.slide(.1); Sfx.place((nr ? .62 : .95)*SPEED);
   immSet({title:''}); defaultCam();
   rdNext(null, c);
 }
@@ -8727,7 +8730,8 @@ function immPickTwo(cs){
   immGrow(cs); haptic('pick');
   immFanDrop(cs);
   IMM.fan = []; immBlur(false); immSaidDown(); immCamSoft();
-  cs.forEach((c, j) => moveTo(c, V(tirXs()[RD.cards.length + j], T/2 + .004, TIR_ROWZ), V(0, 0, 0), {dur:950, delay:j*140, arc:1.1})); Sfx.slide(.1);
+  const nr = innerWidth < 760;
+  cs.forEach((c, j) => moveTo(c, V(tirXs()[RD.cards.length + j], T/2 + .004, TIR_ROWZ), V(0, 0, 0), {dur:nr ? 620 : 950, delay:j*(nr ? 100 : 140), arc:nr ? .5 : 1.1})); Sfx.slide(.1);
   immSet({title:'', end:false}); defaultCam();
   RD.pre = null; rdNextTwo(cs[0], cs[1]);
 }
@@ -9437,7 +9441,11 @@ function immFrontRow(n, sy, pr){
   const narrow = innerWidth < 760; _fv.set(0, 1 - 2*(sy || .6)); _fr.setFromCamera(_fv, _fc);
   const c0 = V(0, IMM_FAN_Y, 0); _fr.ray.intersectPlane(_fp, c0);
   const f = pr ? (narrow ? 1.32 : 1.6) : narrow ? 1.15 : 1.2;   // las prácticas van más separadas: llevan su texto debajo
-  const S = narrow ? Math.min(.8, 2.6/(n*CW*f)) : Math.min(1, 5.4/(n*CW*f)), gap = CW*S*f;
+  // celular: el tamaño sale del ancho visible (la cámara de la mesa cambia de distancia según cuántas cartas hay)
+  let S = Math.min(1, 5.4/(n*CW*f));
+  if (narrow){ _fv.set(-1, 1 - 2*(sy || .6)); _fr.setFromCamera(_fv, _fc); const l = V(0, IMM_FAN_Y, 0); _fr.ray.intersectPlane(_fp, l); const visW = Math.abs(c0.x - l.x)*2;
+    S = Math.min(.4*visW/CW, .93*visW/(n*CW*f)); }
+  const gap = CW*S*f;
   return {S, pts:Array.from({length:n}, (_, j) => V(c0.x + (j - (n - 1)/2)*gap, IMM_FAN_Y + j*.01, c0.z))};
 }
 // alternar: las del frente salen por un costado y las del fondo por el otro; después las del frente entran al fondo
@@ -9570,7 +9578,10 @@ function immPrUpdate(){
   const h = b.querySelector('.prh');
   if (h && cxs.length){ let bot = 0; immFront().forEach(c => { _pp.set(c.g.position.x, c.g.position.y, c.g.position.z + CH*c.g.scale.x/2).project(camera); bot = Math.max(bot, (1 - _pp.y)/2*innerHeight); });
     (IMM.pracView === 'tirada' ? tEls : pEls).forEach(e => { const r = e.getBoundingClientRect(); if (r.height && getComputedStyle(e).opacity !== '0') bot = Math.max(bot, r.bottom - 12); });
-    h.style.top = (bot + 44).toFixed(1) + 'px'; }
+    // nunca encima de las opciones de abajo (devolución, compartir): si no hay lugar entre las cartas y ellas, no se muestra
+    const eb = [...document.querySelectorAll('#immEnd > *')].map(e => e.getBoundingClientRect()).filter(r => r.height).reduce((m, r) => Math.min(m, r.top), innerHeight);
+    const hh = h.offsetHeight || 18, y = Math.min(bot + 44, eb - hh - 12);
+    h.style.top = y.toFixed(1) + 'px'; h.style.visibility = y < bot + 8 ? 'hidden' : ''; }
   b.classList.toggle('alt', IMM.pracView === 'tirada'); b.style.opacity = IMM.focus ? '0' : '';
 }
 const _pc2 = new THREE.Vector3(), _pc3 = new THREE.Vector3();
@@ -10014,9 +10025,10 @@ function immCam(){
   // con ampliaciones (cartas apoyadas debajo) la cámara se aleja para que todo entre en la franja media
   const ext = Math.max(0, ...Object.values(RD.ext || {}).map(l => l.length)), D = CH + ext*EXT_SHIFT;
   // frac: alto que ocupa todo lo apoyado (fila + ampliaciones); top: dónde empieza. Ambos como fracción de la pantalla
-  const frac = narrow ? (ext ? .42 : .4) : (ext ? .37 : .314);
+  // en celular la carta ocupa ~22 % del alto: el mismo tamaño que en el abanico (pedido del usuario, 02/12/2026)
+  const frac = narrow ? .215 : (ext ? .37 : .314);
   // mientras elegís del abanico, la fila sube: se ve detrás, en penumbra, y el abanico queda delante
-  const picking = IMM.mode === 'pick' && RD.cards.length > 0, top = picking ? (narrow ? .3 : .33) : narrow ? .42 : .418;
+  const picking = IMM.mode === 'pick' && RD.cards.length > 0, top = picking ? (narrow ? .39 : .33) : narrow ? .515 : .418;
   const dist = Math.max(D/(2*tf*frac), (rowW + (narrow ? .15 : 0))/(2*tf*camera.aspect*(narrow ? .98 : .8)))*zoomF;
   $('#imm').classList.toggle('ext', ext > 0);   // la onda y los enlaces bajan para dejar lugar a «Ampliar otra»
   const dir = V(0, 1, .14).normalize(), vh = 2*tf*dist;
