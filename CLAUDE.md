@@ -43,7 +43,6 @@ models/               voz Piper «Daniela» es_AR (.onnx + .onnx.json); si falta
 data/mazo.json        mazo exportado de la mesa de Claude (07/11), con efecto/acabado por carta y
                       categoría; "assets" mapea id de imagen → data/assets/<id>.jpg
 data/assets/          imágenes de frentes y dorsos, <id>.jpg (las que usa la versión publicada)
-ui/oraculo.glb        el oráculo 3D (triángulo, ojo, halo, órbita, 12 rayos; sin animaciones ni párpados)
 ui/oraculo2/          el oráculo ilustrado: partes de Figma (body, corona, lid, iris, star .png; white, mask, shade .svg).
                       Originales en assets/oraculo2-originales/
 ui/menu-*.png         las cartas del menú principal (originales en assets/menu-originales/)
@@ -281,7 +280,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   respeta «Efectos») y la voz entra 1,5 s después. La llama tiene un área fija chica (30 × 42 px; 52 px de ancho con el modo activo) y solo se mueve la imagen de adentro;
   escondida se ve más chica, al pasar el mouse se asoma hasta la mitad y con el modo activo se ve entera.
   El modo NO persiste (pedido del usuario): dura lo que dura la página y al recargar vuelve el modo normal; al cargar se
-  borran `mesa-janet` y su cookie de versiones anteriores. Con el modo activo, `or3Mode` y `bgMode` fuerzan el oráculo ilustrado
+  borran `mesa-janet` y su cookie de versiones anteriores. Con el modo activo, `bgMode` fuerza
   y el cielo cósmico, también para el admin. Analíticas: eventos `noa_on`
   y `noa_off`, y `tirada`/`nueva_tirada` con `{noa:1}` suman `pt:tot.tirada_noa`; el panel muestra cuántas personas lo activaron,
   el % de tiradas en NOA y una columna NOA en la tabla de personas.
@@ -357,24 +356,17 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Cada carta del abanico sombrea a la de abajo (`IMM.fanSet` en el bucle de sombras) para que no se fundan los bordes. Los lugares punteados (`immSlots`) quedan apagados. Pasar por el abanico suena (`Sfx.fanHover`).
 - Grupo de cartas siempre centrado: `tirXs()` da las posiciones para `IMM.cnt` lugares (las apoyadas, más la
   próxima mientras elegís) y `immRelayout` corre las apoyadas y sus ampliaciones. Usar `tirXs()`, no `TIR_X(RD.n)`.
-- Oráculo (`#oracle`, SVG `.or`): triángulo con un ojo, halo, rayos y una órbita con dos esferas que pasan por
-  delante y por detrás (`oracleTick`, cada cuadro). Sin boca. Gesto por `data-mood`: idle, speak (ondas y destellos
-  con `--vx`), listen (se inclina, ojo grande, halo que late con tu voz `--mx` y globito con oreja de una pieza),
-  think (medita: ojo entornado, anillos punteados que giran, órbita rápida; mientras la IA trabaja `OR.work`, se
+- Oráculo (`#oracle`): solo el ilustrado (`.or4`; desde v2026.12.02·28 se sacaron el 2D SVG y el 3D, pedido del usuario; el modelo
+  quedó archivado en `assets/archivo-2026-12-02/oraculo.glb`, fuera de git). `.rd-badge` sigue como caja vacía (clases `closed`/`jelly`).
+  Gesto por `data-mood` (`oracleTick`): idle, speak, listen (globito con oreja), think (mientras la IA trabaja `OR.work`, se
   transcribe `OR.stt` o hay un aviso de espera), surprise (al tocarlo o elegir carta); `.glad` con `oracleMood`.
   Los avisos de espera hablan en primera persona («Estoy leyendo tu carta») y van debajo del oráculo.
-- Oráculo ilustrado (por defecto; `mesa-oraculo` = 'ilu'|'3d'|'2d', `OR_MODES`): las partes de Figma en `.or4`
+- Oráculo ilustrado: las partes de Figma en `.or4`
   (posiciones en % de la caja del dibujo, 1194 × 1367). `or4Tick` anima: mirada (traslada `.or4-iris`, recortado por
   la forma del ojo `#or4Eye`), parpadeo y cierre al pensar con dos párpados propios (`.or4-lu` con pestañas oscuras,
   `.or4-ll` con línea sutil) que se encuentran sin estirar el iris; resorte elástico al tocarlo (`OR4.sp`); al hablar el
   cuerpo se estira en varios ejes; corona con su
   propio vaivén y brillo, cuerpo que flota, estrella y una órbita horizontal (delante/detrás, ondula al pensar).
-- Oráculo 3D ( `mesa-oraculo` = '3d'|'2d'; se elige en «Oráculo» abajo o en el menú de la tirada):
-  `or3Load` carga `ui/oraculo.glb` con GLTFLoader (jsDelivr, three@0.128.0) en un renderer propio, transparente,
-  dentro de `#oracle` (`canvas.or3`). Suma párpados (dos casquetes), entorno cálido (PMREM) y brillo selectivo con
-  sprites aditivos. `or3Tick` (desde `oracleTick`) interpola la emoción (`OR3_EMO`: idle, happy, curious, thinking,
-  surprised, sad, empathetic, calm) con anticipación y squash & stretch; las elige sola según el estado o fijadas con
-  `window.setEmotion(e)` / `Oraculo.setEmotion` (`'auto'` devuelve el control). Si no carga, queda el 2D.
 - Oráculo: se mueve con el volumen de su voz (`voxOut` mide la voz de OpenAI/Piper; con la del navegador se imita;
   `immVoxLoop` → `--vx`). Mientras te escucha (`body.rd-listening`) aparece un globito con una oreja (`.oracle-bubble`);
   el ojo no cambia. Con el cursor encima se cierra; al tocarlo rebota como goma (`.jelly` + `Sfx.boing`).
@@ -489,6 +481,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   cámara sigue a la última carta: las anteriores pueden quedar a medias a la izquierda.
 - Con micrófono, la onda y «Te escucho» van con la bruma (`body.tu-turno`): suben juntas desde abajo cuando es tu turno y bajan al
   terminar. En celular la onda está más abajo (2,5 dvh del borde).
+- Celular (v2026.12.02·28): la versión (`.appver`) va en 7 px, a 3 px del borde derecho y 1 px del de abajo.
 - Puntas (v2026.12.02·27, pedido del usuario; tirada normal): la pregunta de «Profundizar» (`RD_PREG_PROF`) chequea si la carta
   resonó y abre una punta (desafío, sentimiento, sensación, vínculo, creencia, necesidad, recurso, situación: `RD_PUNTA_T`). Con la
   respuesta, la IA devuelve junto con la carta `resono` (si/parcial/no), `puntas` (0 a 3 nuevas, con las palabras de la persona) y `sigue`
@@ -654,8 +647,8 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
 
 - `ADMIN` (junto a `OAI`): si `localStorage['mesa-admin']` tiene una clave que `api/admin?check=1` acepta, el body lleva
   `is-admin`. Sin eso, `.adm-only` se oculta (indicadores IA/Voz/Oráculo y fps, cargar frentes/dorso/JSON, exportar,
-  usar mis cartas, configurar cartas, «Oráculo» del menú, selector de voz, ajustes y «Configurar» del detalle) y
-  `iaPref` → auto, `rdVoiceKey`/`rdVoicePick` ignoran la voz guardada, `or3Mode` → 'ilu', `openEditor`, `loadFronts`
+  usar mis cartas, configurar cartas, selector de voz, ajustes y «Configurar» del detalle) y
+  `iaPref` → auto, `rdVoiceKey`/`rdVoicePick` ignoran la voz guardada, `openEditor`, `loadFronts`
   y soltar archivos no hacen nada. `api/lectura` solo acepta otro modelo que el de por defecto o Haiku con la clave
   (`adminHeaders`).
 - No se registran navegadores automáticos (pruebas headless, robots) ni dispositivos marcados con `mesa-notrack` (se marca
