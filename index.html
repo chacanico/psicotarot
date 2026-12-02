@@ -837,6 +837,25 @@ body.janet .fin-sat button.hv, body.janet .fin-sat button.on{color:#F0A65A}
 .beta-fin .bf-s p{margin:0}
 .beta-fin .bf-t{display:block; font-size:.76em; color:rgba(255,255,255,.5); margin-bottom:.15em}
 .beta-fin .bf-r{margin-top:.35em !important; font-size:.84em; color:rgba(255,255,255,.55); font-style:italic}
+/* final de la tirada especial: carrusel de diapositivas (immFinSlide) */
+.imm-slides{position:fixed; left:0; right:0; top:max(150px, 20dvh); bottom:max(268px, 32dvh); z-index:8; pointer-events:none; opacity:0; transition:opacity .6s; overflow:hidden; font-family:'IM Fell DW Pica', serif; color:#fff}
+.imm-slides.on{opacity:1; pointer-events:auto}
+.imm-slides .bs-tr{position:absolute; left:50%; top:0; bottom:0; display:flex; gap:clamp(18px, 4vw, 56px); transition:transform .7s cubic-bezier(.22,.8,.25,1)}
+.imm-slides .bs{flex:0 0 min(560px, 62vw); height:100%; display:flex; flex-direction:column; align-items:center; justify-content:safe center; text-align:center; gap:.7em;
+  transform:scale(.84); opacity:0; filter:blur(6px) brightness(.6); transition:transform .7s cubic-bezier(.22,.8,.25,1), opacity .7s, filter .7s; cursor:pointer; overflow:hidden}
+.imm-slides .bs.near{opacity:.75}
+.imm-slides .bs.cur{transform:none; opacity:1; filter:none; cursor:default}
+.imm-slides .bs-c{display:flex; justify-content:center; gap:10px; flex:0 0 auto}
+.imm-slides .bs-c canvas{height:clamp(70px, 15dvh, 150px); width:auto; aspect-ratio:9/16; border-radius:6px; box-shadow:0 6px 22px rgba(0,0,0,.5)}
+.imm-slides .bs-t{font-size:clamp(13px, 1.7dvh, 17px); color:rgba(255,255,255,.55); letter-spacing:.02em}
+.imm-slides .bs-x{font-size:clamp(18px, 2.7dvh, 28px); line-height:1.4; text-wrap:pretty; overflow:auto; min-height:0; scrollbar-width:none}
+.imm-slides .bs-x p{margin:0 0 .5em}
+.imm-slides .bs-x{padding-bottom:.8em; -webkit-mask-image:linear-gradient(#000 calc(100% - 1.6em), transparent); mask-image:linear-gradient(#000 calc(100% - 1.6em), transparent)}
+.imm-slides .bs-x .bs-big{font-size:1.45em; line-height:1.2; text-wrap:balance}
+.imm-slides .bs-x .bf-r{font-size:.72em; color:rgba(255,255,255,.55); font-style:italic}
+.imm-slides .bs-x b{font-weight:normal; color:#e9c98a}
+@media (max-width:760px){ .imm-slides .bs{flex-basis:80vw; gap:.5em} .imm-slides .bs-x{font-size:clamp(16px, 2.3dvh, 21px)}
+  .imm-slides .bs-c{gap:7px} .imm-slides .bs-c canvas{height:clamp(52px, 8.5dvh, 100px)} .imm-slides .bs-tr{gap:14px} }
 body.rd-beta.rd-pro.imm-on #immTop::after{content:'Tirada profunda · beta'}
 /* tirada profunda: el mapa de la experiencia (vista «Tu mapa» del final) */
 .imm-map{position:fixed; left:max(16px, 7vw); right:max(16px, 7vw); top:max(205px, 23dvh); bottom:max(205px, 23dvh); z-index:9; display:flex; flex-direction:column; gap:10px; opacity:0; pointer-events:none; transition:opacity .5s ease; font-family:'IM Fell DW Pica', Georgia, serif; color:#fff}
@@ -1505,7 +1524,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·7</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·8</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -3794,7 +3813,7 @@ canvasEl.addEventListener('pointermove', e => {
     hoverAny = c && (c.state === 'hand' || c.state === 'table') ? c : null;
     const tip = $('#tip');
     // en la tirada no hay carteles de mazo: el abanico solo levanta la carta que señalás
-    if (IMM.on){ tip.hidden = true; const h = IMM.mode === 'pick' && (IMM.fan || []).includes(c) ? c : null; if (h && h !== IMM.hov) Sfx.fanHover(); IMM.hov = h;
+    if (IMM.on){ tip.hidden = true; const h = IMM.mode === 'pick' && (IMM.fan || []).includes(c) ? c : null; if (!IMM.auto || IMM.mode !== 'pick'){ if (h && h !== IMM.hov) Sfx.fanHover(); IMM.hov = h; }
       // las cartas boca arriba que se pueden abrir se levantan apenas y suenan al pasar
       const ht = !h && c && !IMM.focus && immCardShown(c) ? c : null; if (ht && ht !== IMM.hovT) Sfx.cardHover(); IMM.hovT = ht;
       canvasEl.style.cursor = IMM.hov || IMM.hovT ? 'pointer' : 'default'; hoverFx = null; return; }
@@ -7183,7 +7202,7 @@ Escribí la lectura final como una integración, no como un resumen carta por ca
 Elegí además de 1 a 2 prácticas de esta lista que respondan a lo que apareció (o ninguna si no suma):
 ${pool.map(c => `- ${c.data.uid}: ${cardName(c)}`).join('\n')}
 Respondé SOLO JSON válido (comillas latinas «» dentro de los textos):
-{"titulo": "4 a 9 palabras que nombren la tensión o el descubrimiento (nada genérico tipo «tu camino hacia la transformación»)", "aparecio": "lo más relevante que compartió, 1 o 2 frases", "conexion": "una posible conexión entre las cartas y lo que dijo, como hipótesis, 2 o 3 frases", "rastro": ["2 a 4 frases cortas de la persona (textuales o casi) de las que sale la conexión"], "cuestionar": "una pregunta que valga la pena hacerse y que no confirme sin más lo que ya creía, o null", "posibilidad": "un recurso, capacidad, alternativa o práctica, 1 o 2 frases, o null", "experimento": "una acción voluntaria, concreta, realista y de bajo riesgo para probar en los próximos días, o null", "no_sabemos": "lo que todavía no está claro o una lectura alternativa, 1 frase, o null", "voz": "la versión para decir en voz alta: 3 o 4 frases, máximo 70 palabras", "practicas": [{"id": "id exacto", "por_que": "hasta 14 palabras: qué hacer con ella"}]}`;
+{"titulo": "4 a 9 palabras que nombren la tensión o el descubrimiento (nada genérico tipo «tu camino hacia la transformación»)", "aparecio": "lo más relevante que compartió, 1 o 2 frases", "conexion": "una posible conexión entre las cartas y lo que dijo, como hipótesis, 2 o 3 frases", "rastro": ["2 a 4 frases cortas de la persona (textuales o casi) de las que sale la conexión"], "cuestionar": "una pregunta que valga la pena hacerse y que no confirme sin más lo que ya creía, o null", "posibilidad": "un recurso, capacidad, alternativa o práctica, 1 o 2 frases, o null", "experimento": "una acción voluntaria, concreta, realista y de bajo riesgo para probar en los próximos días, o null", "no_sabemos": "lo que todavía no está claro o una lectura alternativa, 1 frase, o null", "voz": "la versión para decir en voz alta: 3 o 4 frases, máximo 70 palabras", "cartas_secciones": {"aparecio": ["0 a 2 ids de cartas que salieron y tengan que ver con ese apartado"], "conexion": [], "cuestionar": [], "posibilidad": [], "experimento": [], "no_sabemos": []}, "practicas": [{"id": "id exacto", "por_que": "hasta 14 palabras: qué hacer con ella"}]}`;
   const res = await rdAsk(prompt);
   if (!res || !res.titulo) return null;
   const h = t => t ? `<p>${esc(t)}</p>` : '', sec = (t, body) => body ? `<div class="bf-s"><span class="bf-t">${t}</span>${body}</div>` : '';
@@ -7192,7 +7211,15 @@ Respondé SOLO JSON válido (comillas latinas «» dentro de los textos):
     + sec('Una posible conexión', h(res.conexion) + (Array.isArray(res.rastro) && res.rastro.length ? `<p class="bf-r">De lo que dijiste: ${res.rastro.map(x => `«${esc(String(x).replace(/[«»"]/g, ''))}»`).join(' · ')}</p>` : ''))
     + sec('Algo para cuestionar', h(res.cuestionar)) + sec('Una posibilidad', h(res.posibilidad))
     + sec('Un pequeño experimento', h(res.experimento)) + sec('Lo que todavía no sabemos', h(res.no_sabemos)) + '</div>';
-  return {cierre:res.voz || [res.titulo, res.conexion, res.posibilidad].filter(Boolean).join('. '), html, secciones:res, practicas:res.practicas};
+  // la tirada especial muestra el final como un carrusel: una diapositiva por apartado, con sus cartas arriba
+  const sc = res.cartas_secciones || {}, cs = k => (Array.isArray(sc[k]) ? sc[k] : []).map(id => RD.cards.find(c => c.data.uid === String(id).trim())).filter((c, i, a) => c && a.indexOf(c) === i).slice(0, 2);
+  const slides = [{n:'Lectura final', t:'', html:`<p class="bs-big">${esc(res.titulo)}</p>`, cards:RD.cards.slice()}];
+  [['aparecio', 'Lo que apareció'], ['conexion', 'Una posible conexión'], ['cuestionar', 'Algo para cuestionar'], ['posibilidad', 'Una posibilidad'], ['experimento', 'Un pequeño experimento'], ['no_sabemos', 'Lo que todavía no sabemos']].forEach(([k, t]) => {
+    if (!res[k]) return;
+    const r = k === 'conexion' && Array.isArray(res.rastro) && res.rastro.length ? `<p class="bf-r">De lo que dijiste: ${res.rastro.map(x => `«${esc(String(x).replace(/[«»"]/g, ''))}»`).join(' · ')}</p>` : '';
+    slides.push({n:t, t, html:`<p>${esc(res[k])}</p>${r}`, cards:cs(k)});
+  });
+  return {cierre:res.voz || [res.titulo, res.conexion, res.posibilidad].filter(Boolean).join('. '), html, secciones:res, practicas:res.practicas, slides};
 }
 async function betaFinalThen(fb){
   immInput(null); IMM.yn = null; immLayout('f');
@@ -8172,7 +8199,7 @@ function immText(el, html, words, big, say){
 // opciones del final según lo que se está viendo (lectura o cartas)
 function immFinEnd(){
   const b = (a, t, ico) => `<button class="imm-link" data-a="${a}">${ico || ''}${t}</button>`;
-  const fb = RD.beta && IMM.fin && IMM.fin.view === 'lectura' ? `<div class="beta-fb"><span>¿Cómo te resultó?</span>${BETA_FB.map(([k, t]) => `<button class="beta-op" data-fb="${k}">${t}</button>`).join('')}</div>` : '';
+  const fb = RD.beta && IMM.fin && (IMM.fin.view === 'lectura' || /^s\d+$/.test(IMM.fin.view || '')) ? `<div class="beta-fb"><span>¿Cómo te resultó?</span>${BETA_FB.map(([k, t]) => `<button class="beta-op" data-fb="${k}">${t}</button>`).join('')}</div>` : '';
   return fb + finSatHTML() + `<button class="imm-link fin-share" data-a="share">${IMM_ICO.compartir}Compartir</button>` + b('new', 'Nueva tirada', IMM_ICO.nueva);
 }
 // satisfacción al final de toda tirada (normal, especial y profunda): de 1 a 5 estrellas, una vez por tirada; va al panel como «satisfaccion»
@@ -8206,14 +8233,14 @@ function immSet(o){
   if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? '<button class="imm-link imm-opt" data-a="si">Dame mi lectura final</button>' + (RD.cards.length < 5 ? '<button class="imm-link imm-opt" data-a="mas">Sumar una carta</button>' : '') + immSegWave()
     : o.end === 'start' ? IMM_HOME_HTML
     : o.end === 'one' ? '<button class="imm-link imm-opt" data-a="one">Leer solo esta</button>'
-    : o.end === 'seguir' ? `<button class="imm-link imm-opt" data-a="seguir">${RD.noMic || RD.micBlocked ? 'Seguir' : (matchMedia('(pointer: coarse)').matches ? 'Hablá para responder o tocá para escribir tu respuesta' : 'Hablá para responder o clickeá para escribir tu respuesta')}</button>${immSegWave()}`
+    : o.end === 'seguir' ? `<button class="imm-link imm-opt${RD.beta === true ? ' seg-btn' : ''}" data-a="seguir">${RD.noMic || RD.micBlocked || RD.beta === true ? 'Seguir' : (matchMedia('(pointer: coarse)').matches ? 'Hablá para responder o tocá para escribir tu respuesta' : 'Hablá para responder o clickeá para escribir tu respuesta')}</button>${immSegWave()}`
     : o.end === 'fin' ? immFinEnd()
     : o.end === 'pfin' ? immFinEnd()
     : o.end === 'yp' ? `<p class="imm-q2">${esc(immPrQ())}</p><button class="imm-link imm-opt" data-a="si">Ver las prácticas</button><button class="imm-link imm-opt" data-a="cartas">Volver a mis cartas</button>${immSegWave()}`
     : o.end ? `<button class="imm-link" data-a="new">${IMM_ICO.nueva}Nueva tirada</button>${RD.cards.length ? `<button class="imm-link" data-a="share">${IMM_ICO.compartir}Compartir</button>` : `<button class="imm-link" data-a="exit">${IMM_ICO.mesa}Mesa clásica</button>`}` : '');
 }
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a; haptic(a === 'start' || a === 'free' || a === 'explore' ? 'magia' : 'tap');
-  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir'){ if (RD.noMic || RD.micBlocked) immYesNo('seguir'); else immTypeNow(); } else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'mas') immMore(); else if (a === 'lect') immFinLectura(false); else if (a === 'cartas') immFinCartas(); else if (a === 'verpr') immShowPractices(); else if (a === 'share') immShare(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else rdClose(); });
+  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir'){ if (RD.noMic || RD.micBlocked || RD.beta === true) immYesNo('seguir'); else immTypeNow(); } else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'mas') immMore(); else if (a === 'lect') immFinLectura(false); else if (a === 'cartas') immFinCartas(); else if (a === 'verpr') immShowPractices(); else if (a === 'share') immShare(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'new') rdNewTirada(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
 var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
 function immMicSync(){
@@ -8449,12 +8476,27 @@ function immFan(){
   // si tu última respuesta dio bastante contexto, podés elegir dos cartas (la tirada suma un lugar)
   const lastA = RD.cards.length ? ((RD.answers || []).slice(-1)[0] || {}).a || '' : '';
   IMM.pickMax = !RD.beta && RD.cards.length && lastA.split(/\s+/).filter(w => w.length > 2).length >= 9 && RD.cards.length + 2 <= 5 ? 2 : 1; IMM.sel = [];
-  const tt = IMM.pickMax === 2 ? 'Elegí una o dos cartas' : 'Elegí una carta';
-  if (!RD.cards.length) immSay('Elegí una carta.'); else if (IMM.pickMax === 2) immSay('Con lo que contaste, podés elegir una o dos cartas.');
+  // tirada especial: la carta no la elegís vos, la elige el oráculo (señala una del abanico y la toma)
+  IMM.auto = RD.beta === true;
+  const tt = IMM.auto ? 'El oráculo elige una carta' : IMM.pickMax === 2 ? 'Elegí una o dos cartas' : 'Elegí una carta';
+  if (IMM.auto){ if (!RD.cards.length) immSay('Dejame elegir una carta.'); const tok = IMM.fanTok; setTimeout(() => immAutoPick(tok), cur.length === K ? 2800 : 1900); }
+  else if (!RD.cards.length) immSay('Elegí una carta.'); else if (IMM.pickMax === 2) immSay('Con lo que contaste, podés elegir una o dos cartas.');
   // lo que dijiste queda mediano debajo de «Elegí una carta»; al elegir, baja chico al pie (immSaidDown)
   const said = String(RD.cards.length ? lastA : RD.q || '').trim();
   const hd = document.getElementById('immHeard'); if (hd && said) hd.classList.add('held');
-  immSet({title:tt, sub:said ? immSaidHTML(said) : '', lead:'', ask:'', wait:'', end:false, say:!RD.cards.length || IMM.pickMax === 2});
+  immSet({title:tt, sub:said ? immSaidHTML(said) : '', lead:'', ask:'', wait:'', end:false, say:!IMM.auto && (!RD.cards.length || IMM.pickMax === 2)});
+}
+// el oráculo recorre el abanico, se detiene en una carta (se levanta) y la toma
+function immAutoPick(tok){
+  const ok = () => IMM.on && IMM.auto && IMM.mode === 'pick' && IMM.fanTok === tok && !RD.busy;
+  if (!ok()) return;
+  const fan = (IMM.fan || []).filter(x => !x.faceUp); if (!fan.length) return;
+  const steps = 3 + Math.floor(Math.random()*3), pick = fan[Math.floor(Math.random()*fan.length)];
+  let i = 0; oracleMood('glad', 1800);
+  const tick = () => { if (!ok()) return;
+    if (i < steps){ IMM.hov = fan[Math.floor(Math.random()*fan.length)]; Sfx.fanHover && Sfx.fanHover(); i++; return setTimeout(tick, 330); }
+    IMM.hov = pick; Sfx.fanHover && Sfx.fanHover(); setTimeout(() => { if (ok()) immPick(pick, true); }, 850); };
+  tick();
 }
 // lo que dijiste, con un lápiz chiquito para corregirlo si se entendió mal (antes de elegir la carta)
 const ICO_EDIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
@@ -8519,8 +8561,8 @@ function immGrowTick(){
     g.c.g.scale.setScalar(g.from + (1 - g.from)*e); return k < 1;
   });
 }
-function immPick(c){
-  if (IMM.mode !== 'pick' || RD.busy) return;
+function immPick(c, auto){
+  if (IMM.mode !== 'pick' || RD.busy || (IMM.auto && !auto)) return;   // en la tirada especial elige el oráculo
   if (IMM.pickMax === 2){
     const i = IMM.sel.indexOf(c);
     if (i >= 0){ IMM.sel.splice(i, 1); c.sel = false; immSet({title:'Elegí una o dos cartas', end:false}); Sfx.tap(); return; }
@@ -8773,7 +8815,7 @@ function immCard(c, lectura, q, cierre, yn, intro, cont){
 function immContinue(){
   if (!IMM.on || IMM.mode !== 'read' || RD.busy) return;
   // con micrófono escucha tu «seguí» (la onda queda debajo); sin micrófono alcanza con tocar «Seguir»
-  IMM.yn = 'seguir'; immSet({end:'seguir'}); $('#rdA').value = ''; immInput(immMicSync() ? null : 'rdA');
+  IMM.yn = 'seguir'; immSet({end:'seguir'}); $('#rdA').value = ''; immInput(RD.beta === true || immMicSync() ? null : 'rdA');   // en la especial, solo con clic
   const lead = $('#immLead'), L = document.body.classList.contains('janet') ? OR_INSISTE_NOA.seguir : OR_SEGUIR.filter(t => t.endsWith('?'));
   const txt = noaApe(L[(RD.cards.length + Math.floor(Math.random()*3)) % L.length]);
   // si la lectura todavía está cambiando (fundido de immText), se reintenta: el texto nuevo borraría la línea
@@ -8870,18 +8912,44 @@ function immSummary(){
   IMM.yn = null; immInput(null); IMM.sum = true; oracleMood('calm', 6000);
   const f = RD.final || {}, text = f.cierre || `Las cartas que salieron fueron ${RD.cards.map(cardName).join(', ')}.`;
   IMM.sumText = text; IMM.fin = {view:'lectura', prShown:false};
-  const pr = IMM.pr = immPracticeList();
+  let pr = IMM.pr = immPracticeList(); IMM.slides = null;
+  if (RD.beta === true && Array.isArray(f.slides) && f.slides.length){
+    IMM.slides = f.slides.concat(pr.length ? [{n:'Prácticas', t:'Para llevar a la práctica', cards:pr.map(x => x.c), html:pr.map(x => `<p><b>${esc(cardName(x.c))}</b>${x.why ? ': ' + esc(x.why) : ''}</p>`).join('')}] : []);
+    pr = IMM.pr = [];   // en la especial las prácticas son parte del resumen: no se pregunta
+  }
   IMM.prQ = ''; if (pr.length){ oaiPrefetch(immPrQ()); oaiPrefetch(immPracticeSay(pr)); }
   immFinLectura(true);
 }
 // la lectura final, sola, centrada y grande; la escena queda desenfocada y oscura detrás
 function immFinLectura(first){
+  if (IMM.slides) return immFinSlide(0, first);
   IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {}; IMM.fin.view = 'lectura';
   immLayout('f'); const text = IMM.sumText || '';
   if (first){
     rdSpeak(text); immSet({title:'', sub:'', ask:'', lead:RD.beta && RD.finalHTML ? RD.finalHTML : esc(text), big:true, end:false, say:!(RD.beta && RD.finalHTML)});
     immAfterSpeech(() => { if (IMM.fin && IMM.fin.view === 'lectura'){ if ((IMM.pr || []).length) immAskPractices(); else immSet({end:'fin'}); } }, 1800, 90000);
   } else { if ((IMM.prac || []).length) immFrontOut(); $('#immLead').classList.add('fast'); immSet({title:'', sub:'', ask:'', lead:RD.beta && RD.finalHTML ? RD.finalHTML : `<span class="fin-t">Lectura final</span>${esc(text)}`, big:true, end:'fin'}); }
+}
+// tirada especial: el final es un carrusel de diapositivas (una por apartado, sus cartas centradas arriba); la actual va
+// al centro y las vecinas asoman a los costados, más chicas, desenfocadas y oscuras
+function immFinSlide(i, first){
+  const S = IMM.slides || []; i = Math.max(0, Math.min(S.length - 1, i));
+  IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {}; IMM.fin.view = 's' + i;
+  if ((IMM.prac || []).length) immFrontOut();
+  immLayout('f'); if (first) rdSpeak(IMM.sumText || '');
+  immSet({title:'', sub:'', ask:'', lead:'', end:'fin'});
+  let box = document.getElementById('immSlides');
+  if (!box || box.dataset.k !== String(S.length) + (RD.final && RD.final.cierre)){
+    if (!box){ box = document.createElement('div'); box.id = 'immSlides'; box.className = 'imm-slides'; document.body.appendChild(box);
+      box.addEventListener('click', e => { const sl = e.target.closest('.bs'); if (sl && !sl.classList.contains('cur')){ haptic('tap'); Sfx.slide(.05); immFinGo('s' + sl.dataset.i); } }); }
+    box.dataset.k = String(S.length) + (RD.final && RD.final.cierre);
+    box.innerHTML = `<div class="bs-tr">${S.map((s, j) => `<div class="bs" data-i="${j}">${s.cards.length ? `<div class="bs-c">${s.cards.map(() => '<canvas width="180" height="320"></canvas>').join('')}</div>` : ''}${s.t ? `<span class="bs-t">${esc(s.t)}</span>` : ''}<div class="bs-x">${s.html}</div></div>`).join('')}</div>`;
+    box.querySelectorAll('.bs').forEach((el, j) => el.querySelectorAll('canvas').forEach((cv, k) => { const c = S[j].cards[k], im = c && (c.data.comp || (c.front && c.front.material.map && c.front.material.map.image));
+      if (im) try { cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); } catch(e){} }));
+  }
+  box.querySelectorAll('.bs').forEach((el, j) => { el.classList.toggle('cur', j === i); el.classList.toggle('near', Math.abs(j - i) === 1); });
+  const tr = box.querySelector('.bs-tr'), cur = box.querySelectorAll('.bs')[i];
+  if (cur) tr.style.transform = `translateX(${-(cur.offsetLeft + cur.offsetWidth/2)}px)`;
 }
 // las cartas que están al frente en el final se corren a otra altura de la pantalla (sy): con la lectura final
 // abierta bajan para dejarle lugar al texto; al volver a las cartas suben a su lugar
@@ -8901,9 +8969,11 @@ function immFrontOut(){
 // final de la tirada: la lectura, las cartas de la tirada y las prácticas son tres vistas de un carrusel (flechas a los
 // costados, puntos abajo, teclado y deslizar en el celular); lo que no se ve sale de cuadro
 const FIN_NOM = {lectura:'Lectura final', mapa:'Tu mapa', cartas:'Tu tirada', practicas:'Prácticas'};
-function immFinViews(){ return ['lectura', ...(RD.beta === 'pro' && RD.map ? ['mapa'] : []), 'cartas', ...((IMM.pr || []).length ? ['practicas'] : [])]; }
+const finNom = v => /^s\d+$/.test(v) ? ((IMM.slides || [])[+v.slice(1)] || {}).n || '' : FIN_NOM[v];
+function immFinViews(){ if (IMM.slides) return [...IMM.slides.map((_, i) => 's' + i), 'cartas']; return ['lectura', ...(RD.beta === 'pro' && RD.map ? ['mapa'] : []), 'cartas', ...((IMM.pr || []).length ? ['practicas'] : [])]; }
 function immFinGo(v){
   if (!IMM.on || !IMM.sum || IMM.rotBusy || !IMM.fin) return;
+  if (/^s\d+$/.test(v)) return immFinSlide(+v.slice(1));   // entre diapositivas la voz sigue
   immCardClose(); rdStopVoice(); IMM.yn = null; immInput(null); proMapShow(v === 'mapa' && !!RD.map);
   if (v === 'mapa'){ IMM.fin.view = 'mapa'; if ((IMM.prac || []).length || immFront().length) immFrontOut(); immLayout('f'); $('#imm').classList.remove('prl'); return immSet({title:'', sub:'', ask:'', lead:'', end:'fin'}); }
   if (v === 'lectura') return immFinLectura(false);
@@ -8930,12 +9000,14 @@ function immCarBox(){
 // se muestra solo en el final, con la tirada terminada y sin preguntas pendientes
 function immCarUpdate(){
   const on = !!(IMM.on && IMM.sum && IMM.fin && IMM.fin.view && !IMM.yn && !IMM.focus && document.querySelector('#immEnd [data-a="share"]'));
+  const sl = document.getElementById('immSlides'); if (sl) sl.classList.toggle('on', !!(on && IMM.slides && /^s\d+$/.test(IMM.fin.view) && !IMM.betaFb));
+  if (sl && sl.classList.contains('on')){ const e = $('#immEnd').getBoundingClientRect(); if (e.height) sl.style.bottom = Math.max(0, Math.round(innerHeight - e.top + 8)) + 'px'; }   // las diapositivas terminan donde empiezan las opciones de abajo
   const b = document.getElementById('immCar'); if (!on && !b) return;
   const box = immCarBox(); box.classList.toggle('on', on); document.body.classList.toggle('fin-car', on);
   // la lectura repetida arranca a la misma altura que los títulos de «Tu tirada» y «Prácticas» (debajo del oráculo)
   $('#imm').classList.toggle('fin2', on && IMM.fin.view === 'lectura' && !!$('#immLead .fin-t')); if (!on) return;
   const vs = immFinViews(), key = vs.join() + '|' + IMM.fin.view;
-  if (box.dataset.k !== key){ box.dataset.k = key; box.querySelector('.car-d').innerHTML = vs.map(v => `<button role="tab" data-v="${v}" aria-selected="${v === IMM.fin.view}"><i></i><span>${FIN_NOM[v]}</span></button>`).join(''); }
+  if (box.dataset.k !== key){ box.dataset.k = key; box.querySelector('.car-d').innerHTML = vs.map(v => `<button role="tab" data-v="${v}" aria-selected="${v === IMM.fin.view}"><i></i><span>${finNom(v)}</span></button>`).join(''); }
 }
 addEventListener('keydown', e => { if (!document.body.classList.contains('fin-car') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) return;
   if (e.key === 'ArrowLeft') immFinStep(-1); else if (e.key === 'ArrowRight') immFinStep(1); });

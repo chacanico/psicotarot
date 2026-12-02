@@ -187,14 +187,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   mate; el color se elige en el menú (`BACK_COLORS`, `mesa-dorso-color`, `backSetColor`). Por defecto, bordó (`#3A0A16`).
 - Cada tirada nueva (`immStart`, `rdNewTirada`) elige al azar otra pista con melodía (Bruma, Raíces, Cosmos, Ritual; `musNext`).
   Las de solo frecuencias (432 Hz, 528 Hz) nunca suenan solas: solo si alguien las elige en el menú (ni siquiera al recargar).
-- Con nombre guardado, la primera pregunta ofrece «No soy X» debajo de la onda (`#immNotMe` en `#immAns`, `immNotMe`): borra el
-  nombre y vuelve a `immAskName`.
 - Pantalla principal: un `ResizeObserver` sobre `.imm-head` y `#immEnd` vuelve a llamar a `immEye` cuando cambia el alto del
   saludo o de las cartas, así las cartas del menú nunca pisan el texto.
 - Tu turno (solo cuando el oráculo espera una respuesta: escucha un campo o espera un sí/no, `IMM.input || IMM.yn`, y no está
   hablando): `body.tu-turno` (en `immWaveLoop`) muestra `#immMist`, una bruma violeta que sube desde abajo y un velo en los bordes
-  que se abre y respira (`mistBreath`); al terminar bajan y se apagan. En «Seguir», el globo pregunta «¿Seguimos?», «¿Continúo?»…
-  (`OR_SEGUIR`, una por carta, `IMM.segQ`). La onda de las opciones es más larga (56 barras) y el texto de «Seguir» más tenue.
+  que se abre y respira (`mistBreath`); al terminar bajan y se apagan. En «Seguir», «¿Seguimos?», «¿Continúo?»…
+  (`OR_SEGUIR`, una por carta, `IMM.segQ`) va debajo de la lectura (`.seg-q`), no en el globo. La onda de las opciones es más larga (56 barras) y el texto de «Seguir» más tenue.
   Al pasar a la pregunta o al abanico se cierra la carta abierta. «Seguir» dice «Hablá para responder o clickeá (tocá) para escribir tu respuesta»: tocándolo aparece el
   campo (`immTypeNow`); Enter vacío o «sí» sigue. Mientras escribís se ocultan la onda, «Te escucho» y esa instrucción. Sin micrófono, el botón dice «Seguir» y sigue directo.
 - El globo nunca dice lo mismo que el texto blanco de abajo (título, lectura, pregunta o subtítulo): si coincide, no aparece.
@@ -226,8 +224,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `x-vercel-ip-latitude/longitude`, vía Open-Meteo, sin clave ni registro). Con más de 30 °C se suman a las frases de espera las de
   `NOA_CALOR`; con menos de 15 °C, las de `NOA_FRIO`. Janet dice que es «del norte» y cada tanto nombra (casi siempre Catamarca, a veces) Tucumán, La Rioja,
   Santiago del Estero, Salta o Jujuy (en el prompt y en algunas frases fijas).
-- Mientras piensa, el globo rota frases cada ~4,8 s (`OR_THINK`; en NOA, `OR_THINK_NOA`, con siestas, mate y apuro). Mientras
-  espera tu respuesta, el globo cambia de frase cada ~5,4 s (`OR_INSISTE` por tipo de espera: seguir,
+- Mientras piensa, el globo rota frases cada ~8 s (`OR_THINK`; en NOA, `OR_THINK_NOA`, con siestas, mate y apuro). Mientras
+  espera tu respuesta, el globo cambia de frase cada tanto (`OR_INSISTE` por tipo de espera: seguir,
   resumen, prácticas, respuesta, pregunta, nombre).
 - Menú ☰: bordes difuminados (máscara radial, sin línea); las acciones de admin van aparte, bajo «Admin».
 - El marco del dorso sigue el radio de la esquina del modelo 3D (`CORNER*w`). Los frentes tienen menos emisión y la luz de la
@@ -305,8 +303,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - El oráculo se traslada y cambia de escala de a poco: `immEye` fija el destino (`OR.tx/ty/ts`) y `oracleTick` lo
   acerca cuadro a cuadro (`--ox/--oy/--os`); sin transiciones CSS de posición. Al pensar cierra el ojo.
 - En la primera pregunta los ejemplos van cambiando cada ~3,4 s (`IMM_Q_EX`, `immQuestionEx`) hasta que preguntás.
-- Pasos: `immWelcome` (única bienvenida) → `immAskName` → `immGreet(nombre)` = `immQuestion(nombre)` («Hola, X.
-  Preguntale…»; `immRowIntro`: fila de lado a lado, boca arriba, ±2° y alturas desparejas, que se da vuelta
+- Pasos: `immWelcome` (única bienvenida) → `immAskName` → `immGreet(nombre)` = `immQuestion(nombre)` («Preguntale
+  a las cartas algo sobre vos», sin el nombre; `immRowIntro`: fila de lado a lado, boca arriba, ±2° y alturas desparejas, que se da vuelta
   como dominó) → `rdStart` (capa `q`: la pregunta sola al centro, escena desenfocada con `body.imm-q`, espera
   la voz y ~4 s) → `immFan` (la fila se junta y se abre en abanico; sus cartas son **simbólicas**, al azar) → tocás una (`immPick`) →
   `rdNext(null, tocada)`: la carta ya viene precalculada (`rdPrefetch` se lanza al enviar la pregunta o la
@@ -321,7 +319,6 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   rota entre varias frases (`rdFinalQ`).
   Si respondés con una pregunta (`rdIsQuestion`), cuenta como tu respuesta (`preg` en `RD.answers`): el prompt le pide a la IA que
   la tome como lo que te preocupa, elija una carta acorde y la recoja con calidez. En «Seguir», una pregunta va directo a elegir carta.
-  Cada carta se amplía hasta 2 veces (`EXT_MAX`).
   `IMM.mode`: boot / ask / pick / read. `IMM.fanTok` cancela mezclas viejas.
 - Abanico (`immFanSpots`): flota a `IMM_FAN_Y` sobre la mesa, centrado en pantalla, calculado desde la
   cámara destino; en celular las cartas se achican a la mitad (`g.scale`, `S` .5). `immFanSwap` cambia cartas boca abajo
@@ -446,10 +443,17 @@ Sección `/* ---------- tirada especial (beta) ---------- */` de `index.html`; i
 - `rdStart`: en vez de `rdQuipFor`, `betaIntent` (Haiku): intención, reencuadre, riesgo y, si la consulta es muy ambigua, una
   aclaración antes del abanico (`immAskNext`). Riesgo → `betaSafety` (corta la lectura; 911, 135 y (011) 5275-1135).
 - Tirada de 3 a 5 cartas (`RD.n = 5`, roles propios); termina antes si la IA marca `suficiente` desde la tercera. Sin dos cartas
-  a la vez. Las respuestas guardan `n` (carta) y `fn` (función de la pregunta). Opciones «No sé» / «No me representa» (`.beta-op`).
+  a la vez. Solo en la especial (`RD.beta === true`; la profunda no): no elegís carta, la elige el oráculo (`IMM.auto` en `immFan`:
+  «El oráculo elige una carta»; `immAutoPick` pasa por algunas del abanico y toca una; tus clics no eligen) y «Seguir» es solo un
+  botón para tocar (`.seg-btn`, sin micrófono ni campo). Las respuestas guardan `n` (carta) y `fn` (función de la pregunta). Opciones «No sé» / «No me representa» (`.beta-op`).
 - Final: `immSummary` → `betaFinalThen` → `betaFinal` (título, lo que apareció, conexión con su rastro, algo para
-  cuestionar, posibilidad, experimento, lo que no sabemos, prácticas, `voz`); el HTML va en `RD.finalHTML`. En la vista
-  «Lectura final», la devolución (`BETA_FB`): «parcial» o «no me representa» preguntan qué no encajó (`IMM.betaFb`, lo atrapa
+  cuestionar, posibilidad, experimento, lo que no sabemos, prácticas, `voz`); el HTML va en `RD.finalHTML`. En la especial el
+  final es un carrusel de diapositivas (`IMM.slides`, `immFinSlide`, capa `#immSlides`): el título con todas las cartas, una por
+  apartado (sus cartas centradas arriba, según `cartas_secciones` de la IA) y «Prácticas» (siempre, sin preguntar: `IMM.pr` queda
+  vacío). La actual va al centro, con letra grande; las vecinas asoman a los costados, desenfocadas y oscuras (tocarlas las trae).
+  Las vistas son `s0…sN` y «Tu tirada»; flechas, puntos, teclado y deslizar como el carrusel de siempre (entre diapositivas la voz
+  sigue). El borde de abajo se ajusta a `#immEnd` en `immCarUpdate`. En las diapositivas (o en la vista
+  «Lectura final» de la profunda), la devolución (`BETA_FB`): «parcial» o «no me representa» preguntan qué no encajó (`IMM.betaFb`, lo atrapa
   `rdAnswer`) y la lectura se revisa. La devolución queda en `localStorage['mesa-beta-fb']` (el admin no se registra).
 
 ### Tirada profunda (beta) — modelo multidimensional, solo admin
