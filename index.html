@@ -806,11 +806,6 @@ body.imm-on .imm{opacity:1}
 .beta-fin .bf-s p{margin:0}
 .beta-fin .bf-t{display:block; font-size:.76em; color:rgba(255,255,255,.5); margin-bottom:.15em}
 .beta-fin .bf-r{margin-top:.35em !important; font-size:.84em; color:rgba(255,255,255,.55); font-style:italic}
-.beta-fin .bf-p{display:flex; flex-wrap:wrap; align-items:center; gap:.35em}
-.beta-fin .bf-n{display:inline-flex; flex-direction:column; padding:.25em .7em; border:1px solid rgba(255,255,255,.22); border-radius:10px}
-.beta-fin .bf-n.hip{border-style:dashed; color:rgba(255,255,255,.7)}
-.beta-fin .bf-n small{font-size:.7em; color:rgba(255,255,255,.5)}
-.beta-fin .bf-p i{font-style:normal; color:rgba(255,255,255,.4)}
 body.rd-beta.imm-on #immTop::after{content:'Tirada especial · beta'; position:fixed; top:25px; left:150px; font-size:12px; color:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:2px 10px; pointer-events:none}
 .imm-lead{text-wrap:pretty; top:13.7dvh; font-size:clamp(17px, min(2.15dvh, 1.6vw), 32px); line-height:1.3; letter-spacing:-.01em}
 .imm-lead b{font-weight:400; color:#fff}
@@ -958,18 +953,18 @@ body.imm-on .oracle .rd-badge::after{scale:calc(1 + var(--vx, 0)*.22)}
   background:#FFF6E4; color:#24193a; font:400 13px/1.25 "IM Fell DW Pica", Georgia, serif; white-space:normal; text-align:left;
   opacity:0; transform:scale(.4) translateY(10px); transform-origin:10% 100%; pointer-events:none; filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));
   transition:opacity .22s ease, transform .22s ease-in}
-.oracle-bubble::after{content:""; position:absolute; left:12px; bottom:-5px; width:12px; height:12px; background:#FFF6E4; border-radius:2px; transform:rotate(45deg)}
+.oracle-bubble::after{content:""; position:absolute; left:24px; bottom:-7px; width:14px; height:8px; background:#FFF6E4; clip-path:polygon(0 0, 100% 0, 50% 100%)}
 .oracle-bubble.show{opacity:1; transform:none; transition:opacity .3s ease, transform .5s cubic-bezier(.34,1.7,.5,1)}
 /* con texto de lectura en pantalla, el globo se va abajo a la izquierda del oráculo para no pisarlo */
 .oracle-bubble.alt{left:auto; right:80%; bottom:auto; top:80%; transform-origin:90% 0}
-.oracle-bubble.alt::after{left:auto; right:12px; bottom:auto; top:-5px}
+.oracle-bubble.alt::after{left:auto; right:24px; bottom:auto; top:-7px; clip-path:polygon(50% 0, 100% 100%, 0 100%)}
 /* en celular el oráculo se ve chico: el globo compensa su escala para que se lea */
 @media (max-width:760px){ .oracle-bubble{font-size:calc(15px / var(--os, 1)); max-width:calc(210px / var(--os, 1)); padding:calc(8px / var(--os, 1)) calc(13px / var(--os, 1));
   min-height:calc(34px / var(--os, 1)); border-radius:calc(16px / var(--os, 1))}
-  .oracle-bubble::after{width:calc(12px / var(--os, 1)); height:calc(12px / var(--os, 1)); bottom:calc(-5px / var(--os, 1))}
+  .oracle-bubble::after{left:calc(24px / var(--os, 1)); width:calc(14px / var(--os, 1)); height:calc(8px / var(--os, 1)); bottom:calc(-7px / var(--os, 1))}
   /* con texto, a la izquierda del oráculo y a media altura (abajo se pisaría con la lectura); entra en el ancho del celular */
-  .oracle-bubble.alt{right:104%; top:22%; max-width:min(calc(150px / var(--os, 1)), calc((50vw - 58px) / var(--os, 1))); transform-origin:100% 50%}
-  .oracle-bubble.alt::after{left:auto; right:calc(-5px / var(--os, 1)); bottom:auto; top:calc(50% - 6px / var(--os, 1))} }
+  .oracle-bubble.alt{right:104%; top:22%; max-width:min(calc(150px / var(--os, 1)), calc((50vw - 58px) / var(--os, 1))); transform-origin:100% 50%; border-radius:calc(12px / var(--os, 1))}
+  .oracle-bubble.alt::after{left:auto; right:calc(-7px / var(--os, 1)); bottom:auto; top:calc(50% - 5px / var(--os, 1)); width:calc(8px / var(--os, 1)); height:calc(10px / var(--os, 1)); clip-path:polygon(0 0, 100% 50%, 0 100%)} }
 .oracle-bubble .ear{width:22px; height:22px; flex:none; display:none}
 .oracle-bubble.k-ear .ear{display:block}
 .oracle-bubble .ear path{fill:none; stroke:#14132E; stroke-width:4.6; stroke-linecap:round; stroke-linejoin:round}
@@ -1420,7 +1415,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·67</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·68</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7010,15 +7005,13 @@ Escribí la lectura final como una integración, no como un resumen carta por ca
 Elegí además de 1 a 2 prácticas de esta lista que respondan a lo que apareció (o ninguna si no suma):
 ${pool.map(c => `- ${c.data.uid}: ${cardName(c)}`).join('\n')}
 Respondé SOLO JSON válido (comillas latinas «» dentro de los textos):
-{"titulo": "4 a 9 palabras que nombren la tensión o el descubrimiento (nada genérico tipo «tu camino hacia la transformación»)", "aparecio": "lo más relevante que compartió, 1 o 2 frases", "conexion": "una posible conexión entre las cartas y lo que dijo, como hipótesis, 2 o 3 frases", "rastro": ["2 a 4 frases cortas de la persona (textuales o casi) de las que sale la conexión"], "cuestionar": "una pregunta que valga la pena hacerse y que no confirme sin más lo que ya creía, o null", "posibilidad": "un recurso, capacidad, alternativa o práctica, 1 o 2 frases, o null", "experimento": "una acción voluntaria, concreta, realista y de bajo riesgo para probar en los próximos días, o null", "no_sabemos": "lo que todavía no está claro o una lectura alternativa, 1 frase, o null", "patron": [{"carta": "id de una carta que salió", "paso": "su lugar en el patrón (ej. situación, interpretación, emoción, respuesta, consecuencia, recurso)", "confirmado": true}], "voz": "la versión para decir en voz alta: 3 o 4 frases, máximo 70 palabras", "practicas": [{"id": "id exacto", "por_que": "hasta 14 palabras: qué hacer con ella"}]}`;
+{"titulo": "4 a 9 palabras que nombren la tensión o el descubrimiento (nada genérico tipo «tu camino hacia la transformación»)", "aparecio": "lo más relevante que compartió, 1 o 2 frases", "conexion": "una posible conexión entre las cartas y lo que dijo, como hipótesis, 2 o 3 frases", "rastro": ["2 a 4 frases cortas de la persona (textuales o casi) de las que sale la conexión"], "cuestionar": "una pregunta que valga la pena hacerse y que no confirme sin más lo que ya creía, o null", "posibilidad": "un recurso, capacidad, alternativa o práctica, 1 o 2 frases, o null", "experimento": "una acción voluntaria, concreta, realista y de bajo riesgo para probar en los próximos días, o null", "no_sabemos": "lo que todavía no está claro o una lectura alternativa, 1 frase, o null", "voz": "la versión para decir en voz alta: 3 o 4 frases, máximo 70 palabras", "practicas": [{"id": "id exacto", "por_que": "hasta 14 palabras: qué hacer con ella"}]}`;
   const res = await rdAsk(prompt);
   if (!res || !res.titulo) return null;
   const h = t => t ? `<p>${esc(t)}</p>` : '', sec = (t, body) => body ? `<div class="bf-s"><span class="bf-t">${t}</span>${body}</div>` : '';
-  const pat = Array.isArray(res.patron) ? res.patron.map(p => { const k = rdNorm(String(p.carta || '')), c = RD.cards.find(x => x.data.uid === String(p.carta) || rdNorm(cardName(x)) === k); return c ? `<span class="bf-n${p.confirmado === false ? ' hip' : ''}" title="${p.confirmado === false ? 'hipótesis' : 'aparece en lo que contaste'}">${esc(cardName(c))}<small>${esc(p.paso || '')}</small></span>` : ''; }).filter(Boolean) : [];
   const html = `<span class="fin-t">${esc(res.titulo)}</span><div class="beta-fin sc-auto">`
     + sec('Lo que apareció', h(res.aparecio))
     + sec('Una posible conexión', h(res.conexion) + (Array.isArray(res.rastro) && res.rastro.length ? `<p class="bf-r">De lo que dijiste: ${res.rastro.map(x => `«${esc(String(x).replace(/[«»"]/g, ''))}»`).join(' · ')}</p>` : ''))
-    + (pat.length > 1 ? sec('El patrón', `<p class="bf-p">${pat.join('<i>→</i>')}</p>`) : '')
     + sec('Algo para cuestionar', h(res.cuestionar)) + sec('Una posibilidad', h(res.posibilidad))
     + sec('Un pequeño experimento', h(res.experimento)) + sec('Lo que todavía no sabemos', h(res.no_sabemos)) + '</div>';
   return {cierre:res.voz || [res.titulo, res.conexion, res.posibilidad].filter(Boolean).join('. '), html, secciones:res, practicas:res.practicas};
@@ -7260,7 +7253,7 @@ function iaCaida(retry){
 const JANET_HOLA = ['¡Epa! Se me pegó la tonada del norte. ¿Me escuchás bien, {ape}?', 'Me fui un finde al norte y volví así. ¿Qué le vas a hacer?',
   'Ahora te leo como la vecina de tu mamá, {ape}. Preparate.', '¡Ah, bueno! Ahora sí hablamos en serio… bah, en serio, en serio, no tanto.', 'Mirá vos: me cambió la voz y todo. Contame, ¿qué hay de nuevo?'];
 const JANET_CHAU = ['Listo, volví a mi voz de siempre. Un poco más formal, pero igual te quiero.', 'Se me pasó la tonada. Acá estoy otra vez.',
-  'Volví del norte. Traje empanadas, pero me las comí en el viaje.', 'Bueno, se terminó la tontería. Volvamos a lo nuestro.'];
+  'De vuelta a mi voz. Las cartas siguen esperando.', 'Bueno, se terminó la tontería. Volvamos a lo nuestro.'];
 // al prender el modo NOA suena un acorde de charango (respeta «Efectos»); la voz entra un poco después
 let charango = null;
 function janetCharango(){
@@ -7298,6 +7291,7 @@ function janetSet(on){
   document.body.classList.toggle('janet', on);   // dura lo que dura la página: al recargar vuelve el modo normal
   const l = document.getElementById('llama'); if (l){ l.setAttribute('aria-pressed', String(on)); l.title = on ? 'Volver al oráculo de siempre' : 'Modo NOA'; }
   OAI_CACHE && OAI_CACHE.clear && OAI_CACHE.clear();
+  if (RD.pre && !RD.busy) rdPrefetch();   // la carta que se estaba pensando con la otra personalidad se vuelve a pensar con esta
   try { or3Apply(); bgLabel(); } catch(e){}   // el oráculo ilustrado y el cielo cósmico vuelven a lo elegido al salir
 }
 { const l = document.createElement('button'); l.id = 'llama'; l.className = 'llama'; l.setAttribute('aria-label', 'Modo NOA'); l.setAttribute('aria-pressed', 'false'); l.title = 'Modo NOA';
@@ -8455,7 +8449,7 @@ function immFinLectura(first){
 // abierta bajan para dejarle lugar al texto; al volver a las cartas suben a su lugar
 function immFrontTo(sy, k = 1){
   const f = immFront(); if (!f.length || IMM.rotBusy) return;
-  const row = immFrontRow(f.length, sy); IMM.frontY = sy;
+  const row = immFrontRow(f.length, sy, f.some(c => IMM.prac.includes(c))); IMM.frontY = sy;
   f.forEach((c, j) => { c.anim = null; c.g.scale.setScalar(row.S*k); moveTo(c, row.pts[j].clone(), V(Math.PI, c.g.rotation.y, 0), {dur:700, delay:j*60}); if (IMM.prac.includes(c)) c.pracPos = row.pts[j].clone(); });
   $('#imm').classList.toggle('prl', sy > .6 && sy < 1.2);
 }
@@ -8719,12 +8713,13 @@ function immFocusFx(dt){
 // las cartas que están al frente en el final: las prácticas o (al alternar) las de la tirada
 function immFront(){ const p = IMM.prac || []; if (!p.length) return []; return IMM.pracView === 'tirada' ? RD.cards : p; }
 // una fila flotante, centrada, delante de la mesa: n cartas a la altura sy de la pantalla
-function immFrontRow(n, sy){
+function immFrontRow(n, sy, pr){
   _fc.copy(camera); _fc.position.copy(cam.gpos); _fc.lookAt(cam.glook); _fc.updateMatrixWorld();
   _fp.constant = -IMM_FAN_Y;
   const narrow = innerWidth < 760; _fv.set(0, 1 - 2*(sy || .6)); _fr.setFromCamera(_fv, _fc);
   const c0 = V(0, IMM_FAN_Y, 0); _fr.ray.intersectPlane(_fp, c0);
-  const S = narrow ? Math.min(.8, 2.6/(n*CW*1.15)) : Math.min(1, 5.4/(n*CW*1.2)), gap = CW*S*1.2;
+  const f = pr ? (narrow ? 1.32 : 1.6) : narrow ? 1.15 : 1.2;   // las prácticas van más separadas: llevan su texto debajo
+  const S = narrow ? Math.min(.8, 2.6/(n*CW*f)) : Math.min(1, 5.4/(n*CW*f)), gap = CW*S*f;
   return {S, pts:Array.from({length:n}, (_, j) => V(c0.x + (j - (n - 1)/2)*gap, IMM_FAN_Y + j*.01, c0.z))};
 }
 // alternar: las del frente salen por un costado y las del fondo por el otro; después las del frente entran al fondo
@@ -8741,7 +8736,7 @@ function immRotate(){
   Sfx.slide();
   setTimeout(() => {
     IMM.pracView = toTirada ? 'tirada' : 'prac';
-    const nf = immFront(), nb = toTirada ? IMM.prac : RD.cards, row = immFrontRow(nf.length, .47); IMM.frontY = .47; $('#imm').classList.remove('prl');
+    const nf = immFront(), nb = toTirada ? IMM.prac : RD.cards, row = immFrontRow(nf.length, .47, nf.some(c => IMM.prac.includes(c))); IMM.frontY = .47; $('#imm').classList.remove('prl');
     nf.forEach((c, j) => { c.anim = null; c.g.scale.setScalar(row.S); c.g.position.set(row.pts[j].x + 12, row.pts[j].y, row.pts[j].z);
       moveTo(c, row.pts[j], V(Math.PI, (Math.random() - .5)*.07, 0), {dur:680, delay:j*70}); if (!toTirada) c.pracPos = row.pts[j].clone(); });
     const xs = tirXs(), cx = (xs[0] + xs[xs.length - 1])/2;
@@ -8882,7 +8877,7 @@ function immPlacePractices(pr, sy){
   IMM.prac = [];
   if (!pr.length) return;
   defaultCam();
-  const row = immFrontRow(pr.length, sy), S = row.S;
+  const row = immFrontRow(pr.length, sy, true), S = row.S;
   pr.forEach((x, j) => {
     const c = x.c;
     allDecks().forEach(d => { const k = d.cards.indexOf(c); if (k >= 0) d.cards.splice(k, 1); });

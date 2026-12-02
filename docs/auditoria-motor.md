@@ -83,9 +83,8 @@ nada; nada de infancia, trauma o heridas si la persona no lo trae; no toda dific
 
 ### Lectura final estructurada (`betaFinal`)
 Título que nombra la tensión · Lo que apareció · Una posible conexión, con el **rastro** (2 a 4 frases textuales de la
-persona) · **El patrón** (las cartas en orden: situación → interpretación → emoción → respuesta…; borde punteado si es una
-hipótesis) · Algo para cuestionar · Una posibilidad · Un pequeño experimento · Lo que todavía no sabemos · 1 o 2 prácticas.
-Los apartados sin sustento quedan vacíos. La voz dice una versión corta (`voz`).
+persona) · Algo para cuestionar · Una posibilidad · Un pequeño experimento · Lo que todavía no sabemos · 1 o 2 prácticas.
+Sin diagramas (el «patrón» con flechas se sacó a pedido, v2026.12.01·68). Los apartados sin sustento quedan vacíos. La voz dice una versión corta (`voz`).
 
 ### Devolución
 En la vista «Lectura final»: Me hizo descubrir algo / Tiene sentido parcialmente / Es algo que ya sabía / No me

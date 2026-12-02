@@ -136,7 +136,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   (`Sfx.cardHover`). `immCardPersonal` pide a
   la IA (Haiku) una versión del texto escrita para la persona con su pregunta y respuestas (se guarda por tirada).
 - Globo del oráculo (`orBubble`): uno solo a la vez —una frase al tocarlo (`orSay`, `OR_CLICK`), un aviso corto de
-  espera (`OR.waitText`, sin puntos suspensivos) o la oreja mientras escucha—, con entrada y salida elásticas.
+  espera (`OR.waitText`, sin puntos suspensivos) o la oreja mientras escucha—, con entrada y salida elásticas. La punta es un
+  triángulo recortado (`clip-path`) a 24 px del borde, lejos de las esquinas redondeadas (antes un cuadrado girado asomaba).
   Párpados 2D: el de arriba baja con su línea de pestañas y el de abajo sube con una línea fina y translúcida;
   el hover cierra el ojo solo sobre el ojo; el clic vibra. Al pensar, la órbita ondula (`orWave`) y emana ecos de luz.
 - Lo último que respondiste queda abajo en letra chica (`immHeard`); tocándolo se despliega todo lo que respondiste
@@ -247,6 +248,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `.sorbo`/`mateSorbo`, ojo contento y `ui/noa/sorbo.mp3`, respeta «Efectos»); si está hablando, escuchando, pensando o con una
   carta abierta, espera unos segundos. Cada tira se balancea con su propio resorte (`or4Noa`) y todos los movimientos del
   oráculo son más exagerados (`X` en `or4Tick`).
+  Cada personalidad habla con su voz: las frases de `JANET_CHAU` las dice el oráculo de siempre (sin chistes del norte) y, al
+  cambiar de modo, `janetSet` vuelve a pensar la carta precalculada (`rdPrefetch`) para que no quede escrita con la otra.
   Al prenderlo o apagarlo, el oráculo saluda con la voz nueva y la frase (al azar de `JANET_HOLA`/`JANET_CHAU`) reemplaza un
   rato el texto blanco de abajo (`janetHola`). Al prenderlo suena un acorde de charango (`ui/noa/charango.mp3`, `janetCharango`,
   respeta «Efectos») y la voz entra 1,5 s después. La llama tiene un área fija chica (30 × 42 px; 52 px de ancho con el modo activo) y solo se mueve la imagen de adentro;
@@ -372,7 +375,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   momentos: `immSummary` (la lectura de las cartas) y, si hay prácticas, `immAskPractices` («¿Querés que te
   recomiende algunas prácticas?», capa `a`, `IMM.yn = 'practicas'`) → `immShowPractices`: de 1 a 3 cartas (campo
   `practicas` de la IA con la última carta; 3 solo si todas suman; sin IA, `immPracticeList` por palabras) que
-  flotan aparte y centradas (`immPlacePractices`, `IMM.prac`), delante de la tirada desenfocada, sin alinearse con
+  flotan aparte, centradas y más separadas que las de la tirada (`immFrontRow(n, y, true)`; `immPlacePractices`, `IMM.prac`), delante de la tirada desenfocada, sin alinearse con
   ninguna carta; capa `p`: el oráculo arriba sin texto, «Para llevar a la práctica» sobre las cartas y debajo de cada
   una solo qué hacer (`#immPr`). «Ver las cartas de la tirada» / «Ver las prácticas» alterna (`immRotate`,
   `IMM.pracView`). En el sí/no de la lectura final, cualquier respuesta que no sea «no» sigue. Un «no» dicho en voz alta (en «Seguir» o en la
@@ -419,7 +422,7 @@ Sección `/* ---------- tirada especial (beta) ---------- */` de `index.html`; i
   aclaración antes del abanico (`immAskNext`). Riesgo → `betaSafety` (corta la lectura; 911, 135 y (011) 5275-1135).
 - Tirada de 3 a 5 cartas (`RD.n = 5`, roles propios); termina antes si la IA marca `suficiente` desde la tercera. Sin dos cartas
   a la vez. Las respuestas guardan `n` (carta) y `fn` (función de la pregunta). Opciones «No sé» / «No me representa» (`.beta-op`).
-- Final: `immSummary` → `betaFinalThen` → `betaFinal` (título, lo que apareció, conexión con su rastro, patrón, algo para
+- Final: `immSummary` → `betaFinalThen` → `betaFinal` (título, lo que apareció, conexión con su rastro, algo para
   cuestionar, posibilidad, experimento, lo que no sabemos, prácticas, `voz`); el HTML va en `RD.finalHTML`. En la vista
   «Lectura final», la devolución (`BETA_FB`): «parcial» o «no me representa» preguntan qué no encajó (`IMM.betaFb`, lo atrapa
   `rdAnswer`) y la lectura se revisa. La devolución queda en `localStorage['mesa-beta-fb']` (el admin no se registra).
