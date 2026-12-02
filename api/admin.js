@@ -69,7 +69,9 @@ async function excluir(req, res) {
       if (x.e === 'respuesta' && d.modo) cmds.push(['HINCRBY', 'pt:tot', 'resp_' + (d.modo === 'voz' ? 'voz' : 'texto'), -1]);
       if (x.e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', -Math.min(7200, Math.round(+d.seg) || 0)]);
       { const n = x.e === 'satisfaccion' ? Math.round(+d.nota) : 0, m = ['normal', 'especial', 'profunda'].includes(d.modo) ? d.modo : 'normal';
-        if (n >= 1 && n <= 5) cmds.push(['HINCRBY', 'pt:tot', 'sat_sum', -n], ['HINCRBY', 'pt:tot', 'sat_' + n, -1], ['HINCRBY', 'pt:tot', `sat_${m}_n`, -1], ['HINCRBY', 'pt:tot', `sat_${m}_sum`, -n]); }
+        if (n >= 1 && n <= 5) cmds.push(['HINCRBY', 'pt:tot', 'sat_sum', -n], ['HINCRBY', 'pt:tot', 'sat_' + n, -1], ['HINCRBY', 'pt:tot', `sat_${m}_n`, -1], ['HINCRBY', 'pt:tot', `sat_${m}_sum`, -n]);
+        const fb = x.e === 'satisfaccion' && ['descubri', 'parcial', 'sabia', 'no'].includes(d.fb) ? d.fb : '';
+        if (fb) cmds.push(['HINCRBY', 'pt:tot', 'sat_fb_' + fb, -1], ['HINCRBY', 'pt:tot', `sat_${m}_fb_${fb}`, -1]); }
     }
     for (const dia of dias) cmds.push(['SREM', `pt:diav:${dia}`, id]);
     cmds.push(['ZREM', 'pt:visitors', id], ['DEL', `pt:v:${id}`, `pt:vs:${id}`], ['SADD', 'pt:excluidos', id]);

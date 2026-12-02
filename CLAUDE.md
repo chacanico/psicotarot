@@ -149,6 +149,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - La lectura (y el nombre de la carta) espera a que la carta termine de revelarse (`c.revealAt`).
 - Pantalla principal: oráculo + saludo + cartas se centran como un bloque (`immEye` con capa `h` calcula `--hh`/`--he`);
   en celular las cartas del menú van de borde a borde (carrusel, 84vw).
+- El oráculo nunca queda descentrado sin un texto que lo justifique: en la capa `s` (escritorio) va al costado solo si hay lectura,
+  título o aviso (`immSideText`); si no, al centro. `immCarUpdate` (cada cuadro) vuelve a llamar a `immEye` cuando eso cambia, así se
+  mueve y cambia de tamaño a medida que entran y salen los textos.
 - El oráculo nunca queda sobre la barra de arriba (`immEye` lo baja; `orExt` = cuánto sube y baja lo visible).
   En celular la lectura empieza debajo del oráculo (`--lt`); si es larga, `immLeadFit` limita su alto hasta el borde
   de arriba de las cartas y hace scroll.
@@ -365,9 +368,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   que se evita, preguntas que hagan pensar, lecturas de hasta 35 palabras. La tirada normal volvió a su tono y largo de antes (·6: «estaba
   bien así»): lectura 45 palabras, dos cartas 70, cierre 70 (95 si se sumaron cartas).
 - «Ampliar» está apagado en todos los modos (`rdExpandUI` sale enseguida; el código de `rdExpand` queda por si vuelve).
-- Satisfacción: al final de toda tirada, «¿Cuánto te sirvió esta tirada?» con 5 estrellas (`finSatHTML` en `immFinEnd`, una vez por tirada,
-  `RD.sat`). Evento `satisfaccion` `{nota, modo: normal|especial|profunda, cartas, noa}`; `api/evento` suma en `pt:tot` `sat_sum`, `sat_<nota>`,
-  `sat_<modo>_n`/`_sum` (y «Soy yo» los descuenta); el panel muestra el promedio, la distribución y el promedio por modo.
+- Devolución: al final de toda tirada, «¿Cómo te resultó?» con cuatro opciones (`BETA_FB`: descubri, parcial, sabia, no; `finSatHTML`
+  en `immFinEnd`, una vez por tirada, `RD.sat`; sin estrellas desde ·11). Evento `satisfaccion` `{fb, modo: normal|especial|profunda,
+  cartas, noa}`; `api/evento` suma en `pt:tot` `sat_fb_<fb>` y `sat_<modo>_fb_<fb>` (y «Soy yo» los descuenta); el panel muestra el %
+  que descubrió algo, la distribución y por modo (las estrellas viejas, `sat_sum`/`sat_<nota>`, quedan como «antes, con estrellas»).
+  En las especiales, «parcial» o «no me representa» además revisan la lectura (ver abajo).
 - «No soy X» está en el menú ☰ (`#immNotMeMenu`, solo con nombre guardado; `immNotMe`): en el inicio cambia el saludo, en la primera
   pregunta vuelve a pedir el nombre. El saludo inicial lleva el nombre si se conoce (`immHello()`/`immHelloHtml()`); la primera pregunta ya no.
 - Globos: pensando o procesando (frases de `OR_THINK` y avisos de espera) usan el globo de pensamiento (`k-think`: nube oscura, letra
@@ -446,15 +451,18 @@ Sección `/* ---------- tirada especial (beta) ---------- */` de `index.html`; i
   a la vez. Solo en la especial (`RD.beta === true`; la profunda no): no elegís carta, la elige el oráculo (`IMM.auto` en `immFan`:
   «El oráculo elige una carta»; `immAutoPick` pasa por algunas del abanico y, mientras la IA piensa la carta precalculada
   (`RD.pre.done`, hasta 14 s), sigue recorriéndolo; recién entonces toca una, así no se nota la espera; tus clics no eligen) y
-  «Seguir» es solo un botón con contenedor (`.seg-btn`): sin micrófono, campo, onda ni bruma violeta (`tu-turno` lo excluye). La
+  «Seguir» y «Dame mi lectura final» son solo botones con contenedor (`.seg-btn`): sin micrófono, campo, onda ni bruma violeta
+  (`tu-turno` los excluye). La
   línea debajo de la lectura no pregunta: anuncia que sigue (`OR_SIGUE`; en NOA, `OR_SIGUE_NOA`). Las respuestas guardan `n` (carta) y `fn` (función de la pregunta). Opciones «No sé» / «No me representa» (`.beta-op`).
 - Final: `immSummary` → `betaFinalThen` → `betaFinal` (título, lo que apareció, conexión con su rastro, algo para
   cuestionar, posibilidad, experimento, lo que no sabemos, prácticas, `voz`); el HTML va en `RD.finalHTML`. En la especial el
-  final es un carrusel de diapositivas (`IMM.slides`, `immFinSlide`, capa `#immSlides`): el título con todas las cartas, una por
-  apartado (sus cartas centradas arriba, según `cartas_secciones` de la IA) y «Prácticas» (siempre, sin preguntar: `IMM.pr` queda
-  vacío). La actual va al centro, con letra grande; las vecinas asoman a los costados, desenfocadas y oscuras (tocarlas las trae).
-  Las vistas son `s0…sN` y «Tu tirada»; flechas, puntos, teclado y deslizar como el carrusel de siempre (entre diapositivas la voz
-  sigue). El borde de abajo se ajusta a `#immEnd` en `immCarUpdate`. En las diapositivas (o en la vista
+  final va por secciones (`IMM.slides`, `immFinSlide`, capa `fs` con `#immSec`): arriba el oráculo, debajo el apartado y su texto
+  (`--st`/`--sh` de `immEye`) y abajo sus cartas en 3D (`immSecCards`: las relevantes entran desde abajo en una fila centrada que
+  entra en el alto libre, `IMM.secTop`/`secBot`, y las demás salen de cuadro; `IMM.secCards` es lo que `immFront` deja nítido).
+  Secciones: «Resumen» (el título y lo que dice el oráculo en voz alta; todas las cartas, también las prácticas), un apartado por vez
+  (sus cartas según `cartas_secciones` de la IA), «Prácticas» (siempre, sin preguntar: `IMM.pr` queda vacío) y «Para cerrar» (la
+  devolución, compartir y nueva tirada). El fondo queda más oscuro (`body.fin-sec`). Las vistas son `s0…sN`; flechas a los costados,
+  puntos, teclado y deslizar (entre secciones la voz sigue). En las secciones (o en la vista
   «Lectura final» de la profunda), la devolución (`BETA_FB`): «parcial» o «no me representa» preguntan qué no encajó (`IMM.betaFb`, lo atrapa
   `rdAnswer`) y la lectura se revisa. La devolución queda en `localStorage['mesa-beta-fb']` (el admin no se registra).
 

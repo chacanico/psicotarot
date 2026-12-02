@@ -823,13 +823,15 @@ body.imm-on .imm{opacity:1}
 .imm-sub .beta-ops{display:flex; justify-content:center; gap:.6em; margin-top:.8em; pointer-events:auto}
 .beta-op{pointer-events:auto; font:inherit; font-size:.82em; color:rgba(255,255,255,.72); background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:.35em .95em; cursor:pointer; transition:background .2s, color .2s}
 .beta-op:hover, .beta-op:focus-visible{color:#fff; background:rgba(255,255,255,.14); outline:none}
-.fin-sat{display:flex; flex-direction:column; align-items:center; gap:.25em; margin:0 0 .4em; font-size:15px; color:rgba(255,255,255,.62); animation:segQ .8s ease both}
+.fin-sat{display:none}
 .fin-sat.done{font-style:italic; color:rgba(243,230,196,.8)}
 .fin-sat .st{display:flex; gap:.15em}
 .fin-sat button{background:none; border:0; padding:.1em .18em; font-size:24px; line-height:1; color:rgba(255,255,255,.28); cursor:pointer; transition:color .2s, transform .2s}
 .fin-sat button.hv, .fin-sat button.on{color:#F3D58A; transform:scale(1.12)}
 body.janet .fin-sat button.hv, body.janet .fin-sat button.on{color:#F0A65A}
-.beta-fb{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.5em; margin:0 0 1.1em; font-size:15px; color:rgba(255,255,255,.6)}
+.beta-fb{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.55em; margin:0 0 1.1em; font-size:17px; color:rgba(255,255,255,.7); max-width:min(640px, 92vw)}
+.beta-fb > span:first-child{font-size:1.25em; color:rgba(243,230,196,.85)}
+.beta-fb .beta-op{font-size:16px}
 .beta-fb > span:first-child{flex-basis:100%; text-align:center; margin-bottom:.1em}
 .beta-fb .bf-ok{color:rgba(255,255,255,.7)}
 .imm-lead .beta-fin{font-size:clamp(15px, 1.95dvh, 22px); line-height:1.45; max-width:min(720px, 92vw); margin:0 auto; max-height:max(150px, min(44dvh, calc(100dvh - 575px))); overflow:auto; text-align:left; text-wrap:pretty}
@@ -837,25 +839,19 @@ body.janet .fin-sat button.hv, body.janet .fin-sat button.on{color:#F0A65A}
 .beta-fin .bf-s p{margin:0}
 .beta-fin .bf-t{display:block; font-size:.76em; color:rgba(255,255,255,.5); margin-bottom:.15em}
 .beta-fin .bf-r{margin-top:.35em !important; font-size:.84em; color:rgba(255,255,255,.55); font-style:italic}
-/* final de la tirada especial: carrusel de diapositivas (immFinSlide) */
-.imm-slides{position:fixed; left:0; right:0; top:max(150px, 20dvh); bottom:max(268px, 32dvh); z-index:8; pointer-events:none; opacity:0; transition:opacity .6s; overflow:hidden; font-family:'IM Fell DW Pica', serif; color:#fff}
-.imm-slides.on{opacity:1; pointer-events:auto}
-.imm-slides .bs-tr{position:absolute; left:50%; top:0; bottom:0; display:flex; gap:clamp(18px, 4vw, 56px); transition:transform .7s cubic-bezier(.22,.8,.25,1)}
-.imm-slides .bs{flex:0 0 min(560px, 62vw); height:100%; display:flex; flex-direction:column; align-items:center; justify-content:safe center; text-align:center; gap:.7em;
-  transform:scale(.84); opacity:0; filter:blur(6px) brightness(.6); transition:transform .7s cubic-bezier(.22,.8,.25,1), opacity .7s, filter .7s; cursor:pointer; overflow:hidden}
-.imm-slides .bs.near{opacity:.75}
-.imm-slides .bs.cur{transform:none; opacity:1; filter:none; cursor:default}
-.imm-slides .bs-c{display:flex; justify-content:center; gap:10px; flex:0 0 auto}
-.imm-slides .bs-c canvas{height:clamp(70px, 15dvh, 150px); width:auto; aspect-ratio:9/16; border-radius:6px; box-shadow:0 6px 22px rgba(0,0,0,.5)}
-.imm-slides .bs-t{font-size:clamp(13px, 1.7dvh, 17px); color:rgba(255,255,255,.55); letter-spacing:.02em}
-.imm-slides .bs-x{font-size:clamp(18px, 2.7dvh, 28px); line-height:1.4; text-wrap:pretty; overflow:auto; min-height:0; scrollbar-width:none}
-.imm-slides .bs-x p{margin:0 0 .5em}
-.imm-slides .bs-x{padding-bottom:.8em; -webkit-mask-image:linear-gradient(#000 calc(100% - 1.6em), transparent); mask-image:linear-gradient(#000 calc(100% - 1.6em), transparent)}
-.imm-slides .bs-x .bs-big{font-size:1.45em; line-height:1.2; text-wrap:balance}
-.imm-slides .bs-x .bf-r{font-size:.72em; color:rgba(255,255,255,.55); font-style:italic}
-.imm-slides .bs-x b{font-weight:normal; color:#e9c98a}
-@media (max-width:760px){ .imm-slides .bs{flex-basis:80vw; gap:.5em} .imm-slides .bs-x{font-size:clamp(16px, 2.3dvh, 21px)}
-  .imm-slides .bs-c{gap:7px} .imm-slides .bs-c canvas{height:clamp(52px, 8.5dvh, 100px)} .imm-slides .bs-tr{gap:14px} }
+/* final de la tirada especial: secciones (immFinSlide); el oráculo arriba, el apartado y su texto, y debajo sus cartas en 3D */
+.imm-sec{position:fixed; left:50%; top:var(--st, 24dvh); translate:-50% 0; width:min(680px, 88vw); text-align:center; pointer-events:auto; display:none; font-family:'IM Fell DW Pica', serif; color:#fff}
+.imm[data-l="fs"] .imm-sec{display:block}
+.imm-sec .sec-t{display:block; min-height:1.5em; font-size:clamp(14px, 1.9dvh, 18px); color:rgba(243,230,196,.72); margin-bottom:.4em; transition:opacity .6s, filter .6s}
+.imm-sec .sec-x{height:var(--sh, 30dvh); display:flex; flex-direction:column; justify-content:safe center; overflow:auto; scrollbar-width:none;
+  font-size:clamp(18px, 2.65dvh, 28px); line-height:1.4; text-wrap:pretty; transition:opacity .6s, filter .6s}
+.imm-sec .out{opacity:0; filter:blur(6px)}
+.imm-sec .sec-x p{margin:0 0 .45em}
+.imm-sec .sec-x .sec-h{font-size:1.15em; line-height:1.25; color:#F3E6C4; text-wrap:balance}
+.imm-sec .sec-x .bf-r{font-size:.72em; color:rgba(255,255,255,.55); font-style:italic}
+.imm-sec .sec-x b{font-weight:normal; color:#e9c98a}
+.imm[data-l="fs"] .imm-end:has(.fin-share){bottom:auto !important; top:calc(var(--st, 24dvh) + 2dvh) !important}
+@media (max-width:760px){ .imm-sec .sec-x{font-size:clamp(16px, 2.3dvh, 21px)} }
 body.rd-beta.rd-pro.imm-on #immTop::after{content:'Tirada profunda · beta'}
 /* tirada profunda: el mapa de la experiencia (vista «Tu mapa» del final) */
 .imm-map{position:fixed; left:max(16px, 7vw); right:max(16px, 7vw); top:max(205px, 23dvh); bottom:max(205px, 23dvh); z-index:9; display:flex; flex-direction:column; gap:10px; opacity:0; pointer-events:none; transition:opacity .5s ease; font-family:'IM Fell DW Pica', Georgia, serif; color:#fff}
@@ -922,8 +918,8 @@ body.rd-beta.imm-on #immTop::after{content:'Tirada especial · beta'; position:f
 .imm-ans .imm-notme[hidden]{display:none}
 .imm-link[hidden]{display:none}
 .imm-opt{opacity:.8; font-size:1.15em; padding:4px 14px; border:0; outline:none; background:none; box-shadow:none}
-.imm-opt.seg-btn{opacity:1; padding:.55em 2.2em; border:1px solid rgba(243,230,196,.38); border-radius:999px; background:rgba(20,12,34,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); color:#F3E6C4; transition:background .25s, border-color .25s, transform .25s}
-.imm-opt.seg-btn:hover{background:rgba(243,230,196,.12); border-color:rgba(243,230,196,.7); transform:translateY(-1px)}
+.imm-end .imm-opt.seg-btn{font-size:1.05em; opacity:1; padding:.55em 2.2em; border:1px solid rgba(243,230,196,.38); border-radius:999px; background:rgba(20,12,34,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); color:#F3E6C4; transition:background .25s, border-color .25s, transform .25s}
+.imm-end .imm-opt.seg-btn:hover{opacity:1; background:rgba(243,230,196,.12); border-color:rgba(243,230,196,.7); transform:translateY(-1px)}
 .imm-opt:hover, .imm-opt:focus-visible{opacity:1}
 /* «Comenzar»: solo texto, sin línea ni caja */
 .imm-start{opacity:.75; font-size:1.3em; letter-spacing:.01em}
@@ -1526,7 +1522,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·10</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·11</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -2120,8 +2116,8 @@ const COS = (() => {
       if (!on) return;
       draw(dt || .016);
       // el fondo se desenfoca y oscurece igual que la escena (desenfoque de la tirada y capas q/a/f)
-      const tq = document.body.classList.contains('imm-q') ? 1 : 0; q += (tq - q)*Math.min(1, (dt || .016)*2.5);
-      const b = Math.max(DOF.k*4, q*10), br = Math.min(1 - .42*DOF.k, 1 - .45*q);
+      const tq = document.body.classList.contains('imm-q') || document.body.classList.contains('fin-sec') ? 1 : 0; q += (tq - q)*Math.min(1, (dt || .016)*2.5);
+      const b = Math.max(DOF.k*4, q*10), br = Math.min(1 - .42*DOF.k, 1 - (document.body.classList.contains('fin-sec') ? .72 : .45)*q);
       const f = b < .05 && br > .995 ? '' : `blur(${b.toFixed(1)}px) brightness(${br.toFixed(2)})`;
       if (cv.style.filter !== f) cv.style.filter = f;
     },
@@ -7213,9 +7209,10 @@ Respondé SOLO JSON válido (comillas latinas «» dentro de los textos):
     + sec('Una posible conexión', h(res.conexion) + (Array.isArray(res.rastro) && res.rastro.length ? `<p class="bf-r">De lo que dijiste: ${res.rastro.map(x => `«${esc(String(x).replace(/[«»"]/g, ''))}»`).join(' · ')}</p>` : ''))
     + sec('Algo para cuestionar', h(res.cuestionar)) + sec('Una posibilidad', h(res.posibilidad))
     + sec('Un pequeño experimento', h(res.experimento)) + sec('Lo que todavía no sabemos', h(res.no_sabemos)) + '</div>';
-  // la tirada especial muestra el final como un carrusel: una diapositiva por apartado, con sus cartas arriba
+  // la tirada especial muestra el final por secciones (immFinSlide): resumen (lo que dice el oráculo), un apartado por vez y sus cartas
   const sc = res.cartas_secciones || {}, cs = k => (Array.isArray(sc[k]) ? sc[k] : []).map(id => RD.cards.find(c => c.data.uid === String(id).trim())).filter((c, i, a) => c && a.indexOf(c) === i).slice(0, 2);
-  const slides = [{n:'Lectura final', t:'', html:`<p class="bs-big">${esc(res.titulo)}</p>`, cards:RD.cards.slice()}];
+  const voz = res.voz || [res.titulo, res.conexion, res.posibilidad].filter(Boolean).join('. ');
+  const slides = [{n:'Resumen', t:'Resumen', html:`<p class="sec-h">${esc(res.titulo)}</p><p>${esc(voz)}</p>`, cards:RD.cards.slice(), all:true}];
   [['aparecio', 'Lo que apareció'], ['conexion', 'Una posible conexión'], ['cuestionar', 'Algo para cuestionar'], ['posibilidad', 'Una posibilidad'], ['experimento', 'Un pequeño experimento'], ['no_sabemos', 'Lo que todavía no sabemos']].forEach(([k, t]) => {
     if (!res[k]) return;
     const r = k === 'conexion' && Array.isArray(res.rastro) && res.rastro.length ? `<p class="bf-r">De lo que dijiste: ${res.rastro.map(x => `«${esc(String(x).replace(/[«»"]/g, ''))}»`).join(' · ')}</p>` : '';
@@ -7245,8 +7242,10 @@ function betaSafety(it){
 // 5) devolución al final
 const BETA_FB = [['descubri', 'Me hizo descubrir algo'], ['parcial', 'Tiene sentido parcialmente'], ['sabia', 'Es algo que ya sabía'], ['no', 'No me representa']];
 function betaFeedback(v){
-  haptic('tap'); try { const k = 'mesa-beta-fb', l = JSON.parse(localStorage.getItem(k) || '[]'); l.push({t:Date.now(), q:RD.q, cartas:RD.cards.map(cardName), v}); localStorage.setItem(k, JSON.stringify(l.slice(-200))); } catch(e){}   // el admin no se registra: la devolución queda en este navegador
-  if (v === 'parcial' || v === 'no'){ IMM.betaFb = {v:BETA_FB.find(x => x[0] === v)[1]}; RD.pending = v === 'no' ? '¿Qué parte no encajó con tu experiencia?' : '¿Qué parte encajó y cuál no?'; RD.pendingEx = []; return immAskNext(); }
+  if (RD.sat) return; RD.sat = v; haptic('tap');
+  track('satisfaccion', {fb:v, modo:RD.beta === 'pro' ? 'profunda' : RD.beta ? 'especial' : 'normal', cartas:RD.cards.length, ...(document.body.classList.contains('janet') ? {noa:1} : {})});
+  if (RD.beta) try { const k = 'mesa-beta-fb', l = JSON.parse(localStorage.getItem(k) || '[]'); l.push({t:Date.now(), q:RD.q, cartas:RD.cards.map(cardName), v}); localStorage.setItem(k, JSON.stringify(l.slice(-200))); } catch(e){}   // el admin no se registra: la devolución queda en este navegador
+  if (RD.beta && (v === 'parcial' || v === 'no')){ immSecCards([]); IMM.betaFb = {v:BETA_FB.find(x => x[0] === v)[1]}; RD.pending = v === 'no' ? '¿Qué parte no encajó con tu experiencia?' : '¿Qué parte encajó y cuál no?'; RD.pendingEx = []; return immAskNext(); }
   orSay(v === 'descubri' ? 'Qué bueno. Quedate con eso un rato' : 'Saberlo también vale: a veces hace falta volver a verlo', 3600);
   const b = $('#immEnd .beta-fb'); if (b) b.innerHTML = '<span class="bf-ok">Gracias por contarme</span>';
 }
@@ -8141,13 +8140,13 @@ if (window.ResizeObserver){ const ro = new ResizeObserver(() => { immHB(); if (i
   immROraf = requestAnimationFrame(() => { immROraf = 0; if (IMM.on && IMM.l === 'h') immEye(); }); });
   ro.observe(document.querySelector('#imm .imm-head')); ro.observe(document.getElementById('immEnd')); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (IMM.on && IMM.l === 'h') immEye(); });
-function immLayout(l){ [400, 1200].forEach(ms => setTimeout(immHB, ms)); IMM.l = l; $('#imm').dataset.l = l; document.body.classList.toggle('imm-q', l === 'q' || l === 'a' || l === 'f'); immEye(); }
+function immLayout(l){ [400, 1200].forEach(ms => setTimeout(immHB, ms)); IMM.l = l; $('#imm').dataset.l = l; document.body.classList.toggle('imm-q', l === 'q' || l === 'a' || l === 'f'); document.body.classList.toggle('fin-sec', l === 'fs'); immEye(); }
 // alto del oráculo respecto de su centro (en px a escala 1): cuánto sube y cuánto baja lo visible
 const orExt = () => OR.ilu ? [112, 82] : [80, 72];
 function immEye(){
   const o = document.getElementById('oracle'), H = innerHeight, W = innerWidth, narrow = W < 760;
   // tamaño del disco del ojo (96 px en el CSS) como fracción del alto, y su centro en pantalla
-  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], a:[.5, .25, .085], p:[.5, .13, .075], f:[.5, .12, .07], h:narrow ? [.5, .1, .07] : [.5, .14, .085], s:narrow ? [.5, .075, .055] : [.296, .21, .119]}[IMM.l] || [.5, .44, .15];
+  const P = {c1:[.5, .447, .146], c2:[.5, .438, .21], t:[.5, .164, .085], q:[.5, .3, .085], a:[.5, .25, .085], p:[.5, .13, .075], f:[.5, .12, .07], fs:narrow ? [.5, .1, .062] : [.5, .115, .072], h:narrow ? [.5, .1, .07] : [.5, .14, .085], s:narrow ? [.5, .075, .055] : immSideText() ? [.296, .21, .119] : [.5, .17, .1]}[IMM.l] || [.5, .44, .15];
   const im = $('#imm'), ts = P[2]*H/96, [up, dn] = orExt(), nv = document.querySelector('.imm-nav'), navB = (nv ? nv.getBoundingClientRect().bottom : 56) + 6;
   let ty = P[1]*H;
   // pantalla principal: oráculo + saludo + cartas, centrados como un bloque en el alto disponible
@@ -8166,12 +8165,17 @@ function immEye(){
   ty = Math.max(ty, navB + up*ts);
   // en celular, la lectura empieza debajo del oráculo
   im.style.setProperty('--lt', (ty + dn*ts + 8).toFixed(1) + 'px');
+  // final por secciones: el texto ocupa ~45 % de lo que queda debajo del oráculo y las cartas el resto (arriba de los puntos)
+  if (IMM.l === 'fs'){ const st = ty + dn*ts + (narrow ? 10 : 16), avail = H - st - (narrow ? 70 : 62), lab = narrow ? 28 : 34, sh = Math.max(90, avail*(narrow ? .47 : .44) - lab);
+    im.style.setProperty('--st', st.toFixed(1) + 'px'); im.style.setProperty('--sh', sh.toFixed(0) + 'px'); IMM.secTop = st + lab + sh + 10; IMM.secBot = H - (narrow ? 70 : 62); }
   o.style.setProperty('--ex', (P[0]*W).toFixed(1) + 'px'); o.style.setProperty('--ey', ty.toFixed(1) + 'px'); o.style.setProperty('--es', ts.toFixed(3));
   OR.tx = P[0]*W; OR.ty = ty; OR.ts = ts;
   // los avisos de espera («Estoy leyendo tu carta») van debajo del oráculo: la capa conoce su posición
   im.style.setProperty('--ex', (P[0]*W).toFixed(1) + 'px'); im.style.setProperty('--ey', ty.toFixed(1) + 'px'); im.style.setProperty('--es', ts.toFixed(3));
 }
-addEventListener('resize', () => { if (IMM.on) immEye(); });
+addEventListener('resize', () => { if (IMM.on){ immEye(); if (IMM.l === 'fs' && IMM.secCards) immSecCards(IMM.secCards); } });
+// ¿hay texto al lado del oráculo? (lectura, título o aviso de espera): si no, el oráculo va al centro
+function immSideText(){ return ['#immLead', '#immTitle', '#immWait'].some(q => { const e = document.querySelector(q); return e && (e.textContent || '').trim(); }); }
 // cambia un texto flotante: el anterior se desvanece desenfocándose y el nuevo aparece en su lugar
 function immRelease(){ document.querySelectorAll('#imm .hold').forEach(e => e.classList.remove('hold')); }
 function immWords(el){
@@ -8202,21 +8206,13 @@ function immText(el, html, words, big, say){
 // opciones del final según lo que se está viendo (lectura o cartas)
 function immFinEnd(){
   const b = (a, t, ico) => `<button class="imm-link" data-a="${a}">${ico || ''}${t}</button>`;
-  const fb = RD.beta && IMM.fin && (IMM.fin.view === 'lectura' || /^s\d+$/.test(IMM.fin.view || '')) ? `<div class="beta-fb"><span>¿Cómo te resultó?</span>${BETA_FB.map(([k, t]) => `<button class="beta-op" data-fb="${k}">${t}</button>`).join('')}</div>` : '';
-  return fb + finSatHTML() + `<button class="imm-link fin-share" data-a="share">${IMM_ICO.compartir}Compartir</button>` + b('new', 'Nueva tirada', IMM_ICO.nueva);
+  return finSatHTML() + `<button class="imm-link fin-share" data-a="share">${IMM_ICO.compartir}Compartir</button>` + b('new', 'Nueva tirada', IMM_ICO.nueva);
 }
-// satisfacción al final de toda tirada (normal, especial y profunda): de 1 a 5 estrellas, una vez por tirada; va al panel como «satisfaccion»
+// devolución al final de toda tirada (normal, especial y profunda): «¿Cómo te resultó?», una vez por tirada; va al panel como «satisfaccion»
 function finSatHTML(){
-  if (RD.sat) return `<div class="fin-sat done">Gracias por contarnos</div>`;
-  return `<div class="fin-sat"><span>¿Cuánto te sirvió esta tirada?</span><span class="st">${[1, 2, 3, 4, 5].map(n => `<button data-sat="${n}" aria-label="${n} de 5">★</button>`).join('')}</span></div>`;
+  if (RD.sat) return `<div class="beta-fb"><span class="bf-ok">Gracias por contarme</span></div>`;
+  return `<div class="beta-fb"><span>¿Cómo te resultó?</span>${BETA_FB.map(([k, t]) => `<button class="beta-op" data-fb="${k}">${t}</button>`).join('')}</div>`;
 }
-$('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-sat]'); if (!b) return; e.stopPropagation();
-  if (RD.sat) return; const n = +b.dataset.sat; RD.sat = n; haptic('tap'); Sfx.tap && Sfx.tap();
-  track('satisfaccion', {nota:n, modo:RD.beta === 'pro' ? 'profunda' : RD.beta ? 'especial' : 'normal', cartas:RD.cards.length, ...(document.body.classList.contains('janet') ? {noa:1} : {})});
-  const box = b.closest('.fin-sat'); box.querySelectorAll('[data-sat]').forEach(x => x.classList.toggle('on', +x.dataset.sat <= n));
-  setTimeout(() => { box.classList.add('done'); box.innerHTML = 'Gracias por contarnos'; }, 700); }, true);
-$('#immEnd').addEventListener('mouseover', e => { const b = e.target.closest('[data-sat]'); const box = e.target.closest('.fin-sat'); if (!box || box.classList.contains('done')) return;
-  const n = b ? +b.dataset.sat : 0; box.querySelectorAll('[data-sat]').forEach(x => x.classList.toggle('hv', +x.dataset.sat <= n)); });
 // la onda chica que acompaña a las opciones que se pueden decir en voz alta (si hay micrófono)
 function immSegWave(){ return RD.noMic || RD.micBlocked ? '' : `<span class="seg-wave" aria-hidden="true">${'<i></i>'.repeat(56)}</span>`; }
 function immSet(o){
@@ -8233,7 +8229,7 @@ function immSet(o){
   if ('ask' in o) immText($('#immAsk'), o.ask, true);
   if (o.end === 'start') [120, 760, 1600].forEach(ms => setTimeout(() => { if (IMM.l === 'h') immEye(); }, ms));
   if ('end' in o) $('#imm').classList.toggle('seg', o.end === 'seguir' || o.end === 'yn' || o.end === 'yp');
-  if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? '<button class="imm-link imm-opt" data-a="si">Dame mi lectura final</button>' + (RD.cards.length < 5 ? '<button class="imm-link imm-opt" data-a="mas">Sumar una carta</button>' : '') + immSegWave()
+  if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? `<button class="imm-link imm-opt${RD.beta === true ? ' seg-btn' : ''}" data-a="si">Dame mi lectura final</button>` + (RD.cards.length < 5 ? '<button class="imm-link imm-opt" data-a="mas">Sumar una carta</button>' : '') + (RD.beta === true ? '' : immSegWave())
     : o.end === 'start' ? IMM_HOME_HTML
     : o.end === 'one' ? '<button class="imm-link imm-opt" data-a="one">Leer solo esta</button>'
     : o.end === 'seguir' ? `<button class="imm-link imm-opt${RD.beta === true ? ' seg-btn' : ''}" data-a="seguir">${RD.noMic || RD.micBlocked || RD.beta === true ? 'Seguir' : (matchMedia('(pointer: coarse)').matches ? 'Hablá para responder o tocá para escribir tu respuesta' : 'Hablá para responder o clickeá para escribir tu respuesta')}</button>${RD.beta === true ? '' : immSegWave()}`
@@ -8330,7 +8326,7 @@ function immQuestionEx(){
 function immQuestion(name){
   IMM.queue = []; IMM.sel = []; IMM.pickMax = 1; IMM.fin = null; RD.sat = 0;
   (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.pracView = null; IMM.rotBusy = false;
-  allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } }); IMM.prac = []; IMM.sum = false; IMM.pr = null; IMM.frontY = 0; $('#imm').classList.remove('prl'); immPrClear(); immCardClose();
+  allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null; IMM.prac = []; IMM.sum = false; IMM.pr = null; IMM.frontY = 0; $('#imm').classList.remove('prl'); immPrClear(); immCardClose();
   IMM.mode = 'ask'; IMM.slots = false; IMM.cnt = 0; IMM.xs = null; immHeard(''); immHistory(false); immLayout('t'); defaultCam();
   immDeckIntro();
   immSay('Preguntale a las cartas algo sobre vos.'); oaiPrefetch('Elegí una carta.');
@@ -8687,7 +8683,7 @@ function immLightUpdate(dt){
 }
 function immVeilUpdate(dt){
   const fanUp = IMM.on && (IMM.fan || []).length && (IMM.mode === 'pick' || IMM.mode === 'ask');
-  DOF.want = IMM.on && IMM.focus ? .55 : (fanUp && (IMM.veil || IMM.sk > .5)) || (IMM.on && (IMM.prac || []).length) ? 1 : 0;
+  DOF.want = IMM.on && IMM.focus ? .55 : (fanUp && (IMM.veil || IMM.sk > .5)) || (IMM.on && ((IMM.prac || []).length || IMM.secCards)) ? 1 : 0;
   const want = 0, m = immVeil.material;
   m.opacity += (want - m.opacity)*Math.min(1, dt*3); immVeil.visible = m.opacity > .01;
   if (!immVeil.visible) return;
@@ -8768,6 +8764,7 @@ function immHome(){
   const go = () => {
     rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.sum = false; IMM.pr = null; RD.beta = false; RD.map = null; proMapShow(false); IMM.betaFb = null; document.body.classList.remove('rd-beta', 'rd-pro');
     (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.prac = []; IMM.pracView = null; immPrClear();
+    allCards.forEach(c => { if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null;
     if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; IMM.cnt = 0; IMM.xs = null; immBlur(false);
     RD.cards = []; RD.answers = []; RD.ext = {}; RD.final = null; collect();
     if (!IMM.on){ $('#btnReading').setAttribute('aria-expanded', 'true'); immOn(); enterTirada(); }
@@ -8815,7 +8812,7 @@ function immCard(c, lectura, q, cierre, yn, intro, cont){
   if (q && !yn){ $('#rdA').value = ''; immInput('rdA'); } else immInput(null);
   if (cont) immAfterSpeech(immContinue, 1500, 90000);
   // las opciones del final aparecen recién cuando el oráculo terminó de preguntar
-  if (yn) immAfterSpeech(() => { if (IMM.yn === 'resumen'){ immSet({end:'yn'}); $('#rdA').value = ''; immInput(immMicSync() ? null : 'rdA'); } }, 2500, 90000);
+  if (yn) immAfterSpeech(() => { if (IMM.yn === 'resumen'){ immSet({end:'yn'}); $('#rdA').value = ''; immInput(RD.beta === true || immMicSync() ? null : 'rdA'); } }, 2500, 90000);
 }
 // después de leer: «Seguir» (tocándolo o diciéndolo) lleva a la pregunta de la mesa
 function immContinue(){
@@ -8920,7 +8917,9 @@ function immSummary(){
   IMM.sumText = text; IMM.fin = {view:'lectura', prShown:false};
   let pr = IMM.pr = immPracticeList(); IMM.slides = null;
   if (RD.beta === true && Array.isArray(f.slides) && f.slides.length){
-    IMM.slides = f.slides.concat(pr.length ? [{n:'Prácticas', t:'Para llevar a la práctica', cards:pr.map(x => x.c), html:pr.map(x => `<p><b>${esc(cardName(x.c))}</b>${x.why ? ': ' + esc(x.why) : ''}</p>`).join('')}] : []);
+    IMM.slides = f.slides.map(x => x.all ? Object.assign({}, x, {cards:x.cards.concat(pr.map(y => y.c))}) : x)
+      .concat(pr.length ? [{n:'Prácticas', t:'Para llevar a la práctica', cards:pr.map(x => x.c), html:pr.map(x => `<p><b>${esc(cardName(x.c))}</b>${x.why ? ': ' + esc(x.why) : ''}</p>`).join('')}] : [])
+      .concat([{n:'Para cerrar', t:'', html:'', cards:[], end:true}]);
     pr = IMM.pr = [];   // en la especial las prácticas son parte del resumen: no se pregunta
   }
   IMM.prQ = ''; if (pr.length){ oaiPrefetch(immPrQ()); oaiPrefetch(immPracticeSay(pr)); }
@@ -8936,26 +8935,51 @@ function immFinLectura(first){
     immAfterSpeech(() => { if (IMM.fin && IMM.fin.view === 'lectura'){ if ((IMM.pr || []).length) immAskPractices(); else immSet({end:'fin'}); } }, 1800, 90000);
   } else { if ((IMM.prac || []).length) immFrontOut(); $('#immLead').classList.add('fast'); immSet({title:'', sub:'', ask:'', lead:RD.beta && RD.finalHTML ? RD.finalHTML : `<span class="fin-t">Lectura final</span>${esc(text)}`, big:true, end:'fin'}); }
 }
-// tirada especial: el final es un carrusel de diapositivas (una por apartado, sus cartas centradas arriba); la actual va
-// al centro y las vecinas asoman a los costados, más chicas, desenfocadas y oscuras
+// tirada especial: el final va por secciones. Arriba el oráculo, debajo el apartado y su texto, y abajo sus cartas en 3D: las que
+// tienen que ver entran desde abajo y las demás salen de cuadro (el resumen las muestra todas, también las prácticas). A los
+// costados, las flechas del carrusel; la última sección deja la devolución, compartir y nueva tirada
 function immFinSlide(i, first){
-  const S = IMM.slides || []; i = Math.max(0, Math.min(S.length - 1, i));
-  IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {}; IMM.fin.view = 's' + i;
-  if ((IMM.prac || []).length) immFrontOut();
-  immLayout('f'); if (first) rdSpeak(IMM.sumText || '');
-  immSet({title:'', sub:'', ask:'', lead:'', end:'fin'});
-  let box = document.getElementById('immSlides');
-  if (!box || box.dataset.k !== String(S.length) + (RD.final && RD.final.cierre)){
-    if (!box){ box = document.createElement('div'); box.id = 'immSlides'; box.className = 'imm-slides'; document.body.appendChild(box);
-      box.addEventListener('click', e => { const sl = e.target.closest('.bs'); if (sl && !sl.classList.contains('cur')){ haptic('tap'); Sfx.slide(.05); immFinGo('s' + sl.dataset.i); } }); }
-    box.dataset.k = String(S.length) + (RD.final && RD.final.cierre);
-    box.innerHTML = `<div class="bs-tr">${S.map((s, j) => `<div class="bs" data-i="${j}">${s.cards.length ? `<div class="bs-c">${s.cards.map(() => '<canvas width="180" height="320"></canvas>').join('')}</div>` : ''}${s.t ? `<span class="bs-t">${esc(s.t)}</span>` : ''}<div class="bs-x">${s.html}</div></div>`).join('')}</div>`;
-    box.querySelectorAll('.bs').forEach((el, j) => el.querySelectorAll('canvas').forEach((cv, k) => { const c = S[j].cards[k], im = c && (c.data.comp || (c.front && c.front.material.map && c.front.material.map.image));
-      if (im) try { cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); } catch(e){} }));
+  const S = IMM.slides || []; i = Math.max(0, Math.min(S.length - 1, i)); const sl = S[i]; if (!sl) return;
+  IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {}; IMM.fin.view = 's' + i; IMM.fin.seen = IMM.fin.seen || {};
+  immLayout('fs'); if (first) rdSpeak(IMM.sumText || '');
+  immSet({title:'', sub:'', ask:'', lead:'', end:sl.end ? 'fin' : false});
+  let box = document.getElementById('immSec');
+  if (!box){ box = document.createElement('div'); box.id = 'immSec'; box.className = 'imm-sec'; box.innerHTML = '<span class="sec-t"></span><div class="sec-x"></div>'; $('#imm').appendChild(box); }
+  const fast = !!IMM.fin.seen[i]; IMM.fin.seen[i] = true;
+  const tEl = box.querySelector('.sec-t'), xEl = box.querySelector('.sec-x');
+  xEl.classList.toggle('fast', fast); immText(tEl, esc(sl.t), false); immText(xEl, sl.html, true, undefined, !!first);
+  immSecCards(sl.cards);
+}
+// las cartas de la sección, en una fila centrada debajo del texto (IMM.secTop/secBot los calcula immEye); entran y salen por abajo
+function immSecCards(list){
+  const prev = IMM.secCards || [], all = [...new Set([...RD.cards, ...(IMM.prac || []), ...prev, ...list])];
+  RD.cards.forEach(c => { if (!c.tablePos){ c.tablePos = c.g.position.clone(); c.tableRot = c.g.rotation.clone(); } });
+  IMM.secCards = list.slice();
+  const H = innerHeight, top = IMM.secTop || H*.62, bot = IMM.secBot || H*.92, n = list.length;
+  const down = V(0, -1, 0).applyQuaternion(camera.quaternion).normalize();
+  let row = null, S = 1;
+  if (n){
+    row = immFrontRow(n, (top + bot)/2/H, false); S = row.S;
+    // que la fila entre en el alto que queda: se mide la carta proyectada con la cámara de destino
+    const p = row.pts[0], a = V(p.x, p.y, p.z - CH*S/2).project(_fc), b = V(p.x, p.y, p.z + CH*S/2).project(_fc), px = Math.abs(a.y - b.y)/2*H;
+    const k = Math.min(1, (bot - top)*.94/Math.max(1, px)), cx = row.pts.reduce((m, q) => m + q.x, 0)/n;
+    if (k < 1){ S *= k; row.pts.forEach(q => { q.x = cx + (q.x - cx)*k; }); }
   }
-  box.querySelectorAll('.bs').forEach((el, j) => { el.classList.toggle('cur', j === i); el.classList.toggle('near', Math.abs(j - i) === 1); });
-  const tr = box.querySelector('.bs-tr'), cur = box.querySelectorAll('.bs')[i];
-  if (cur) tr.style.transform = `translateX(${-(cur.offsetLeft + cur.offsetWidth/2)}px)`;
+  let o = 0;
+  all.forEach(c => {
+    const j = list.indexOf(c);
+    if (j < 0){ if (c.secIn !== false){ c.secIn = false; c.anim = null; moveTo(c, c.g.position.clone().addScaledVector(down, 9), c.g.rotation.clone(), {dur:560, delay:o++*35}); } return; }
+    if (!table.includes(c) || c.state !== 'table'){   // una práctica: sale del mazo
+      allDecks().forEach(d => { const q = d.cards.indexOf(c); if (q >= 0) d.cards.splice(q, 1); });
+      c.dk = null; ensureFront(c); c.faceUp = true; c.yaw = 0; c.rev = 0; if (!table.includes(c)) table.push(c); c.state = 'table'; c.hideAt = 0; c.g.visible = true;
+      if (!(IMM.prac || []).includes(c)) (IMM.prac = IMM.prac || []).push(c);
+      c.secIn = false;
+    }
+    if (c.secIn === false){ c.g.scale.setScalar(S); c.g.position.copy(row.pts[j]).addScaledVector(down, 9); }
+    c.secIn = true; c.secS = S; c.anim = null;
+    moveTo(c, row.pts[j].clone(), V(Math.PI, (Math.random() - .5)*.06, 0), {dur:720, delay:120 + j*70});
+  });
+  if (n) Sfx.slide(.08);
 }
 // las cartas que están al frente en el final se corren a otra altura de la pantalla (sy): con la lectura final
 // abierta bajan para dejarle lugar al texto; al volver a las cartas suben a su lugar
@@ -8976,7 +9000,7 @@ function immFrontOut(){
 // costados, puntos abajo, teclado y deslizar en el celular); lo que no se ve sale de cuadro
 const FIN_NOM = {lectura:'Lectura final', mapa:'Tu mapa', cartas:'Tu tirada', practicas:'Prácticas'};
 const finNom = v => /^s\d+$/.test(v) ? ((IMM.slides || [])[+v.slice(1)] || {}).n || '' : FIN_NOM[v];
-function immFinViews(){ if (IMM.slides) return [...IMM.slides.map((_, i) => 's' + i), 'cartas']; return ['lectura', ...(RD.beta === 'pro' && RD.map ? ['mapa'] : []), 'cartas', ...((IMM.pr || []).length ? ['practicas'] : [])]; }
+function immFinViews(){ if (IMM.slides) return IMM.slides.map((_, i) => 's' + i); return ['lectura', ...(RD.beta === 'pro' && RD.map ? ['mapa'] : []), 'cartas', ...((IMM.pr || []).length ? ['practicas'] : [])]; }
 function immFinGo(v){
   if (!IMM.on || !IMM.sum || IMM.rotBusy || !IMM.fin) return;
   if (/^s\d+$/.test(v)) return immFinSlide(+v.slice(1));   // entre diapositivas la voz sigue
@@ -9005,9 +9029,11 @@ function immCarBox(){
 }
 // se muestra solo en el final, con la tirada terminada y sin preguntas pendientes
 function immCarUpdate(){
-  const on = !!(IMM.on && IMM.sum && IMM.fin && IMM.fin.view && !IMM.yn && !IMM.focus && document.querySelector('#immEnd [data-a="share"]'));
-  const sl = document.getElementById('immSlides'); if (sl) sl.classList.toggle('on', !!(on && IMM.slides && /^s\d+$/.test(IMM.fin.view) && !IMM.betaFb));
-  if (sl && sl.classList.contains('on')){ const e = $('#immEnd').getBoundingClientRect(); if (e.height) sl.style.bottom = Math.max(0, Math.round(innerHeight - e.top + 8)) + 'px'; }   // las diapositivas terminan donde empiezan las opciones de abajo
+  const on = !!(IMM.on && IMM.sum && IMM.fin && IMM.fin.view && !IMM.yn && !IMM.focus && (IMM.slides ? IMM.l === 'fs' && !IMM.betaFb : document.querySelector('#immEnd [data-a="share"]')));
+  // las cartas de las secciones cambian de tamaño de a poco
+  (IMM.secCards || []).forEach(c => { if (c.secS){ const k = c.g.scale.x; if (Math.abs(k - c.secS) > .002) c.g.scale.setScalar(k + (c.secS - k)*.14); } });
+  // el oráculo se ubica según lo que hay: en la capa «s» va al costado solo si hay texto a su lado; si no, al centro
+  const ek = IMM.l + (IMM.l === 's' && immSideText() ? '+' : ''); if (IMM.on && ek !== IMM.eyeK){ IMM.eyeK = ek; immEye(); }
   const b = document.getElementById('immCar'); if (!on && !b) return;
   const box = immCarBox(); box.classList.toggle('on', on); document.body.classList.toggle('fin-car', on);
   // la lectura repetida arranca a la misma altura que los títulos de «Tu tirada» y «Prácticas» (debajo del oráculo)
@@ -9055,7 +9081,7 @@ function immShowPractices(){
 function immCardShown(c){
   if (!c.faceUp || IMM.mode === 'pick' || IMM.rotBusy) return false;
   // con la escena desenfocada detrás de una pregunta o de la lectura final, las cartas no se señalan ni se abren
-  if (document.body.classList.contains('imm-q')) return false;
+  if (document.body.classList.contains('imm-q') || document.body.classList.contains('fin-sec')) return false;
   if ((IMM.prac || []).length) return immFront().includes(c);
   return RD.cards.includes(c) || Object.values(RD.ext || {}).some(l => l.some(x => x.c === c));
 }
@@ -9228,7 +9254,7 @@ function immFocusFx(dt){
 }
 // en el final, alternar entre las prácticas (al frente, con la tirada desenfocada) y las cartas de la tirada
 // las cartas que están al frente en el final: las prácticas o (al alternar) las de la tirada
-function immFront(){ const p = IMM.prac || []; if (!p.length) return []; return IMM.pracView === 'tirada' ? RD.cards : p; }
+function immFront(){ if (IMM.secCards) return IMM.l === 'fs' ? IMM.secCards : []; const p = IMM.prac || []; if (!p.length) return []; return IMM.pracView === 'tirada' ? RD.cards : p; }
 // una fila flotante, centrada, delante de la mesa: n cartas a la altura sy de la pantalla
 function immFrontRow(n, sy, pr){
   _fc.copy(camera); _fc.position.copy(cam.gpos); _fc.lookAt(cam.glook); _fc.updateMatrixWorld();
@@ -9432,7 +9458,7 @@ function immWaveLoop(){
   immVoxLoop();
   immCarUpdate();
   const mute = !!(RD.speaking || RD.speakPending); $('#immAns').classList.toggle('mute', mute); document.body.classList.toggle('rd-mute', mute);
-  const turno = !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || IMM.yn) && !(RD.beta === true && IMM.yn === 'seguir');   // en la especial «Seguir» es solo un botón: sin bruma
+  const turno = !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || IMM.yn) && !(RD.beta === true && (IMM.yn === 'seguir' || IMM.yn === 'resumen'));   // en la especial «Seguir» y la lectura final son botones: sin bruma
   if (turno && !document.body.classList.contains('tu-turno')) haptic('turno');   // empieza tu turno: un toque doble y suave
   document.body.classList.toggle('tu-turno', turno);
   if (!IMM.input || mute) return;
