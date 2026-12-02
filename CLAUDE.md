@@ -489,6 +489,18 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   cámara sigue a la última carta: las anteriores pueden quedar a medias a la izquierda.
 - Con micrófono, la onda y «Te escucho» van con la bruma (`body.tu-turno`): suben juntas desde abajo cuando es tu turno y bajan al
   terminar. En celular la onda está más abajo (2,5 dvh del borde).
+- Preguntas fuera de tema (v2026.12.02·26, pedido del usuario): `rdQuipFor` (Haiku, hasta 6,5 s) devuelve `{t}` (el comentario) o
+  `{fuera:true, resp}` si la pregunta claramente no es sobre la persona (datos o cultura general, noticias, deportes, azar, tareas, pruebas;
+  ante la duda, sirve). En la tirada normal `rdStart` espera esa respuesta antes del abanico; si es `fuera`, guarda el mazo y llama a
+  `immQuestion(nombre, aviso)`: el oráculo dice el aviso (queda el tiempo de leerlo) y vuelve a pedir la pregunta. Sin IA no se filtra.
+  La especial y la profunda siguen con `betaIntent`.
+- Con opciones abajo (`#imm.ops`: Seguir, Profundizar/Seguir, lectura final, prácticas) nunca se ve el micrófono: ni la onda chica
+  (`.seg-wave`) ni la bruma de tu turno (`tu-turno`). La mesa igual escucha el sí/no.
+- Compu, final en carrusel: la lectura va centrada en el alto libre entre el oráculo (más el título) y las opciones de abajo
+  (`--flc`/`--flh` en `#imm`, calculados en `immCarUpdate`).
+- Barra: los cuatro íconos (inicio, comenzar de nuevo, sonido, menú) con la misma opacidad (.75; 1 al pasar el mouse).
+- Modo NOA: el selector de pista del menú de sonido muestra las pistas del modo (`NOA_MUS.L`, nombres en `NOA_MUS.N`: «Norte 1» y
+  «Norte 2»; `trackFill`, `noaPick`); al salir vuelven las de siempre.
 - Celular según el diseño del usuario en Figma (v2026.12.02·25, «Psicotarot», Section 2, nodo 203:13383; compu no cambia):
   la carta (o el mazo) ocupa toda la franja libre entre los textos de arriba y las opciones de abajo. `immBand()` da esa franja
   (eligiendo carta: debajo del título hasta `H-166`; mazo de la primera pregunta: debajo del ejemplo hasta `H-208`; lectura: desde

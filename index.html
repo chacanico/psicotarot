@@ -1057,6 +1057,7 @@ body.rd-mute .imm-end .seg-wave{opacity:0 !important; transform:translateY(14px)
 /* la onda chica que acompaña a «Hablá para responder…» */
 .imm-end:has(.seg-wave){flex-wrap:wrap; justify-content:center; row-gap:0}
 .imm-end .seg-wave{flex-basis:100%; order:-1}
+#imm.ops .imm-end .seg-wave{display:none !important}   /* con opciones no se muestra el micrófono (v·26, pedido del usuario) */
 .imm-end [data-a="seguir"]{opacity:.5;} .imm-end [data-a="seguir"]:hover, .imm-end [data-a="seguir"]:focus-visible{opacity:.85}
 .imm-end [data-a="seguir"]{font-size:.86em; padding:4px 14%; text-wrap:balance; line-height:1.35}
 .imm-end .seg-wave{display:flex; justify-content:center; align-items:center; gap:2px; height:clamp(26px, 3.4dvh, 46px); margin:0 auto .25em; width:max-content; filter:blur(1.5px); opacity:.4; pointer-events:none}
@@ -1243,6 +1244,8 @@ body.imm-dof .rd-expand, body.imm-q .rd-expand{filter:blur(5px); opacity:.35; po
 .imm-lead .fin-t{display:block; margin:0 0 .9em; font-size:clamp(16px, 2.1dvh, 28px); color:rgba(255,255,255,.62); letter-spacing:.01em}
 .imm.imm.fin2[data-l="f"] .imm-lead{top:calc(var(--lt, 20dvh) + 3.2dvh) !important; translate:0 0 !important; max-height:calc(100dvh - var(--lt, 20dvh) - 26dvh) !important}
 .imm.imm[data-l="f"] .imm-lead{top:50dvh; translate:0 -50%; left:0; right:0; margin-inline:auto; width:min(820px, 88vw); text-align:center; max-height:52dvh; overflow-y:auto; pointer-events:auto; font-size:clamp(19px, min(2.6dvh, 1.9vw), 34px); line-height:1.4}
+@media (min-width:760px){ /* compu: en el carrusel, la lectura final va centrada en el alto libre entre el oráculo y las opciones (v·26) */
+  .imm.imm.fin2[data-l="f"] .imm-lead{top:var(--flc, calc(var(--lt, 20dvh)/2 + 40dvh)) !important; translate:0 -50% !important; max-height:var(--flh, 40dvh) !important} }
 .imm[data-l="f"] .imm-end{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 7dvh)}
 .imm-end .imm-q2{flex-basis:100%; margin:0 0 .4em; text-align:center; color:#fff; font-size:1.05em}
 .imm-end{flex-wrap:wrap; row-gap:.4em}
@@ -1284,6 +1287,7 @@ body.imm-dof .rd-expand, body.imm-q .rd-expand{filter:blur(5px); opacity:.35; po
 /* acciones de la barra: solo íconos, todos del mismo tamaño */
 .imm-right .imm-link > span{display:none}
 .imm-right .imm-link, .imm-menu-btn{width:40px; height:40px; padding:0; display:inline-grid; place-items:center; margin:0}
+.imm-right .imm-link:not(:hover):not(:focus-visible){opacity:.75}   /* todos los íconos de la barra con la misma opacidad (v·26) */
 .imm-right .imm-ico{width:22px; height:22px; margin:0; vertical-align:middle}
 .imm-menu-btn svg, .imm-menu-btn img{width:22px; height:22px}
 .imm-link, .hc{-webkit-tap-highlight-color:transparent}
@@ -1669,7 +1673,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·25</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·26</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -4318,7 +4322,7 @@ if (TRACKS[trackIdx] && TRACKS[trackIdx].tone) trackIdx = 0;   // las de solo fr
 Music.trk = TRACKS[trackIdx];
 const selTrack = $('#selTrack');
 selTrack.innerHTML = TRACKS.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
-function syncTrack(){ selTrack.value = Music.trk.id; }
+function syncTrack(){ if (document.body.classList.contains('janet')) return; selTrack.value = Music.trk.id; }
 syncTrack();
 function switchTrack(id, force){
   const i = TRACKS.findIndex(t => t.id === id); if (i < 0) return;
@@ -4328,7 +4332,13 @@ function switchTrack(id, force){
   if (!Music.want) return;
   if (Music.playing){ Music.stop(); setTimeout(() => { if (Music.want) Music.start(); }, 1600); } else Music.start();
 }
-selTrack.addEventListener('change', () => switchTrack(selTrack.value, true));
+selTrack.addEventListener('change', () => { const v = selTrack.value; if (v.startsWith('noa:')) return noaPick(+v.slice(4)); switchTrack(v, true); });
+// el selector de pista muestra las del modo NOA mientras dura el modo (v·26, pedido del usuario)
+function trackFill(){
+  const noa = document.body.classList.contains('janet');
+  selTrack.innerHTML = noa ? NOA_MUS.L.map((_, i) => `<option value="noa:${i}">${NOA_MUS.N[i] || 'Pista ' + (i + 1)}</option>`).join('') : TRACKS.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+  selTrack.value = noa ? 'noa:' + (NOA_MUS.k || 0) : Music.trk.id;
+}
 // cada tirada nueva suena con la pista siguiente (la elegida queda guardada, así la próxima visita sigue la rueda)
 // cada tirada nueva alterna familia: una con melodía (Bruma, Raíces, Cosmos, Ritual) y otra con frecuencias (432 Hz, 528 Hz);
 // dentro de cada familia sigue su propio orden (guardado en «mesa-rot-m» / «mesa-rot-f»)
@@ -7836,7 +7846,14 @@ const JANET_CHAU = ['Listo, volví a mi voz de siempre. Un poco más formal, per
 let charango = null;
 // música del modo NOA: una de NOA_MUS.L al azar cada vez que se prende (originales en assets/music/noa-music*.mp3), en loop y baja. Pasa por Web Audio porque el
 // iPhone no deja cambiar el volumen de un <audio>; reemplaza a la música generativa mientras dura el modo y respeta el botón de música
-const NOA_MUS = {a:null, g:null, on:false, t:0, V:.035, L:['ui/noa/musica.m4a', 'ui/noa/musica2.m4a']};
+const NOA_MUS = {a:null, g:null, on:false, t:0, V:.035, k:0, L:['ui/noa/musica.m4a', 'ui/noa/musica2.m4a'], N:['Norte 1', 'Norte 2']};
+// elegir una pista del modo NOA en el menú de sonido: suena esa (y, si la música estaba apagada, la prende)
+function noaPick(i){
+  NOA_MUS.k = i; NOA_MUS.pick = true;
+  if (!Music.want){ Music.want = true; syncMusic(); try { localStorage.setItem('mesa-music', '1'); } catch(e){} return; }
+  const a = NOA_MUS.a; if (a && NOA_MUS.on){ a.src = NOA_MUS.L[i]; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
+  else noaMus(true);
+}
 function noaMus(on){
   if (on && !NOA_MUS.a){ const a = NOA_MUS.a = new Audio(); a.loop = true; a.preload = 'auto';
     try { Sfx.init(); const c = Sfx.ctx; if (c){ const s = c.createMediaElementSource(a), g = c.createGain(); g.gain.value = 0; s.connect(g); g.connect(c.destination); NOA_MUS.g = g; } } catch(e){} }
@@ -7844,7 +7861,8 @@ function noaMus(on){
   const c = Sfx.ctx, g = NOA_MUS.g; clearTimeout(NOA_MUS.t);
   const ramp = (v, s) => { if (g && c){ const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + s); } else a.volume = v; };
   if (on){ if (c && c.state !== 'running') c.resume().catch(() => {});
-    const L = NOA_MUS.L, src = L[Math.floor(Math.random()*L.length)]; if (!a.src.endsWith(src)) a.src = src;
+    const L = NOA_MUS.L; if (!NOA_MUS.pick) NOA_MUS.k = Math.floor(Math.random()*L.length); NOA_MUS.pick = false;
+    const src = L[NOA_MUS.k]; if (!a.src.endsWith(src)) a.src = src; if (typeof trackFill === 'function') trackFill();
     const p = a.play(); if (p && p.catch) p.catch(() => { NOA_MUS.on = false; }); ramp(NOA_MUS.V, 3); }
   else { ramp(0, 1.5); NOA_MUS.t = setTimeout(() => { if (!NOA_MUS.on) a.pause(); }, 1600); }
 }
@@ -7901,6 +7919,7 @@ function janetMorph(on, after){
 function janetSet(on){
   if (on) noaClima();
   document.body.classList.toggle('janet', on);   // dura lo que dura la página: al recargar vuelve el modo normal
+  trackFill();
   const l = document.getElementById('llama'); if (l){ l.setAttribute('aria-pressed', String(on)); l.title = on ? 'Volver al oráculo de siempre' : 'Modo NOA'; }
   OAI_CACHE && OAI_CACHE.clear && OAI_CACHE.clear();
   if (RD.pre && !RD.busy) rdPrefetch();
@@ -7939,19 +7958,25 @@ const RD_ERR = {not_granted:'Para leer las cartas, la mesa necesita tu permiso p
 const RD_GRAVE = /muri|muert|duelo|falleci|suicid|matarme|quitarme la vida|morir|depresi|cancer|enfermedad|diagnost|abus|violenc|maltrat|me pega|divorci|separac|perdi a|perdida|aborto|panico|no tiene sentido|vacio|soledad|me siento sol|lastimar|autolesi|anorex|bulimi|adicci|ludopat/;
 const rdGrave = q => RD_GRAVE.test(rdNorm(q));
 const RD_QUIPS_SOFT = ['Gracias por traer esto. Vamos con calma.', 'Es una pregunta importante. La miramos con cuidado.', 'Te escucho. Vamos despacio con esto.', 'Qué bueno que lo traigas. Vamos de a poco.'];
+// devuelve {t: comentario} o, si la pregunta no tiene que ver con la persona, {fuera: true, resp: respuesta del oráculo}
 async function rdQuipFor(q){
   const grave = rdGrave(q), pool = grave ? RD_QUIPS_SOFT : RD_QUIPS.map(x => x);
-  const fallback = pool[Math.floor(Math.random()*pool.length)];
+  const fallback = {t:pool[Math.floor(Math.random()*pool.length)]};
   if (!STANDALONE || !RD.api) return fallback;
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 3200);
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6500);   // la pregunta se ve ~4 s: casi nunca demora el abanico
   try {
     const prompt = `Sos el oráculo de una mesa de cartas de reflexión personal (no adivinatoria). La persona acaba de preguntar: «${q}».
-Antes de barajar, decí un comentario muy corto (de 2 a 8 palabras), cálido y natural, en español rioplatense con voseo, que responda al contenido y al peso de lo que dijo. Si es algo cotidiano o liviano, puede ser juguetón y cómplice (como «Uy, uy, veamos qué dicen las cartas de eso» o «Mmm, mirá vos»), nunca burlón. Si es algo delicado o doloroso, sereno y cuidadoso (como «Gracias por traer esto. Vamos con calma»). No repitas la pregunta, no des consejos, no adivines nada.
-Respondé SOLO con JSON: {"comentario": "..."}`;
+Primero decidí si la mesa puede trabajar con esto. Sirve todo lo que se pueda leer como algo sobre la persona: lo que siente, piensa, hace, quiere, teme o le pasa, sus vínculos, su trabajo, sus decisiones, su cuerpo, su historia, aunque esté dicho de forma vaga, en broma o como pregunta sobre otra persona o sobre el futuro («¿me va a ir bien?», «¿por qué mi pareja hace esto?»). Ante la duda, sirve.
+No sirve (fuera: true) solo si claramente no es sobre la persona: datos o cultura general, noticias, deportes, resultados de azar (lotería, apuestas), pedidos de tareas (recetas, código, textos, cuentas), cosas sin sentido o pruebas («hola», «asdf», «test»).
+Si sirve: decí un comentario muy corto (de 2 a 8 palabras), cálido y natural, en español rioplatense con voseo, que responda al contenido y al peso de lo que dijo. Si es algo cotidiano o liviano, puede ser juguetón y cómplice (como «Uy, uy, veamos qué dicen las cartas de eso» o «Mmm, mirá vos»), nunca burlón. Si es algo delicado o doloroso, sereno y cuidadoso (como «Gracias por traer esto. Vamos con calma»). No repitas la pregunta, no des consejos, no adivines nada.
+Si no sirve: en "respuesta", de 12 a 28 palabras, con calidez y algo de humor si cabe (nunca burlón), decí que las cartas no responden eso porque son para mirarte a vos (no predicen ni saben datos) e invitá a preguntar algo sobre su vida. No respondas lo que preguntó.
+Respondé SOLO con JSON: {"fuera": false, "comentario": "..."} o {"fuera": true, "respuesta": "..."}`;
     const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:noa(prompt), model:'claude-haiku-5-5'}), signal:ctl.signal});
     if (!r.ok) return fallback;
-    const t = String(((await r.json()) || {}).comentario || '').replace(/\s+/g, ' ').trim();
-    return t && t.length <= 80 ? t.replace(/([^.!?…])$/, '$1.') : fallback;
+    const j = (await r.json()) || {}, cl = x => String(x || '').replace(/\s+/g, ' ').trim().replace(/([^.!?…])$/, '$1.');
+    if (j.fuera === true && cl(j.respuesta).length > 8) return {fuera:true, resp:cl(j.respuesta).slice(0, 260)};
+    const t = cl(j.comentario);
+    return t && t.length <= 80 ? {t} : fallback;
   } catch(e){ return fallback; }
   finally { clearTimeout(tm); }
 }
@@ -8016,8 +8041,13 @@ async function rdStart(){
       if (it && it.aclaracion){ RD.pending = it.aclaracion; RD.pendingFn = it.funcion_aclaracion || 'aclarar la consulta'; RD.pendingEx = Array.isArray(it.ejemplos) ? it.ejemplos.slice(0, 3) : []; return immAskNext(); }
       rdPrefetch(); immFan(); return;
     }
-    rdQuipFor(q).then(t => { RD.speakPending = false; if (IMM.on && IMM.mode === 'ask'){ if (!rdGrave(q)) oracleMood('glad', 2600); rdSpeak(t + ' Barajo las cartas.'); } });
-    rdPrefetch(); await shown; if (IMM.on && IMM.mode === 'ask') immFan(); return;
+    // si la pregunta no es sobre la persona (cultura general, azar, tareas…), el oráculo lo dice y vuelve a pedir otra
+    const qp = rdQuipFor(q), gen = RD.gen = (RD.gen || 0) + 1;
+    qp.then(o => { RD.speakPending = false; if (IMM.on && IMM.mode === 'ask' && !o.fuera){ if (!rdGrave(q)) oracleMood('glad', 2600); rdSpeak(o.t + ' Barajo las cartas.'); } });
+    rdPrefetch(); await shown; const o = await qp;
+    if (!IMM.on || IMM.mode !== 'ask' || RD.gen !== gen) return;
+    if (o.fuera){ RD.pre = null; RD.q = ''; if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; return immQuestion(RD.name, o.resp); }
+    immFan(); return;
   }
   await sleep(700);
   rdNext();
@@ -8497,20 +8527,21 @@ function immQuestionEx(){
     i = (i + 1) % IMM_Q_EX.length; immSet({sub:'Ej: ' + esc(IMM_Q_EX[i])});
   }, 3400);
 }
-function immQuestion(name){
+function immQuestion(name, aviso){
   IMM.queue = []; IMM.sel = []; IMM.pickMax = 1; IMM.fin = null; RD.sat = 0;
   (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.pracView = null; IMM.rotBusy = false;
   allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null; IMM.prac = []; IMM.sum = false; IMM.pr = null; IMM.frontY = 0; $('#imm').classList.remove('prl'); immPrClear(); immCardClose();
   IMM.mode = 'ask'; IMM.slots = false; IMM.cnt = 0; IMM.xs = null; immHeard(''); immHistory(false); immInput(null); immLayout('c1'); defaultCam();
   // el oráculo, grande al centro, pide la pregunta; después sube y aparece el mazo, y recién ahí escucha
-  immSay('Preguntale a las cartas algo sobre vos.'); oaiPrefetch(innerWidth < 760 ? 'Sacá una carta.' : 'Elegí una carta.');
-  immSet({title:'Preguntale a las cartas algo sobre vos', sub:'', lead:'', wait:'', ask:'', end:false, say:true});
+  // aviso: la pregunta anterior no era sobre la persona (rdStart); el oráculo lo explica y vuelve a pedir
+  immSay(aviso || 'Preguntale a las cartas algo sobre vos.'); oaiPrefetch(innerWidth < 760 ? 'Sacá una carta.' : 'Elegí una carta.');
+  immSet({title:aviso || 'Preguntale a las cartas algo sobre vos', sub:'', lead:'', wait:'', ask:'', end:false, say:true});
   $('#rdQ').value = '';
   immAfterSpeech(() => {
     if (!IMM.on || IMM.mode !== 'ask' || RD.cards.length || IMM.l !== 'c1') return;
     immLayout('t'); immDeckIntro();
-    immSet({sub:'Ej: ¿Por qué me cuesta poner límites?'}); immInput('rdQ'); immQuestionEx();
-  }, 1400);
+    immSet({...(aviso ? {title:'Preguntale a las cartas algo sobre vos'} : {}), sub:'Ej: ¿Por qué me cuesta poner límites?'}); immInput('rdQ'); immQuestionEx();
+  }, aviso ? Math.max(3500, immWriteMs(aviso) + 1800) : 1400);   // sin voz, el aviso queda el tiempo de leerlo
   // «No soy X» ahora vive en el menú ☰ (immNotMe)
 }
 // abanico: una fila levemente curva de cartas que flota sobre la mesa, centrada en pantalla; tocás una y esa se lee
@@ -9316,7 +9347,15 @@ function immCarUpdate(){
   const b = document.getElementById('immCar'); if (!on && !b) return;
   const box = immCarBox(); box.classList.toggle('on', on); document.body.classList.toggle('fin-car', on);
   // la lectura repetida arranca a la misma altura que los títulos de «Tu tirada» y «Prácticas» (debajo del oráculo)
-  $('#imm').classList.toggle('fin2', on && IMM.fin.view === 'lectura' && !!(IMM.fin.lt || $('#immLead .fin-t'))); immFinTitle(on); if (!on) return;
+  $('#imm').classList.toggle('fin2', on && IMM.fin.view === 'lectura' && !!(IMM.fin.lt || $('#immLead .fin-t')));
+  // compu: la lectura va centrada en el alto libre entre el oráculo (y el título) y las opciones de abajo (v·26, pedido del usuario)
+  if (innerWidth >= 760 && $('#imm').classList.contains('fin2')){
+    const or = document.querySelector('#oracle .or4') || document.querySelector('#oracle'), ob = or ? or.getBoundingClientRect().bottom : innerHeight*.2;
+    const ek = [...$('#immEnd').children].map(e => e.getBoundingClientRect()).filter(r => r.height), et = ek.length ? Math.min(...ek.map(r => r.top)) : innerHeight*.8;
+    const a = ob + 56, z = et - 28, im = $('#imm');
+    im.style.setProperty('--flc', ((a + z)/2).toFixed(1) + 'px'); im.style.setProperty('--flh', Math.max(80, z - a).toFixed(1) + 'px');
+  }
+  immFinTitle(on); if (!on) return;
   const vs = immFinViews(), key = vs.join() + '|' + IMM.fin.view;
   if (box.dataset.k !== key){ box.dataset.k = key; box.querySelector('.car-d').innerHTML = vs.map(v => `<button role="tab" data-v="${v}" aria-selected="${v === IMM.fin.view}"><i></i><span>${finNom(v)}</span></button>`).join(''); }
 }
@@ -9769,7 +9808,7 @@ function immWaveLoop(){
   immCarUpdate();
   const mute = !!(RD.speaking || RD.speakPending); $('#immAns').classList.toggle('mute', mute); document.body.classList.toggle('rd-mute', mute);
   const micOn = !!MIC.stream && !RD.noMic && !RD.micBlocked;   // la bruma violeta es «te escucho»: sin micrófono, nunca
-  const turno = micOn && !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || IMM.yn) && IMM.yn !== 'seguir' && !(RD.beta === true && IMM.yn === 'resumen');   // en la especial «Seguir» y la lectura final son botones: sin bruma
+  const turno = micOn && !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || IMM.yn) && IMM.yn !== 'seguir' && !(RD.beta === true && IMM.yn === 'resumen') && !$('#imm').classList.contains('ops');   // con opciones abajo, nunca (v·26)   // en la especial «Seguir» y la lectura final son botones: sin bruma
   if (turno && !document.body.classList.contains('tu-turno')) haptic('turno');   // empieza tu turno: un toque doble y suave
   document.body.classList.toggle('tu-turno', turno);
   if (!IMM.input || mute) return;
@@ -10361,7 +10400,7 @@ async function chatStart(q){
     if (it.aclaracion){ RD.pending = it.aclaracion; RD.pendingFn = it.funcion_aclaracion || 'aclarar la consulta'; return chatAsk(it.aclaracion, it.ejemplos); }
     return chatCard();
   }
-  const t0 = performance.now(); rdQuipFor(q).then(t => { if (g === CHAT.g) chatMsg('or', esc(t), `comentario · ${chatSec(t0)}`); });
+  const t0 = performance.now(); rdQuipFor(q).then(o => { if (g === CHAT.g) chatMsg('or', esc(o.fuera ? o.resp : o.t), `${o.fuera ? 'fuera de tema' : 'comentario'} · ${chatSec(t0)}`); });
   chatCard();
 }
 function chatPE(k){
