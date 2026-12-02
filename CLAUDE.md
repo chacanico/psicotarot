@@ -489,6 +489,13 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   cámara sigue a la última carta: las anteriores pueden quedar a medias a la izquierda.
 - Con micrófono, la onda y «Te escucho» van con la bruma (`body.tu-turno`): suben juntas desde abajo cuando es tu turno y bajan al
   terminar. En celular la onda está más abajo (2,5 dvh del borde).
+- Puntas (v2026.12.02·27, pedido del usuario; tirada normal): la pregunta de «Profundizar» (`RD_PREG_PROF`) chequea si la carta
+  resonó y abre una punta (desafío, sentimiento, sensación, vínculo, creencia, necesidad, recurso, situación: `RD_PUNTA_T`). Con la
+  respuesta, la IA devuelve junto con la carta `resono` (si/parcial/no), `puntas` (0 a 3 nuevas, con las palabras de la persona) y `sigue`
+  (la punta que toma la carta elegida). `rdPuntas(res)` (después de `rdDedupe` en `rdNext`, `rdNextTwo` y el chat) las guarda en
+  `RD.puntas` (máx. 10, `s` = ya seguida) y marca `res` en la respuesta (`a.res`). `rdPuntasLine()` las suma al prompt: la próxima carta va
+  a la punta más viva; con «Seguir», a una punta abierta si hay; si no resonó, otro ángulo sin comentarlo; el cierre las integra. El chat
+  de prueba las muestra en «Backend». Cada tirada empieza con `RD.puntas = []`.
 - Preguntas fuera de tema (v2026.12.02·26, pedido del usuario): `rdQuipFor` (Haiku, hasta 6,5 s) devuelve `{t}` (el comentario) o
   `{fuera:true, resp}` si la pregunta claramente no es sobre la persona (datos o cultura general, noticias, deportes, azar, tareas, pruebas;
   ante la duda, sirve). En la tirada normal `rdStart` espera esa respuesta antes del abanico; si es `fuera`, guarda el mazo y llama a

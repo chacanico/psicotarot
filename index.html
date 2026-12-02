@@ -1673,7 +1673,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·26</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·27</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7627,19 +7627,38 @@ function rdDeckCands(pool){
 }
 const RD_PRACT_CATS = ['Prácticas', 'Recursos', 'Capacidades', 'Actitudes'];
 // tirada estándar: entre carta y carta, «Profundizar» (la mesa pregunta para ir más hondo) o «Expandir» (otra carta aledaña, sin preguntar)
-const RD_PREG_PROF = 'Después hacé UNA pregunta breve y concreta para profundizar en lo que acaba de salir: la persona la ve solo si elige «Profundizar» (si elige «Expandir», sale otra carta sin preguntar). Llevala más hondo según lo que abre la carta y lo que contó: qué sintió en el cuerpo, qué pensó en ese momento, qué hizo, qué necesitaba, un ejemplo concreto, de dónde viene. Que su respuesta pueda orientar la próxima carta (si salió Enojo, «¿qué sentiste en el cuerpo?» puede llevar a una sensación). No repitas un ángulo que la mesa ya preguntó y no supongas nada que no dijo. Podés inspirarte en la «pregunta propia» de la carta, sin copiarla. Nada de preguntas de logística o anecdóticas (cuándo, dónde, qué día, en qué momento de la semana).';
+const RD_PREG_PROF = 'Después hacé UNA pregunta breve (hasta 22 palabras) para profundizar: la persona la ve solo si elige «Profundizar» (si elige «Seguir», sale otra carta sin preguntar). Que haga dos cosas a la vez, con naturalidad: chequear si lo que leíste le resuena (o qué parte) y abrir una punta concreta para seguir. Puntas posibles: un desafío que enfrenta, un sentimiento, una sensación en el cuerpo, una persona o vínculo, una creencia, una necesidad, un recurso propio, una situación concreta. Elegí la punta según lo que abre la carta y lo que contó, y preferí un tipo que todavía no se haya abierto (mirá las puntas de la tirada, si hay). Ejemplos del tono: «¿Te suena? ¿Con quién te pasa más?», «¿Algo de esto es tuyo? ¿Qué sentís en el cuerpo cuando pasa?», «¿Resuena o no tanto? ¿Qué te decís en ese momento?». Que su respuesta pueda orientar la próxima carta. No repitas un ángulo que la mesa ya preguntó y no supongas nada que no dijo. Podés inspirarte en la «pregunta propia» de la carta, sin copiarla. Nada de preguntas de logística o anecdóticas (cuándo, dónde, qué día, en qué momento de la semana).';
+// puntas (v2026.12.02·27, pedido del usuario): de cada respuesta a «Profundizar» la IA saca lo que abre la persona (desafíos, sentimientos,
+// vínculos…); quedan en RD.puntas durante la tirada y orientan las cartas siguientes y el cierre
+const RD_PUNTA_T = ['desafío', 'sentimiento', 'sensación', 'vínculo', 'creencia', 'necesidad', 'recurso', 'situación'];
+function rdPuntasLine(){
+  const P = RD.puntas || []; if (!P.length) return '';
+  return 'Puntas que fue abriendo la persona (tipo: lo que dijo; «seguida» = ya la siguió una carta):\n' + P.map(p => `- ${p.t}: «${p.x}»${p.s ? ' (seguida)' : ''}`).join('\n');
+}
+// guarda lo que la IA leyó en la última respuesta: si resonó, las puntas nuevas y cuál sigue la carta elegida
+function rdPuntas(res){
+  if (!res || res._pt || RD.beta) return; res._pt = 1; RD.puntas = RD.puntas || [];
+  const lastA = (RD.answers || []).slice(-1)[0], cl = t => String(t || '').replace(/\s+/g, ' ').trim(), key = t => rdNorm(t).replace(/[^a-zñ0-9 ]/g, '').trim();
+  if (lastA && !lastA.exp && lastA.res === undefined && /^(si|parcial|no)$/.test(rdNorm(res.resono || ''))) lastA.res = rdNorm(res.resono);
+  (Array.isArray(res.puntas) ? res.puntas : []).slice(0, 3).forEach(p => {
+    const x = cl(p && p.texto).slice(0, 90), t = RD_PUNTA_T.find(k => rdNorm(k) === rdNorm(cl(p && p.tipo))) || 'situación';
+    if (x && !RD.puntas.some(q => key(q.x) === key(x))) RD.puntas.push({t, x, s:false});
+  });
+  if (RD.puntas.length > 10) RD.puntas = RD.puntas.slice(-10);
+  const sg = key(res.sigue); if (sg) RD.puntas.forEach(p => { const k = key(p.x); if (k && (k === sg || k.includes(sg) || sg.includes(k))) p.s = true; });
+}
 const RD_DECIDE = 'Ya salieron tres cartas o más: decidí con criterio propio si la tirada ya es suficientemente reveladora (suficiente: true) o si todavía queda genérica o falta entender algo importante que otra carta pueda aclarar (suficiente: false; la tirada sigue, como máximo hasta 5 cartas). No alargues por alargar.';
 // sin la decisión de la mesa, la tirada estándar termina en su última posición; con suficiente: false, suma un lugar
 const rdMoreNeeded = res => IMM.on && !RD.beta && !!res && res.suficiente === false && RD.cards.length < 5 && !!res.pregunta;
 function rdPrompt(last, cands, two){
   if (RD.beta) return rdPromptBeta(last, cands);
-  const conv = RD.answers.map((a, i) => a.exp ? `Después de la carta ${a.n || i+1}, la persona eligió «Expandir»: abrir otra carta aledaña, sin responder nada.` : `Después de la carta ${a.n || i+1}, la persona eligió «Profundizar»; la mesa preguntó: «${a.q}». La persona respondió${a.preg ? ' con una pregunta' : ''}: «${a.a || '(no respondió)'}»${a.preg ? ' (tomala como su respuesta: lo que pregunta muestra lo que le preocupa o le falta; elegí una carta acorde a eso y, en la lectura, recogé su pregunta con calidez, sin cortarla ni decirle que las preguntas las hacés vos, y sin predecir ni dar respuestas cerradas)' : ''}${a.rel ? `. Conceptos del mazo cercanos a su respuesta: ${a.rel}` : ''}`).join('\n');
+  const conv = RD.answers.map((a, i) => a.exp ? `Después de la carta ${a.n || i+1}, la persona eligió «Expandir»: abrir otra carta aledaña, sin responder nada.` : `Después de la carta ${a.n || i+1}, la persona eligió «Profundizar»; la mesa preguntó: «${a.q}». La persona respondió${a.preg ? ' con una pregunta' : ''}: «${a.a || '(no respondió)'}»${a.res ? ` (sobre la carta anterior, le resonó: ${a.res === 'si' ? 'sí' : a.res})` : ''}${a.preg ? ' (tomala como su respuesta: lo que pregunta muestra lo que le preocupa o le falta; elegí una carta acorde a eso y, en la lectura, recogé su pregunta con calidez, sin cortarla ni decirle que las preguntas las hacés vos, y sin predecir ni dar respuestas cerradas)' : ''}${a.rel ? `. Conceptos del mazo cercanos a su respuesta: ${a.rel}` : ''}`).join('\n');
   const idx = cands ? RD.cards.length : RD.cards.length - (two ? 2 : 1), role = rdRoles()[idx], role2 = rdRoles()[idx + 1];
   const full = !!cands && cands.length > 30;
   // de la tercera carta en adelante (hasta 5) la mesa decide sola si la tirada ya es reveladora o si hace falta otra carta
   const dec = last && !two && !RD.beta && idx + 1 < 5, lastA = (RD.answers || []).slice(-1)[0], how = lastA && lastA.n === RD.cards.length && RD.cards.length ? (lastA.exp
-    ? ' La persona eligió «Expandir»: elegí una carta aledaña (vinculada con las anteriores, con el tema de su pregunta o con una relación que vos veas) que abra un ángulo nuevo y siga siendo relevante. En la lectura, evaluá además si esta carta aporta algo revelador o si hace falta otra para ampliar.'
-    : ' La persona eligió «Profundizar» y respondió tu pregunta: elegí la carta que lleve más hondo lo que salió en la carta anterior, siguiendo su respuesta (por ejemplo, si salió Enojo y contó qué sintió en el cuerpo, una sensación).') : '';
+    ? ' La persona eligió «Seguir» (otra carta sin responder nada): si hay puntas abiertas sin seguir, preferí una carta para la más viva y poné su texto en «sigue»; si no, una carta aledaña (vinculada con las anteriores, con el tema de su pregunta o con una relación que vos veas) que abra un ángulo nuevo y siga siendo relevante. En la lectura, evaluá además si esta carta aporta algo revelador o si hace falta otra para ampliar.'
+    : ' La persona eligió «Profundizar» y respondió tu pregunta. Leé su respuesta: en «resono» poné si lo que leíste en la carta anterior le resonó («si», «parcial», «no», o null si no se sabe) y en «puntas» las puntas nuevas que abre (de 0 a 3; tipo de esta lista: ' + RD_PUNTA_T.join(', ') + '; texto de hasta 8 palabras, con sus palabras, sin interpretar de más). Después elegí la carta para la punta más viva (la más concreta o con más carga), entre las nuevas y las que siguen abiertas, y poné su texto en «sigue» (por ejemplo, si salió Enojo y contó qué sintió en el cuerpo, una sensación). Si «resono» es «no», no insistas con la lectura anterior: no lo discutas ni lo comentes (nada de «tomo tu dato» ni «entonces»): empezá la lectura directo por la carta nueva, que abre otro ángulo.') : '';
   const candList = full ? cands.map(({c}) => rdDeckLine(c)).join('\n') : cands ? cands.map(({c}) => {
     const k = c.data.src || {}, cat = catById(c.data.cat), lk = RD.cards.filter(p => (p.data.vlinks || []).some(v => v.a === c.data.uid) || (c.data.vlinks || []).some(v => v.a === p.data.uid)).map(cardName);
     return `- id «${c.data.uid}»: ${cardName(c)} (${cat.name || 'sin categoría'}) — ${k.esencia || ''}${lk.length ? ` [vinculada con ${lk.join(', ')}]` : ''}`;
@@ -7661,11 +7680,12 @@ ${RD.cards.length ? 'Cartas que salieron hasta ahora:\n' + RD.cards.map(rdBrief)
 ${rdExtLine()}
 ${RD.cards.length > 1 ? 'Vínculos entre estas cartas en el mazo:\n' + rdLinks() : ''}
 ${conv ? 'Conversación hasta ahora:\n' + conv : ''}
+${rdPuntasLine()}
 ${cands ? `\n${full ? `Mazo completo: las ${cands.length} cartas que quedan (id: nombre (categoría) — de qué se trata). Para la carta ${idx+1} (posición «${role}») considerá TODAS, no solo las primeras` : `Candidatas para la carta ${idx+1} (posición «${role}»)`}:\n${candList}\n\n${choose}\n${two ? 'Después interpretá las dos cartas juntas, en una sola lectura que las relacione entre sí.' : 'Después interpretá la carta elegida en su posición.'}` : two ? `\nInterpretá juntas las cartas ${idx+1} y ${idx+2}, en una sola lectura que las relacione entre sí.` : `\nInterpretá la carta ${idx+1} en su posición.`} Relacionala con la pregunta, con lo que respondió la persona y con las cartas anteriores (usá los vínculos si los hay).
-${last ? (dec ? RD_DECIDE + '\n' : '') + (RD.n > 3 ? `La tirada se amplió a ${RD.n} cartas: el cierre puede ser un poco más rico e integrar todas. ` : '') + (dec ? 'Si es suficiente, escribí un cierre' : 'Es la última carta: además escribí un cierre') + ': un resumen final de toda la tirada, que integre las cartas y lo que la persona contó, y la deje con un panorama claro. Si mencionás a alguien que la persona nombró, decí quién es (tu jefe, tu madre, tu pareja) y no «él» o «ella». Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' + (dec ? '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : RD_PREG_PROF}${last && full ? `\nAdemás, para cerrar, elegí del mazo cartas que la persona pueda llevar a la práctica (preferí las de ${RD_PRACT_CATS.join(', ')}), que no hayan salido y que respondan a lo que apareció en la tirada: entre 1 y 3. Lo normal es 1 o 2; 3 solo si cada una responde a algo distinto y relevante de toda la tirada.${dec ? ' Solo si es suficiente; si no, practicas va vacío.' : ''}` : ''}
+${last ? (dec ? RD_DECIDE + '\n' : '') + (RD.n > 3 ? `La tirada se amplió a ${RD.n} cartas: el cierre puede ser un poco más rico e integrar todas. ` : '') + (dec ? 'Si es suficiente, escribí un cierre' : 'Es la última carta: además escribí un cierre') + ': un resumen final de toda la tirada, que integre las cartas y lo que la persona contó, y la deje con un panorama claro. Si mencionás a alguien que la persona nombró, decí quién es (tu jefe, tu madre, tu pareja) y no «él» o «ella». Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' + ((RD.puntas || []).length ? ' Integrá en el cierre las puntas que abrió la persona, con sus palabras; lo que dijo que no le resonó no lo afirmes.' : '') + (dec ? '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : RD_PREG_PROF}${last && full ? `\nAdemás, para cerrar, elegí del mazo cartas que la persona pueda llevar a la práctica (preferí las de ${RD_PRACT_CATS.join(', ')}), que no hayan salido y que respondan a lo que apareció en la tirada: entre 1 y 3. Lo normal es 1 o 2; 3 solo si cada una responde a algo distinto y relevante de toda la tirada.${dec ? ' Solo si es suficiente; si no, practicas va vacío.' : ''}` : ''}
 
 Respondé SOLO con JSON válido, sin texto antes ni después. Dentro de los textos no uses comillas dobles: si citás algo, usá «comillas latinas».
-{${cands ? (two ? '"id": "id exacto de la primera carta", "id2": "id exacto de la segunda carta", ' : '"id": "el id exacto de la carta elegida", ') : ''}"lectura": "${two ? '3 o 4 frases afirmativas, máximo 70 palabras, que lean las dos cartas juntas' : '2 o 3 frases afirmativas, máximo 45 palabras'}, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", ${dec ? '"suficiente": true o false, ' : ''}"pregunta": ${dec ? '"si suficiente es false, la pregunta para profundizar; si es true, null"' : last ? 'null' : '"una pregunta breve"'},${last && !dec ? '' : ' "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras: temas o situaciones posibles, no frases completas ni copias de la pregunta (ej. «en el trabajo», «miedo a decepcionar»)"],'} "cierre": ${last ? (dec ? '"si suficiente es false, null; si es true, ' : '"') + (RD.n > 3 ? '4 o 5 frases, máximo 95 palabras"' : '3 o 4 frases, máximo 70 palabras"') : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}${last && full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}}`;
+{${cands ? (two ? '"id": "id exacto de la primera carta", "id2": "id exacto de la segunda carta", ' : '"id": "el id exacto de la carta elegida", ') + (RD.answers.length || (RD.puntas || []).length ? '"resono": "si, parcial, no o null", "puntas": [{"tipo": "uno de la lista", "texto": "hasta 8 palabras"}], "sigue": "el texto de la punta que sigue esta carta, o null", ' : '') : ''}"lectura": "${two ? '3 o 4 frases afirmativas, máximo 70 palabras, que lean las dos cartas juntas' : '2 o 3 frases afirmativas, máximo 45 palabras'}, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", ${dec ? '"suficiente": true o false, ' : ''}"pregunta": ${dec ? '"si suficiente es false, la pregunta para profundizar; si es true, null"' : last ? 'null' : '"una pregunta breve"'},${last && !dec ? '' : ' "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras: temas o situaciones posibles, no frases completas ni copias de la pregunta (ej. «en el trabajo», «miedo a decepcionar»)"],'} "cierre": ${last ? (dec ? '"si suficiente es false, null; si es true, ' : '"') + (RD.n > 3 ? '4 o 5 frases, máximo 95 palabras"' : '3 o 4 frases, máximo 70 palabras"') : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}${last && full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}}`;
 }
 // --- azar con criterio: candidatas según la pregunta, la posición y los vínculos ---
 const RD_STOP = new Set('a al algo alguien algun alguna ante antes asi como con contra cual cuando de del desde donde dos el ella ellos en entre era es esa ese eso esta este esto estoy fue hace hacer hay la las le les lo los mas me mi mis mucho muy nada ni no nos o otra otro para pero poco por porque que quien se ser si sin sobre solo son su sus tan tanto te tengo tener tiene todo tu tus un una uno unos y ya yo vos sos estas queres quiero puedo hago siento siempre nunca cosa cosas vez veces cuesta cuestan'.split(' '));
@@ -8002,7 +8022,7 @@ async function rdStart(){
   if (RD.busy) return;
   if (rdRec) rdRec.stop();
   track('pregunta', {palabras:q.split(/\s+/).length, texto:q, modo:$('#rdQ').dataset.typed === '1' ? 'texto' : 'voz'});   // el texto se guarda aparte y sin tu id (api/evento)
-  RD.notice = ''; RD.q = q; RD.cards = []; RD.answers = []; RD.reads = []; RD.ext = {}; RD.final = null; RD.step = 0; rdLog.innerHTML = '';
+  RD.notice = ''; RD.q = q; RD.cards = []; RD.answers = []; RD.puntas = []; RD.reads = []; RD.ext = {}; RD.final = null; RD.step = 0; rdLog.innerHTML = '';
   if (!IMM.on) rdSpeak('Muy bien. Barajo y saco la primera carta.');
   RD.finalQ = null; RD.roles = null; if (IMM.on) RD.n = 3;
   if (RD.beta){ RD.n = 5; RD.roles = ['punto de partida', 'lo que aparece', 'otra mirada', 'lo que puede ayudar', 'lo que lo sostiene']; RD.st = null; RD.intent = null; RD.finalHTML = null; RD.betaFin = false; IMM.betaFb = null; }
@@ -8112,7 +8132,7 @@ async function rdNext(forced, slot){
     if (!res && (RD.sample || RD.api || RD.ollama)){ res = await rdAsk(rdPrompt(last)); if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; } }
   } catch(e){ wait.remove(); RD.busy = false; return; }
   if (!res || typeof res.lectura !== 'string') res = rdFallback(c, last);
-  rdDedupe(res);
+  rdDedupe(res); rdPuntas(res);
   wait.remove(); RD.busy = false;
   if (IMM.on){
     const since = performance.now() - (c.revealAt || 0); if (since < 1000) await sleep(1000 - since);   // primero termina de revelarse
@@ -8288,7 +8308,7 @@ $('#rdShowRes').addEventListener('click', rdShowResult);
 $('#rsClose').addEventListener('click', () => rdClose());
 $('#rsX').addEventListener('click', () => rdClose());
 $('#rsNew').addEventListener('click', () => { $('#rdResult').hidden = true; rdShowPanel(); rdNewTirada(); });
-function rdNewTirada(){ track('nueva_tirada', document.body.classList.contains('janet') ? {noa:1} : {}); TRK.t0 = Date.now(); musNext(); if (IMM.on){ immBlur(false); RD.gen = (RD.gen || 0) + 1; RD.busy = false; IMM.yn = null; rdStopVoice(); RD.ext = {}; RD.cards = []; RD.answers = []; RD.final = null; collect(); drawTiradaFelt(RD.n); setTirLayout(RD.n, false); return immQuestion(); } rdStopVoice(); rdRelatedClear(); RD.ext = {}; $('#rdSub').hidden = false; $('#rdTitle').hidden = false; drawTiradaFelt(RD.n); setTirLayout(RD.n, false); RD.cards = []; rdLog.innerHTML = ''; $('#rdEnd').hidden = true; $('#rdSetup').hidden = false; $('#rdQ').value = ''; $('#rdQ').focus(); collect(); rdGreet(); autoListen($('#rdQ')); }
+function rdNewTirada(){ track('nueva_tirada', document.body.classList.contains('janet') ? {noa:1} : {}); TRK.t0 = Date.now(); musNext(); if (IMM.on){ immBlur(false); RD.gen = (RD.gen || 0) + 1; RD.busy = false; IMM.yn = null; rdStopVoice(); RD.ext = {}; RD.cards = []; RD.answers = []; RD.puntas = []; RD.final = null; collect(); drawTiradaFelt(RD.n); setTirLayout(RD.n, false); return immQuestion(); } rdStopVoice(); rdRelatedClear(); RD.ext = {}; $('#rdSub').hidden = false; $('#rdTitle').hidden = false; drawTiradaFelt(RD.n); setTirLayout(RD.n, false); RD.cards = []; rdLog.innerHTML = ''; $('#rdEnd').hidden = true; $('#rdSetup').hidden = false; $('#rdQ').value = ''; $('#rdQ').focus(); collect(); rdGreet(); autoListen($('#rdQ')); }
 
 /* ---------- tirada inmersiva: el texto flota sobre las estrellas, sin ventanas ni botones ---------- */
 // los campos de nombre, pregunta y respuesta pasan a flotar en la escena: conservan su dictado y sus atajos (Enter envía)
@@ -8843,7 +8863,7 @@ async function rdNextTwo(s1, s2){
   IMM.xs = tirXs(); updateStatus(); defaultCam();
   if (!res && (RD.sample || RD.api || RD.ollama)){ try { res = await rdAsk(rdPrompt(last, null, true)); } catch(e){} if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; } }
   if (!res || typeof res.lectura !== 'string'){ const r1 = rdFallback(c1, false), r2 = rdFallback(c2, last); const cut = t => String(t || '').replace(/^\s*Sali[oó]\s[^.]*\.\s*/i, ''); res = Object.assign({}, r2, {lectura:(cut(r1.lectura) + ' ' + cut(r2.lectura)).trim()}); }
-  rdDedupe(res);
+  rdDedupe(res); rdPuntas(res);
   wait.remove(); RD.busy = false;
   await sleep(1450);   // primero terminan de revelarse las dos cartas
   if (gen !== (RD.gen || 0) || !IMM.on) return;
@@ -9030,7 +9050,7 @@ function immHome(){
     (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.prac = []; IMM.pracView = null; immPrClear();
     allCards.forEach(c => { if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null;
     if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; IMM.cnt = 0; IMM.xs = null; immBlur(false);
-    RD.cards = []; RD.answers = []; RD.ext = {}; RD.final = null; collect();
+    RD.cards = []; RD.answers = []; RD.puntas = []; RD.ext = {}; RD.final = null; collect();
     if (!IMM.on){ $('#btnReading').setAttribute('aria-expanded', 'true'); immOn(); enterTirada(); }
     IMM.mode = 'boot'; IMM.seq++; immInput(null); immLayout('h'); defaultCam();
     immHelloThenMenu(false);
@@ -10304,7 +10324,7 @@ function chatOpen(){
 }
 function chatClose(){
   CHAT.on = false; CHAT.g++; const b = document.getElementById('chatT'); if (b) b.hidden = true; document.body.classList.remove('chat-on');
-  RD.beta = false; RD.cards = []; RD.answers = []; RD.reads = []; RD.final = null; RD.st = null; RD.intent = null; RD.roles = null; RD.n = 3; RD.busy = false;
+  RD.beta = false; RD.cards = []; RD.answers = []; RD.puntas = []; RD.reads = []; RD.final = null; RD.st = null; RD.intent = null; RD.roles = null; RD.n = 3; RD.busy = false;
   if (location.hash === '#chat') history.replaceState(null, '', location.pathname + location.search);
 }
 function chatMsg(cls, html, meta){
@@ -10371,7 +10391,7 @@ async function chatApi(){
 function chatNew(){
   CHAT.g++; CHAT.retry = null; RD.gen = (RD.gen || 0) + 1;
   const m = CHAT.mode; RD.beta = m === 'normal' ? false : m === 'pro' ? 'pro' : true;
-  RD.q = ''; RD.cards = []; RD.answers = []; RD.reads = []; RD.ext = {}; RD.final = null; RD.finalHTML = null; RD.st = null; RD.intent = null; RD.pre = null; RD.busy = false; RD.pending = ''; RD.pendingFn = ''; RD.sat = null; RD.map = null;
+  RD.q = ''; RD.cards = []; RD.answers = []; RD.puntas = []; RD.reads = []; RD.ext = {}; RD.final = null; RD.finalHTML = null; RD.st = null; RD.intent = null; RD.pre = null; RD.busy = false; RD.pending = ''; RD.pendingFn = ''; RD.sat = null; RD.map = null;
   RD.n = RD.beta ? 5 : 3; RD.roles = RD.beta ? ['punto de partida', 'lo que aparece', 'otra mirada', 'lo que puede ayudar', 'lo que lo sostiene'] : null;
   $('#ctLog').innerHTML = ''; $('#ctThink').innerHTML = ''; chatOps('');
   chatMsg('sys', `Tirada ${CHAT_MODOS[m].toLowerCase()}${RD.name ? ` · nombre: ${esc(RD.name)}` : ''}${document.body.classList.contains('janet') ? ' · modo NOA' : ''}. Escribí tu pregunta.`);
@@ -10440,14 +10460,17 @@ async function chatCard(){
   finally { RD.busy = false; }
   w.remove();
   if (!res || typeof res.lectura !== 'string'){ res = rdFallback(c, last); extra = (extra ? extra + '; ' : '') + 'sin IA: texto de la carta'; }
-  rdDedupe(res);
+  rdDedupe(res); rdPuntas(res);
   const role = rdRoles()[RD.cards.length - 1];
   RD.reads.push({c, role, lectura:res.lectura});
   chatMsg('card', chatCardHTML(c, `${RD.cards.length} · ${esc(role || '')}`) + (extra ? `<span class="ct-ej">${extra}</span>` : ''));
   if (RD.beta && res.riesgo === true) return chatSafety(res.lectura);
   if (RD.beta && res.estado && typeof res.estado === 'object') RD.st = res.estado;
   chatMsg('or', esc(res.lectura), `${cands.length} candidatas · ${chatSec(t0)}${chatRaw(res)}`);
-  chatThink(`Carta ${RD.cards.length}: ${cardName(c)}`, chatThinkRes(res, c).concat(extra ? [extra] : []));
+  chatThink(`Carta ${RD.cards.length}: ${cardName(c)}`, chatThinkRes(res, c).concat(extra ? [extra] : [],
+    !RD.beta && res.resono ? [`<i>¿Le resonó la carta anterior?</i> ${esc(String(res.resono))}`] : [],
+    !RD.beta && res.sigue ? [`<i>Punta que sigue:</i> ${esc(String(res.sigue))}`] : [],
+    !RD.beta && (RD.puntas || []).length ? [`<i>Puntas de la tirada:</i> ${RD.puntas.map(p => `${esc(p.t)}: «${esc(p.x)}»${p.s ? ' ✓' : ''}`).join(' · ')}`] : []));
   const more = last && rdMoreNeeded(res); if (more){ rdExtendOne(); chatMsg('sys', 'La mesa decidió que hace falta otra carta.'); }
   if (!more && (last || (RD.beta && res.suficiente === true && RD.cards.length >= 3))){ RD.final = res; return RD.beta ? chatFinal() : chatFinalComun(res); }
   RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?'; RD.pendingFn = res.funcion || ''; CHAT.ej = res.ejemplos;
