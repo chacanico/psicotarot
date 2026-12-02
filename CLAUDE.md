@@ -153,9 +153,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   de arriba de las cartas y hace scroll.
 - Voces fijas de ElevenLabs en `EL_FIJAS` (`api/voz.js`): Tarotista (la de la mesa) y Noemí (la anterior). Si la lista de la cuenta
   falla, igual se ofrecen las fijas.
-- Voz por defecto: Tarotista de ElevenLabs (`VOZ_TAROTISTA`, `el:oOoAgeUfFOj88oh8A3k0`; desde v2026.12.01·35, antes era Noemí,
-  `VOZ_NOEMI`). Una vez por navegador se borra la voz guardada (`mesa-voz-tarotista`) para que tome la nueva. Es una voz de la
-  biblioteca: requiere plan pago de ElevenLabs. Si ElevenLabs falla, la mesa usa OpenAI (`coral`) antes que la voz del navegador.
+- Voz por defecto fuera del modo NOA: Sulafat de Gemini (`VOZ_SULAFAT`, `gem:Sulafat`; desde v2026.12.02·2, para ahorrar créditos
+  de ElevenLabs; antes Tarotista, `VOZ_TAROTISTA`, `el:oOoAgeUfFOj88oh8A3k0`, y antes Noemí, `VOZ_NOEMI`). Una vez por navegador se
+  borra la voz guardada (`mesa-voz-sulafat`) para que tome la nueva. Gemini es la más lenta y no se precarga (ver «Auditoría de voces»).
+  Tarotista es una voz de la biblioteca: requiere plan pago de ElevenLabs. Si ElevenLabs falla, la mesa usa OpenAI (`coral`) antes que la voz del navegador.
 - Gemini tiene poca cuota (modelos de voz en vista previa): no se le piden audios por adelantado (`oaiPrefetch` lo
   saltea) y, si responde 429, descansa un minuto (`OAI.gemPause`) y mientras tanto habla OpenAI.
 - En la tirada los frentes usan un material sencillo, sin holograma, metálico ni brillo (`frontMat` con `IMM.on`;
@@ -222,7 +223,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   cancela), se actualiza `RD.q` o tu última respuesta y la carta se vuelve a pensar (`rdPrefetch`).
 - Modo NOA y clima: al prenderlo se pide `api/clima` (temperatura actual por la ubicación aproximada que da Vercel en
   `x-vercel-ip-latitude/longitude`, vía Open-Meteo, sin clave ni registro). Con más de 30 °C se suman a las frases de espera las de
-  `NOA_CALOR`; con menos de 15 °C, las de `NOA_FRIO`. Janet dice que es «del norte» y cada tanto nombra Catamarca, Tucumán, La Rioja,
+  `NOA_CALOR`; con menos de 15 °C, las de `NOA_FRIO`. Janet dice que es «del norte» y cada tanto nombra (casi siempre Catamarca, a veces) Tucumán, La Rioja,
   Santiago del Estero, Salta o Jujuy (en el prompt y en algunas frases fijas).
 - Mientras piensa, el globo rota frases cada ~4,8 s (`OR_THINK`; en NOA, `OR_THINK_NOA`, con siestas, mate y apuro). Mientras
   espera tu respuesta, el globo cambia de frase cada ~5,4 s (`OR_INSISTE` por tipo de espera: seguir,
@@ -235,7 +236,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - La estrella de cristal debajo del oráculo (`.or4-star`) se puede tocar: vibra y brilla un momento (`OR4.starHit` en `or4Tick`) y
   suena como una campana (`Sfx.bell`, parciales inarmónicos); no dispara el toque del oráculo.
 - Modo NOA (easter egg): una llamita (`#llama`, `ui/llama.png` 128 × 128, original en `assets/llama-original/`) se asoma abajo a la
-  derecha y aparece al pasar el mouse. Tocarla alterna `body.janet` (`janetSet`, `mesa-janet`): la voz pasa a Janet Tucumana de
+  izquierda y aparece al pasar el mouse. Tocarla alterna `body.janet` (`janetSet`, `mesa-janet`): la voz pasa a Janet Tucumana de
   ElevenLabs (`VOZ_JANET`, `el:r3lotmx3BZETVvcKm6R6`, para todos), la IA escribe como la vecina chusma de tu mamá: cortísimo
   (la mitad o menos de lo pedido), directo, sin poesía, gracioso y canchero para convencer, para divertirse más que para entender (`NOA_STYLE`, `noa()` antepuesto en `rdAsk` y en los pedidos
   directos a Haiku; lo delicado se toma en serio), las frases fijas del globo también cambian (`OR_INSISTE_NOA`, `OR_CLICK_NOA`; sus apelativos `{ape}` salen del género que
@@ -250,11 +251,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   oráculo son más exagerados (`X` en `or4Tick`).
   Cada personalidad habla con su voz: las frases de `JANET_CHAU` las dice el oráculo de siempre (sin chistes del norte) y, al
   cambiar de modo, `janetSet` vuelve a pensar la carta precalculada (`rdPrefetch`) para que no quede escrita con la otra.
-  Música propia: `ui/noa/musica.m4a` (original en `assets/music/noa-music.mp3`), en loop y baja (`noaMus`, `NOA_MUS.V` .2, con
+  Música propia: `ui/noa/musica.m4a` (original en `assets/music/noa-music.mp3`), en loop y baja (`noaMus`, `NOA_MUS.V` .1, con
   fundido). Pasa por Web Audio porque el iPhone no deja cambiar el volumen de un `<audio>`. Mientras dura el modo reemplaza a la música
   generativa (`Music.start`/`stop` la derivan) y respeta el botón de música.
-  El tinte naranja del cielo se pinta en el mismo canvas (`globalCompositeOperation = 'color'` al final de `COS.draw`); antes era un
-  filtro CSS sepia + hue-rotate que en el iPhone dejaba el fondo casi blanco.
+  Fondo propio, «Ocaso norteño» (`OCASO.draw`, portado de `ocaso-norteno-v5.html`): con el modo activo `COS.draw` dibuja eso en su
+  canvas (cielo que va del atardecer a la noche en 3 min, luna en su fase real, cerros, cardones, sauces `ui/noa/sauce.svg` y fenómenos).
+  Ya no se usa el filtro CSS sepia + hue-rotate, que en el iPhone dejaba el fondo casi blanco.
   Al prenderlo o apagarlo, el oráculo saluda con la voz nueva y la frase (al azar de `JANET_HOLA`/`JANET_CHAU`) reemplaza un
   rato el texto blanco de abajo (`janetHola`). Al prenderlo suena un acorde de charango (`ui/noa/charango.mp3`, `janetCharango`,
   respeta «Efectos») y la voz entra 1,5 s después. La llama tiene un área fija chica (30 × 42 px; 52 px de ancho con el modo activo) y solo se mueve la imagen de adentro;
@@ -469,7 +471,7 @@ conciencia ni echar luz sobre las sombras; «Volver a intentar» repite el mismo
 
 1. Voz en la nube vía `api/voz`: OpenAI (`oai:coral`), Gemini (`gem:Kore`, `GEMINI_API_KEY`, modelo `GEMINI_TTS_MODEL`,
    devuelve WAV) o ElevenLabs (`el:<voice_id>`, `ELEVENLABS_API_KEY`, modelo `ELEVENLABS_MODEL`; las voces se listan
-   de la cuenta). GET `{configured, voces, gemini:{voces}, elevenlabs:{voces}}`; POST `{text, voice}` → audio, máx. 1500
+   de la cuenta). GET `{configured, voces, gemini:{voces}, elevenlabs:{voces}}`; POST `{text, voice, modelo?}` → audio (`modelo`, opcional, solo de la lista `MODELOS` de `api/voz.js`; sirve para comparar velocidades), máx. 1500
    caracteres por pedido; el front parte el texto en trozos, el primero de una sola frase para arrancar antes).
    Tono por `VOZ_TONO`. Es la voz por defecto cuando `api/voz` está configurada (`rdVoiceKey`: sin elección →
    `oai:coral`). `oaiPrefetch` pide el audio antes de usarlo (`OAI_CACHE`): saludo, «Decime tu nombre», la lectura

@@ -109,16 +109,16 @@ body.janet .imm-end .fin-share{background:linear-gradient(180deg, #F0A65A, #D978
 .imm-car .car-d [aria-selected="true"]{color:#F2CE7E} .imm-car .car-d [aria-selected="true"] i{transform:scale(1.35)}
 @media (max-width:760px){ .imm-car .car-a{width:38px; height:38px; top:auto; translate:0 0; bottom:calc(env(safe-area-inset-bottom,0px) + 12dvh)} .imm-car .car-p{left:16px} .imm-car .car-n{right:16px} .imm-car .car-d{gap:12px; bottom:calc(env(safe-area-inset-bottom,0px) + 15dvh)} .imm-car .car-d span{display:none} .imm-car .car-d [aria-selected="true"] span{display:inline} }
 /* modo Janet Tucumana: la llamita que se asoma, tonos tierra en vez de violeta y el chuyo del oráculo */
-.llama{position:fixed; right:0; bottom:calc(env(safe-area-inset-bottom,0px) + 34px); z-index:79; width:30px; height:42px; padding:0; border:0; background:none; cursor:pointer}
+.llama{position:fixed; left:0; bottom:calc(env(safe-area-inset-bottom,0px) + 34px); z-index:79; width:30px; height:42px; padding:0; border:0; background:none; cursor:pointer}
 /* el área que se puede señalar queda fija; solo se mueve la imagen adentro (así el hover no se pierde y no tiembla) */
-.llama img{position:absolute; right:-14px; bottom:8px; width:32px; height:32px; display:block; pointer-events:none; transform:rotate(-24deg) scale(.6); transform-origin:100% 100%; opacity:.5; filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
-  transition:right .45s cubic-bezier(.34,1.5,.5,1), transform .45s cubic-bezier(.34,1.5,.5,1), opacity .3s}
-@media (max-width:760px){ .llama img{transform:rotate(-24deg) scale(.42); right:-10px} }
+.llama img{position:absolute; left:-14px; bottom:8px; width:32px; height:32px; display:block; pointer-events:none; transform:rotate(24deg) scale(.6); transform-origin:0 100%; opacity:.78; filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
+  transition:left .45s cubic-bezier(.34,1.5,.5,1), transform .45s cubic-bezier(.34,1.5,.5,1), opacity .3s}
+@media (max-width:760px){ .llama img{transform:rotate(24deg) scale(.42); left:-10px} }
 /* al pasar se asoma hasta la mitad; activada, se ve entera */
-.llama:hover img, .llama:focus-visible img{right:-15px; transform:rotate(-8deg); opacity:1}
+.llama:hover img, .llama:focus-visible img{left:-15px; transform:rotate(8deg); opacity:1}
 body.janet .llama{width:52px}
 .llama:focus-visible{outline:none}
-body.janet .llama img{right:12px; transform:none; opacity:.9}
+body.janet .llama img{left:12px; transform:none; opacity:.95}
 .or4-noa{position:absolute; inset:0; display:none; pointer-events:none}
 body.janet .or4-noa{display:block}
 body.janet .or4-corona, body.janet .or4-orbit, body.janet .or4-star{display:none}
@@ -839,7 +839,7 @@ body.rd-beta.rd-pro.imm-on #immTop::after{content:'Tirada profunda · beta'}
 .imm-map .pm-n small{font-size:11px; color:rgba(255,255,255,.5)}
 .imm-map .pm-x span{display:block; max-width:128px; padding:6px 11px; border-radius:14px; background:rgba(20,16,52,.82); border:1px solid rgba(255,255,255,.22); font-size:14px; line-height:1.15; text-align:center; text-wrap:balance}
 .imm-map .pm-x.on span{border-color:#F2CE7E}
-.imm-map .pm-info{flex:none; height:clamp(64px, 24%, 150px); overflow:auto; padding:10px 14px; border-radius:14px; background:rgba(12,10,36,.6); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font-size:15px; line-height:1.3; color:rgba(255,255,255,.86)}
+.imm-map .pm-info{flex:none; height:clamp(56px, 20%, 128px); overflow:auto; padding:10px 14px; border-radius:14px; background:rgba(12,10,36,.6); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font-size:15px; line-height:1.3; color:rgba(255,255,255,.86)}
 .imm-map .pm-info .pm-h{color:rgba(255,255,255,.55)}
 .imm-map .pm-info small{color:rgba(255,255,255,.5)}
 .imm-map .pm-info p{margin:.35em 0}
@@ -1463,7 +1463,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·1</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·2</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1871,6 +1871,73 @@ const BG_MODES = {original:'Original', cosmico:'Cósmico'};
 function bgMode(){ if (!ADMIN.on || document.body.classList.contains('janet')) return 'cosmico'; try { const v = localStorage.getItem('mesa-fondo'); return BG_MODES[v] ? v : 'cosmico'; } catch(e){ return 'cosmico'; } }
 function bgSet(v){ try { localStorage.setItem('mesa-fondo', BG_MODES[v] ? v : 'original'); } catch(e){} bgLabel(); }
 function bgLabel(){ const b = document.getElementById('immBg'); if (b) b.textContent = 'Fondo: ' + BG_MODES[bgMode()]; }
+// fondo del modo NOA: «Ocaso norteño» (portado de ocaso-norteno-v5.html). Cielo que va y viene entre el atardecer y la noche
+// (ciclo de 3 min), estrellas, luna en su fase real, cerros en tres capas, cardones, pastos y dos sauces (ui/noa/sauce.svg) y,
+// cada 9 a 21 s, un fenómeno: constelación, estrella fugaz, satélite, bandada o un ovni. Se dibuja en el canvas de COS.
+const OCASO = (() => {
+  let seed = 987; const r = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed/4294967296; };
+  const stars = Array.from({length:420}, () => ({x:r(), y:r()*.72, s:.25 + r()**3*1.65, p:r()*6.28, f:.4 + r()*1.8, col:['225,216,255', '255,223,174', '167,202,255', '239,181,218'][Math.floor(r()*4)], a:.2 + r()*.8}));
+  const ridges = Array.from({length:3}, (_, j) => Array.from({length:65}, (_, i) => { const x = i/64; return .80 - j*.035 - (.018 + j*.008)*(Math.sin(x*7 + j*2) + .35*Math.sin(x*16 + j) + .08*Math.sin(x*39 + j)); }));
+  const trees = [[-.015, .89, .25, 1], [.12, .87, .115, 2], [.87, .87, .13, 1], [1.025, .93, .29, 2]];
+  const plants = Array.from({length:35}, () => [r(), .88 + r()*.12, .008 + r()*.025, r()]);
+  const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v)*t)).join(',')})`;
+  const dusk = [[17,23,61], [49,61,111], [119,94,146], [211,120,123], [249,161,100], [255,188,119]], night = [[3,4,14], [9,10,29], [23,17,48], [41,26,67], [65,37,77], [91,49,77]];
+  const shapes = [[[0,0], [.3,-.4], [.7,-.2], [1,.25], [.7,.6], [.3,.4]], [[0,.5], [.2,0], [.5,.2], [.8,-.2], [1,.2]], [[0,0], [.4,.15], [.8,0], [1,.5], [.6,.75], [.4,.15]]];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const willow = new Image(); let wl = false;
+  let g, W, H, px = 0, py = 0, t = 0, n = .15, events = [], next = 3;
+  const line = (x, y, X, Y, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); };
+  function tree(x, y, s, kind){ if (!wl){ wl = true; willow.src = 'ui/noa/sauce.svg'; } if (!willow.complete || !willow.naturalWidth) return;
+    const w = s*.9814; g.save(); g.translate(x, y); if (kind === 2) g.scale(-1, 1); g.drawImage(willow, -w/2, -s, w, s); g.restore(); }
+  function cactus(x, y, s){ g.strokeStyle = '#09070d'; g.lineCap = 'round'; line(x, y, x, y - s, s*.12); line(x, y - s*.4, x - s*.24, y - s*.4, s*.08); line(x - s*.24, y - s*.4, x - s*.24, y - s*.72, s*.08);
+    line(x, y - s*.55, x + s*.2, y - s*.55, s*.08); line(x + s*.2, y - s*.55, x + s*.2, y - s*.83, s*.08); }
+  function spawn(){ const kind = Math.floor(Math.random()*5); let x, y;
+    for (let i = 0; i < 30; i++){ x = .13 + Math.random()*.72; y = .12 + Math.random()*.38; if (Math.hypot(x - .72, y - .18) > .22 && events.every(e => Math.hypot(e.x - x, e.y - y) > .29)) break; if (i === 29) return; }
+    events.push({kind, x, y, t, life:kind === 0 ? 24 : kind === 1 ? 4 : kind === 3 ? 19 : kind === 4 ? 12 : 10, variant:Math.floor(Math.random()*3), dir:Math.random() < .5 ? -1 : 1}); }
+  function draw(ctx, w, h, dt, mx, my){
+    g = ctx; W = w; H = h; t += dt;
+    n = .5 - .5*Math.cos(t*2*Math.PI/180 + .8); const k = n*n*(3 - 2*n);
+    px += (mx - px)*.025; py += (my - py)*.025; if (reduced) px = py = 0;
+    const grad = g.createLinearGradient(0, 0, 0, H*.83); [0, .27, .48, .68, .86, 1].forEach((p, i) => grad.addColorStop(p, mix(dusk[i], night[i], k))); g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    const glow = g.createRadialGradient(W*.38, H*.76, 0, W*.38, H*.76, W*.65); glow.addColorStop(0, `rgba(255,153,99,${.19*(1 - k)})`); glow.addColorStop(1, 'rgba(255,153,99,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, H*.83);
+    for (const s of stars){ const a = s.a*(.08 + .92*k)*(.72 + .28*Math.sin(t*s.f + s.p)); g.fillStyle = `rgba(${s.col},${a})`; g.beginPath(); g.arc(s.x*W + px*s.s*3, s.y*H + py*s.s*2, s.s, 0, 7); g.fill(); }
+    { // la luna, en su fase de hoy
+      const age = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14))/86400000/29.530588853 % 1 + 1) % 1, ang = age*2*Math.PI, R = Math.min(W, H)*.035;
+      g.save(); g.translate(W*.72, H*.18); g.globalAlpha = .45 + .45*k; g.fillStyle = '#28243b'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.fillStyle = '#f4e4d1'; g.beginPath();
+      for (let i = 0; i <= 80; i++){ const a = -Math.PI/2 + i*Math.PI/80; g.lineTo((age < .5 ? -1 : 1)*R*Math.cos(a), R*Math.sin(a)); }
+      for (let i = 80; i >= 0; i--){ const a = -Math.PI/2 + i*Math.PI/80; g.lineTo((age < .5 ? -1 : 1)*R*Math.cos(a)*Math.cos(ang), R*Math.sin(a)); }
+      g.closePath(); g.fill(); g.restore(); }
+    if (!reduced && t > next){ spawn(); next = t + 9 + Math.random()*12; }
+    events = events.filter(e => t - e.t < e.life);
+    for (const e of events){
+      const u = (t - e.t)/e.life, a = Math.min(1, u*7, (1 - u)*5)*(.3 + .7*k); let x = e.x*W, y = e.y*H;
+      g.save(); g.globalAlpha = a;
+      if (e.kind === 0){ const pts = shapes[e.variant], s = Math.min(W, H)*.115; g.strokeStyle = '#d5c8ff66'; g.lineWidth = .65; g.beginPath(); pts.forEach(([X, Y], i) => i ? g.lineTo(x + X*s, y + Y*s) : g.moveTo(x + X*s, y + Y*s)); g.stroke();
+        for (const [X, Y] of pts){ g.fillStyle = '#f3e9ff'; g.beginPath(); g.arc(x + X*s, y + Y*s, 1.7, 0, 7); g.fill(); } }
+      else if (e.kind === 1){ // estrella fugaz en arco, con estela
+        const R = Math.hypot(W, H)*.65, sweep = .48, mid = -Math.PI/2 + e.dir*.28 + (e.variant - 1)*.18, cx = x - R*Math.cos(mid), cy = y - R*Math.sin(mid);
+        const pos = q => { const an = mid + e.dir*(q - .5)*sweep; return [cx + R*Math.cos(an), cy + R*Math.sin(an)]; }, tail = .28, count = 48; g.lineCap = 'round';
+        for (let i = 0; i < count; i++){ const f = i/count, F = (i + 1)/count, q = u - tail*(1 - f), Q = u - tail*(1 - F); if (Q <= 0) continue;
+          const [X, Y] = pos(Math.max(0, q)), [XX, YY] = pos(Q);
+          g.globalAlpha = a*Math.pow(F, 2)*.32; g.strokeStyle = '#c9baff'; line(X, Y, XX, YY, 4*F + .3); g.globalAlpha = a*Math.pow(F, 1.6); g.strokeStyle = '#fff1d6'; line(X, Y, XX, YY, 1.3*F + .15); }
+        [x, y] = pos(u); g.globalAlpha = a; const halo = g.createRadialGradient(x, y, 0, x, y, 8); halo.addColorStop(0, '#fff5dd'); halo.addColorStop(.25, '#fce4c988'); halo.addColorStop(1, '#e6caff00');
+        g.fillStyle = halo; g.fillRect(x - 8, y - 8, 16, 16); g.fillStyle = '#fff4e5'; g.beginPath(); g.arc(x, y, 1.65, 0, Math.PI*2); g.fill(); }
+      else if (e.kind === 3){ x += e.dir*(u - .5)*W*.65; y -= u*H*.09; g.fillStyle = '#e9e4ff'; g.globalAlpha *= .55 + .45*Math.sin(t*2)**2; g.beginPath(); g.arc(x, y, 1.3, 0, 7); g.fill(); }
+      else if (e.kind === 4){ g.globalAlpha = Math.min(1, u*8, (1 - u)*8)*(.9 - .65*k); g.strokeStyle = '#09070e'; g.lineWidth = 1.1;
+        for (let i = 0; i < 6; i++){ const X = x + e.dir*(u - .5)*W*.55 - i*11, Y = y + i % 3*7 + Math.sin(u*8 + i)*3, flap = Math.sin(t*7 + i)*3;
+          g.beginPath(); g.moveTo(X - 5, Y + flap); g.quadraticCurveTo(X - 2, Y - 3, X, Y); g.quadraticCurveTo(X + 2, Y - 3, X + 5, Y + flap); g.stroke(); } }
+      else { x += e.dir*(u - .5)*W*.17; y += Math.sin(u*6)*5; const s = Math.max(4, Math.min(W, H)*.009); g.translate(x, y); g.fillStyle = '#29283c'; g.strokeStyle = '#c9c2e799'; g.lineWidth = .6; g.beginPath();
+        if (e.variant === 0) g.ellipse(0, 0, s, s*.32, 0, 0, 7); else if (e.variant === 1){ g.moveTo(0, -s*.55); g.lineTo(s, s*.4); g.lineTo(-s, s*.4); g.closePath(); } else if (g.roundRect) g.roundRect(-s, -s*.2, s*2, s*.4, s*.2); else g.rect(-s, -s*.2, s*2, s*.4);
+        g.fill(); g.stroke(); for (let i = -1; i <= 1; i++){ g.fillStyle = `rgba(178,224,230,${.45 + .45*Math.sin(t*5 + i)})`; g.beginPath(); g.arc(i*s*.6, s*.12, .85, 0, 7); g.fill(); } }
+      g.restore();
+    }
+    for (let j = 2; j >= 0; j--){ g.fillStyle = ['#09070e', '#100c19', '#1a1424'][j]; g.beginPath(); g.moveTo(-30, H); ridges[j].forEach((v, i) => g.lineTo(i/64*(W + 60) - 30 + px*(3 - j)*2, v*H)); g.lineTo(W + 30, H); g.fill(); }
+    g.fillStyle = '#08060b'; g.beginPath(); g.moveTo(0, H*.86); g.quadraticCurveTo(W*.5, H*.91, W, H*.85); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    for (const [x, y, s, p] of plants){ if (p > .8) cactus(x*W + px*10, y*H, s*H); else { g.strokeStyle = '#100b12'; for (let i = -2; i <= 2; i++) line(x*W, y*H, x*W + i*s*H*.23, y*H - s*H*(1 - Math.abs(i)*.2), .8); } }
+    for (const [x, y, s, p] of trees) tree(x*W + px*12, y*H, s*H, p);
+  }
+  return {draw};
+})();
 const COS = (() => {
   const cv = document.createElement('canvas'); cv.className = 'cosmos'; cv.setAttribute('aria-hidden', 'true');
   const ctx = cv.getContext('2d');
@@ -1946,6 +2013,7 @@ const COS = (() => {
   function draw(dt){
     elapsed += dt; const t = elapsed;
     mouse.x += ((PAR.tx || 0) - mouse.x)*Math.min(1, dt*4); mouse.y += ((PAR.ty || 0) - mouse.y)*Math.min(1, dt*4);
+    if (document.body.classList.contains('janet')) return OCASO.draw(ctx, w, h, dt, mouse.x, mouse.y);   // modo NOA: «Ocaso norteño»
     ctx.fillStyle = '#080613'; ctx.fillRect(0, 0, w, h);
     [{x:.24, y:.35, r:.64, c:'105,60,160', a:.12}, {x:.77, y:.72, r:.58, c:'65,35,135', a:.12}, {x:.55, y:.2, r:.5, c:'50,35,110', a:.09}].forEach(n => {
       const x = w*n.x + Math.sin(t*.035)*25, y = h*n.y, r = Math.max(w, h)*n.r, g = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -1976,9 +2044,6 @@ const COS = (() => {
         if (s.life > s.max) shooters.splice(i, 1);
       }
     }
-    // modo NOA: tinte naranja y marrón pintado en el mismo canvas (antes era un filtro CSS sepia + hue-rotate, que en el iPhone
-    // dejaba el fondo casi blanco); «color» conserva la luminosidad de cada punto y le da el tono del norte
-    if (document.body.classList.contains('janet')){ ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.fillStyle = '#b8642a'; ctx.fillRect(0, 0, w, h); ctx.restore(); }
   }
   addEventListener('resize', () => { if (on) resize(); });
   return {
@@ -6718,14 +6783,15 @@ function rdDuck(on){
 }
 // --- voces de OpenAI: la función api/voz del sitio genera el audio con la clave guardada en Vercel ---
 // voz elegida; sin elección, la de OpenAI (rápida y se puede precargar) si está, y si no Daniela
-const VOZ_NOEMI = 'el:l9scF0fFaLRCM19Qek4d', VOZ_TAROTISTA = 'el:oOoAgeUfFOj88oh8A3k0';
+const VOZ_NOEMI = 'el:l9scF0fFaLRCM19Qek4d', VOZ_TAROTISTA = 'el:oOoAgeUfFOj88oh8A3k0', VOZ_SULAFAT = 'gem:Sulafat';
 // una sola vez: la voz por defecto pasa a ser Tarotista (ElevenLabs); después se respeta lo que elijas
-try { if (!localStorage.getItem('mesa-voz-tarotista')){ localStorage.removeItem('mesa-rd-voice'); localStorage.setItem('mesa-voz-tarotista', '1'); } } catch(e){}
+// desde v2026.12.02·2 la voz por defecto (fuera del modo NOA) es Sulafat de Gemini, para ahorrar créditos de ElevenLabs: una vez por navegador se borra la elegida
+try { if (!localStorage.getItem('mesa-voz-sulafat')){ localStorage.removeItem('mesa-rd-voice'); localStorage.setItem('mesa-voz-sulafat', '1'); localStorage.setItem('mesa-voz-tarotista', '1'); } } catch(e){}
 const VOZ_JANET = 'el:r3lotmx3BZETVvcKm6R6';
 function rdVoiceKey(){
   if (STANDALONE && document.body.classList.contains('janet') && OAI.ok) return VOZ_JANET;   // modo Janet Tucumana (la llama)
   let v = ''; try { if (ADMIN.on || (!ADMIN.checked && localStorage.getItem('mesa-admin'))) v = localStorage.getItem('mesa-rd-voice') || ''; } catch(e){}
-  if (!v && STANDALONE) v = OAI.ok ? (OAI.el.length ? VOZ_TAROTISTA : OAI.voces.length ? 'oai:coral' : OAI.gem.length ? 'gem:Kore' : '__piper__') : OAI.ok === false ? '__piper__' : '';
+  if (!v && STANDALONE) v = OAI.ok ? (OAI.gem.some(x => x.id === 'Sulafat') ? VOZ_SULAFAT : OAI.el.length ? VOZ_TAROTISTA : OAI.voces.length ? 'oai:coral' : OAI.gem.length ? 'gem:Kore' : '__piper__') : OAI.ok === false ? '__piper__' : '';
   return v;
 }
 function oaiWanted(){ const v = rdVoiceKey(); return STANDALONE ? (v.startsWith('oai:') ? v.slice(4) : /^(gem|el):/.test(v) ? v : '') : ''; }
@@ -7273,7 +7339,7 @@ function proMapShow(on){
 }
 function proMapRender(){
   const M = RD.map, b = proMapBox(), g = b.querySelector('.pm-g'); if (!M){ g.innerHTML = ''; return; }
-  const W = g.clientWidth || 600, H = g.clientHeight || 400, narrow = W < 520, cw = narrow ? 46 : Math.round(Math.min(78, H*.2)), ch = Math.round(cw*CH/CW);
+  const W = g.clientWidth || 600, H = g.clientHeight || 400, narrow = W < 520, cw = narrow ? 42 : Math.round(Math.min(66, H*.17)), ch = Math.round(cw*CH/CW);
   const sz = {w:Math.max(cw, narrow ? 92 : 124), h:ch + 34, xw:narrow ? 100 : 132, xh:narrow ? 52 : 62};
   const P = proMapLayout(M, W, H, sz), at = new Map(M.nodes.map((n, i) => [n.id, P[i]]));
   const half = n => n.c ? {w:cw/2 + 4, h:ch/2 + 4} : {w:(narrow ? 48 : 64), h:18};
@@ -7444,7 +7510,7 @@ function rdDedupe(res){
 // indicadores temporales de prueba: qué IA redacta y qué voz habla
 const IND = {ai:'idle'};
 // modo NOA (la llamita): Janet escribe todo con su estilo; se antepone al pedido, las reglas de cuidado siguen valiendo
-const NOA_STYLE = `MODO NOA: escribí como Janet, la vecina del norte argentino de tu mamá, chusma y divertida. No digas que sos de un lugar en particular: sos «del norte». Cada tanto (no en todos los textos) podés tirar un comentario al pasar que nombre alguna provincia del norte —Catamarca, Tucumán, La Rioja, Santiago del Estero, Salta o Jujuy—, variando y sin quedarte siempre en la misma. Reglas de estilo, por encima de cualquier largo o tono pedido más abajo:
+const NOA_STYLE = `MODO NOA: escribí como Janet, la vecina del norte argentino de tu mamá, chusma y divertida. No digas que sos de un lugar en particular: sos «del norte». Cada tanto (no en todos los textos) podés tirar un comentario al pasar que nombre alguna provincia del norte —Catamarca, Tucumán, La Rioja, Santiago del Estero, Salta o Jujuy—; cuando nombres una, que la mayoría de las veces sea Catamarca, y cada tanto alguna de las otras. Reglas de estilo, por encima de cualquier largo o tono pedido más abajo:
 - CORTÍSIMO: cada texto, la mitad o menos de lo que se pide. Una o dos frases, de esas que se dicen en la vereda.
 - Directo y al pie: decí el mensaje de una, sin vueltas, sin metáforas ni poesía, sin palabras de psicología ni explicaciones.
 - Graciosa y descansadora: alguna exageración simpática o una salida de chusma («ay, no sabés…», «entre nos…», «mirá, yo que vos…»), y canchera para convencer («hacéme caso», «dale, que no te vas a morir», «decíselo y listo»).
@@ -7515,14 +7581,18 @@ function iaCaida(retry){
 // llamita escondida abajo a la derecha: activa (o apaga) el modo Janet Tucumana — su voz, tonos naranja y marrón y un chuyo
 // al prender o apagar el modo, el oráculo saluda con la voz nueva; la frase va en el texto blanco debajo de él
 const JANET_HOLA = ['¡Epa! Se me pegó la tonada del norte. ¿Me escuchás bien, {ape}?', 'Me fui un finde al norte y volví así. ¿Qué le vas a hacer?',
-  'Ahora te leo como la vecina de tu mamá, {ape}. Preparate.', '¡Ah, bueno! Ahora sí hablamos en serio… bah, en serio, en serio, no tanto.', 'Mirá vos: me cambió la voz y todo. Contame, ¿qué hay de nuevo?'];
+  'Ahora te leo como la vecina de tu mamá, {ape}. Preparate.', '¡Ah, bueno! Ahora sí hablamos en serio… bah, en serio, en serio, no tanto.', 'Mirá vos: me cambió la voz y todo. Contame, ¿qué hay de nuevo?',
+  'Llegué de Catamarca con la valija llena de nueces. Ahora sí, contame, {ape}.', '¡Uy, qué calor! Pasá, pasá, que el mate está recién cebado.',
+  'Dejame que me acomode el chuyo y te leo las cartas, {ape}.', 'Me agarraste saliendo de la siesta, pero para vos siempre tengo un ratito.',
+  'Volví del norte con otra voz y con chismes nuevos. Arranquemos, {ape}.', 'Mi tía de Catamarca dice que las cartas no mienten. Yo no sé, pero las tiro igual.',
+  '¡Hola, {ape}! Sentate que esto viene con mate y sin apuro.', 'Ahora hablo como en el norte: despacito, con tonada y diciendo todo.'];
 const JANET_CHAU = ['Listo, volví a mi voz de siempre. Un poco más formal, pero igual te quiero.', 'Se me pasó la tonada. Acá estoy otra vez.',
   'De vuelta a mi voz. Las cartas siguen esperando.', 'Bueno, se terminó la tontería. Volvamos a lo nuestro.'];
 // al prender el modo NOA suena un acorde de charango (respeta «Efectos»); la voz entra un poco después
 let charango = null;
 // música del modo NOA: ui/noa/musica.m4a (original en assets/music/noa-music.mp3), en loop y baja. Pasa por Web Audio porque el
 // iPhone no deja cambiar el volumen de un <audio>; reemplaza a la música generativa mientras dura el modo y respeta el botón de música
-const NOA_MUS = {a:null, g:null, on:false, t:0, V:.2};
+const NOA_MUS = {a:null, g:null, on:false, t:0, V:.1};
 function noaMus(on){
   if (on && !NOA_MUS.a){ const a = NOA_MUS.a = new Audio('ui/noa/musica.m4a'); a.loop = true; a.preload = 'auto';
     try { Sfx.init(); const c = Sfx.ctx; if (c){ const s = c.createMediaElementSource(a), g = c.createGain(); g.gain.value = 0; s.connect(g); g.connect(c.destination); NOA_MUS.g = g; } } catch(e){} }
@@ -9447,7 +9517,7 @@ function or4Noa(dt, t, rot, lift, tk, m){
 // mientras piensa, el globo va diciendo qué está haciendo (rota cada tanto)
 const OR_THINK = ['Tomando perspectiva', 'Dejame pensar', 'Observando bien', 'Atando cabos', 'Mirando más hondo', 'Escuchando a las cartas', 'Uniendo los hilos',
   'Barajando ideas', 'Consultando el mazo', 'Buscando la carta justa', 'Esto merece pensarlo', 'Leyendo entre líneas', 'Casi lo tengo', 'Un momentito más', 'Afinando la mirada'];
-const OR_THINK_NOA = ['Esto me recuerda a una prima de Catamarca', 'Como dicen en Santiago: despacito y con siesta', 'Ya va, que en La Rioja no se apura nadie',
+const OR_THINK_NOA = ['Esto me recuerda a una prima de Catamarca', 'En Catamarca esto se piensa con una nuez en la mano', 'Como dice mi tía de Catamarca: sin apuro', 'Como dicen en Santiago: despacito y con siesta', 'Ya va, que en La Rioja no se apura nadie',
   'Mi comadre de Salta lo veía clarito', 'En Jujuy esto lo arreglan con un api', 'Me acordé de unas empanadas tucumanas…', 'Pará que me acomodo el chuyo', 'Dejame que pienso, che', 'Ya va, ya va', 'Esperá que tomo un mate', 'No me apurés que me trabo',
   'Uy, me estaba quedando dormida', 'Justo a la hora de la siesta…', 'Ya te digo, no te me vayás', 'Pará que me cebo uno', 'Estoy en eso, tranqui',
   'Esto sale al toque', 'Me agarraste en plena siesta', 'Dame un cachito', 'Pensando con la almohada'];

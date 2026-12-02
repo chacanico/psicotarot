@@ -88,12 +88,16 @@ export default async function handler(req, res) {
   const raw = String((body && body.voice) || 'coral');
   const prov = raw.startsWith('gem:') ? 'gemini' : raw.startsWith('el:') ? 'elevenlabs' : 'openai';
   const vid = raw.replace(/^(oai|gem|el):/, '');
+  // modelo opcional (para comparar velocidades): solo de esta lista; si no, el de siempre
+  const MODELOS = { gemini: ['gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-lite-preview-tts', 'gemini-2.5-pro-preview-tts'],
+    elevenlabs: ['eleven_multilingual_v2', 'eleven_flash_v2_5', 'eleven_turbo_v2_5', 'eleven_v3'], openai: ['gpt-4o-mini-tts', 'tts-1', 'tts-1-hd'] };
+  const pedido = String((body && body.modelo) || ''), modelo = MODELOS[prov].includes(pedido) ? pedido : '';
 
   try {
     if (prov === 'gemini') {
       if (!gkey) return res.status(500).json({ message: 'falta GEMINI_API_KEY en Vercel' });
       const voice = VOCES_GEMINI.some(v => v.id === vid) ? vid : 'Kore';
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEM_MODEL}:generateContent`, {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo || GEM_MODEL}:generateContent`, {
         method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': gkey },
         body: JSON.stringify({
           contents: [{ parts: [{ text: `${TONO}\nDecilo así: ${text}` }] }],
@@ -105,7 +109,7 @@ export default async function handler(req, res) {
       const part = ((((j.candidates || [])[0] || {}).content || {}).parts || []).find(p => p.inlineData && p.inlineData.data);
       if (!part) return res.status(502).json({ message: 'Gemini no devolvió audio' });
       const um = j.usageMetadata || {};
-      await uso('voz', GEM_MODEL, { in: um.promptTokenCount, out: um.candidatesTokenCount, car: text.length });
+      await uso('voz', modelo || GEM_MODEL, { in: um.promptTokenCount, out: um.candidatesTokenCount, car: text.length });
       const m = String(part.inlineData.mimeType || '').match(/rate=(\d+)/);
       const audio = wavDe(Buffer.from(part.inlineData.data, 'base64'), m ? +m[1] : 24000);
       res.setHeader('Content-Type', 'audio/wav'); res.setHeader('Cache-Control', 'no-store');
@@ -115,11 +119,11 @@ export default async function handler(req, res) {
       if (!ekey) return res.status(500).json({ message: 'falta ELEVENLABS_API_KEY en Vercel' });
       const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(vid)}?output_format=mp3_44100_128`, {
         method: 'POST', headers: { 'content-type': 'application/json', 'xi-api-key': ekey, accept: 'audio/mpeg' },
-        body: JSON.stringify({ text, model_id: EL_MODEL, language_code: 'es', voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0.25, speed: 1.05 } }),
+        body: JSON.stringify({ text, model_id: modelo || EL_MODEL, language_code: 'es', voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0.25, speed: 1.05 } }),
       });
       if (!r.ok) { const j = await r.json().catch(() => ({})); return res.status(r.status === 429 ? 429 : 502).json({ message: (j.detail && (j.detail.message || j.detail)) || `error ${r.status}` }); }
       const audio = Buffer.from(await r.arrayBuffer());
-      await uso('voz', EL_MODEL, { car: +r.headers.get('character-cost') || text.length });
+      await uso('voz', modelo || EL_MODEL, { car: +r.headers.get('character-cost') || text.length });
       res.setHeader('Content-Type', 'audio/mpeg'); res.setHeader('Cache-Control', 'no-store');
       return res.status(200).send(audio);
     }
@@ -128,14 +132,14 @@ export default async function handler(req, res) {
     const r = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: 'gpt-4o-mini-tts', voice, input: text, instructions: TONO, response_format: 'mp3' }),
+      body: JSON.stringify({ model: modelo || 'gpt-4o-mini-tts', voice, input: text, ...(modelo && modelo !== 'gpt-4o-mini-tts' ? {} : { instructions: TONO }), response_format: 'mp3' }),
     });
     if (!r.ok) {
       const j = await r.json().catch(() => ({}));
       return res.status(r.status === 429 ? 429 : 502).json({ message: (j.error && j.error.message) || `error ${r.status}` });
     }
     const audio = Buffer.from(await r.arrayBuffer());
-    await uso('voz', 'gpt-4o-mini-tts', { car: text.length + TONO.length });
+    await uso('voz', modelo || 'gpt-4o-mini-tts', { car: text.length + (modelo && modelo !== 'gpt-4o-mini-tts' ? 0 : TONO.length) });
     res.setHeader('Content-Type', 'audio/mpeg');
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).send(audio);
