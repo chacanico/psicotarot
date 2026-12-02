@@ -34,7 +34,7 @@ export default async function handler(req, res) {
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({
       model,
-      max_tokens: 2500,
+      max_tokens: 4000,   // la tirada profunda devuelve un estado más largo; solo se cobra lo que se usa
       system: 'Respondé únicamente con un objeto JSON válido, sin texto antes ni después y sin bloques de código. Dentro de los textos no uses comillas dobles: si citás algo, usá «comillas latinas».',
       messages,
     }),

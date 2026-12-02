@@ -806,6 +806,54 @@ body.imm-on .imm{opacity:1}
 .beta-fin .bf-s p{margin:0}
 .beta-fin .bf-t{display:block; font-size:.76em; color:rgba(255,255,255,.5); margin-bottom:.15em}
 .beta-fin .bf-r{margin-top:.35em !important; font-size:.84em; color:rgba(255,255,255,.55); font-style:italic}
+body.rd-beta.rd-pro.imm-on #immTop::after{content:'Tirada profunda · beta'}
+/* tirada profunda: el mapa de la experiencia (vista «Tu mapa» del final) */
+.imm-map{position:fixed; left:max(16px, 7vw); right:max(16px, 7vw); top:max(205px, 23dvh); bottom:max(205px, 23dvh); z-index:9; display:flex; flex-direction:column; gap:10px; opacity:0; pointer-events:none; transition:opacity .5s ease; font-family:'IM Fell DW Pica', Georgia, serif; color:#fff}
+.imm-map.on{opacity:1; pointer-events:auto}
+.imm-map-veil{position:fixed; inset:0; z-index:5; opacity:0; transition:opacity .5s ease; background:radial-gradient(ellipse at 50% 55%, rgba(10,8,30,.72), rgba(6,5,20,.9)); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); pointer-events:none}
+.imm-map-veil.on{opacity:1}
+.imm-map .pm-leg{display:flex; justify-content:center; flex-wrap:wrap; gap:6px 18px; font-size:13px; color:rgba(255,255,255,.6)}
+.imm-map .pm-leg i{display:inline-block; width:26px; height:0; vertical-align:middle; margin-right:7px; border-top:2px solid}
+.imm-map .l-rel{border-color:#F2CE7E !important}
+.imm-map .l-maz{border-top-style:dotted !important; border-color:rgba(255,255,255,.5) !important}
+.imm-map .l-hip{border-top-style:dashed !important; border-color:#B9A2FF !important}
+.imm-map .pm-g{position:relative; flex:1; min-height:0}
+.imm-map svg{position:absolute; inset:0; overflow:visible}
+.imm-map .pm-e path{fill:none; stroke-width:1.6; transition:opacity .3s, stroke-width .3s}
+.imm-map .pm-e text{font-size:12px; text-anchor:middle; fill:rgba(255,255,255,.72); paint-order:stroke; stroke:#120f33; stroke-width:4px; stroke-linejoin:round}
+.imm-map .e-relatada path{stroke:#F2CE7E}
+.imm-map .e-mazo path{stroke:rgba(255,255,255,.42); stroke-dasharray:1.5 4.5; stroke-linecap:round}
+.imm-map .e-hipotesis path{stroke:#B9A2FF; stroke-dasharray:7 5}
+.imm-map marker path{fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+.imm-map #pmA-relatada path{stroke:#F2CE7E}
+.imm-map #pmA-mazo path{stroke:rgba(255,255,255,.5)}
+.imm-map #pmA-hipotesis path{stroke:#B9A2FF}
+.imm-map.sel .pm-e:not(.on){opacity:.18}
+.imm-map.sel .pm-e.on path{stroke-width:2.4}
+.imm-map .pm-n{position:absolute; transform:translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; gap:3px; padding:0; border:0; background:none; color:#fff; font:inherit; cursor:pointer; transition:transform .35s cubic-bezier(.34,1.5,.5,1), opacity .3s}
+.imm-map .pm-n:hover, .imm-map .pm-n.on{transform:translate(-50%, -50%) scale(1.08)}
+.imm-map.sel .pm-n:not(.on){opacity:.55}
+.imm-map .pm-c canvas{border-radius:6px; box-shadow:0 6px 18px rgba(0,0,0,.5), 0 0 0 1px rgba(242,206,126,.45)}
+.imm-map .pm-c.on canvas{box-shadow:0 6px 22px rgba(0,0,0,.5), 0 0 0 2px #F2CE7E, 0 0 24px rgba(242,206,126,.35)}
+.imm-map .pm-n b{font-weight:400; font-size:14px; line-height:1.1; max-width:130px; text-align:center; text-shadow:0 1px 6px #000}
+.imm-map .pm-n small{font-size:11px; color:rgba(255,255,255,.5)}
+.imm-map .pm-x span{display:block; max-width:128px; padding:6px 11px; border-radius:14px; background:rgba(20,16,52,.82); border:1px solid rgba(255,255,255,.22); font-size:14px; line-height:1.15; text-align:center; text-wrap:balance}
+.imm-map .pm-x.on span{border-color:#F2CE7E}
+.imm-map .pm-info{flex:none; height:clamp(64px, 24%, 150px); overflow:auto; padding:10px 14px; border-radius:14px; background:rgba(12,10,36,.6); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font-size:15px; line-height:1.3; color:rgba(255,255,255,.86)}
+.imm-map .pm-info .pm-h{color:rgba(255,255,255,.55)}
+.imm-map .pm-info small{color:rgba(255,255,255,.5)}
+.imm-map .pm-info p{margin:.35em 0}
+.imm-map .pm-info q{font-style:italic; color:rgba(255,255,255,.7)}
+.imm-map .pm-info .pm-a{font-size:.92em; color:rgba(255,255,255,.6)}
+.imm-map .pm-info ul{margin:.4em 0 0; padding:0; list-style:none}
+.imm-map .pm-info li{margin:.25em 0; padding-left:10px; border-left:2px solid rgba(255,255,255,.4)}
+.imm-map .pm-info li.e-relatada{border-color:#F2CE7E}
+.imm-map .pm-info li.e-hipotesis{border-color:#B9A2FF; border-left-style:dashed}
+.imm-map .pm-info li.e-mazo{border-left-style:dotted}
+.imm-map .pm-info li i{color:rgba(255,255,255,.6)}
+.imm-map .pm-ver{margin-top:.3em; padding:4px 12px; border-radius:999px; border:1px solid rgba(242,206,126,.6); background:none; color:#F2CE7E; font:inherit; font-size:14px; cursor:pointer}
+@media (max-width:760px){ .imm-map{left:12px; right:12px; top:max(140px, 19dvh); bottom:max(190px, 25dvh)} .imm-map .pm-leg{font-size:11px; gap:4px 10px} .imm-map .pm-leg i{width:18px}
+  .imm-map .pm-n b{font-size:12px; max-width:92px} .imm-map .pm-x span{font-size:12px; max-width:96px; padding:4px 8px} .imm-map .pm-info{font-size:13px} }
 body.rd-beta.imm-on #immTop::after{content:'Tirada especial · beta'; position:fixed; top:25px; left:150px; font-size:12px; color:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:2px 10px; pointer-events:none}
 .imm-lead{text-wrap:pretty; top:13.7dvh; font-size:clamp(17px, min(2.15dvh, 1.6vw), 32px); line-height:1.3; letter-spacing:-.01em}
 .imm-lead b{font-weight:400; color:#fff}
@@ -1415,7 +1463,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·68</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·1</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1503,6 +1551,7 @@ body:not(.is-admin) .adm-only{display:none !important}
     <div class="imm-backcol" id="immBackCol"><span>Color del dorso</span><div class="sw"></div></div>
     <div class="mm-adm adm-only">Admin</div>
     <button class="imm-link adm-only" id="immBeta">Tirada especial (beta)</button>
+    <button class="imm-link adm-only" id="immBetaPro">Tirada profunda (beta)</button>
     <button class="imm-link adm-only" data-k="btnCards">Configurar cartas</button>
     <button class="imm-link adm-only" data-k="inFronts">Cargar frentes</button>
     <button class="imm-link adm-only" data-k="inBacks">Cargar dorso</button>
@@ -1927,6 +1976,9 @@ const COS = (() => {
         if (s.life > s.max) shooters.splice(i, 1);
       }
     }
+    // modo NOA: tinte naranja y marrón pintado en el mismo canvas (antes era un filtro CSS sepia + hue-rotate, que en el iPhone
+    // dejaba el fondo casi blanco); «color» conserva la luminosidad de cada punto y le da el tono del norte
+    if (document.body.classList.contains('janet')){ ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.fillStyle = '#b8642a'; ctx.fillRect(0, 0, w, h); ctx.restore(); }
   }
   addEventListener('resize', () => { if (on) resize(); });
   return {
@@ -1940,9 +1992,9 @@ const COS = (() => {
       draw(dt || .016);
       // el fondo se desenfoca y oscurece igual que la escena (desenfoque de la tirada y capas q/a/f)
       const tq = document.body.classList.contains('imm-q') ? 1 : 0; q += (tq - q)*Math.min(1, (dt || .016)*2.5);
-      const b = Math.max(DOF.k*4, q*10), br = Math.min(1 - .42*DOF.k, 1 - .45*q), jn = document.body.classList.contains('janet');
-      const f = `blur(${b.toFixed(1)}px) brightness(${br.toFixed(2)})` + (jn ? ' sepia(.35) hue-rotate(128deg) saturate(1.25)' : '');
-      if (cv.style.filter !== f) cv.style.filter = b < .05 && br > .995 && !jn ? '' : f;
+      const b = Math.max(DOF.k*4, q*10), br = Math.min(1 - .42*DOF.k, 1 - .45*q);
+      const f = b < .05 && br > .995 ? '' : `blur(${b.toFixed(1)}px) brightness(${br.toFixed(2)})`;
+      if (cv.style.filter !== f) cv.style.filter = f;
     },
   };
 })();
@@ -3961,6 +4013,7 @@ const Music = {
     if (K.drum) while (this.nextDrum < ahead){ this.drum(c, this.nextDrum, this.di++ % 4 === 0); this.nextDrum += K.drum; }
   },
   start(){
+    if (document.body.classList.contains('janet')) return noaMus(true);   // en modo NOA suena su propia música
     Sfx.init(); const c = Sfx.ctx; if (!c || this.playing) return;
     if (c.state !== 'running'){
       if (!this.pending){ this.pending = true; c.resume().then(() => { this.pending = false; if (this.want && c.state === 'running') this.start(); }).catch(() => { this.pending = false; }); }
@@ -3976,6 +4029,7 @@ const Music = {
     this.timer = setInterval(() => this.tick(), 300); this.tick();
   },
   stop(){
+    noaMus(false);
     const c = Sfx.ctx; if (!c || !this.playing) return;
     this.playing = false; clearInterval(this.timer);
     const t = c.currentTime;
@@ -6938,13 +6992,22 @@ function betaCands(pool){
   RD.cards.forEach(p => (p.data.vlinks || []).filter(v => v.tipo === 'relacionada').slice(0, 2).forEach(v => { const c = pool.find(x => x.data.uid === v.a); if (c) add(c, `relacionada con ${cardName(p)}`, 1); }));
   const seen = new Set(RD.cards.map(c => BETA_CAT_DIM[betaCat(c)]));
   const shuffle = a => { for (let j = a.length - 1; j > 0; j--){ const r = Math.floor(Math.random()*(j + 1)); [a[j], a[r]] = [a[r], a[j]]; } return a; };
+  if (RD.beta === 'pro'){
+    // profunda: dimensiones relevantes con algo por entender (del mapa) y dimensiones centrales que nada tocó todavía
+    const dims = (RD.st && RD.st.dims) || {}, falta = Object.entries(dims).filter(([, v]) => v && v.relevancia === 'alta' && v.falta).map(([d]) => d);
+    falta.forEach(d => shuffle(pool.filter(x => proDims(x).includes(d))).slice(0, 2).forEach(c => add(c, `dimensión relevante con algo por entender: ${d}`, 2)));
+    const touched = new Set([...Object.keys(dims), ...RD.cards.flatMap(proDims)]);
+    PRO_CORE.filter(d => !touched.has(d)).forEach(d => { const c = shuffle(pool.filter(x => proDims(x).includes(d)))[0]; if (c) add(c, `dimensión central sin explorar: ${d}`, .5); });
+    shuffle(pool.filter(c => !out.has(c) && betaCat(c) !== 'Heridas de infancia')).slice(0, 2).forEach(c => add(c, 'sorpresa', 0));   // sin heridas al azar
+    return [...out.values()].slice(0, 32);
+  }
   BETA_DIMS.filter(d => !seen.has(d)).forEach(d => { const c = shuffle(pool.filter(x => BETA_CAT_DIM[betaCat(x)] === d))[0]; if (c) add(c, `dimensión sin explorar: ${d}`, .5); });
   shuffle(pool.filter(c => !out.has(c))).slice(0, 2).forEach(c => add(c, 'sorpresa', 0));
   return [...out.values()].slice(0, 30);
 }
 function betaLine(t){
   const c = t.c, k = c.data.src || {}, d = String(k.esencia || k.descripcion || '').replace(/\s+/g, ' ').trim(), first = (d.match(/^.{20,}?[.!?](\s|$)/) || [d])[0].trim();
-  return `- ${c.data.uid}: ${cardName(c)} (${betaCat(c)} · ${BETA_CAT_DIM[betaCat(c)] || 'otra'}) — ${first.slice(0, 110)} [por qué está: ${t.why.join('; ')}]`;
+  return `- ${c.data.uid}: ${cardName(c)} (${betaCat(c)} · ${RD.beta === 'pro' ? proDims(c).join(', ') || 'otra' : BETA_CAT_DIM[betaCat(c)] || 'otra'}) — ${first.slice(0, 110)} [por qué está: ${t.why.join('; ')}]`;
 }
 function betaConv(){
   return (RD.answers || []).map(a => `${a.n ? `Después de la carta ${a.n}` : 'Antes de sacar cartas'}, el oráculo preguntó «${a.q}»${a.fn ? ` (función: ${a.fn})` : ''}. Respuesta: «${a.a || '(no respondió)'}»${a.preg ? ' (respondió con una pregunta: tomala como lo que le preocupa)' : ''}`).join('\n');
@@ -6969,6 +7032,7 @@ Respondé SOLO JSON: {"intencion": "...", "reorientacion": "si pide futuro o lo 
 }
 // 2) cada carta: elegir, leer, actualizar el estado, preguntar (o avisar que alcanza)
 function rdPromptBeta(last, cands){
+  if (RD.beta === 'pro') return rdPromptPro(last, cands);
   const k = RD.cards.length, st = RD.st ? JSON.stringify(RD.st) : '(todavía vacío)';
   return `${BETA_ESTILO}
 
@@ -6991,6 +7055,7 @@ Respondé SOLO JSON válido (comillas latinas «» dentro de los textos):
 }
 // 3) lectura final integrada (y su revisión con la devolución de la persona)
 async function betaFinal(fb){
+  if (RD.beta === 'pro') return betaFinalPro(fb);
   const pool = allDecks().flatMap(d => d.cards).filter(c => RD_PRACT_CATS.includes(betaCat(c)) && !RD.cards.includes(c));
   const prompt = `${BETA_ESTILO}
 
@@ -7025,7 +7090,7 @@ async function betaFinalThen(fb){
   // en la revisión se mantienen las prácticas que ya estaban en la mesa (no se vuelven a ubicar)
   const keep = fb && IMM.fin && IMM.fin.prShown ? {pr:IMM.pr, old:(RD.final || {}).practicas} : null;
   if (keep) f.practicas = keep.old;
-  RD.final = f; RD.finalHTML = f.html; IMM.betaFb = null;
+  RD.final = f; RD.finalHTML = f.html; RD.map = f.map || null; IMM.betaFb = null; const mb = document.getElementById('immMap'); if (mb) mb.dataset.sel = '';
   immSummary();
   if (keep){ IMM.pr = keep.pr; IMM.fin.prShown = true; }
 }
@@ -7045,6 +7110,205 @@ function betaFeedback(v){
 }
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-fb]'); if (b){ e.stopPropagation(); betaFeedback(b.dataset.fb); } }, true);
 $('#immSub').addEventListener('click', e => { const b = e.target.closest('.beta-op'); if (!b) return; e.stopPropagation(); $('#rdA').value = b.dataset.v; rdAnswer(); });
+/* ---------- tirada profunda (beta): modelo multidimensional de exploración, solo admin ---------- */
+// Corre sobre la tirada especial (RD.beta === 'pro'; ver docs/auditoria-motor.md, «Tirada profunda»):
+// · Un modelo interno de dimensiones (8 centrales y 15 complementarias): una estructura para pensar, no un cuestionario.
+//   Las dimensiones no son categorías de cartas: cada carta tiene afinidad con una o más (proDims), sin reglas rígidas.
+// · Estado (RD.st): por dimensión relevante, lo dicho, lo parcial, relevancia, lo que falta y sus cartas; hipótesis con
+//   evidencia y dimensiones; experiencias concretas (nodos x1, x2…) y relaciones entre cartas y experiencias, relatadas por
+//   la persona (con cita) o hipótesis del oráculo; estructura posible (circuito, conflicto…) solo si emerge.
+// · Ese grafo orienta las candidatas (dimensiones relevantes con algo por entender) y las preguntas (una por carta, la de más
+//   potencial informativo). Al final, si hay relaciones con sustento, se dibuja un mapa con las cartas reales como nodos
+//   (vista «Tu mapa» del carrusel): relatadas, vínculos del mazo e hipótesis se distinguen; tocar un nodo muestra de dónde sale.
+const PRO_CORE = ['Situación', 'Atención', 'Mente', 'Emoción', 'Cuerpo', 'Impulso', 'Acción', 'Necesidad'];
+const PRO_EXTRA = ['Contexto', 'Vínculos', 'Historia', 'Hilos y patrones', 'Valores', 'Identidad', 'Expectativas', 'Control', 'Protección',
+  'Consecuencias', 'Excepciones', 'Capacidades', 'Recursos', 'Sentido', 'Dirección deseada'];
+// afinidad orientativa entre categorías del mazo y dimensiones (una carta puede servir a varias)
+const PRO_CAT = {'Sensaciones':['Cuerpo', 'Emoción'], 'Influencias del cuerpo':['Cuerpo', 'Contexto'], 'Emociones de apertura':['Emoción'],
+  'Emociones de protección':['Emoción', 'Protección'], 'Distorsiones cognitivas':['Mente', 'Atención'], 'Modos mentales':['Mente', 'Atención'],
+  'Influencias de la mente':['Mente', 'Expectativas'], 'Respuestas automáticas':['Impulso', 'Acción', 'Protección'],
+  'Trampas':['Hilos y patrones', 'Acción', 'Consecuencias'], 'Necesidades':['Necesidad', 'Valores'], 'Actitudes':['Capacidades', 'Dirección deseada'],
+  'Vínculos':['Vínculos'], 'Raíces':['Historia', 'Identidad'], 'Heridas de infancia':['Historia', 'Protección'], 'Profundidad':['Identidad', 'Mente'],
+  'Capacidades':['Capacidades'], 'Recursos':['Recursos'], 'Prácticas':['Recursos', 'Acción'], 'Brújula':['Valores', 'Dirección deseada', 'Sentido'],
+  'Universo':['Sentido', 'Control'], 'Desafíos':['Situación', 'Contexto', 'Control'], 'Hilos':['Hilos y patrones', 'Control'],
+  'Esenciales':['Atención', 'Mente'], 'El circuito':['Mente']};
+const PRO_CARD = {mente:['Mente'], cuerpo:['Cuerpo'], atencion:['Atención'], accion:['Acción'], reaccion:['Impulso', 'Consecuencias'],
+  realidad:['Situación', 'Atención'], necesidad:['Necesidad'], decision:['Situación', 'Valores'], perdida:['Situación', 'Sentido'], cambio:['Situación', 'Sentido']};
+const proDims = c => PRO_CARD[c.data.uid] || PRO_CAT[betaCat(c)] || [];
+const PRO_ESTRUCT = ['circuito de retroalimentación', 'circuito de evitación', 'circuito de crecimiento', 'conflicto entre necesidades',
+  'conflicto entre valores', 'expectativas frente a realidad', 'patrón vincular', 'pérdida o transición', 'necesidad insatisfecha', 'decisión difícil',
+  'dificultad sobre todo del contexto'];
+const PRO_MODELO = `Modelo interno de exploración (una estructura para pensar, no un cuestionario ni una secuencia de preguntas; no lo nombres ni lo expliques):
+Dimensiones centrales: Situación (acontecimientos, circunstancias, desafíos) · Atención (foco, anticipación, percepción, lo que se omite) · Mente (pensamientos, interpretaciones, creencias, expectativas) · Emoción · Cuerpo (sensaciones, energía, activación) · Impulso (tendencias espontáneas de respuesta) · Acción (conductas, decisiones, omisiones) · Necesidad (lo que busca, necesita o intenta preservar).
+Complementarias: ${PRO_EXTRA.join(', ')}.
+No busques completarlas todas: buscá comprensión suficiente de las que importan para esta consulta. Una dimensión puede quedar entendida sin haber preguntado por ella. Las dimensiones no son categorías de cartas: una carta puede servir a varias y una dimensión se explora con cartas de distintas categorías.
+Estructuras posibles, solo si emergen de lo que dijo y como hipótesis mientras no estén fundadas: ${PRO_ESTRUCT.join(', ')}. No fuerces la experiencia dentro de un circuito causal (muchas no lo son) ni asumas que hay un problema: puede ser algo que va bien, un logro o un crecimiento.
+Historia, heridas o trauma: no los explores por defecto. Preguntá por experiencias anteriores solo si hay una razón concreta en lo que dijo, de forma opcional («si te sirve…») y sin sugerir qué pasó.
+La persona puede rechazar una interpretación, saltear una dimensión o terminar cuando quiera: respetalo sin insistir.`;
+function rdPromptPro(last, cands){
+  const k = RD.cards.length, st = RD.st ? JSON.stringify(RD.st) : '(todavía vacío)';
+  return `${BETA_ESTILO}
+
+${PRO_MODELO}
+
+${RD.name ? `La persona se llama ${RD.name}.\n` : ''}Consulta: «${RD.q}»
+${RD.intent ? `Intención (interna, no la nombres): ${RD.intent.intencion}${RD.intent.reorientacion ? `. Reencuadre: ${RD.intent.reorientacion}` : ''}\n` : ''}Mapa de la exploración hasta ahora (JSON): ${st}
+${RD.cards.length ? 'Cartas que ya salieron:\n' + RD.cards.map(rdBrief).join('\n') : 'Todavía no salió ninguna carta.'}
+${RD.cards.length > 1 ? 'Vínculos del mazo entre ellas (conceptuales: no prueban que pase en la persona):\n' + rdLinks() : ''}
+${betaConv() ? 'Conversación:\n' + betaConv() : ''}
+${cands ? `\nCandidatas para la carta ${k + 1} (cada una con sus dimensiones afines y por qué está: pertinencia, vínculos con las que salieron, dimensiones relevantes con algo por entender, dimensiones centrales sin explorar; «sorpresa» es azar):\n${cands.map(betaLine).join('\n')}
+
+Elegí UNA carta combinando relevancia, diversidad conceptual y algo de sorpresa: la que más comprensión pueda dar ahora sobre la dimensión o la relación que menos se entiende. No elijas solo cartas que confirmen la hipótesis principal: si hay una alternativa plausible, una carta puede contrastarla. No repitas el mismo mecanismo con otro nombre: en por_que decí qué agrega que las otras no. Preferí lo cotidiano y proporcional a lo que contó.${k === 0 ? ' Para la primera carta: si la persona nombra algo que es una carta del mazo (por ejemplo «ansiedad», «culpa», «enojo»), elegí esa, salvo que no esté entre las candidatas.' : ''}` : ''}
+
+Escribí la lectura de la carta ${k + 1}: una introducción breve al concepto (sin repetir su descripción), una posible relación con la consulta y con lo que dijo (citando o parafraseando sus palabras, para que se vea de dónde sale) y, si suma, la relación con alguna carta anterior. Si la carta no parece encajar con lo que contó, decilo con naturalidad en vez de forzarla. Variá cómo empezás.
+Después actualizá el mapa (estado). Sé muy breve: cada texto de hasta 12 palabras, citas de hasta 8.
+- dims: solo las dimensiones relevantes para esta consulta (máximo 6), cada una con dicho (lo que contó explícitamente, máximo 2 citas), parcial (lo que se insinúa sin confirmarse, máximo 1), relevancia (alta, media o baja), falta (qué haría falta entender, o null si ya alcanza) y cartas (ids de las cartas que la tocan).
+- hipotesis (máximo 2): {h, a_favor, en_contra (máximo 2 citas cada una), dims}. Sacá o ajustá las que sus respuestas contradigan.
+- nodos (máximo 5): experiencias concretas que contó, con sus palabras (2 a 6 palabras), id x1, x2… (mantené los ids de antes) y su dimensión.
+- relaciones (máximo 6) entre ids de cartas que salieron y de nodos: tipo «relatada» solo si la persona misma conectó las dos cosas (con cita textual en cita); si la conexión es tuya, «hipotesis». rel: 1 a 4 palabras (lleva a, alivia, protege de, choca con, aparece cuando, sostiene, ayuda a…). No agregues los vínculos del mazo: los pone la mesa. No toda relación es causal.
+- estructura: {tipo: una de las estructuras posibles o null si no emerge ninguna, confianza: baja, media o alta}. excepciones y recursos: lo que contó (máximo 2 cada uno).
+${k + 1 >= 3 ? 'Ya salieron tres cartas o más. La profundidad no se mide por cantidad de cartas ni de preguntas: marcá suficiente en true si ya hay comprensión suficiente de lo relevante; false solo si falta algo importante que otra carta pueda aclarar (decí qué en por_que). Si la persona respondió poco, «No sé» o «No me representa» varias veces, cerrá.' : 'Todavía es temprano para cerrar: suficiente va en false.'}
+Si en lo que contó aparece riesgo de hacerse daño, ideas de muerte, violencia o una crisis aguda, poné riesgo en true y usá lectura para responder directo y con cuidado, sin interpretar cartas.
+${last ? '' : `Si no es la última, hacé UNA pregunta principal, breve y específica, elegida por su potencial de aportar información que cambie o enriquezca la comprensión. Priorizá: completar información relevante que falta, diferenciar hipótesis alternativas, ver cómo se relacionan dos dimensiones, entender qué función cumple una conducta, explorar consecuencias, mostrar una contradicción, reconocer una necesidad o un valor, encontrar una excepción al patrón, separar lo que pasa afuera de lo que pasa adentro. No repitas preguntas, no induzcas la respuesta, no presupongas nada que no dijo (ni un sentimiento, ni una ausencia, ni a alguien más) y no confirmes en automático una interpretación. Si respondió «No sé», cambiá de ángulo. Si respondió «No me representa», reconocelo en la lectura con una frase breve y soltá esa idea.`}
+Respondé SOLO JSON válido (comillas latinas «» dentro de los textos):
+{${cands ? '"id": "el id exacto de la carta elegida", "por_que": "una frase interna: qué comprensión puede aportar esta carta ahora", ' : ''}"lectura": "2 a 4 frases, máximo 60 palabras, sin preguntas", "pregunta": "${last ? 'null' : 'una pregunta breve'}", "funcion": "qué busca la pregunta", "dim": "dimensión que explora la pregunta", "ejemplos": ["2 o 3 pistas de 1 a 4 palabras"], "suficiente": false, "riesgo": false, "estado": {"intencion": "...", "dims": {"Emoción": {"dicho": [], "parcial": [], "relevancia": "alta", "falta": null, "cartas": []}}, "hipotesis": [{"h": "...", "a_favor": [], "en_contra": [], "dims": []}], "nodos": [{"id": "x1", "texto": "...", "dim": "..."}], "relaciones": [{"de": "...", "a": "...", "tipo": "relatada", "rel": "...", "cita": "..."}], "estructura": {"tipo": null, "confianza": "baja"}, "excepciones": [], "recursos": [], "incertidumbre": "alta | media | baja"}}`;
+}
+// lectura final: una narrativa que integra las dimensiones y, si hay sustento, el mapa
+async function betaFinalPro(fb){
+  const pool = allDecks().flatMap(d => d.cards).filter(c => RD_PRACT_CATS.includes(betaCat(c)) && !RD.cards.includes(c));
+  const prompt = `${BETA_ESTILO}
+
+${PRO_MODELO}
+
+${RD.name ? `La persona se llama ${RD.name}.\n` : ''}Consulta: «${RD.q}»
+Mapa final de la exploración (JSON): ${RD.st ? JSON.stringify(RD.st) : '(vacío)'}
+Cartas que salieron, con su lectura:
+${RD.cards.map((c, i) => `${i + 1}. id ${c.data.uid}: ${cardName(c)} (${betaCat(c)}; dimensiones afines: ${proDims(c).join(', ') || 'otra'}): ${(RD.reads[i] || {}).lectura || ''}`).join('\n')}
+${RD.cards.length > 1 ? 'Vínculos del mazo entre ellas (conceptuales):\n' + rdLinks() : ''}
+${betaConv() ? 'Conversación:\n' + betaConv() : ''}
+${fb ? `\nLa persona ya recibió esta lectura final: ${JSON.stringify(RD.final && RD.final.secciones || {})}\nSu devolución: «${fb.v}»${fb.t ? `. Lo que no encajó: «${fb.t}»` : ''}. Revisá la lectura y el mapa a partir de eso: aceptalo sin discutir, sacá lo que no encaja y reconstruí con lo que sí. No la uses como resistencia.\n` : ''}
+Sé breve en todo (la respuesta completa tiene que ser corta: cada apartado de 1 a 3 frases, citas de hasta 10 palabras, máximo 6 relaciones en el mapa). Escribí la lectura final integrando las dimensiones exploradas en una narrativa coherente, no un resumen carta por carta. Tiene que aportar comprensión de relaciones, mecanismos, tensiones, necesidades, posibilidades o recursos, no una lista de conceptos psicológicos. Una buena lectura deja entender mejor al menos una de estas cosas: qué está pasando, cómo se vive, qué significa, qué podría estar manteniéndolo, qué necesidades o valores están en juego, qué función cumple una respuesta, qué alternativas hay, qué recursos tiene, qué depende de la persona y qué no. Adaptá el largo a la información real: si contó poco, no inventes descubrimientos; los apartados sin sustento van en null. Cada afirmación sobre la persona tiene que poder rastrearse a algo que dijo.
+El mapa: solo si hay al menos dos relaciones con sustento en lo que dijo (si no, mapa en null: nada de diagramas artificiales). Nodos (máximo 7): primero las cartas que salieron, con su id, cada vez que una carta represente algo de su experiencia (por ejemplo, si salió «Vergüenza» y contó que se siente menos, el nodo es la carta, no la frase: su frase va en la cita). Experiencias con id x1, x2… y su texto (2 a 6 palabras, con sus palabras) solo para lo concreto que ninguna carta representa. Buscá que la mayoría de los nodos sean cartas. Relaciones: tipo «relatada» si la persona misma conectó las dos cosas (con cita textual), «hipotesis» si la conexión es tuya; rel de 1 a 4 palabras. Cada nodo con al menos una relación. Los vínculos del mazo entre cartas los agrega la mesa: no los repitas.
+Elegí además de 1 a 2 prácticas de esta lista que respondan a lo que apareció (o ninguna si no suma):
+${pool.map(c => `- ${c.data.uid}: ${cardName(c)}`).join('\n')}
+Respondé SOLO JSON válido (comillas latinas «» dentro de los textos):
+{"titulo": "4 a 9 palabras que nombren la tensión o el descubrimiento (nada genérico)", "aparecio": "lo más relevante que compartió, 1 o 2 frases", "conexion": "cómo se relacionan las dimensiones que aparecieron (qué lo sostiene, qué función cumple, qué tensión hay), como hipótesis, 2 a 4 frases", "rastro": ["2 a 4 frases cortas de la persona (textuales o casi) de las que sale la conexión"], "necesidades": "las necesidades o valores en juego, 1 frase, o null", "depende": "qué depende de la persona y qué no, 1 o 2 frases, o null", "cuestionar": "una pregunta que valga la pena hacerse y que no confirme sin más lo que ya creía, o null", "posibilidad": "un recurso, capacidad o alternativa, 1 o 2 frases, o null", "experimento": "una acción voluntaria, concreta y de bajo riesgo para los próximos días, o null", "no_sabemos": "lo que todavía no está claro o una lectura alternativa, 1 frase, o null", "voz": "la versión para decir en voz alta: 3 o 4 frases, máximo 70 palabras", "mapa": {"nodos": [{"id": "...", "texto": "solo para experiencias", "dim": "dimensión"}], "relaciones": [{"de": "...", "a": "...", "tipo": "relatada", "rel": "...", "cita": "..."}]}, "practicas": [{"id": "id exacto", "por_que": "hasta 14 palabras: qué hacer con ella"}]}`;
+  const res = await rdAsk(prompt);
+  if (!res || !res.titulo) return null;
+  const h = t => t ? `<p>${esc(t)}</p>` : '', sec = (t, body) => body ? `<div class="bf-s"><span class="bf-t">${t}</span>${body}</div>` : '';
+  const map = proMapData(res.mapa);
+  const html = `<span class="fin-t">${esc(res.titulo)}</span><div class="beta-fin sc-auto">`
+    + sec('Lo que apareció', h(res.aparecio))
+    + sec('Cómo se relaciona', h(res.conexion) + (Array.isArray(res.rastro) && res.rastro.length ? `<p class="bf-r">De lo que dijiste: ${res.rastro.map(x => `«${esc(String(x).replace(/[«»"]/g, ''))}»`).join(' · ')}</p>` : ''))
+    + sec('Lo que está en juego', h(res.necesidades)) + sec('Lo que depende de vos y lo que no', h(res.depende))
+    + sec('Algo para cuestionar', h(res.cuestionar)) + sec('Una posibilidad', h(res.posibilidad))
+    + sec('Un pequeño experimento', h(res.experimento)) + sec('Lo que todavía no sabemos', h(res.no_sabemos))
+    + (map ? '<p class="bf-r bf-map">En «Tu mapa» están las cartas y lo que contaste, con sus relaciones.</p>' : '') + '</div>';
+  return {cierre:res.voz || [res.titulo, res.conexion, res.posibilidad].filter(Boolean).join('. '), html, secciones:res, practicas:res.practicas, map};
+}
+// el grafo de la IA, validado: solo nodos que existen (cartas que salieron o experiencias), relatadas con cita, y los vínculos
+// del mazo entre las cartas del mapa; sin al menos dos relaciones con sustento no hay mapa
+function proMapData(m){
+  if (!m || !Array.isArray(m.nodos) || !Array.isArray(m.relaciones)) return null;
+  const byId = new Map(RD.cards.map(c => [c.data.uid, c])), nodes = [], ids = new Set();
+  m.nodos.slice(0, 8).forEach(n => { const id = String((n && n.id) || ''); if (!id || ids.has(id)) return;
+    const c = byId.get(id); if (c){ nodes.push({id, c, dim:n.dim || proDims(c)[0] || ''}); ids.add(id); }
+    else if (/^x\d+$/.test(id) && n.texto){ nodes.push({id, t:String(n.texto).replace(/[«»"]/g, '').slice(0, 60), dim:n.dim || ''}); ids.add(id); } });
+  const edges = [], has = (a, b) => edges.some(e => (e.de === a && e.a === b) || (e.de === b && e.a === a));
+  m.relaciones.forEach(r => { if (!r || !ids.has(r.de) || !ids.has(r.a) || r.de === r.a || has(r.de, r.a)) return;
+    const cita = r.cita ? String(r.cita).replace(/[«»"]/g, '').trim().slice(0, 180) : '';
+    edges.push({de:r.de, a:r.a, tipo:r.tipo === 'relatada' && cita ? 'relatada' : 'hipotesis', rel:String(r.rel || '').slice(0, 36), cita}); });
+  const sustento = edges.length;
+  nodes.filter(n => n.c).forEach(a => nodes.filter(n => n.c && n !== a).forEach(b => { const v = (a.c.data.vlinks || []).find(x => x.a === b.id);
+    if (v && !has(a.id, b.id)) edges.push({de:a.id, a:b.id, tipo:'mazo', rel:String(TIPOS[v.tipo] || 'relacionada').toLowerCase()}); }));
+  const used = new Set(edges.flatMap(e => [e.de, e.a])), ns = nodes.filter(n => used.has(n.id));
+  return sustento >= 2 && ns.length >= 3 ? {nodes:ns, edges} : null;
+}
+// disposición: fuerzas simples (repulsión entre nodos, resortes en las relaciones, un poco de gravedad al centro), ajustada a la caja
+function proMapLayout(M, W, H, sz){
+  const N = M.nodes, ix = new Map(N.map((n, i) => [n.id, i])), k = Math.sqrt(W*H/Math.max(1, N.length))*.7;
+  const P = N.map((n, i) => ({x:W/2 + Math.cos(i/N.length*6.2832 + .4)*W*.3, y:H/2 + Math.sin(i/N.length*6.2832 + .4)*H*.3}));
+  for (let it = 0; it < 600; it++){
+    const F = P.map(() => ({x:0, y:0})), t = 1 - it/600;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++){
+      const dx = P[i].x - P[j].x, dy = P[i].y - P[j].y, d = Math.max(8, Math.hypot(dx, dy)), f = k*k/d;
+      F[i].x += dx/d*f; F[i].y += dy/d*f; F[j].x -= dx/d*f; F[j].y -= dy/d*f; }
+    M.edges.forEach(e => { const i = ix.get(e.de), j = ix.get(e.a), dx = P[i].x - P[j].x, dy = P[i].y - P[j].y, d = Math.max(8, Math.hypot(dx, dy)), f = d*d/k*(e.tipo === 'mazo' ? .5 : 1);
+      F[i].x -= dx/d*f; F[i].y -= dy/d*f; F[j].x += dx/d*f; F[j].y += dy/d*f; });
+    P.forEach((p, i) => { F[i].x += (W/2 - p.x)*.08*k/10; F[i].y += (H/2 - p.y)*.08*k/10;
+      const m = Math.hypot(F[i].x, F[i].y), s = Math.min(m, k*.4*t + 1); if (m > 0){ p.x += F[i].x/m*s; p.y += F[i].y/m*s; } });
+  }
+  // ajustar a la caja dejando lugar para cada nodo
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; P.forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+  const mx = Math.max(sz.w, sz.xw)/2 + 8, my = sz.h/2 + 8, sx = (W - mx*2)/Math.max(1, x1 - x0), sy = (H - my*2)/Math.max(1, y1 - y0), s = Math.min(sx, sy);
+  const ox = (W - (x1 - x0)*s)/2, oy = (H - (y1 - y0)*s)/2, Q = P.map(p => ({x:ox + (p.x - x0)*s, y:oy + (p.y - y0)*s}));
+  // si dos nodos se pisan, se separan por el eje que menos se superponen (y se quedan dentro de la caja)
+  const hs = N.map(n => n.c ? {w:sz.w/2 + 6, h:sz.h/2 + 6} : {w:sz.xw/2 + 6, h:sz.xh/2 + 6});
+  for (let it = 0; it < 80; it++){ let moved = false;
+    for (let i = 0; i < Q.length; i++) for (let j = i + 1; j < Q.length; j++){
+      const dx = Q[j].x - Q[i].x, dy = Q[j].y - Q[i].y, ox2 = hs[i].w + hs[j].w - Math.abs(dx), oy2 = hs[i].h + hs[j].h - Math.abs(dy);
+      if (ox2 <= 0 || oy2 <= 0) continue; moved = true;
+      if (ox2 < oy2){ const m = (ox2/2 + .5)*(dx < 0 ? -1 : 1); Q[i].x -= m; Q[j].x += m; } else { const m = (oy2/2 + .5)*(dy < 0 ? -1 : 1); Q[i].y -= m; Q[j].y += m; } }
+    Q.forEach((q, i) => { q.x = Math.min(W - hs[i].w + 6, Math.max(hs[i].w - 6, q.x)); q.y = Math.min(H - hs[i].h + 6, Math.max(hs[i].h - 6, q.y)); });
+    if (!moved) break; }
+  return Q;
+}
+function proMapBox(){
+  let b = document.getElementById('immMap'); if (b) return b;
+  b = document.createElement('div'); b.id = 'immMap'; b.className = 'imm-map';
+  b.innerHTML = `<div class="pm-leg"><span><i class="l-rel"></i>Lo que contaste</span><span><i class="l-maz"></i>Vínculo entre cartas</span><span><i class="l-hip"></i>Hipótesis del oráculo</span></div><div class="pm-g"></div><div class="pm-info sc-auto"></div>`;
+  document.body.appendChild(b);
+  const v = document.createElement('div'); v.id = 'immMapVeil'; v.className = 'imm-map-veil'; document.body.appendChild(v);   // debajo del oráculo (z 6), encima de la mesa
+  b.addEventListener('pointerdown', e => e.stopPropagation());
+  b.addEventListener('click', e => {
+    const v = e.target.closest('[data-ver]'); if (v){ const c = RD.cards.find(x => x.data.uid === v.dataset.ver); if (c){ haptic('tap'); openDetail(c); } return; }
+    const n = e.target.closest('.pm-n'); proMapSel(n ? n.dataset.id : null); if (n){ haptic('tap'); Sfx.cardHover && Sfx.cardHover(); } });
+  addEventListener('resize', () => { if (b.classList.contains('on')) proMapRender(); });
+  return b;
+}
+function proMapShow(on){
+  const b = on ? proMapBox() : document.getElementById('immMap'); if (!b) return;
+  const v = document.getElementById('immMapVeil'); if (v) v.classList.toggle('on', !!on);
+  if (on){ b.classList.add('on'); proMapRender(); } else b.classList.remove('on');
+}
+function proMapRender(){
+  const M = RD.map, b = proMapBox(), g = b.querySelector('.pm-g'); if (!M){ g.innerHTML = ''; return; }
+  const W = g.clientWidth || 600, H = g.clientHeight || 400, narrow = W < 520, cw = narrow ? 46 : Math.round(Math.min(78, H*.2)), ch = Math.round(cw*CH/CW);
+  const sz = {w:Math.max(cw, narrow ? 92 : 124), h:ch + 34, xw:narrow ? 100 : 132, xh:narrow ? 52 : 62};
+  const P = proMapLayout(M, W, H, sz), at = new Map(M.nodes.map((n, i) => [n.id, P[i]]));
+  const half = n => n.c ? {w:cw/2 + 4, h:ch/2 + 4} : {w:(narrow ? 48 : 64), h:18};
+  // de borde a borde: la línea arranca y termina en el contorno de cada nodo, con una curva apenas
+  const clip = (p, q, n) => { const dx = q.x - p.x, dy = q.y - p.y, hh = half(n), s = Math.min(hh.w/Math.max(.01, Math.abs(dx)), hh.h/Math.max(.01, Math.abs(dy)), 1); return {x:p.x + dx*s, y:p.y + dy*s}; };
+  const byId = new Map(M.nodes.map(n => [n.id, n]));
+  const paths = M.edges.map((e, i) => { const p = at.get(e.de), q = at.get(e.a), a = clip(p, q, byId.get(e.de)), z = clip(q, p, byId.get(e.a));
+    const mx = (a.x + z.x)/2, my = (a.y + z.y)/2, nx = -(z.y - a.y), ny = z.x - a.x, nl = Math.hypot(nx, ny) || 1, bend = (i % 2 ? -1 : 1)*Math.min(28, nl*.12);
+    const cx = mx + nx/nl*bend, cy = my + ny/nl*bend, lx = (a.x + 2*cx + z.x)/4, ly = (a.y + 2*cy + z.y)/4;
+    return `<g class="pm-e e-${e.tipo}" data-de="${esc(e.de)}" data-a="${esc(e.a)}"><path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${z.x.toFixed(1)} ${z.y.toFixed(1)}" marker-end="url(#pmA-${e.tipo})"/>${e.rel ? `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}">${esc(e.rel)}</text>` : ''}</g>`; }).join('');
+  const mk = t => `<marker id="pmA-${t}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9"/></marker>`;
+  g.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${['relatada', 'mazo', 'hipotesis'].map(mk).join('')}</defs>${paths}</svg>`
+    + M.nodes.map(n => { const p = at.get(n.id);
+      return n.c ? `<button class="pm-n pm-c" data-id="${esc(n.id)}" style="left:${p.x}px; top:${p.y}px"><canvas width="${cw*2}" height="${ch*2}" style="width:${cw}px; height:${ch}px"></canvas><b>${esc(cardName(n.c))}</b>${n.dim ? `<small>${esc(n.dim)}</small>` : ''}</button>`
+        : `<button class="pm-n pm-x" data-id="${esc(n.id)}" style="left:${p.x}px; top:${p.y}px"><span>${esc(n.t)}</span>${n.dim ? `<small>${esc(n.dim)}</small>` : ''}</button>`; }).join('');
+  g.querySelectorAll('.pm-c').forEach(el => { const n = byId.get(el.dataset.id), im = n.c.data.comp || (n.c.front.material.map && n.c.front.material.map.image), cv = el.querySelector('canvas');
+    if (im) try { cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); } catch(e){} });
+  proMapSel(b.dataset.sel || null);
+}
+// tocar un nodo: se resaltan sus relaciones y abajo aparece de dónde sale (la lectura de la carta, tus palabras)
+function proMapSel(id){
+  const b = proMapBox(), M = RD.map; if (!M) return; const n = id && M.nodes.find(x => x.id === id); b.dataset.sel = n ? id : '';
+  b.classList.toggle('sel', !!n);
+  b.querySelectorAll('.pm-n').forEach(el => el.classList.toggle('on', !!n && el.dataset.id === id));
+  b.querySelectorAll('.pm-e').forEach(el => el.classList.toggle('on', !!n && (el.dataset.de === id || el.dataset.a === id)));
+  const info = b.querySelector('.pm-info');
+  if (!n){ info.innerHTML = '<span class="pm-h">Tocá una carta o algo que contaste para ver de dónde sale.</span>'; return; }
+  const nm = x => { const o = M.nodes.find(y => y.id === x); return o ? (o.c ? cardName(o.c) : `«${o.t}»`) : x; };
+  const TIPO = {relatada:'lo contaste', mazo:'vínculo entre cartas', hipotesis:'hipótesis'};
+  const rels = M.edges.filter(e => e.de === id || e.a === id).map(e => `<li class="e-${e.tipo}">${esc(nm(e.de))} <i>${esc(e.rel || '·')}</i> ${esc(nm(e.a))} <small>(${TIPO[e.tipo]})</small>${e.cita ? `<br><q>${esc(e.cita)}</q>` : ''}</li>`).join('');
+  let body = '';
+  if (n.c){ const i = RD.cards.indexOf(n.c), rd = (RD.reads[i] || {}).lectura, ans = (RD.answers || []).filter(a => a.n === i + 1 && a.a);
+    body = `${rd ? `<p>${esc(rd)}</p>` : ''}${ans.map(a => `<p class="pm-a">${esc(a.q)}<br><q>${esc(a.a)}</q></p>`).join('')}<button class="pm-ver" data-ver="${esc(n.id)}">Ver la carta</button>`; }
+  info.innerHTML = `<b>${esc(n.c ? cardName(n.c) : n.t)}</b>${n.dim ? ` <small>${esc(n.dim)}</small>` : ''}${body}${rels ? `<ul>${rels}</ul>` : ''}`;
+}
 function rdDeckCands(pool){
   if (RD.beta) return betaCands(pool);
   pool = pool.filter(c => !rdRedundant(c));
@@ -7256,6 +7520,18 @@ const JANET_CHAU = ['Listo, volví a mi voz de siempre. Un poco más formal, per
   'De vuelta a mi voz. Las cartas siguen esperando.', 'Bueno, se terminó la tontería. Volvamos a lo nuestro.'];
 // al prender el modo NOA suena un acorde de charango (respeta «Efectos»); la voz entra un poco después
 let charango = null;
+// música del modo NOA: ui/noa/musica.m4a (original en assets/music/noa-music.mp3), en loop y baja. Pasa por Web Audio porque el
+// iPhone no deja cambiar el volumen de un <audio>; reemplaza a la música generativa mientras dura el modo y respeta el botón de música
+const NOA_MUS = {a:null, g:null, on:false, t:0, V:.2};
+function noaMus(on){
+  if (on && !NOA_MUS.a){ const a = NOA_MUS.a = new Audio('ui/noa/musica.m4a'); a.loop = true; a.preload = 'auto';
+    try { Sfx.init(); const c = Sfx.ctx; if (c){ const s = c.createMediaElementSource(a), g = c.createGain(); g.gain.value = 0; s.connect(g); g.connect(c.destination); NOA_MUS.g = g; } } catch(e){} }
+  const a = NOA_MUS.a; if (!a || NOA_MUS.on === on) return; NOA_MUS.on = on;
+  const c = Sfx.ctx, g = NOA_MUS.g; clearTimeout(NOA_MUS.t);
+  const ramp = (v, s) => { if (g && c){ const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + s); } else a.volume = v; };
+  if (on){ if (c && c.state !== 'running') c.resume().catch(() => {}); const p = a.play(); if (p && p.catch) p.catch(() => { NOA_MUS.on = false; }); ramp(NOA_MUS.V, 3); }
+  else { ramp(0, 1.5); NOA_MUS.t = setTimeout(() => { if (!NOA_MUS.on) a.pause(); }, 1600); }
+}
 function janetCharango(){
   if (!Sfx.on) return;
   try { charango = charango || new Audio('ui/noa/charango.mp3'); charango.volume = .8; charango.currentTime = 0; charango.play().catch(() => {}); } catch(e){}
@@ -7291,7 +7567,9 @@ function janetSet(on){
   document.body.classList.toggle('janet', on);   // dura lo que dura la página: al recargar vuelve el modo normal
   const l = document.getElementById('llama'); if (l){ l.setAttribute('aria-pressed', String(on)); l.title = on ? 'Volver al oráculo de siempre' : 'Modo NOA'; }
   OAI_CACHE && OAI_CACHE.clear && OAI_CACHE.clear();
-  if (RD.pre && !RD.busy) rdPrefetch();   // la carta que se estaba pensando con la otra personalidad se vuelve a pensar con esta
+  if (RD.pre && !RD.busy) rdPrefetch();
+  // la música: en NOA suena la suya; al salir vuelve la generativa (si la música está prendida)
+  if (on){ Music.stop(); if (Music.want) noaMus(true); } else if (NOA_MUS.on){ noaMus(false); if (Music.want) setTimeout(() => { if (!document.body.classList.contains('janet')) Music.start(); }, 400); }   // la carta que se estaba pensando con la otra personalidad se vuelve a pensar con esta
   try { or3Apply(); bgLabel(); } catch(e){}   // el oráculo ilustrado y el cielo cósmico vuelven a lo elegido al salir
 }
 { const l = document.createElement('button'); l.id = 'llama'; l.className = 'llama'; l.setAttribute('aria-label', 'Modo NOA'); l.setAttribute('aria-pressed', 'false'); l.title = 'Modo NOA';
@@ -8286,7 +8564,7 @@ function immHelloThenMenu(say){
 function immHome(){
   immMenu(false); closeDetail(); immCardClose(); AUTO.target = null; if (rdRec) rdRec.stop();
   const go = () => {
-    rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.sum = false; IMM.pr = null; RD.beta = false; IMM.betaFb = null; document.body.classList.remove('rd-beta');
+    rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.sum = false; IMM.pr = null; RD.beta = false; RD.map = null; proMapShow(false); IMM.betaFb = null; document.body.classList.remove('rd-beta', 'rd-pro');
     (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.prac = []; IMM.pracView = null; immPrClear();
     if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; IMM.cnt = 0; IMM.xs = null; immBlur(false);
     RD.cards = []; RD.answers = []; RD.ext = {}; RD.final = null; collect();
@@ -8314,7 +8592,7 @@ function immBootTo(a){
   setTimeout(rdClose, 900);
   if (a === 'explore') setTimeout(() => { if (!EXP.on) expEnter(); }, 1300);
 }
-function immStart(){ if (IMM.mode !== 'boot') return; RD.beta = !!IMM.betaNext && ADMIN.on; IMM.betaNext = false; document.body.classList.toggle('rd-beta', !!RD.beta); track('tirada', document.body.classList.contains('janet') ? {noa:1} : {}); TRK.t0 = Date.now(); musNext(); IMM.mode = 'ask'; RD.acted = true; Sfx.init(); immSet({title:'', end:false}); immLayout('c1'); rdOpen(); }
+function immStart(){ if (IMM.mode !== 'boot') return; RD.beta = ADMIN.on && IMM.betaNext ? IMM.betaNext : false; IMM.betaNext = false; RD.map = null; document.body.classList.toggle('rd-beta', !!RD.beta); document.body.classList.toggle('rd-pro', RD.beta === 'pro'); track('tirada', document.body.classList.contains('janet') ? {noa:1} : {}); TRK.t0 = Date.now(); musNext(); IMM.mode = 'ask'; RD.acted = true; Sfx.init(); immSet({title:'', end:false}); immLayout('c1'); rdOpen(); }
 // el oráculo nombra la carta antes de leerla, de una manera distinta cada vez
 const RD_INTROS = [['Te salió ', '.'], ['Salió la carta de ', '.'], ['', '.'], ['Apareció ', '.'], ['Elegiste ', '.'], ['Tu carta es ', '.']];
 function rdIntro(c, lectura){
@@ -8462,11 +8740,12 @@ function immFrontOut(){
 }
 // final de la tirada: la lectura, las cartas de la tirada y las prácticas son tres vistas de un carrusel (flechas a los
 // costados, puntos abajo, teclado y deslizar en el celular); lo que no se ve sale de cuadro
-const FIN_NOM = {lectura:'Lectura final', cartas:'Tu tirada', practicas:'Prácticas'};
-function immFinViews(){ return ['lectura', 'cartas', ...((IMM.pr || []).length ? ['practicas'] : [])]; }
+const FIN_NOM = {lectura:'Lectura final', mapa:'Tu mapa', cartas:'Tu tirada', practicas:'Prácticas'};
+function immFinViews(){ return ['lectura', ...(RD.beta === 'pro' && RD.map ? ['mapa'] : []), 'cartas', ...((IMM.pr || []).length ? ['practicas'] : [])]; }
 function immFinGo(v){
   if (!IMM.on || !IMM.sum || IMM.rotBusy || !IMM.fin) return;
-  immCardClose(); rdStopVoice(); IMM.yn = null; immInput(null);
+  immCardClose(); rdStopVoice(); IMM.yn = null; immInput(null); proMapShow(v === 'mapa' && !!RD.map);
+  if (v === 'mapa'){ IMM.fin.view = 'mapa'; if ((IMM.prac || []).length || immFront().length) immFrontOut(); immLayout('f'); $('#imm').classList.remove('prl'); return immSet({title:'', sub:'', ask:'', lead:'', end:'fin'}); }
   if (v === 'lectura') return immFinLectura(false);
   if (v === 'cartas') return immFinCartas();
   if (!IMM.fin.prShown) return immShowPractices();
@@ -9342,7 +9621,9 @@ $('#immMenu').addEventListener('click', e => { const b = e.target.closest('[data
 $('#immBg').addEventListener('click', () => { bgSet(bgMode() === 'cosmico' ? 'original' : 'cosmico'); }); bgLabel();
 $('#immOr3').addEventListener('click', () => { const ks = Object.keys(OR_MODES); or3Set(ks[(ks.indexOf(or3Mode()) + 1) % ks.length]); });
 // tirada especial (beta): solo admin; va al inicio si hace falta y arranca la tirada con el motor experimental
-$('#immBeta').addEventListener('click', () => { immMenu(false); if (!ADMIN.on) return; IMM.betaNext = true; const wait = EXP.on ? 900 : 350; if (!(IMM.on && IMM.mode === 'boot')) immHome(); setTimeout(() => { if (IMM.mode === 'boot') immStart(); else IMM.betaNext = false; }, wait); });
+function betaGo(kind){ immMenu(false); if (!ADMIN.on) return; IMM.betaNext = kind; const wait = EXP.on ? 900 : 350; if (!(IMM.on && IMM.mode === 'boot')) immHome(); setTimeout(() => { if (IMM.mode === 'boot') immStart(); else IMM.betaNext = false; }, wait); }
+$('#immBeta').addEventListener('click', () => betaGo(true));
+$('#immBetaPro').addEventListener('click', () => betaGo('pro'));   // tirada profunda: modelo multidimensional y mapa final
 $('#immExplore').addEventListener('click', () => { immMenu(false); rdClose(); setTimeout(() => { if (!EXP.on) expEnter(); }, 400); });
 addEventListener('pointerdown', e => { if (!e.target.closest('#immMenu, #immMenuBtn, #immSnd, #immSndBtn')) immMenu(false); });
 immBoot();

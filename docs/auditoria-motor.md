@@ -195,3 +195,12 @@ No hay cambios en `api/`.
 - **Una falla de la función** en ~200 llamadas de la beta (caso 10, v3). En la mesa aparece «Volver a intentar».
 - El prompt de las candidatas de la beta pesa ~5 000 caracteres contra ~24 000 de la actual, pero hay más llamadas y salidas
   más largas: el costo por tirada es parecido o algo mayor.
+
+
+## Tirada profunda (beta), v2026.12.01·69
+
+Modo nuevo, aparte de la tirada especial (que queda igual). Agrega un modelo interno de dimensiones de la experiencia (8 centrales:
+situación, atención, mente, emoción, cuerpo, impulso, acción, necesidad; 15 complementarias), un estado por dimensión y un grafo de
+cartas y experiencias con relaciones relatadas (con cita) o hipotéticas. El grafo orienta qué cartas se ofrecen y qué se pregunta, y
+al final, si hay al menos dos relaciones con sustento, se dibuja «Tu mapa» con las cartas reales como nodos (los vínculos del mazo
+entre ellas los agrega la mesa, punteados). Son hipótesis de diseño: falta validarlas con tiradas reales, como la especial.

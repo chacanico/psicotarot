@@ -250,6 +250,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   oráculo son más exagerados (`X` en `or4Tick`).
   Cada personalidad habla con su voz: las frases de `JANET_CHAU` las dice el oráculo de siempre (sin chistes del norte) y, al
   cambiar de modo, `janetSet` vuelve a pensar la carta precalculada (`rdPrefetch`) para que no quede escrita con la otra.
+  Música propia: `ui/noa/musica.m4a` (original en `assets/music/noa-music.mp3`), en loop y baja (`noaMus`, `NOA_MUS.V` .2, con
+  fundido). Pasa por Web Audio porque el iPhone no deja cambiar el volumen de un `<audio>`. Mientras dura el modo reemplaza a la música
+  generativa (`Music.start`/`stop` la derivan) y respeta el botón de música.
+  El tinte naranja del cielo se pinta en el mismo canvas (`globalCompositeOperation = 'color'` al final de `COS.draw`); antes era un
+  filtro CSS sepia + hue-rotate que en el iPhone dejaba el fondo casi blanco.
   Al prenderlo o apagarlo, el oráculo saluda con la voz nueva y la frase (al azar de `JANET_HOLA`/`JANET_CHAU`) reemplaza un
   rato el texto blanco de abajo (`janetHola`). Al prenderlo suena un acorde de charango (`ui/noa/charango.mp3`, `janetCharango`,
   respeta «Efectos») y la voz entra 1,5 s después. La llama tiene un área fija chica (30 × 42 px; 52 px de ancho con el modo activo) y solo se mueve la imagen de adentro;
@@ -426,6 +431,23 @@ Sección `/* ---------- tirada especial (beta) ---------- */` de `index.html`; i
   cuestionar, posibilidad, experimento, lo que no sabemos, prácticas, `voz`); el HTML va en `RD.finalHTML`. En la vista
   «Lectura final», la devolución (`BETA_FB`): «parcial» o «no me representa» preguntan qué no encajó (`IMM.betaFb`, lo atrapa
   `rdAnswer`) y la lectura se revisa. La devolución queda en `localStorage['mesa-beta-fb']` (el admin no se registra).
+
+### Tirada profunda (beta) — modelo multidimensional, solo admin
+
+Modo aparte de la tirada especial: menú ☰ → «Admin» → «Tirada profunda (beta)» (`#immBetaPro`, `betaGo('pro')`, `RD.beta === 'pro'`,
+`body.rd-pro`). Reusa la arquitectura de la especial (intención, riesgo, 3 a 5 cartas, «No sé» / «No me representa», devolución)
+pero con su propio motor (sección `tirada profunda (beta)` de `index.html`); la especial y la tirada de siempre no cambian.
+- Modelo interno (`PRO_MODELO`): 8 dimensiones centrales (`PRO_CORE`) y 15 complementarias (`PRO_EXTRA`); estructuras posibles
+  (`PRO_ESTRUCT`) solo como hipótesis. Afinidad orientativa carta → dimensiones (`proDims`: `PRO_CARD` por carta, `PRO_CAT` por categoría).
+- Estado `RD.st`: `dims` (dicho, parcial, relevancia, falta, cartas), hipótesis con dims, `nodos` (experiencias concretas x1, x2…),
+  `relaciones` (relatada con cita / hipótesis), `estructura`, excepciones y recursos. Es el grafo: orienta las candidatas
+  (`betaCands` suma cartas de dimensiones relevantes con algo por entender y de dimensiones centrales sin tocar; nunca heridas al azar)
+  y la pregunta (`rdPromptPro`, una por carta, la de más potencial informativo).
+- Final (`betaFinalPro`): narrativa integrada (cómo se relaciona, lo que está en juego, lo que depende de vos y lo que no…) y `mapa`.
+  `proMapData` lo valida (solo cartas que salieron y experiencias; relatada exige cita; suma los vínculos del mazo entre las cartas) y
+  sin al menos dos relaciones con sustento no hay mapa. Con mapa, el carrusel suma «Tu mapa» (`#immMap`, `proMapRender`: fuerzas
+  simples, cartas reales como nodos; dorado = lo que contaste, punteado = vínculo entre cartas, violeta discontinuo = hipótesis).
+  Tocar un nodo resalta sus relaciones y muestra la lectura de la carta, tus respuestas, las citas y «Ver la carta» (`openDetail`).
 
 ### Lectura (IA) — orden de preferencia
 
