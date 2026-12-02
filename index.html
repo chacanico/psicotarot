@@ -1449,6 +1449,9 @@ body:not(.is-admin) .adm-only{display:none !important}
 }
 /* celular, final: al ver las cartas (tirada o prácticas) el oráculo se oculta; en la lectura final vuelve */
 body.fin-noor #oracle{opacity:0 !important; pointer-events:none}
+/* compu, viendo cartas o prácticas: la devolución es solo la píldora (abre la hoja), así no tapa las cartas */
+body.fin-cards .beta-fb .beta-op{display:none}
+@media (min-width:760px){ body.fin-cards .beta-fb > span.fb-q{font-size:1.05em; pointer-events:auto; cursor:pointer; padding:.3em .9em; border:1px solid rgba(243,230,196,.3); border-radius:999px; background:rgba(20,12,34,.45)} }
 /* celular: el detalle de la carta ocupa la mitad de abajo, de borde a borde y hasta abajo; sin bordes duros: el fondo
    desenfocado se desvanece arriba, y el texto se desvanece arriba o abajo cuando sigue (clases ft / fb) */
 @media (max-width:760px){
@@ -1628,7 +1631,7 @@ body.fin-noor #oracle{opacity:0 !important; pointer-events:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·17</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·18</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7358,7 +7361,7 @@ function betaFeedback(v){
   const b = $('#immEnd .beta-fb'); if (b) b.innerHTML = '<span class="bf-ok">Gracias por contarme</span>';
 }
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-fb]'); if (b){ e.stopPropagation(); betaFeedback(b.dataset.fb); return; }
-  if (e.target.closest('.fb-q') && innerWidth < 760){ e.stopPropagation(); haptic('tap'); fbSheet(); } }, true);
+  if (e.target.closest('.fb-q') && (innerWidth < 760 || document.body.classList.contains('fin-cards'))){ e.stopPropagation(); haptic('tap'); fbSheet(); } }, true);
 // celular: las opciones de la devolución, en columna, en una hoja aparte (tocar afuera la cierra)
 function fbSheet(){
   let b = document.getElementById('fbSheet');
@@ -9246,6 +9249,7 @@ function immCarBox(){
 // se muestra solo en el final, con la tirada terminada y sin preguntas pendientes
 function immCarUpdate(){
   document.body.classList.toggle('fin-noor', finNoOr());
+  document.body.classList.toggle('fin-cards', !!(IMM.on && IMM.fin && !IMM.slides && !IMM.yn && (IMM.fin.view === 'cartas' || IMM.fin.view === 'practicas')));
   const on = !!(IMM.on && IMM.sum && IMM.fin && IMM.fin.view && !IMM.yn && !IMM.focus && (IMM.slides ? IMM.l === 'fs' && !IMM.betaFb : document.querySelector('#immEnd [data-a="share"]')));
   // las cartas de las secciones cambian de tamaño de a poco
   (IMM.fan || []).forEach(c => { if (c.sTo){ const k = c.g.scale.x; if (Math.abs(k - c.sTo) > .003) c.g.scale.setScalar(k + (c.sTo - k)*.16); else { c.g.scale.setScalar(c.sTo); c.sTo = 0; } } });
@@ -9496,6 +9500,14 @@ function immFrontRow(n, sy, pr){
   let S = Math.min(1, 5.4/(n*CW*f));
   if (narrow){ _fv.set(-1, 1 - 2*(sy || .6)); _fr.setFromCamera(_fv, _fc); const l = V(0, IMM_FAN_Y, 0); _fr.ray.intersectPlane(_fp, l); const visW = Math.abs(c0.x - l.x)*2;
     S = Math.min(.4*visW/CW, .93*visW/(n*CW*f)); }
+  if (!narrow && sy && sy < .6){
+    const ob = ((document.querySelector('#oracle .or4') || document.querySelector('#oracle .rd-badge') || {getBoundingClientRect:() => ({bottom:150})}).getBoundingClientRect().bottom || 150) + 60,
+      eb = innerHeight - 250 - (pr ? 140 : 40), av = eb - ob;
+    _pc2.set(c0.x, c0.y, c0.z - CH/2).project(_fc); _pc3.set(c0.x, c0.y, c0.z + CH/2).project(_fc);
+    const hpx = Math.abs(_pc3.y - _pc2.y)/2*innerHeight;
+    if (av > 120 && hpx > 0){ S = Math.min(S, av/hpx);
+      _fv.set(0, 1 - 2*((ob + av/2)/innerHeight)); _fr.setFromCamera(_fv, _fc); _fr.ray.intersectPlane(_fp, c0); }
+  }
   const gap = CW*S*f;
   return {S, pts:Array.from({length:n}, (_, j) => V(c0.x + (j - (n - 1)/2)*gap, IMM_FAN_Y + j*.01, c0.z))};
 }

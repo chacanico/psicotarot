@@ -466,6 +466,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   las cartas suben (`finY()` .38 en celular, .47 en compu; la cámara con `top` .26) y el título va debajo de la barra (`finTopY`).
   En la lectura el oráculo vuelve.
 - La llama está más abajo (16 px del borde) y más tenue (opacidad .5).
+- Compu, viendo cartas o prácticas en el final (v·18): la devolución es solo la píldora «¿Cómo te resultó esta lectura?», que abre la hoja
+  de opciones (`body.fin-cards`, `fbSheet`); en la lectura final las opciones siguen a la vista. `immFrontRow` achica y centra las
+  cartas en el alto libre entre el oráculo (con el título) y las opciones de abajo, así nada las tapa.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
