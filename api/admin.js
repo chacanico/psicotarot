@@ -27,16 +27,16 @@ export default async function handler(req, res) {
     const porDia = dias.map((d, i) => { const arr = dd[i * 2] || [], o = {}; for (let k = 0; k < arr.length; k += 2) o[arr[k]] = +arr[k + 1]; return { dia: d, unicos: dd[i * 2 + 1] || 0, ...o }; }).reverse();
     const hash = arr => { const o = {}; for (let k = 0; k < (arr || []).length; k += 2) o[arr[k]] = +arr[k + 1]; return o; };
     const json = l => (l || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
-    const [ev, pq, tot, cat, tono, temas, paises, ciudades, ref, cartas, ampliadas, disp, noaLog] = await db([
+    const [ev, pq, tot, cat, tono, temas, paises, ciudades, ref, cartas, ampliadas, disp, noaLog, reviews] = await db([
       ['LRANGE', 'pt:eventos', 0, 299], ['LRANGE', 'pt:preguntas', 0, 499], ['HGETALL', 'pt:tot'], ['HGETALL', 'pt:cat'], ['HGETALL', 'pt:tono'],
-      ['HGETALL', 'pt:temas'], ['HGETALL', 'pt:paises'], ['HGETALL', 'pt:ciudades'], ['HGETALL', 'pt:ref'], ['HGETALL', 'pt:cartas'], ['HGETALL', 'pt:ampliadas'], ['HGETALL', 'pt:disp'], ['LRANGE', 'pt:noa', 0, 199]]);
+      ['HGETALL', 'pt:temas'], ['HGETALL', 'pt:paises'], ['HGETALL', 'pt:ciudades'], ['HGETALL', 'pt:ref'], ['HGETALL', 'pt:cartas'], ['HGETALL', 'pt:ampliadas'], ['HGETALL', 'pt:disp'], ['LRANGE', 'pt:noa', 0, 199], ['LRANGE', 'pt:reviews', 0, 299]]);
     const cuotaP = cuotas();
     const cd = await db(dias.map(d => ['HGETALL', `pt:catdia:${d}`]));
     const [u0, ...ud] = await db([['HGETALL', 'pt:uso'], ...dias.map(d => ['HGETALL', `pt:usodia:${d}`])]);
     const usoDia = dias.map((d, i) => ({ dia: d, ...hash(ud[i]) })).reverse();
     const catPorDia = dias.map((d, i) => ({ dia: d, ...hash(cd[i]) })).reverse();
     return res.status(200).json({ base: true, total, visitantes, porDia, eventos: json(ev), preguntas: json(pq), tot: hash(tot), cat: hash(cat),
-      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia, uso: hash(u0), usoDia, disp: hash(disp), noa: json(noaLog), cuotas: await cuotaP });
+      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia, uso: hash(u0), usoDia, disp: hash(disp), noa: json(noaLog), reviews: json(reviews), cuotas: await cuotaP });
   } catch (e) {
     return res.status(502).json({ message: 'no pude leer la base' });
   }

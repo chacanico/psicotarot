@@ -5,8 +5,8 @@
 // mails y teléfonos y las agrupa por categoría, tema y tono. Si la base no está configurada, no guarda nada.
 import { db, dbListo, uso } from './_datos.js';
 
-const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'carta', 'dos_cartas', 'sumar_carta',
-  'ampliar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion']);
+const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'carta', 'dos_cartas', 'sumar_carta', 'expandir',
+  'ampliar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision']);
 const SAT_FB = ['descubri', 'parcial', 'sabia', 'no'];
 const CATEGORIAS = ['Pareja y amor', 'Familia', 'Amistades y vínculos', 'Trabajo y vocación', 'Dinero', 'Autoestima e identidad',
   'Emociones y ansiedad', 'Duelo y pérdidas', 'Decisiones y cambios', 'Propósito y sentido', 'Cuerpo y salud', 'Espiritualidad', 'Otro'];
@@ -79,7 +79,7 @@ export default async function handler(req, res) {
   const raw = b.d && typeof b.d === 'object' ? b.d : {};
   const texto = e === 'pregunta' ? String(raw.texto || '').trim().slice(0, 600) : '';
   // lo que queda en el registro de eventos (ligado a la persona) nunca lleva el texto de la pregunta
-  const d = {}; for (const [k, x] of Object.entries(raw)) if (k !== 'texto' && (typeof x === 'number' || typeof x === 'boolean' || typeof x === 'string')) d[k] = typeof x === 'string' ? x.slice(0, 60) : x;
+  const d = {}; for (const [k, x] of Object.entries(raw)) if (k !== 'texto' && k !== 'lista' && (typeof x === 'number' || typeof x === 'boolean' || typeof x === 'string')) d[k] = typeof x === 'string' ? x.slice(0, 60) : x;
   const ver = String(b.ver || '').slice(0, 24);
   try {
     const cmds = [
@@ -103,6 +103,11 @@ export default async function handler(req, res) {
     // (hasta v2026.12.02·10 era una nota de 1 a 5: sat_sum, sat_<nota>, sat_<modo>_n/_sum siguen guardadas)
     const fb = e === 'satisfaccion' && SAT_FB.includes(d.fb) ? d.fb : '', modo = ['normal', 'especial', 'profunda'].includes(d.modo) ? d.modo : 'normal';
     if (fb) cmds.push(['HINCRBY', 'pt:tot', 'sat_fb_' + fb, 1], ['HINCRBY', 'pt:tot', `sat_${modo}_fb_${fb}`, 1]);
+    // cada devolución queda en una lista aparte (pt:reviews), sin el id de la persona y con la hora redondeada: qué respondió, en qué
+    // modo, con qué cartas y, si la lectura se revisó, lo que contó que no encajaba (sin mails ni teléfonos)
+    const rfb = e === 'revision' && SAT_FB.includes(d.fb) ? d.fb : fb;
+    if (rfb) cmds.push(['LPUSH', 'pt:reviews', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, e, fb: rfb, modo, n: +d.cartas || 0,
+      cartas: String(raw.lista || '').slice(0, 300), texto: e === 'revision' ? limpiar(String(raw.texto || '').trim().slice(0, 600)) : '', noa: !!d.noa, pais, dev })], ['LTRIM', 'pt:reviews', 0, 1999]);
     // modo NOA: el nombre que escribió la persona (solo viene en estos eventos) queda en su ficha y en una lista aparte
     if ((e === 'noa_on' || e === 'noa_off') && d.nombre){ cmds.push(['HSET', `pt:v:${v}`, 'nombre', d.nombre], ['LPUSH', 'pt:noa', JSON.stringify({ t: ts, v, e, nombre: d.nombre, pais, ciudad })], ['LTRIM', 'pt:noa', 0, 999]); }
     if ((e === 'tirada' || e === 'nueva_tirada') && d.noa) cmds.push(['HINCRBY', 'pt:tot', 'tirada_noa', 1]);   // tiradas en modo NOA

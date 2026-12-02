@@ -119,7 +119,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   («Hola. Soy el oráculo…», `IMM_HELLO`) con «Comenzar». Si el navegador ya deja sonar audio, el oráculo saluda
   en ese momento (`IMM.greeted`); si no (lo normal sin un toque previo), lo dice al tocar «Comenzar». Mesa clásica y exploración
   están en el menú.
-- Primera pregunta (el halo del mazo es un degradado propio, muy suave, sin borde visible): un mazo fino (las cartas del abanico apiladas, `immDeckIntro`) con halo y chispas
+- Primera pregunta (en celular el mazo ocupa ~44 % del ancho, `IMM.deckS` en `immDeckIntro`, y al abrirse en abanico vuelve a su escala;
+  el halo del mazo es un degradado propio, muy suave, sin borde visible): un mazo fino (las cartas del abanico apiladas, `immDeckIntro`) con halo y chispas
   (`IMM_DFX`, `immDeckFx`); al elegir se abre en abanico. El comentario tras tu pregunta lo escribe la IA según el
   contenido y la gravedad (`rdQuipFor`, Haiku, 2,6 s máx.; si no, `RD_QUIPS`/`RD_QUIPS_SOFT` según `rdGrave`).
 - Tocar una carta boca arriba que esté al frente (no las desenfocadas) la acerca en la mesa (la cámara, en `immCam`) y
@@ -134,8 +135,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - `immFocusFx` (llamada en el bucle, junto a `immLightUpdate`) aplica y deshace cada cuadro la elevación, escala e
   inclinación de la carta abierta (`z.f`) y de la carta en hover (`z.h`, `IMM.hovT`: se levanta y se inclina apenas),
   un haz de luz sobre la señalada (`IMM.beam`) y baja un poco el brillo de las demás. El hover suena a cartón
-  (`Sfx.cardHover`). `immCardPersonal` pide a
-  la IA (Haiku) una versión del texto escrita para la persona con su pregunta y respuestas (se guarda por tirada).
+  (`Sfx.cardHover`). En el panel de la carta, «Adaptar a mi caso» (`.imc-adapt`, solo exportada con IA y pregunta) llama a
+  `immCardPersonal(c, m, true)`: pide a la IA (Haiku) una versión del texto escrita para la persona con su pregunta y respuestas,
+  con barra de progreso (`.imc-prog`) y nota «Adaptado a tu caso» (se guarda por tirada; si ya está, se muestra al abrir). Las
+  etiquetas son solo la categoría (sin subcategoría como «Con otros»).
 - Globo del oráculo (`orBubble`): uno solo a la vez —una frase al tocarlo (`orSay`, `OR_CLICK`), un aviso corto de
   espera (`OR.waitText`, sin puntos suspensivos) o la oreja mientras escucha—, con entrada y salida elásticas. La punta es un
   triángulo recortado (`clip-path`) a 24 px del borde, lejos de las esquinas redondeadas (antes un cuadrado girado asomaba).
@@ -168,14 +171,15 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Final de la tirada: la lectura final va centrada y grande en la capa `f` (escena desenfocada); después pregunta por
   las prácticas (por voz o tocando). Con la lectura dicha, el final es un carrusel de tres vistas: «Lectura final», «Tu tirada» y
   «Prácticas» (`FIN_NOM`, `immFinViews`, `immFinGo`, `immFinStep`; `#immCar`: flechas a los costados —en celular, abajo—, flechas
-  del teclado y deslizar en el celular; sin pestañas: cada vista tiene su título). Al volver a la lectura, lleva el título «Lectura
-  final» (`.fin-t`), arranca a la misma altura que «Tu tirada»/«Para llevar a la práctica» (`.fin2`) y se dibuja rápido (`.fast`). Lo que no se ve sale de cuadro
+  del teclado y deslizar en el celular; sin pestañas). El título de cada vista es independiente del contenido (`#immFinT`,
+  `immFinTitle`, `FIN_TIT`, desde `immCarUpdate`): aparece con fundido hacia arriba después de que cargó lo de abajo, entre el
+  oráculo y el contenido. La lectura, al volver, arranca a la misma altura que «Tu tirada»/«Para llevar a la práctica» (`.fin2`) y se dibuja rápido (`.fast`). Lo que no se ve sale de cuadro
   (`immFrontOut`). Abajo, «Compartir» es un botón grande y centrado (`.fin-share`, dorado; naranja en NOA) y «Nueva tirada» va debajo, como
-  texto (`immFinEnd`). `immCarUpdate` (en `immWaveLoop`) lo muestra
+  texto, sin ícono (`immFinEnd`). `immCarUpdate` (en `immWaveLoop`) lo muestra
   solo sin preguntas pendientes ni carta abierta.
   «Compartir» (`immShare`) arma una imagen de story (1080 × 1920 JPG): las cartas que salieron en abanico, sus nombres y la lectura
-  final (letra y cartas se achican hasta entrar; todo centrado). No incluye la pregunta ni las respuestas. La comparte (celular)
-  o la descarga.
+  final (letra y cartas se achican hasta entrar; todo centrado). No incluye la pregunta ni las respuestas. La comparte solo con
+  puntero grueso (celular); en compu siempre la descarga (en Mac el menú de compartir no servía).
 - Tu respuesta grande sube y se desvanece; la chica entra por abajo y empuja a la anterior (`immFlyDown`, `immHeard`).
   Las zonas con scroll (`.sc-auto`) muestran la barra solo mientras se desplazan. «Ampliar» se desenfoca con el fondo.
 - Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og3.jpg` (1200 × 630, JPG liviano; el original es `ui/og3.png`, fuera de git; `og.png` y `og2.jpg` son las anteriores).
@@ -290,14 +294,18 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `#immSub`; la de abajo queda oculta con `.held`); al elegir, `immSaidDown` la baja al pie como siempre.
 - Los menús desplegables (`.imm-menu`) llevan un fondo oscuro desenfocado.
 - La oferta de prácticas varía (`IMM_PR_QS`, `immPrQ`, una por tirada) y las prácticas llevan «Tocá una carta para ver
-  más» debajo de las cartas (`.prh`, lo ubica `immPrUpdate`). Volver a la lectura final con prácticas en la mesa las baja y achica (`immFrontTo(.76, .62)`, clase `prl`, la
+  más» debajo de las cartas, con aire y en Inter (`.prh`, lo ubica `immPrUpdate`). Volver a la lectura final con prácticas en la mesa las baja y achica (`immFrontTo(.76, .62)`, clase `prl`, la
   lectura queda entre el oráculo y las cartas); al volver a las cartas suben (`immFrontTo(.47)`).
 - En la capa `a`, la escucha (onda y «Te escucho») va abajo, dentro de la bruma, en el mismo lugar que en los demás pasos (en
   compu, si la pregunta es muy larga, debajo de ella: `--hb`, `immHB`). Con la escena desenfocada (`body.imm-q`: capas q, a, f) las
   cartas no se señalan ni se abren (`immCardShown`).
   Títulos, preguntas y lecturas usan `text-wrap: balance/pretty` para no dejar palabras huérfanas.
-- Después de la tercera carta se puede «Sumar
-  una carta» (hasta 5; `immMore`, `RD.roles` extiende las posiciones; usar `rdRoles()`, no `RD_ROLES[RD.n]`).
+- Tirada estándar (pedido del usuario, 02/12/2026, v·13): de 3 a 5 cartas y decide la mesa. Desde la tercera, `rdPrompt` pide
+  `suficiente` (`RD_DECIDE`); si es false y hay pregunta, `rdMoreNeeded` → `rdExtendOne` suma un lugar (`RD.roles`; usar `rdRoles()`, no
+  `RD_ROLES[RD.n]`; evento `sumar_carta {auto:1}`). Ya no se pregunta «¿Sumar una carta?». La primera carta nunca es de Prácticas
+  (`rdDeckCands`), y el tono es más incisivo. Entre carta y carta (`end:'pe'`, `.pe-ops`): «Profundizar» (ir más hondo en la carta: la
+  pregunta de la mesa, `RD_PREG_PROF`, puede llevar al cuerpo o a una sensación) y «Expandir» (`immExpand`: otra carta aledaña sin
+  pregunta, `{exp:true}` en `RD.answers`, evento `expandir`). También se dicen en voz alta. La especial sigue con «Seguir».
 - Abrir una carta desenfoca las demás (`IMM.focus` en `renderScene`). Los subtítulos del detalle llevan íconos (`SEC_ICO`).
 - En el final, «Ver las cartas de la tirada» intercambia frente y fondo: las de adelante salen por un costado y las
   de atrás por el otro, y entran cruzadas (`immRotate`, `immFront`, `immFrontRow`).
@@ -368,10 +376,13 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   que se evita, preguntas que hagan pensar, lecturas de hasta 35 palabras. La tirada normal volvió a su tono y largo de antes (·6: «estaba
   bien así»): lectura 45 palabras, dos cartas 70, cierre 70 (95 si se sumaron cartas).
 - «Ampliar» está apagado en todos los modos (`rdExpandUI` sale enseguida; el código de `rdExpand` queda por si vuelve).
-- Devolución: al final de toda tirada, «¿Cómo te resultó?» con cuatro opciones (`BETA_FB`: descubri, parcial, sabia, no; `finSatHTML`
+- Devolución: al final de toda tirada, «¿Cómo te resultó esta lectura?» con cuatro opciones en columna (`BETA_FB`: descubri, parcial, sabia, no; `finSatHTML`
   en `immFinEnd`, una vez por tirada, `RD.sat`; sin estrellas desde ·11). Evento `satisfaccion` `{fb, modo: normal|especial|profunda,
   cartas, noa}`; `api/evento` suma en `pt:tot` `sat_fb_<fb>` y `sat_<modo>_fb_<fb>` (y «Soy yo» los descuenta); el panel muestra el %
   que descubrió algo, la distribución y por modo (las estrellas viejas, `sat_sum`/`sat_<nota>`, quedan como «antes, con estrellas»).
+  En celular solo se ve el título; tocándolo se abre una hoja con las opciones (`fbSheet`). Cada devolución también va a `pt:reviews`
+  (últimas 2000: modo, respuesta, cartas de la tirada en `lista`, país, dispositivo) y, si después escribís qué no encajó, un evento
+  `revision` con ese texto (limpio de mails y teléfonos); el panel las muestra en «Devoluciones del final».
   En las especiales, «parcial» o «no me representa» además revisan la lectura (ver abajo).
 - «No soy X» está en el menú ☰ (`#immNotMeMenu`, solo con nombre guardado; `immNotMe`): en el inicio cambia el saludo, en la primera
   pregunta vuelve a pedir el nombre. El saludo inicial lleva el nombre si se conoce (`immHello()`/`immHelloHtml()`); la primera pregunta ya no.
@@ -494,7 +505,13 @@ Para probar las respuestas de la tirada rápido: menú ☰ → «Admin» → «C
   del mazo: el pool es `allCards` menos `RD.cards`.
 - Cada respuesta de la IA muestra cuántas candidatas hubo, cuánto tardó y su JSON plegado. Las cartas se ven como miniatura con
   nombre, categoría y posición. En las beta: «No sé» / «No me representa», y al final «¿Cómo te resultó?» («parcial» o «no me
-  representa» piden qué no encajó y revisan la lectura). No registra eventos ni guarda devoluciones.
+  representa» piden qué no encajó y revisan la lectura). No registra eventos ni guarda devoluciones. En la común, después de cada
+  carta, «Profundizar» o «Expandir» (`chatPE`).
+- Columna «Backend» (`#ctSide`, botón arriba; en pantallas angostas se superpone): qué va pensando el oráculo en lenguaje natural
+  (`chatThink`). Antes de cada carta, lo que hace la mesa (`chatCandInfo`: prácticas sacadas, cartas repetidas, cuántas van a la IA,
+  las más cercanas por palabras o, en las beta, las candidatas por motivo). Después, lo que dice la IA: solo en el chat el prompt suma
+  campos planos (`CHAT_THINK` vía `chatThinkP`: `p_respuesta`, `p_consideradas`, `p_eleccion`, `p_pregunta`; un objeto anidado hacía
+  fallar el JSON) y `pensamiento` en `betaIntent` y `betaFinal`. Si con esos campos la IA falla, la carta se vuelve a pedir sin ellos.
 - «Cerrar» (o Escape) limpia `RD` y saca `#chat` de la dirección.
 
 ### Lectura (IA) — orden de preferencia
@@ -574,7 +591,7 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
 - `track(evento, datos)` manda a `api/evento` un id por navegador (`mesa-vid`), uno por visita, la versión y el
   dispositivo; país, región y ciudad los pone Vercel. Eventos: visita (`ref`: utm_source o sitio de origen), tirada,
   explorar, mesa_libre, pregunta, respuesta (palabras, voz/texto; nunca el texto), carta (nombre), dos_cartas,
-  sumar_carta, ampliar, abrir_carta, lectura_final (`seg` desde que empezó, `TRK.t0`), practicas, compartir,
+  sumar_carta (`auto` si la decidió la mesa), expandir, ampliar, abrir_carta, satisfaccion, revision, lectura_final (`seg` desde que empezó, `TRK.t0`), practicas, compartir,
   nueva_tirada. El admin no se registra; dentro de Claude tampoco. Para sumar un evento nuevo, agregarlo también a la
   lista de `api/evento.js` y a `NOM` en `admin.html`.
 - Preguntas: el texto viaja en `pregunta` (`d.texto`) pero `api/evento` lo guarda **aparte** (`pt:preguntas`), sin el

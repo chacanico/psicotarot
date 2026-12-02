@@ -155,6 +155,9 @@ td.n small{color:var(--muted)}
     <div class="chips" id="pqChips"></div>
     <div class="tw" style="max-height:520px; overflow:auto"><table id="pq"></table></div>
     <p class="nota">Las preguntas se guardan sin el identificador de la persona; la IA les quita nombres, lugares, mails y teléfonos antes de guardarlas.</p>
+    <h2>Devoluciones del final <small class="muted" id="rvN"></small></h2>
+    <div class="tw" style="max-height:520px; overflow:auto"><table id="rvT"></table></div>
+    <p class="nota">«¿Cómo te resultó esta lectura?» al final de cada tirada (desde v2026.12.02·13). En las tiradas especial y profunda, si la lectura no encajó, la persona cuenta qué no encajó y la mesa la revisa: ese texto aparece debajo. Se guardan sin el identificador de la persona.</p>
     <h2>De dónde son y cómo llegaron</h2>
     <div class="card" style="margin-bottom:16px"><h3>Personas por país</h3><div id="mapa"></div><div class="map-ley"><span>menos</span><i></i><span>más</span><span id="mapaN"></span></div></div>
     <div class="grid2">
@@ -193,7 +196,7 @@ td.n small{color:var(--muted)}
 const $ = s => document.querySelector(s), K = 'mesa-admin';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha = ts => ts ? new Date(+ts).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
-const NOM = {satisfaccion:'Contó cómo le resultó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', ampliar:'Amplió una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
+const NOM = {satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
 async function cargar(){
   const tok = localStorage.getItem(K); if (!tok) return mostrarLogin();
   const r = await fetch('api/admin', {headers:{authorization:'Bearer ' + tok}, cache:'no-store'});
@@ -372,6 +375,12 @@ function extras(j){
   DATA = j; const T = j.tot || {};
   hbars('#disp', Object.fromEntries(Object.entries(j.disp || {}).filter(([, n]) => +n > 0)), {pre:k => { const [d, so] = k.split('|'); return logoDev(d) + logoSO(so); }, label:k => { const [d, so] = k.split('|'); return `${so} · ${d}`; }});
   usoTabla(j, T);
+  const RV = j.reviews || [], RVN = {descubri:'Me hizo descubrir algo', parcial:'Tiene sentido parcialmente', sabia:'Es algo que ya sabía', no:'No me representa'};
+  $('#rvN').textContent = RV.length ? `· ${RV.filter(x => x.e === 'satisfaccion').length} respuestas` : '';
+  $('#rvT').innerHTML = RV.length ? `<tr><th>Cuándo</th><th>Modo</th><th>Respuesta</th><th>Cartas</th><th>Lugar</th></tr>` + RV.map(x => x.e === 'revision'
+      ? `<tr><td>${fecha(x.t)}</td><td colspan="4"><span class="muted">Lo que no encajó (${esc(RVN[x.fb] || x.fb)}):</span> «${esc(x.texto || '')}»</td></tr>`
+      : `<tr><td>${fecha(x.t)}</td><td>${esc(x.modo)}${x.noa ? ' · NOA' : ''}</td><td><b>${esc(RVN[x.fb] || x.fb)}</b></td><td>${esc(x.cartas || (x.n ? x.n + ' cartas' : ''))}</td><td>${flag(x.pais)}${esc(x.pais || '')} · ${esc(x.dev || '')}</td></tr>`).join('')
+    : '<tr><td class="muted">Todavía no hay devoluciones.</td></tr>';
   const NL = j.noa || [];
   $('#noaT').innerHTML = NL.length ? `<tr><th>Cuándo</th><th>Nombre</th><th>Qué hizo</th><th>Lugar</th><th>Persona</th></tr>` + NL.map(x => `<tr><td>${fecha(x.t)}</td><td><b>${esc(x.nombre)}</b></td><td>${x.e === 'noa_on' ? 'Lo prendió' : 'Lo apagó'}</td><td>${flag(x.pais)}${esc(lugar(x.pais, x.ciudad))}</td><td>${esc(String(x.v).slice(0, 8))}</td></tr>`).join('')
     : '<tr><td class="muted">Todavía nadie con nombre prendió o apagó el modo NOA.</td></tr>';
