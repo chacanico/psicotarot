@@ -119,8 +119,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   oráculo nace grande al centro (capa `c1`; `immBorn`, clases `or-pre`/`or-in`) y saluda ahí con el texto blanco debajo, sin globos
   (`orBubble` no muestra nada en el arranque hasta que aparece el menú). Cuando entra el menú, `immHelloThenMenu` pasa a la capa `h`: el
   oráculo sube y se achica a su lugar y, 420 ms después, aparecen las cartas (pedido del usuario, v·20) y saluda enseguida, sin quedar «pensando». Si el
-  navegador todavía no deja sonar audio (lo normal sin un toque previo), al completarse el cielo aparece «Tocá para entrar» / «Hacé clic
-  para entrar» (`bootTap`, `#bootTap`): ese toque habilita el audio y el oráculo nace y dice el saludo con voz y texto. Por las dudas,
+  navegador todavía no deja sonar audio (lo normal sin un toque previo), el saludo solo se escribe y la voz lo dice al elegir una opción
+  (`immWelcome`). No hay «Tocá para entrar» (se sacó en v·21: el usuario no lo pidió). Por las dudas,
   `bootUnveil` (= `bootProg(1)`) a los 14 s. Después del saludo (`IMM_HELLO`, `immHelloThenMenu`) aparecen las tres cartas; volviendo
   al inicio, enseguida. Mesa clásica y exploración están en el menú.
 - Primera pregunta (en celular el mazo ocupa ~44 % del ancho, `IMM.deckS` en `immDeckIntro`, y al abrirse en abanico vuelve a su escala;
@@ -262,7 +262,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Cada personalidad habla con su voz: las frases de `JANET_CHAU` las dice el oráculo de siempre (sin chistes del norte) y, al
   cambiar de modo, `janetSet` vuelve a pensar la carta precalculada (`rdPrefetch`) para que no quede escrita con la otra.
   Música propia: al prenderlo elige al azar una de `NOA_MUS.L` (`ui/noa/musica.m4a` y `musica2.m4a`; originales en
-  `assets/music/noa-music*.mp3`), en loop y baja (`noaMus`, `NOA_MUS.V` .07, con
+  `assets/music/noa-music*.mp3`), en loop y baja (`noaMus`, `NOA_MUS.V` .035 (la mitad desde v·21), con
   fundido). Pasa por Web Audio porque el iPhone no deja cambiar el volumen de un `<audio>`. Mientras dura el modo reemplaza a la música
   generativa (`Music.start`/`stop` la derivan) y respeta el botón de música.
   Fondo propio, «Ocaso norteño» (`OCASO.draw`, portado de `ocaso-norteno-v5.html`): con el modo activo `COS.draw` dibuja eso en su
@@ -471,6 +471,16 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Compu, viendo cartas o prácticas en el final (v·18): la devolución es solo la píldora «¿Cómo te resultó esta lectura?», que abre la hoja
   de opciones (`body.fin-cards`, `fbSheet`); en la lectura final las opciones siguen a la vista. `immFrontRow` achica y centra las
   cartas en el alto libre entre el oráculo (con el título) y las opciones de abajo, así nada las tapa.
+
+- Primera pregunta (v·21, pedido del usuario): al elegir «Tirada» el oráculo vuelve grande al centro (capa `c1`) y dice «Preguntale a las
+  cartas algo sobre vos» debajo; después (`immAfterSpeech`) sube (capa `t`), aparece el mazo (`immDeckIntro`) y recién ahí escucha.
+- Celular sin abanico (v·21): al elegir carta el mazo queda centrado (`IMM.deck`, mismas cartas de `IMM.fan` apiladas, con halo) y
+  tocarlo saca la de arriba (`immDeckTop`; con dos cartas, la primera queda apartada y levantada). Textos «Sacá una carta» /
+  «Sacá una o dos cartas» / «Podés sacar otra» (`immPickT`); en la especial, «El oráculo saca una carta» (`immAutoPick` espera la
+  carta precalculada y saca la de arriba). Las cartas de la mesa son del tamaño del mazo (~30 % del alto, `frac` .3 en `immCam`) y la
+  cámara sigue a la última carta: las anteriores pueden quedar a medias a la izquierda.
+- Con micrófono, la onda y «Te escucho» van con la bruma (`body.tu-turno`): suben juntas desde abajo cuando es tu turno y bajan al
+  terminar. En celular la onda está más abajo (2,5 dvh del borde).
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
