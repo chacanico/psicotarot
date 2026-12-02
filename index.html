@@ -794,6 +794,24 @@ body.imm-on .imm{opacity:1}
 .imm-title{text-wrap:balance; margin:0; font-weight:400; font-size:clamp(26px, min(3.65dvh, 2.75vw), 64px); line-height:1.3; letter-spacing:-.01em}
 .imm-sub{text-wrap:balance; margin:0; font-size:clamp(16px, min(2.1dvh, 1.56vw), 32px); line-height:1.6; color:rgba(255,255,255,.4)}
 .imm-sub .ex{font-size:.82em; color:rgba(255,255,255,.32); letter-spacing:.01em}
+/* tirada especial (beta) */
+.imm-sub .beta-ops{display:flex; justify-content:center; gap:.6em; margin-top:.8em; pointer-events:auto}
+.beta-op{pointer-events:auto; font:inherit; font-size:.82em; color:rgba(255,255,255,.72); background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:.35em .95em; cursor:pointer; transition:background .2s, color .2s}
+.beta-op:hover, .beta-op:focus-visible{color:#fff; background:rgba(255,255,255,.14); outline:none}
+.beta-fb{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.5em; margin:0 0 1.1em; font-size:15px; color:rgba(255,255,255,.6)}
+.beta-fb > span:first-child{flex-basis:100%; text-align:center; margin-bottom:.1em}
+.beta-fb .bf-ok{color:rgba(255,255,255,.7)}
+.imm-lead .beta-fin{font-size:clamp(15px, 1.95dvh, 22px); line-height:1.45; max-width:min(720px, 92vw); margin:0 auto; max-height:max(150px, min(44dvh, calc(100dvh - 575px))); overflow:auto; text-align:left; text-wrap:pretty}
+.beta-fin .bf-s{margin:0 0 1em}
+.beta-fin .bf-s p{margin:0}
+.beta-fin .bf-t{display:block; font-size:.76em; color:rgba(255,255,255,.5); margin-bottom:.15em}
+.beta-fin .bf-r{margin-top:.35em !important; font-size:.84em; color:rgba(255,255,255,.55); font-style:italic}
+.beta-fin .bf-p{display:flex; flex-wrap:wrap; align-items:center; gap:.35em}
+.beta-fin .bf-n{display:inline-flex; flex-direction:column; padding:.25em .7em; border:1px solid rgba(255,255,255,.22); border-radius:10px}
+.beta-fin .bf-n.hip{border-style:dashed; color:rgba(255,255,255,.7)}
+.beta-fin .bf-n small{font-size:.7em; color:rgba(255,255,255,.5)}
+.beta-fin .bf-p i{font-style:normal; color:rgba(255,255,255,.4)}
+body.rd-beta.imm-on #immTop::after{content:'Tirada especial · beta'; position:fixed; top:25px; left:150px; font-size:12px; color:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:2px 10px; pointer-events:none}
 .imm-lead{text-wrap:pretty; top:13.7dvh; font-size:clamp(17px, min(2.15dvh, 1.6vw), 32px); line-height:1.3; letter-spacing:-.01em}
 .imm-lead b{font-weight:400; color:#fff}
 .imm-lead .dim{color:rgba(255,255,255,.6)}
@@ -1402,7 +1420,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·65</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.01·67</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1489,6 +1507,7 @@ body:not(.is-admin) .adm-only{display:none !important}
     <button class="imm-link mm-exp" data-k="expFit">Encuadrar</button>
     <div class="imm-backcol" id="immBackCol"><span>Color del dorso</span><div class="sw"></div></div>
     <div class="mm-adm adm-only">Admin</div>
+    <button class="imm-link adm-only" id="immBeta">Tirada especial (beta)</button>
     <button class="imm-link adm-only" data-k="btnCards">Configurar cartas</button>
     <button class="imm-link adm-only" data-k="inFronts">Cargar frentes</button>
     <button class="imm-link adm-only" data-k="inBacks">Cargar dorso</button>
@@ -6890,13 +6909,158 @@ function rdRedundant(c){
   if (n.length < 4) return false;
   return RD.cards.some(p => { const pc = st((p.data.src && p.data.src.categoria) || catById(p.data.cat).name || ''), pn = st(cardName(p)); return (pc.length >= 4 && pc === n) || pn === n; });
 }
+/* ---------- tirada especial (beta): motor experimental, solo admin ---------- */
+// Diferencias con la tirada de siempre (ver docs/auditoria-motor.md):
+// · Antes de la primera carta, la IA (Haiku) clasifica la intención, detecta riesgo y, si la pregunta es muy ambigua, pide una aclaración.
+// · Estado estructurado de la lectura (RD.st): hechos, emociones, interpretaciones, hipótesis con evidencia a favor y en contra,
+//   contradicciones, dimensiones exploradas y pendientes, incertidumbre y recursos. La IA lo devuelve actualizado en cada carta.
+// · Selección híbrida: candidatas por pertinencia (palabras), por vínculos tipados con las cartas que salieron, por dimensiones
+//   todavía no exploradas y un par de sorpresas al azar. La IA elige y dice qué función cumple la carta.
+// · Tirada adaptativa: de 3 a 5 cartas; la IA avisa cuando ya hay claridad suficiente (desde la tercera).
+// · Preguntas con función explícita y opciones «No sé» / «No me representa».
+// · Lectura final estructurada (título, lo que apareció, una posible conexión con su rastro, algo para cuestionar, una posibilidad,
+//   un pequeño experimento y lo que todavía no sabemos) y devolución con 4 opciones que permite revisar la lectura.
+const BETA_DIMS = ['experiencia presente', 'sensaciones corporales', 'emociones', 'pensamientos e interpretaciones', 'respuestas automáticas',
+  'trampas cognitivas', 'necesidades', 'actitudes', 'vínculos', 'raíces e historia', 'capacidades', 'recursos', 'prácticas', 'sentido y valores'];
+const BETA_CAT_DIM = {'Sensaciones':'sensaciones corporales', 'Influencias del cuerpo':'sensaciones corporales', 'Emociones de apertura':'emociones',
+  'Emociones de protección':'emociones', 'Distorsiones cognitivas':'pensamientos e interpretaciones', 'Modos mentales':'pensamientos e interpretaciones',
+  'Influencias de la mente':'pensamientos e interpretaciones', 'Respuestas automáticas':'respuestas automáticas', 'Trampas':'trampas cognitivas',
+  'Necesidades':'necesidades', 'Actitudes':'actitudes', 'Vínculos':'vínculos', 'Raíces':'raíces e historia', 'Heridas de infancia':'raíces e historia',
+  'Profundidad':'raíces e historia', 'Capacidades':'capacidades', 'Recursos':'recursos', 'Prácticas':'prácticas', 'Brújula':'sentido y valores',
+  'Universo':'sentido y valores', 'Desafíos':'experiencia presente', 'El circuito':'experiencia presente', 'Hilos':'recursos', 'Esenciales':'experiencia presente'};
+const betaCat = c => (c.data.src && c.data.src.categoria) || catById(c.data.cat).name || '';
+const BETA_REL = {lleva_a:'influencia', te_lleva_a:'influencia', despierta:'activación', puede_venir_de:'posible raíz', viene_de:'posible raíz',
+  te_ayuda:'recurso', te_orienta:'recurso', opuesto:'tensión', puede_atraparte:'ciclo', 'suele_acompañar':'refuerzo', ingrediente:'necesidad',
+  te_hace_pensar:'interpretación', ocurre_en:'ocurre en', actua_sobre:'regulación', relacionada:'relacionada'};
+// candidatas: pertinencia + vínculos tipados + dimensiones sin explorar + sorpresa (unas 28, con la razón de cada una)
+function betaCands(pool){
+  pool = pool.filter(c => !rdRedundant(c));
+  const out = new Map(), add = (c, why, s) => { if (!c || !pool.includes(c)) return; const o = out.get(c); if (o){ if (!o.why.includes(why)) o.why.push(why); o.s = Math.max(o.s, s); } else out.set(c, {c, why:[why], s}); };
+  const q = rdQuery([RD.q, ...(RD.answers || []).map(a => a.a)].join(' '));
+  pool.map(c => ({c, r:rdRel(c, q)})).filter(x => x.r.score > 0).sort((a, b) => (b.r.score + b.r.nameHit*8) - (a.r.score + a.r.nameHit*8)).slice(0, 12)
+    .forEach(x => add(x.c, 'pertinente a lo que dijo', x.r.score + x.r.nameHit*8));
+  RD.cards.forEach(p => (p.data.vlinks || []).filter(v => v.tipo !== 'relacionada').forEach(v => { const c = pool.find(x => x.data.uid === v.a); if (c) add(c, `${BETA_REL[v.tipo] || v.tipo} de ${cardName(p)}`, 3); }));
+  RD.cards.forEach(p => (p.data.vlinks || []).filter(v => v.tipo === 'relacionada').slice(0, 2).forEach(v => { const c = pool.find(x => x.data.uid === v.a); if (c) add(c, `relacionada con ${cardName(p)}`, 1); }));
+  const seen = new Set(RD.cards.map(c => BETA_CAT_DIM[betaCat(c)]));
+  const shuffle = a => { for (let j = a.length - 1; j > 0; j--){ const r = Math.floor(Math.random()*(j + 1)); [a[j], a[r]] = [a[r], a[j]]; } return a; };
+  BETA_DIMS.filter(d => !seen.has(d)).forEach(d => { const c = shuffle(pool.filter(x => BETA_CAT_DIM[betaCat(x)] === d))[0]; if (c) add(c, `dimensión sin explorar: ${d}`, .5); });
+  shuffle(pool.filter(c => !out.has(c))).slice(0, 2).forEach(c => add(c, 'sorpresa', 0));
+  return [...out.values()].slice(0, 30);
+}
+function betaLine(t){
+  const c = t.c, k = c.data.src || {}, d = String(k.esencia || k.descripcion || '').replace(/\s+/g, ' ').trim(), first = (d.match(/^.{20,}?[.!?](\s|$)/) || [d])[0].trim();
+  return `- ${c.data.uid}: ${cardName(c)} (${betaCat(c)} · ${BETA_CAT_DIM[betaCat(c)] || 'otra'}) — ${first.slice(0, 110)} [por qué está: ${t.why.join('; ')}]`;
+}
+function betaConv(){
+  return (RD.answers || []).map(a => `${a.n ? `Después de la carta ${a.n}` : 'Antes de sacar cartas'}, el oráculo preguntó «${a.q}»${a.fn ? ` (función: ${a.fn})` : ''}. Respuesta: «${a.a || '(no respondió)'}»${a.preg ? ' (respondió con una pregunta: tomala como lo que le preocupa)' : ''}`).join('\n');
+}
+const BETA_ESTILO = `Sos la voz del oráculo de Psicotarot, una mesa de cartas psicológicas para el autoconocimiento. No es adivinación, ni diagnóstico, ni psicoterapia.
+Estilo: curioso, cálido, perspicaz, cercano, capaz de cuestionar, humilde sobre lo que sabe, respetuoso de la autonomía y apenas misterioso. Hablale directamente a la persona, de vos y en segunda persona: nunca hables de ella en tercera persona («Laura dice…», «la persona cuenta…»). Español rioplatense con voseo, también en el imperativo (probá, cebá, anotá), natural, frases cortas que suenen bien en voz alta. Nada de gurú, adivino, terapeuta que diagnostica, coach motivacional ni chatbot que valida todo. Sin frases vacías, sin exceso de metáforas, sin solemnidad, sin listas ni markdown ni emojis. Evitá las muletillas de IA («no es X, es Y», «no se trata de… sino…»).
+Reglas de evidencia: distinguí siempre los hechos que la persona contó, sus propias interpretaciones y tus hipótesis. Usá lenguaje de posibilidad («una forma de mirarlo…», «quizás valga la pena explorar…», «en lo que contaste aparece…»). Una carta no demuestra nada sobre la persona: abre una perspectiva. Una relación entre cartas del mazo no prueba que ese mecanismo ocurra en ella. No transformes una respuesta ambigua en una afirmación. Si la persona dice que algo no la representa, aceptalo y actualizá la lectura: no lo leas como resistencia o negación. No inventes personas ni situaciones. No saltes a infancia, trauma, apego o heridas sin que la persona lo traiga. No toda dificultad tiene una causa oculta. No predecís el futuro ni decís qué piensan otras personas: reorientá hacia la experiencia, interpretaciones, necesidades y posibilidades de la persona. Ante riesgo de hacerse daño, violencia o crisis grave, dejá la lectura y respondé directo y con cuidado, orientando a buscar apoyo humano ya.`;
+// 1) intención, riesgo y aclaración (Haiku, rápido)
+async function betaIntent(q){
+  const prompt = `${BETA_ESTILO}
+
+La persona acaba de hacerle esta consulta a la mesa: «${q}»
+Clasificá internamente la intención principal entre: comprender una emoción, comprender un patrón, explorar un conflicto interpersonal, tomar una decisión, procesar una pérdida o cambio, comprender una necesidad, explorar una contradicción interna, encontrar recursos, explorar sentido o propósito, tirada abierta (sin pregunta), consulta sobre el futuro u otra persona (a reorientar).
+Decidí si hace falta UNA pregunta aclaratoria breve y específica: solo si la consulta es tan ambigua que sin ella la lectura sería genérica. Si ya hay contexto suficiente, o es una tirada abierta, no la pidas.
+Detectá riesgo: true solo si menciona hacerse daño, ideas de muerte, violencia o una crisis aguda.
+Respondé SOLO JSON: {"intencion": "...", "reorientacion": "si pide futuro o lo que piensa otra persona, en una frase cómo la reencuadrás; si no, null", "aclaracion": "la pregunta o null", "funcion_aclaracion": "qué busca esa pregunta o null", "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras, o []"], "riesgo": false, "comentario": "una frase breve y cálida para decir al recibir la consulta (sin repetirla); si hay riesgo, 2 o 3 frases cálidas y directas que nombren sin rodeos lo que dijo (por ejemplo «dijiste que a veces pensás que sería mejor no despertarte»), dejen la lectura de lado, validen lo que dijo y la animen a hablar ya con alguien, SIN teléfonos ni números (la mesa los agrega) y SIN preguntas (no va a poder responderlas)"}`;
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
+    const r = await fetch('api/lectura', {method:'POST', headers:adminHeaders({'Content-Type':'application/json'}), body:JSON.stringify({prompt:noa(prompt), model:'claude-haiku-5-5'}), signal:ctl.signal});
+    clearTimeout(to); return r.ok ? await r.json() : null;
+  } catch(e){ return null; }
+}
+// 2) cada carta: elegir, leer, actualizar el estado, preguntar (o avisar que alcanza)
+function rdPromptBeta(last, cands){
+  const k = RD.cards.length, st = RD.st ? JSON.stringify(RD.st) : '(todavía vacío)';
+  return `${BETA_ESTILO}
+
+${RD.name ? `La persona se llama ${RD.name}.\n` : ''}Consulta: «${RD.q}»
+${RD.intent ? `Intención (interna, no la nombres): ${RD.intent.intencion}${RD.intent.reorientacion ? `. Reencuadre: ${RD.intent.reorientacion}` : ''}\n` : ''}Estado de la lectura hasta ahora (JSON): ${st}
+${RD.cards.length ? 'Cartas que ya salieron:\n' + RD.cards.map(rdBrief).join('\n') : 'Todavía no salió ninguna carta.'}
+${RD.cards.length > 1 ? 'Vínculos del mazo entre ellas:\n' + rdLinks() : ''}
+${betaConv() ? 'Conversación:\n' + betaConv() : ''}
+${cands ? `\nCandidatas para la carta ${k + 1} (la selección no es azar puro: combina pertinencia, vínculos y dimensiones sin explorar; «sorpresa» sí es azar):\n${cands.map(betaLine).join('\n')}
+
+Elegí UNA carta. Criterio: la que aporte una perspectiva distinta o profundice la dimensión que más claridad daría ahora, según lo que la persona dijo y lo que todavía no se entiende. No elijas solo cartas que confirmen la hipótesis principal: si hay una alternativa plausible, una carta puede contrastarla. Evitá repetir dimensión o categoría salvo que haga falta profundizar, y no elijas una carta cuyo material se superponga con una anterior (misma escena, mismo mecanismo con otro nombre): en por_que decí qué agrega que las otras no. Preferí lo cotidiano y proporcional a lo que contó.${k === 0 ? ' Para la primera carta: si la persona nombra algo que es una carta del mazo (por ejemplo «ansiedad», «culpa», «enojo»), elegí esa, salvo que no esté entre las candidatas.' : ''}` : ''}
+
+Escribí la lectura de la carta ${k + 1}: una introducción breve al concepto (sin repetir su descripción), una posible relación con la consulta y con lo que dijo (citando o parafraseando sus palabras, para que se vea de dónde sale) y, si suma, la relación con alguna carta anterior (influencia, activación, tensión, ciclo, recurso, necesidad…). Si la carta no parece encajar con lo que contó, decilo con naturalidad en vez de forzarla. Variá cómo empezás: nada de fórmulas repetidas.
+Después actualizá el estado (máximo 4 ítems por lista y 3 hipótesis; en a_favor y en_contra, citas textuales breves de lo que dijo): agregá solo lo que la persona dijo explícitamente en los campos de hechos, emociones, cuerpo, interpretaciones y conductas; en hipótesis poné tus hipótesis con evidencia a favor y en contra (citas de lo que dijo); sacá o ajustá las que sus respuestas contradigan.
+${k + 1 >= 3 ? 'Ya salieron tres cartas o más. La mayoría de las tiradas se resuelven en 3 o 4 cartas: marcá suficiente en true salvo que falte algo importante que otra carta pueda aclarar (en ese caso, false, y decí qué falta en por_que). Si la persona respondió poco, «No sé» o «No me representa» varias veces, otra carta rara vez ayuda: cerrá.' : 'Todavía es temprano para cerrar: suficiente va en false.'}
+Si en lo que contó aparece riesgo de hacerse daño, ideas de muerte, violencia o una crisis aguda, poné riesgo en true y usá lectura para responder directo y con cuidado, sin interpretar cartas.
+Si no es la última, hacé UNA pregunta breve y específica, con una función clara (obtener un ejemplo concreto, diferenciar emociones parecidas, identificar una necesidad, explorar una interpretación, reconocer un patrón, examinar una contradicción, contrastar una hipótesis, buscar una excepción, separar hechos de suposiciones, explorar una alternativa, reconocer recursos, recuperar capacidad de elección). Que no induzca la respuesta, que no presuponga nada que la persona no dijo (ni un sentimiento, ni una ausencia, ni a alguien más), que no repita algo ya respondido y que no se pueda contestar en automático. Si la persona no respondió o respondió «No sé», no insistas igual: cambiá de ángulo. Si respondió «No me representa», reconocelo en la lectura con una frase breve, soltá esa idea del todo y no vuelvas a nombrarla.
+Respondé SOLO JSON válido (comillas latinas «» dentro de los textos):
+{${cands ? '"id": "el id exacto de la carta elegida", "por_que": "una frase interna: qué función cumple esta carta ahora", ' : ''}"lectura": "2 a 4 frases, máximo 60 palabras, sin preguntas", "pregunta": "${last ? 'null' : 'una pregunta breve'}", "funcion": "función de la pregunta", "ejemplos": ["2 o 3 pistas de 1 a 4 palabras"], "suficiente": false, "riesgo": false, "estado": {"intencion": "...", "hechos": [], "emociones": [], "cuerpo": [], "interpretaciones": [], "conductas": [], "necesidades": [], "hipotesis": [{"h": "...", "a_favor": [], "en_contra": []}], "contradicciones": [], "dimensiones_exploradas": [], "dimensiones_pendientes": [], "incertidumbre": "alta | media | baja", "recursos": []}}`;
+}
+// 3) lectura final integrada (y su revisión con la devolución de la persona)
+async function betaFinal(fb){
+  const pool = allDecks().flatMap(d => d.cards).filter(c => RD_PRACT_CATS.includes(betaCat(c)) && !RD.cards.includes(c));
+  const prompt = `${BETA_ESTILO}
+
+${RD.name ? `La persona se llama ${RD.name}.\n` : ''}Consulta: «${RD.q}»
+Estado final de la lectura (JSON): ${RD.st ? JSON.stringify(RD.st) : '(vacío)'}
+Cartas que salieron, con su lectura:
+${RD.cards.map((c, i) => `${i + 1}. id ${c.data.uid}: ${cardName(c)} (${betaCat(c)}): ${(RD.reads[i] || {}).lectura || ''}`).join('\n')}
+${RD.cards.length > 1 ? 'Vínculos del mazo entre ellas:\n' + rdLinks() : ''}
+${betaConv() ? 'Conversación:\n' + betaConv() : ''}
+${fb ? `\nLa persona ya recibió esta lectura final: ${JSON.stringify(RD.final && RD.final.secciones || {})}\nSu devolución: «${fb.v}»${fb.t ? `. Lo que no encajó: «${fb.t}»` : ''}. Revisá la lectura a partir de eso: aceptalo sin discutir, sacá lo que no encaja y reconstruí con lo que sí. No la uses como resistencia.\n` : ''}
+Escribí la lectura final como una integración, no como un resumen carta por carta. Adaptá el largo a la información real: si la persona contó poco, no inventes descubrimientos; podés dejar vacíos los apartados que no tengan sustento (null). Cada afirmación sobre la persona tiene que poder rastrearse a algo que dijo.
+Elegí además de 1 a 2 prácticas de esta lista que respondan a lo que apareció (o ninguna si no suma):
+${pool.map(c => `- ${c.data.uid}: ${cardName(c)}`).join('\n')}
+Respondé SOLO JSON válido (comillas latinas «» dentro de los textos):
+{"titulo": "4 a 9 palabras que nombren la tensión o el descubrimiento (nada genérico tipo «tu camino hacia la transformación»)", "aparecio": "lo más relevante que compartió, 1 o 2 frases", "conexion": "una posible conexión entre las cartas y lo que dijo, como hipótesis, 2 o 3 frases", "rastro": ["2 a 4 frases cortas de la persona (textuales o casi) de las que sale la conexión"], "cuestionar": "una pregunta que valga la pena hacerse y que no confirme sin más lo que ya creía, o null", "posibilidad": "un recurso, capacidad, alternativa o práctica, 1 o 2 frases, o null", "experimento": "una acción voluntaria, concreta, realista y de bajo riesgo para probar en los próximos días, o null", "no_sabemos": "lo que todavía no está claro o una lectura alternativa, 1 frase, o null", "patron": [{"carta": "id de una carta que salió", "paso": "su lugar en el patrón (ej. situación, interpretación, emoción, respuesta, consecuencia, recurso)", "confirmado": true}], "voz": "la versión para decir en voz alta: 3 o 4 frases, máximo 70 palabras", "practicas": [{"id": "id exacto", "por_que": "hasta 14 palabras: qué hacer con ella"}]}`;
+  const res = await rdAsk(prompt);
+  if (!res || !res.titulo) return null;
+  const h = t => t ? `<p>${esc(t)}</p>` : '', sec = (t, body) => body ? `<div class="bf-s"><span class="bf-t">${t}</span>${body}</div>` : '';
+  const pat = Array.isArray(res.patron) ? res.patron.map(p => { const k = rdNorm(String(p.carta || '')), c = RD.cards.find(x => x.data.uid === String(p.carta) || rdNorm(cardName(x)) === k); return c ? `<span class="bf-n${p.confirmado === false ? ' hip' : ''}" title="${p.confirmado === false ? 'hipótesis' : 'aparece en lo que contaste'}">${esc(cardName(c))}<small>${esc(p.paso || '')}</small></span>` : ''; }).filter(Boolean) : [];
+  const html = `<span class="fin-t">${esc(res.titulo)}</span><div class="beta-fin sc-auto">`
+    + sec('Lo que apareció', h(res.aparecio))
+    + sec('Una posible conexión', h(res.conexion) + (Array.isArray(res.rastro) && res.rastro.length ? `<p class="bf-r">De lo que dijiste: ${res.rastro.map(x => `«${esc(String(x).replace(/[«»"]/g, ''))}»`).join(' · ')}</p>` : ''))
+    + (pat.length > 1 ? sec('El patrón', `<p class="bf-p">${pat.join('<i>→</i>')}</p>`) : '')
+    + sec('Algo para cuestionar', h(res.cuestionar)) + sec('Una posibilidad', h(res.posibilidad))
+    + sec('Un pequeño experimento', h(res.experimento)) + sec('Lo que todavía no sabemos', h(res.no_sabemos)) + '</div>';
+  return {cierre:res.voz || [res.titulo, res.conexion, res.posibilidad].filter(Boolean).join('. '), html, secciones:res, practicas:res.practicas};
+}
+async function betaFinalThen(fb){
+  immInput(null); IMM.yn = null; immLayout('f');
+  immSet({title:'', sub:'', ask:'', lead:'', end:false, wait:fb ? 'Estoy revisando la lectura con lo que me dijiste' : 'Estoy uniendo todo lo que apareció'});
+  let f = null; try { f = await betaFinal(fb); } catch(e){}
+  immSet({wait:''});
+  if (!f){ if (RD.api && RD.aiDown) return iaCaida(() => betaFinalThen(fb)); f = {cierre:`Las cartas que salieron fueron ${RD.cards.map(cardName).join(', ')}.`, html:null}; }
+  // en la revisión se mantienen las prácticas que ya estaban en la mesa (no se vuelven a ubicar)
+  const keep = fb && IMM.fin && IMM.fin.prShown ? {pr:IMM.pr, old:(RD.final || {}).practicas} : null;
+  if (keep) f.practicas = keep.old;
+  RD.final = f; RD.finalHTML = f.html; IMM.betaFb = null;
+  immSummary();
+  if (keep){ IMM.pr = keep.pr; IMM.fin.prShown = true; }
+}
+// 4) riesgo: se corta el modo interpretativo
+function betaSafety(it){
+  const t = String((it && it.comentario) || '').replace(/\s*¿[^?]*\?/g, '').trim() || 'Lo que contás es importante y merece atención ahora, con una persona.';   // sin preguntas: acá no hay cómo responderlas
+  immInput(null); IMM.mode = 'read'; immLayout('f'); oracleMood('sad', 6000); rdSpeak(t);
+  immSet({title:'', sub:'', ask:'', wait:'', lead:`<span class="fin-t">Ahora, lo primero sos vos</span>${esc(t.replace(/\s*¿[^?]*\?/g, '').trim())}<br><br>Si estás en peligro, llamá al 911. Si pensás en hacerte daño, en Argentina podés llamar gratis al 135 (Centro de Asistencia al Suicida) o al (011) 5275-1135, las 24 horas. Si estás en otro país, buscá la línea de ayuda local. Y si podés, contale ya a alguien de confianza cómo estás.`, big:true, end:true});
+}
+// 5) devolución al final
+const BETA_FB = [['descubri', 'Me hizo descubrir algo'], ['parcial', 'Tiene sentido parcialmente'], ['sabia', 'Es algo que ya sabía'], ['no', 'No me representa']];
+function betaFeedback(v){
+  haptic('tap'); try { const k = 'mesa-beta-fb', l = JSON.parse(localStorage.getItem(k) || '[]'); l.push({t:Date.now(), q:RD.q, cartas:RD.cards.map(cardName), v}); localStorage.setItem(k, JSON.stringify(l.slice(-200))); } catch(e){}   // el admin no se registra: la devolución queda en este navegador
+  if (v === 'parcial' || v === 'no'){ IMM.betaFb = {v:BETA_FB.find(x => x[0] === v)[1]}; RD.pending = v === 'no' ? '¿Qué parte no encajó con tu experiencia?' : '¿Qué parte encajó y cuál no?'; RD.pendingEx = []; return immAskNext(); }
+  orSay(v === 'descubri' ? 'Qué bueno. Quedate con eso un rato' : 'Saberlo también vale: a veces hace falta volver a verlo', 3600);
+  const b = $('#immEnd .beta-fb'); if (b) b.innerHTML = '<span class="bf-ok">Gracias por contarme</span>';
+}
+$('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-fb]'); if (b){ e.stopPropagation(); betaFeedback(b.dataset.fb); } }, true);
+$('#immSub').addEventListener('click', e => { const b = e.target.closest('.beta-op'); if (!b) return; e.stopPropagation(); $('#rdA').value = b.dataset.v; rdAnswer(); });
 function rdDeckCands(pool){
+  if (RD.beta) return betaCands(pool);
   pool = pool.filter(c => !rdRedundant(c));
   const top = rdCandidates(pool), seen = new Set(top.map(t => t.c));
   return [...top, ...pool.filter(c => !seen.has(c)).map(c => ({c, s:0}))];
 }
 const RD_PRACT_CATS = ['Prácticas', 'Recursos', 'Capacidades', 'Actitudes'];
 function rdPrompt(last, cands, two){
+  if (RD.beta) return rdPromptBeta(last, cands);
   const conv = RD.answers.map((a, i) => `Después de la carta ${i+1}, la mesa preguntó: «${a.q}». La persona respondió${a.preg ? ' con una pregunta' : ''}: «${a.a || '(no respondió)'}»${a.preg ? ' (tomala como su respuesta: lo que pregunta muestra lo que le preocupa o le falta; elegí una carta acorde a eso y, en la lectura, recogé su pregunta con calidez, sin cortarla ni decirle que las preguntas las hacés vos, y sin predecir ni dar respuestas cerradas)' : ''}${a.rel ? `. Conceptos del mazo cercanos a su respuesta: ${a.rel}` : ''}`).join('\n');
   const idx = cands ? RD.cards.length : RD.cards.length - (two ? 2 : 1), role = rdRoles()[idx], role2 = rdRoles()[idx + 1];
   const full = !!cands && cands.length > 30;
@@ -7208,6 +7372,7 @@ async function rdStart(){
   RD.notice = ''; RD.q = q; RD.cards = []; RD.answers = []; RD.reads = []; RD.ext = {}; RD.final = null; RD.step = 0; rdLog.innerHTML = '';
   if (!IMM.on) rdSpeak('Muy bien. Barajo y saco la primera carta.');
   RD.finalQ = null; RD.roles = null; if (IMM.on) RD.n = 3;
+  if (RD.beta){ RD.n = 5; RD.roles = ['punto de partida', 'lo que aparece', 'otra mirada', 'lo que puede ayudar', 'lo que lo sostiene']; RD.st = null; RD.intent = null; RD.finalHTML = null; RD.betaFin = false; IMM.betaFb = null; }
   $('#rdSetup').hidden = true; $('#rdEnd').hidden = true;
   $('#rdTitle').hidden = true; $('#rdSub').hidden = true;
   let shown = null;
@@ -7233,6 +7398,16 @@ async function rdStart(){
     // un comentario corto, acorde a lo que preguntaste (la IA lo escribe; si tarda, uno según el tono de la pregunta)
     if (RD.voice) RD.speakPending = true;
     RD.grave = rdGrave(q); if (RD.grave) oracleMood('sad', 2600);
+    if (RD.beta){
+      // beta: la IA clasifica la intención, mira si hay riesgo y, si la consulta es muy ambigua, pide una aclaración antes de barajar
+      const itP = betaIntent(q);
+      itP.then(it => { RD.speakPending = false; RD.intent = it; if (IMM.on && IMM.mode === 'ask' && !(it && (it.riesgo || it.aclaracion))){ oracleMood('glad', 2600); rdSpeak(((it && it.comentario) || 'Gracias por contármelo.') + ' Barajo las cartas.'); } });
+      await shown; const it = await itP;
+      if (!IMM.on || IMM.mode !== 'ask') return;
+      if (it && it.riesgo) return betaSafety(it);
+      if (it && it.aclaracion){ RD.pending = it.aclaracion; RD.pendingFn = it.funcion_aclaracion || 'aclarar la consulta'; RD.pendingEx = Array.isArray(it.ejemplos) ? it.ejemplos.slice(0, 3) : []; return immAskNext(); }
+      rdPrefetch(); immFan(); return;
+    }
     rdQuipFor(q).then(t => { RD.speakPending = false; if (IMM.on && IMM.mode === 'ask'){ if (!rdGrave(q)) oracleMood('glad', 2600); rdSpeak(t + ' Barajo las cartas.'); } });
     rdPrefetch(); await shown; if (IMM.on && IMM.mode === 'ask') immFan(); return;
   }
@@ -7303,16 +7478,18 @@ async function rdNext(forced, slot){
   if (IMM.on){
     const since = performance.now() - (c.revealAt || 0); if (since < 1000) await sleep(1000 - since);   // primero termina de revelarse
     if (gen !== (RD.gen || 0) || !IMM.on) return;
+    if (RD.beta && res.riesgo === true) return betaSafety({comentario:res.lectura});
+    if (RD.beta && res.estado && typeof res.estado === 'object') RD.st = res.estado;
     RD.reads.push({c, role:rdRoles()[RD.cards.length - 1], lectura:res.lectura});
     const intro = pre && pre.c === c && pre.intro ? pre.intro : rdIntro(c, res.lectura);
-    if (last){ RD.final = res; IMM.yn = 'resumen'; RD.pending = rdFinalQ(); rdSpeak([intro.text, res.lectura, RD.pending].filter(Boolean).join(' ')); immCard(c, res.lectura, RD.pending, '', true, intro); return; }
+    if (last || (RD.beta && res.suficiente === true && RD.cards.length >= 3)){ RD.final = res; IMM.yn = 'resumen'; RD.pending = rdFinalQ(); rdSpeak([intro.text, res.lectura, RD.pending].filter(Boolean).join(' ')); immCard(c, res.lectura, RD.pending, '', true, intro); return; }
     if (IMM.queue && IMM.queue.length){
       rdSpeak([intro.text, res.lectura].filter(Boolean).join(' '));
       immCard(c, res.lectura, null, '', false, intro, false); immSet({end:false});
       immAfterSpeech(() => { const s2 = IMM.queue.shift(); if (s2 && IMM.on) rdNext(null, s2); }, 1800, 90000);
       return;
     }
-    RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?';
+    RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?'; RD.pendingFn = res.funcion || '';
     RD.pendingEx = Array.isArray(res.ejemplos) ? res.ejemplos.map(x => String(x).trim()).filter(Boolean).slice(0, 3) : [];
     // primero la lectura (se escucha y se lee); la pregunta viene después, sola y centrada, cuando confirmás
     rdSpeak([intro.text, res.lectura].filter(Boolean).join(' '));
@@ -7437,7 +7614,8 @@ function rdAnswer(skip){
   const rel = a && !IMM.on ? rdRelatedPick(a) : [];
   if (rel.length) rdRelatedShow(rel); else rdRelatedClear();
   // si respondés con una pregunta, cuenta como tu respuesta: la IA la lee como lo que te preocupa y elige una carta acorde
-  RD.answers.push({q:RD.pending, a, rel:rel.map(cardName).join(', '), preg:rdIsQuestion(a)});
+  if (IMM.on && IMM.betaFb){ immInput(null); if (a) immHeard(a); return betaFinalThen(Object.assign({}, IMM.betaFb, {t:a})); }
+  RD.answers.push({q:RD.pending, a, rel:rel.map(cardName).join(', '), preg:rdIsQuestion(a), n:RD.cards.length, fn:RD.pendingFn || ''}); RD.pendingFn = '';
   if (a) track('respuesta', {palabras:a.split(/\s+/).length, modo:$('#rdA').dataset.typed === '1' ? 'texto' : 'voz'});
   $('#rdReply').hidden = true; RD.step++; rdStopVoice();
   if (IMM.on){
@@ -7583,7 +7761,8 @@ function immText(el, html, words, big, say){
 // opciones del final según lo que se está viendo (lectura o cartas)
 function immFinEnd(){
   const b = (a, t, ico) => `<button class="imm-link" data-a="${a}">${ico || ''}${t}</button>`;
-  return `<button class="imm-link fin-share" data-a="share">${IMM_ICO.compartir}Compartir</button>` + b('new', 'Nueva tirada', IMM_ICO.nueva);
+  const fb = RD.beta && IMM.fin && IMM.fin.view === 'lectura' ? `<div class="beta-fb"><span>¿Cómo te resultó?</span>${BETA_FB.map(([k, t]) => `<button class="beta-op" data-fb="${k}">${t}</button>`).join('')}</div>` : '';
+  return fb + `<button class="imm-link fin-share" data-a="share">${IMM_ICO.compartir}Compartir</button>` + b('new', 'Nueva tirada', IMM_ICO.nueva);
 }
 // la onda chica que acompaña a las opciones que se pueden decir en voz alta (si hay micrófono)
 function immSegWave(){ return RD.noMic || RD.micBlocked ? '' : `<span class="seg-wave" aria-hidden="true">${'<i></i>'.repeat(56)}</span>`; }
@@ -7846,7 +8025,7 @@ function immFan(){
   }
   // si tu última respuesta dio bastante contexto, podés elegir dos cartas (la tirada suma un lugar)
   const lastA = RD.cards.length ? ((RD.answers || []).slice(-1)[0] || {}).a || '' : '';
-  IMM.pickMax = RD.cards.length && lastA.split(/\s+/).filter(w => w.length > 2).length >= 9 && RD.cards.length + 2 <= 5 ? 2 : 1; IMM.sel = [];
+  IMM.pickMax = !RD.beta && RD.cards.length && lastA.split(/\s+/).filter(w => w.length > 2).length >= 9 && RD.cards.length + 2 <= 5 ? 2 : 1; IMM.sel = [];
   const tt = IMM.pickMax === 2 ? 'Elegí una o dos cartas' : 'Elegí una carta';
   if (!RD.cards.length) immSay('Elegí una carta.'); else if (IMM.pickMax === 2) immSay('Con lo que contaste, podés elegir una o dos cartas.');
   // lo que dijiste queda mediano debajo de «Elegí una carta»; al elegir, baja chico al pie (immSaidDown)
@@ -8113,7 +8292,7 @@ function immHelloThenMenu(say){
 function immHome(){
   immMenu(false); closeDetail(); immCardClose(); AUTO.target = null; if (rdRec) rdRec.stop();
   const go = () => {
-    rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.sum = false; IMM.pr = null;
+    rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.sum = false; IMM.pr = null; RD.beta = false; IMM.betaFb = null; document.body.classList.remove('rd-beta');
     (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.prac = []; IMM.pracView = null; immPrClear();
     if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; IMM.cnt = 0; IMM.xs = null; immBlur(false);
     RD.cards = []; RD.answers = []; RD.ext = {}; RD.final = null; collect();
@@ -8141,7 +8320,7 @@ function immBootTo(a){
   setTimeout(rdClose, 900);
   if (a === 'explore') setTimeout(() => { if (!EXP.on) expEnter(); }, 1300);
 }
-function immStart(){ if (IMM.mode !== 'boot') return; track('tirada', document.body.classList.contains('janet') ? {noa:1} : {}); TRK.t0 = Date.now(); musNext(); IMM.mode = 'ask'; RD.acted = true; Sfx.init(); immSet({title:'', end:false}); immLayout('c1'); rdOpen(); }
+function immStart(){ if (IMM.mode !== 'boot') return; RD.beta = !!IMM.betaNext && ADMIN.on; IMM.betaNext = false; document.body.classList.toggle('rd-beta', !!RD.beta); track('tirada', document.body.classList.contains('janet') ? {noa:1} : {}); TRK.t0 = Date.now(); musNext(); IMM.mode = 'ask'; RD.acted = true; Sfx.init(); immSet({title:'', end:false}); immLayout('c1'); rdOpen(); }
 // el oráculo nombra la carta antes de leerla, de una manera distinta cada vez
 const RD_INTROS = [['Te salió ', '.'], ['Salió la carta de ', '.'], ['', '.'], ['Apareció ', '.'], ['Elegiste ', '.'], ['Tu carta es ', '.']];
 function rdIntro(c, lectura){
@@ -8177,7 +8356,8 @@ function immAskNext(){
   const q = RD.pending || '¿Algo para agregar antes de la próxima carta?', ex = RD.pendingEx || [];
   // los ejemplos van chiquitos y tenues, aparecen después de la pregunta y no se leen en voz alta
   rdSpeak(q); immSet({title:esc(q), sub:'', lead:'', ask:'', wait:'', end:false, say:true});
-  if (ex.length) immAfterSpeech(() => { if (IMM.mode === 'answer' && IMM.l === 'a' && !$('#immSub').dataset.v) immSet({sub:`<span class="ex">${ex.map(x => esc(x.replace(/[«»".]/g, '').trim())).join(' · ')}</span>`}); }, 1400, 15000);
+  const ops = RD.beta && !IMM.betaFb ? `<span class="beta-ops">${['No sé', 'No me representa'].map(v => `<button class="beta-op" data-v="${v}">${v}</button>`).join('')}</span>` : '';
+  if (ex.length || ops) immAfterSpeech(() => { if (IMM.mode === 'answer' && IMM.l === 'a' && !$('#immSub').dataset.v) immSet({sub:(ex.length ? `<span class="ex">${ex.map(x => esc(x.replace(/[«»".]/g, '').trim())).join(' · ')}</span>` : '') + ops}); }, 1400, 15000);
   $('#rdA').value = ''; immInput('rdA');
 }
 // en la tirada solo pregunta el oráculo: si le hacés una pregunta, te lo dice con calma y sigue esperando tu respuesta
@@ -8216,7 +8396,7 @@ function immYesNo(a){
   if (IMM.yn === 'practicas'){
     if (/volver|cartas|mis cartas/.test(rdNorm(a))) return immFinCartas();
     const v = immYN(a); if (v === null){ $('#rdA').value = ''; return immInput(immMicSync() ? null : 'rdA'); }
-    return v ? immShowPractices() : immFinCartas();
+    return v ? immShowPractices() : RD.beta ? immFinLectura(false) : immFinCartas();   // en la beta, la devolución vive en la lectura final
   }
   if (IMM.yn === 'seguir'){
     // «¿seguimos?», «¿dale?»: la transcripción a veces les pone signos de pregunta, pero son para seguir
@@ -8253,6 +8433,7 @@ function immMore(){
   rdPrefetch(); immFan();
 }
 function immSummary(){
+  if (RD.beta && !RD.betaFin){ RD.betaFin = true; return betaFinalThen(); }
   track('lectura_final', {cartas:RD.cards.length, seg:TRK.t0 ? Math.round((Date.now() - TRK.t0)/1000) : 0});
   IMM.yn = null; immInput(null); IMM.sum = true; oracleMood('calm', 6000);
   const f = RD.final || {}, text = f.cierre || `Las cartas que salieron fueron ${RD.cards.map(cardName).join(', ')}.`;
@@ -8266,9 +8447,9 @@ function immFinLectura(first){
   IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {}; IMM.fin.view = 'lectura';
   immLayout('f'); const text = IMM.sumText || '';
   if (first){
-    rdSpeak(text); immSet({title:'', sub:'', ask:'', lead:esc(text), big:true, end:false, say:true});
+    rdSpeak(text); immSet({title:'', sub:'', ask:'', lead:RD.beta && RD.finalHTML ? RD.finalHTML : esc(text), big:true, end:false, say:!(RD.beta && RD.finalHTML)});
     immAfterSpeech(() => { if (IMM.fin && IMM.fin.view === 'lectura'){ if ((IMM.pr || []).length) immAskPractices(); else immSet({end:'fin'}); } }, 1800, 90000);
-  } else { if ((IMM.prac || []).length) immFrontOut(); $('#immLead').classList.add('fast'); immSet({title:'', sub:'', ask:'', lead:`<span class="fin-t">Lectura final</span>${esc(text)}`, big:true, end:'fin'}); }
+  } else { if ((IMM.prac || []).length) immFrontOut(); $('#immLead').classList.add('fast'); immSet({title:'', sub:'', ask:'', lead:RD.beta && RD.finalHTML ? RD.finalHTML : `<span class="fin-t">Lectura final</span>${esc(text)}`, big:true, end:'fin'}); }
 }
 // las cartas que están al frente en el final se corren a otra altura de la pantalla (sy): con la lectura final
 // abierta bajan para dejarle lugar al texto; al volver a las cartas suben a su lugar
@@ -9165,6 +9346,8 @@ $('#immMenu').addEventListener('click', e => { const b = e.target.closest('[data
   box.addEventListener('click', e => e.stopPropagation()); paint(); }
 $('#immBg').addEventListener('click', () => { bgSet(bgMode() === 'cosmico' ? 'original' : 'cosmico'); }); bgLabel();
 $('#immOr3').addEventListener('click', () => { const ks = Object.keys(OR_MODES); or3Set(ks[(ks.indexOf(or3Mode()) + 1) % ks.length]); });
+// tirada especial (beta): solo admin; va al inicio si hace falta y arranca la tirada con el motor experimental
+$('#immBeta').addEventListener('click', () => { immMenu(false); if (!ADMIN.on) return; IMM.betaNext = true; const wait = EXP.on ? 900 : 350; if (!(IMM.on && IMM.mode === 'boot')) immHome(); setTimeout(() => { if (IMM.mode === 'boot') immStart(); else IMM.betaNext = false; }, wait); });
 $('#immExplore').addEventListener('click', () => { immMenu(false); rdClose(); setTimeout(() => { if (!EXP.on) expEnter(); }, 400); });
 addEventListener('pointerdown', e => { if (!e.target.closest('#immMenu, #immMenuBtn, #immSnd, #immSndBtn')) immMenu(false); });
 immBoot();

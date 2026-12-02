@@ -406,6 +406,24 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Fuera de la tirada, la mesa clásica sigue igual. El panel viejo (`#reading`, `#rdWelcome`,
   `#rdResult`) queda en el HTML pero no se muestra en este modo.
 
+### Tirada especial (beta) — motor experimental, solo admin
+
+Sección `/* ---------- tirada especial (beta) ---------- */` de `index.html`; informe y resultados en `docs/auditoria-motor.md`.
+- Entrada: menú ☰ → «Admin» → «Tirada especial (beta)» (`#immBeta`): va al inicio si hace falta y llama a `immStart` con
+  `IMM.betaNext`; `RD.beta` vale solo con `ADMIN.on`. `body.rd-beta` muestra la etiqueta junto a la marca. `immHome` lo apaga.
+- Ganchos (si `RD.beta`): `rdDeckCands` → `betaCands` (pertinencia + vínculos tipados de las cartas que salieron, sin
+  «relacionada» primero + una carta por dimensión sin explorar, `BETA_DIMS`/`BETA_CAT_DIM` + 2 sorpresas; ~30 líneas con el
+  porqué, `betaLine`); `rdPrompt` → `rdPromptBeta` (estilo `BETA_ESTILO`, estado `RD.st`, JSON con `estado`, `suficiente`,
+  `riesgo`, `funcion`).
+- `rdStart`: en vez de `rdQuipFor`, `betaIntent` (Haiku): intención, reencuadre, riesgo y, si la consulta es muy ambigua, una
+  aclaración antes del abanico (`immAskNext`). Riesgo → `betaSafety` (corta la lectura; 911, 135 y (011) 5275-1135).
+- Tirada de 3 a 5 cartas (`RD.n = 5`, roles propios); termina antes si la IA marca `suficiente` desde la tercera. Sin dos cartas
+  a la vez. Las respuestas guardan `n` (carta) y `fn` (función de la pregunta). Opciones «No sé» / «No me representa» (`.beta-op`).
+- Final: `immSummary` → `betaFinalThen` → `betaFinal` (título, lo que apareció, conexión con su rastro, patrón, algo para
+  cuestionar, posibilidad, experimento, lo que no sabemos, prácticas, `voz`); el HTML va en `RD.finalHTML`. En la vista
+  «Lectura final», la devolución (`BETA_FB`): «parcial» o «no me representa» preguntan qué no encajó (`IMM.betaFb`, lo atrapa
+  `rdAnswer`) y la lectura se revisa. La devolución queda en `localStorage['mesa-beta-fb']` (el admin no se registra).
+
 ### Lectura (IA) — orden de preferencia
 
 1. `claude.use('sample')` si existe `window.claude`.
