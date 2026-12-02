@@ -1588,7 +1588,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·13</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·14</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -10121,7 +10121,7 @@ function chatThinkRes(res, c){
   if (t.p_consideradas) o.push(`<i>También consideré:</i> ${esc(t.p_consideradas)}`);
   if (t.p_eleccion || t.por_que) o.push(`<i>Elegí ${esc(cardName(c))}:</i> ${esc(t.p_eleccion || t.por_que)}`);
   if (t.p_pregunta || t.funcion) o.push(`<i>La pregunta:</i> ${esc(t.p_pregunta || t.funcion)}`);
-  if (t.suficiente === true || t.suficiente === false) o.push(`<i>¿Alcanza?</i> ${t.suficiente ? 'sí, la IA marcó que la tirada ya alcanza' : 'no, la IA pidió seguir'}`);
+  if (RD.cards.length >= 3 && (t.suficiente === true || t.suficiente === false)) o.push(`<i>¿Alcanza?</i> ${t.suficiente ? 'sí, la IA marcó que la tirada ya alcanza' : 'no, la IA pidió seguir'}`);
   const h = t.estado && Array.isArray(t.estado.hipotesis) ? t.estado.hipotesis.map(x => x && x.h).filter(Boolean) : [];
   if (h.length) o.push(`<i>Hipótesis:</i> ${h.map(esc).join(' · ')}`);
   return o;
@@ -10160,7 +10160,7 @@ async function chatStart(q){
     if (!it){ chatMsg('sys', 'betaIntent no respondió (sigue sin intención).', chatSec(t0)); return chatCard(); }
     chatMsg('or', esc(it.comentario || ''), `intención · ${chatSec(t0)}${chatRaw(it)}`);
     chatThink('Tu consulta', [it.intencion && `<i>Intención:</i> ${esc(it.intencion)}`, it.reorientacion && `<i>Reencuadre:</i> ${esc(it.reorientacion)}`,
-      chatTxt(it.pensamiento), it.aclaracion ? `<i>Pido una aclaración:</i> ${esc(it.funcion_aclaracion || 'la consulta es ambigua')}` : 'Hay contexto suficiente: no pido aclaración.', it.riesgo ? '<b>Detecté riesgo: se corta la lectura.</b>' : '']);
+      chatTxt(it.pensamiento), it.aclaracion ? `<i>Pido una aclaración:</i> ${esc(it.funcion_aclaracion || 'la consulta es ambigua')}` : it.pensamiento ? '' : 'Hay contexto suficiente: no pido aclaración.', it.riesgo ? '<b>Detecté riesgo: se corta la lectura.</b>' : '']);
     if (it.riesgo) return chatSafety(it.comentario);
     if (it.aclaracion){ RD.pending = it.aclaracion; RD.pendingFn = it.funcion_aclaracion || 'aclarar la consulta'; return chatAsk(it.aclaracion, it.ejemplos); }
     return chatCard();
