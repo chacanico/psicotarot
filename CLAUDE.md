@@ -483,6 +483,21 @@ conciencia ni echar luz sobre las sombras; «Volver a intentar» repite el mismo
 La voz que pasa por la mesa (nube y Piper, vía `voxOut`) suena con efectos (`voxFx`): reverberación amplia (respuesta al impulso
 sintética de ~3 s, estéreo, 35 % de mezcla), un coro leve a los costados y un poco de brillo arriba. La voz del navegador no se procesa.
 
+### Auditoría de voces (02/12/2026, `api/voz` en producción, mediana de 3, total hasta tener el audio)
+
+| Voz y modelo | 50 caracteres | 227 caracteres |
+|---|---|---|
+| ElevenLabs Tarotista, `eleven_flash_v2_5` | 0,7 s | 1,1 s |
+| ElevenLabs Tarotista, `eleven_turbo_v2_5` | 0,8 s | 1,1 s |
+| ElevenLabs Tarotista, `eleven_multilingual_v2` (el actual) | 1,0 s | 2,1 s |
+| OpenAI coral, `tts-1` (sin instrucciones de tono) | 2,1 s | 2,6 s |
+| OpenAI coral, `gpt-4o-mini-tts` | 2,1–2,5 s | 3,6–3,9 s |
+| Gemini Sulafat, `gemini-2.5-flash-preview-tts` | 3,3–3,6 s | 9,1–9,6 s |
+| Gemini Sulafat, `gemini-2.5-pro-preview-tts` | 5,5 s | 16,8 s |
+
+`gemini-2.5-flash-lite-preview-tts` no existe (404). Flash v2.5 de ElevenLabs gasta la mitad de créditos por carácter que
+multilingual v2; se activa con `ELEVENLABS_MODEL=eleven_flash_v2_5` en Vercel.
+
 ### Dictado (tu voz → respuesta) — orden de preferencia
 
 La mesa escucha sola el campo activo (nombre, pregunta, respuesta) y, cuando terminás de hablar,
