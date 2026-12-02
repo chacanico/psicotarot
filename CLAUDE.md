@@ -364,6 +364,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   ampliaciones al prompt de las cartas siguientes y del cierre.
   «Ampliar» (ícono de ojo, pegado a la carta) aparece recién cuando el oráculo deja de hablar; elige entre todo el
   mazo priorizando conceptos (las prácticas quedan para el final) y renueva la pregunta de la mesa (`pregunta`).
+- Tono de la IA en las tres tiradas (`RD_FILO`, en `rdPrompt` y en `BETA_ESTILO`; pedido del usuario, 02/12/2026): nada complaciente,
+  señala contradicciones y lo que se evita, preguntas que hagan pensar, todo breve. Lecturas: 1 o 2 frases (30 palabras; dos cartas, 45;
+  beta, 35); cierre 50 palabras (65 si se amplió). El usuario prefiere más preguntas y cartas antes que textos largos.
 - La IA tiene prohibido ubicar cartas («debajo», «arriba»: van una al lado de la otra) e inventar personas que
   la persona no nombró.
 - Durante la tirada no hay efectos por categoría (`fxUpdate`) ni hilos entre cartas (`linkUpdate`, `hlUpdate`).
