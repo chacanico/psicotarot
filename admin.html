@@ -442,7 +442,8 @@ function pintarResp(j){
   const top = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1])[0], te = top(E), tt = top(j.respTemas);
   const pal = R.length ? Math.round(R.reduce((a, x) => a + (+x.palabras || 0), 0) / R.length) : 0;
   $('#rpN').textContent = R.length ? `· ${R.length} guardadas` : '';
-  $('#rpKpis').innerHTML = [[te ? te[0] : '—', 'la emoción más común'], [pc((A.concreta || 0) + (A.profunda || 0), totA), 'se abren (concreta o profunda)'],
+  const tv = +T.resp_voz || 0, tx = +T.resp_texto || 0;
+  $('#rpKpis').innerHTML = [[String(tv + tx), 'respuestas desde el principio (el texto, recién desde v2026.12.02·22)'], [pc(tv, tv + tx), 'respondieron con la voz'], [te ? te[0] : '—', 'la emoción más común'], [pc((A.concreta || 0) + (A.profunda || 0), totA), 'se abren (concreta o profunda)'],
     [pc(A.evita || 0, totA), 'esquivan o dicen «no sé»'], [tt ? '«' + tt[0] + '»' : '—', 'el tema que más se repite'],
     [pal ? pal + ' palabras' : '—', 'largo promedio de una respuesta'], [String(T.resp_grave || 0), 'respuestas delicadas']]
     .map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
