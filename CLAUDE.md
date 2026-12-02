@@ -444,8 +444,10 @@ Sección `/* ---------- tirada especial (beta) ---------- */` de `index.html`; i
   aclaración antes del abanico (`immAskNext`). Riesgo → `betaSafety` (corta la lectura; 911, 135 y (011) 5275-1135).
 - Tirada de 3 a 5 cartas (`RD.n = 5`, roles propios); termina antes si la IA marca `suficiente` desde la tercera. Sin dos cartas
   a la vez. Solo en la especial (`RD.beta === true`; la profunda no): no elegís carta, la elige el oráculo (`IMM.auto` en `immFan`:
-  «El oráculo elige una carta»; `immAutoPick` pasa por algunas del abanico y toca una; tus clics no eligen) y «Seguir» es solo un
-  botón para tocar (`.seg-btn`, sin micrófono ni campo). Las respuestas guardan `n` (carta) y `fn` (función de la pregunta). Opciones «No sé» / «No me representa» (`.beta-op`).
+  «El oráculo elige una carta»; `immAutoPick` pasa por algunas del abanico y, mientras la IA piensa la carta precalculada
+  (`RD.pre.done`, hasta 14 s), sigue recorriéndolo; recién entonces toca una, así no se nota la espera; tus clics no eligen) y
+  «Seguir» es solo un botón con contenedor (`.seg-btn`): sin micrófono, campo, onda ni bruma violeta (`tu-turno` lo excluye). La
+  línea debajo de la lectura no pregunta: anuncia que sigue (`OR_SIGUE`; en NOA, `OR_SIGUE_NOA`). Las respuestas guardan `n` (carta) y `fn` (función de la pregunta). Opciones «No sé» / «No me representa» (`.beta-op`).
 - Final: `immSummary` → `betaFinalThen` → `betaFinal` (título, lo que apareció, conexión con su rastro, algo para
   cuestionar, posibilidad, experimento, lo que no sabemos, prácticas, `voz`); el HTML va en `RD.finalHTML`. En la especial el
   final es un carrusel de diapositivas (`IMM.slides`, `immFinSlide`, capa `#immSlides`): el título con todas las cartas, una por

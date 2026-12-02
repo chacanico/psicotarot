@@ -922,6 +922,8 @@ body.rd-beta.imm-on #immTop::after{content:'Tirada especial · beta'; position:f
 .imm-ans .imm-notme[hidden]{display:none}
 .imm-link[hidden]{display:none}
 .imm-opt{opacity:.8; font-size:1.15em; padding:4px 14px; border:0; outline:none; background:none; box-shadow:none}
+.imm-opt.seg-btn{opacity:1; padding:.55em 2.2em; border:1px solid rgba(243,230,196,.38); border-radius:999px; background:rgba(20,12,34,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); color:#F3E6C4; transition:background .25s, border-color .25s, transform .25s}
+.imm-opt.seg-btn:hover{background:rgba(243,230,196,.12); border-color:rgba(243,230,196,.7); transform:translateY(-1px)}
 .imm-opt:hover, .imm-opt:focus-visible{opacity:1}
 /* «Comenzar»: solo texto, sin línea ni caja */
 .imm-start{opacity:.75; font-size:1.3em; letter-spacing:.01em}
@@ -1524,7 +1526,7 @@ body:not(.is-admin) .adm-only{display:none !important}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><button type="button" id="dgOr" aria-haspopup="true"><i></i><b>Oráculo</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·8</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·10</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7859,6 +7861,7 @@ function rdPrefetch(){
   const pool = allDecks().flatMap(d => d.cards); if (!pool.length) return;
   const last = RD.cards.length + 1 >= RD.n, cands = rdDeckCands(pool);
   const pre = RD.pre = {n:RD.cards.length, gen:RD.gen || 0, last, cands, p:rdAsk(rdPrompt(last, cands)).catch(() => null)};
+  pre.p.then(() => { pre.done = true; });   // immAutoPick espera esto para tocar la carta
   // apenas llega la lectura, se pide su voz: al tocar la carta, el oráculo arranca enseguida
   pre.p.then(res => {
     if (RD.pre !== pre || !res || typeof res.lectura !== 'string') return;
@@ -8233,7 +8236,7 @@ function immSet(o){
   if ('end' in o) immText($('#immEnd'), o.end === 'yn' ? '<button class="imm-link imm-opt" data-a="si">Dame mi lectura final</button>' + (RD.cards.length < 5 ? '<button class="imm-link imm-opt" data-a="mas">Sumar una carta</button>' : '') + immSegWave()
     : o.end === 'start' ? IMM_HOME_HTML
     : o.end === 'one' ? '<button class="imm-link imm-opt" data-a="one">Leer solo esta</button>'
-    : o.end === 'seguir' ? `<button class="imm-link imm-opt${RD.beta === true ? ' seg-btn' : ''}" data-a="seguir">${RD.noMic || RD.micBlocked || RD.beta === true ? 'Seguir' : (matchMedia('(pointer: coarse)').matches ? 'Hablá para responder o tocá para escribir tu respuesta' : 'Hablá para responder o clickeá para escribir tu respuesta')}</button>${immSegWave()}`
+    : o.end === 'seguir' ? `<button class="imm-link imm-opt${RD.beta === true ? ' seg-btn' : ''}" data-a="seguir">${RD.noMic || RD.micBlocked || RD.beta === true ? 'Seguir' : (matchMedia('(pointer: coarse)').matches ? 'Hablá para responder o tocá para escribir tu respuesta' : 'Hablá para responder o clickeá para escribir tu respuesta')}</button>${RD.beta === true ? '' : immSegWave()}`
     : o.end === 'fin' ? immFinEnd()
     : o.end === 'pfin' ? immFinEnd()
     : o.end === 'yp' ? `<p class="imm-q2">${esc(immPrQ())}</p><button class="imm-link imm-opt" data-a="si">Ver las prácticas</button><button class="imm-link imm-opt" data-a="cartas">Volver a mis cartas</button>${immSegWave()}`
@@ -8492,8 +8495,11 @@ function immAutoPick(tok){
   if (!ok()) return;
   const fan = (IMM.fan || []).filter(x => !x.faceUp); if (!fan.length) return;
   const steps = 3 + Math.floor(Math.random()*3), pick = fan[Math.floor(Math.random()*fan.length)];
-  let i = 0; oracleMood('glad', 1800);
+  let i = 0; oracleMood('glad', 1800); const t0 = performance.now();
+  // mientras la IA piensa la carta (RD.pre), el oráculo sigue recorriendo el abanico (hasta 14 s): al tocarla, ya está lista
+  const waiting = () => RD.pre && !RD.pre.done && RD.pre.n === RD.cards.length && performance.now() - t0 < 14000;
   const tick = () => { if (!ok()) return;
+    if (i >= steps && waiting()){ IMM.hov = fan[Math.floor(Math.random()*fan.length)]; Sfx.fanHover && Sfx.fanHover(); i++; return setTimeout(tick, 520 + Math.random()*260); }
     if (i < steps){ IMM.hov = fan[Math.floor(Math.random()*fan.length)]; Sfx.fanHover && Sfx.fanHover(); i++; return setTimeout(tick, 330); }
     IMM.hov = pick; Sfx.fanHover && Sfx.fanHover(); setTimeout(() => { if (ok()) immPick(pick, true); }, 850); };
   tick();
@@ -8816,7 +8822,7 @@ function immContinue(){
   if (!IMM.on || IMM.mode !== 'read' || RD.busy) return;
   // con micrófono escucha tu «seguí» (la onda queda debajo); sin micrófono alcanza con tocar «Seguir»
   IMM.yn = 'seguir'; immSet({end:'seguir'}); $('#rdA').value = ''; immInput(RD.beta === true || immMicSync() ? null : 'rdA');   // en la especial, solo con clic
-  const lead = $('#immLead'), L = document.body.classList.contains('janet') ? OR_INSISTE_NOA.seguir : OR_SEGUIR.filter(t => t.endsWith('?'));
+  const noa = document.body.classList.contains('janet'), lead = $('#immLead'), L = RD.beta === true ? (noa ? OR_SIGUE_NOA : OR_SIGUE) : noa ? OR_INSISTE_NOA.seguir : OR_SEGUIR.filter(t => t.endsWith('?'));
   const txt = noaApe(L[(RD.cards.length + Math.floor(Math.random()*3)) % L.length]);
   // si la lectura todavía está cambiando (fundido de immText), se reintenta: el texto nuevo borraría la línea
   const put = k => { if (IMM.yn !== 'seguir' || !lead) return; if (!lead.querySelector('.seg-q') && !lead.classList.contains('out')){ const s = document.createElement('span'); s.className = 'seg-q'; s.textContent = txt; lead.appendChild(s); }
@@ -9426,7 +9432,7 @@ function immWaveLoop(){
   immVoxLoop();
   immCarUpdate();
   const mute = !!(RD.speaking || RD.speakPending); $('#immAns').classList.toggle('mute', mute); document.body.classList.toggle('rd-mute', mute);
-  const turno = !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || IMM.yn);
+  const turno = !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || IMM.yn) && !(RD.beta === true && IMM.yn === 'seguir');   // en la especial «Seguir» es solo un botón: sin bruma
   if (turno && !document.body.classList.contains('tu-turno')) haptic('turno');   // empieza tu turno: un toque doble y suave
   document.body.classList.toggle('tu-turno', turno);
   if (!IMM.input || mute) return;
@@ -9684,6 +9690,9 @@ const OR_THINK_NOA = ['Esto me recuerda a una prima de Catamarca', 'En Catamarca
   'Uy, me estaba quedando dormida', 'Justo a la hora de la siesta…', 'Ya te digo, no te me vayás', 'Pará que me cebo uno', 'Estoy en eso, tranqui',
   'Esto sale al toque', 'Me agarraste en plena siesta', 'Dame un cachito', 'Pensando con la almohada'];
 // lo que dice el globo mientras espera, después de leer una carta (una por vez, cambia en cada carta)
+// tirada especial: seguir no es una opción, así que la línea debajo de la lectura lo anuncia en vez de preguntarlo
+const OR_SIGUE = ['Vamos con la próxima carta', 'Sigamos: hay algo más para ver', 'Ahora, otra carta', 'Lo que sigue suma otra mirada', 'Veamos qué trae la próxima', 'Hay más: sigamos'];
+const OR_SIGUE_NOA = ['Dale, que viene otra, {ape}', 'Ahí va la que sigue, mirá', 'Vamos con otra, que se enfría el mate', 'Esperá que hay más chisme', 'Seguimos, {ape}, que esto se pone bueno'];
 const OR_SEGUIR = ['¿Seguimos?', '¿Continúo?', '¿Sigo?', '¿Vamos con la próxima?', '¿Te tiro otra carta?', 'Podés responderme', '¿Avanzamos?', 'Decime y sigo'];
 const OR_INSISTE = {seguir:OR_SEGUIR,
   resumen:['¿Te doy la lectura final?', '¿Querés la lectura final?', 'Podés responderme', '¿O sumamos otra carta?', 'Decime sí o no'],
