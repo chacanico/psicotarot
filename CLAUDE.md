@@ -111,14 +111,16 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Explorar). Si existen `ui/menu-tirada.png`, `ui/menu-libre.png` y `ui/menu-explorar.png` (2:3), la carta es la imagen
   y el texto va en su pergamino (`.hc-png`); si no, el diseño dibujado. Hover: escala, giro, brillo y chispas;
   sonido al pasar (`Sfx.shimmer`) y al elegir (`Sfx.magic`). «Tirada» → `immStart`; las otras → `immBootTo`.
-- Arranque: la página abre directo en la tirada (la mesa clásica no se ve). Abre en negro (`#bootVeil`); a los
-  ~0,5 s el velo se corre y se develan las estrellas (`bootUnveil`) y, cuando la mesa está lista, el oráculo nace en su
-  lugar de la pantalla principal: chico y transparente, y crece con el resorte de `oracleTick` (`immBorn`,
-  clases `or-pre`/`or-in`; sin pasar por la capa `c1`). Mientras carga, tres puntitos que respiran (`#bootLoad`, con fundido; ya no hay «Preparando la mesa», que ponía al oráculo a pensar);
-  `immReady` espera mazo, `api/transcribir` y `api/voz` y el audio del saludo (hasta 6 s, así el oráculo no nace pensando), y muestra la presentación
-  («Hola. Soy el oráculo…», `IMM_HELLO`) con «Comenzar». Si el navegador ya deja sonar audio, el oráculo saluda
-  en ese momento (`IMM.greeted`); si no (lo normal sin un toque previo), lo dice al tocar «Comenzar». Mesa clásica y exploración
-  están en el menú.
+- Arranque (v2026.12.02·15, pedido del usuario): la página abre directo en la tirada (la mesa clásica no se ve), todo en negro
+  (`body.booting` oculta la barra y la llama). La carga es el cielo que se va dibujando desde el centro: `#bootVeil` es un degradado
+  radial cuyo radio (`--r`) sigue a lo cargado (`BOOT.p` con `bootProg`: fuentes .15, mazo .3, escena .4, chequeos de voz, dictado y
+  admin hasta .7, audio del saludo .92, todo 1; `bootTick` lo suaviza en `BOOT.d`). Ya no hay puntitos (`#bootLoad`). `immReady`
+  espera esos chequeos y el audio del saludo (hasta 7 s, también con Gemini) y, recién con el cielo completo (`BOOT.ready`), el
+  oráculo nace en su lugar (`immBorn`, clases `or-pre`/`or-in`, sin pasar por `c1`) y saluda enseguida, sin quedar «pensando». Si el
+  navegador todavía no deja sonar audio (lo normal sin un toque previo), al completarse el cielo aparece «Tocá para entrar» / «Hacé clic
+  para entrar» (`bootTap`, `#bootTap`): ese toque habilita el audio y el oráculo nace y dice el saludo con voz y texto. Por las dudas,
+  `bootUnveil` (= `bootProg(1)`) a los 14 s. Después del saludo (`IMM_HELLO`, `immHelloThenMenu`) aparecen las tres cartas; volviendo
+  al inicio, enseguida. Mesa clásica y exploración están en el menú.
 - Primera pregunta (en celular el mazo ocupa ~44 % del ancho, `IMM.deckS` en `immDeckIntro`, y al abrirse en abanico vuelve a su escala;
   el halo del mazo es un degradado propio, muy suave, sin borde visible): un mazo fino (las cartas del abanico apiladas, `immDeckIntro`) con halo y chispas
   (`IMM_DFX`, `immDeckFx`); al elegir se abre en abanico. El comentario tras tu pregunta lo escribe la IA según el
