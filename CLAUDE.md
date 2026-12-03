@@ -224,6 +224,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Exploración: todas las cartas a la vista desde el principio (`#expHud` oculto; revelar y doble toque ya no se usan). Sin hilos ni
   resaltado al pasar el mouse: solo la carta elegida muestra sus vínculos.
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
+  - Para probarlo: el admin entra con `#explorar` en la dirección (v·31; espera el arranque y la clave, y llama a `immBootTo('explore')`).
   - Entrada acercada al centro del esquema (cartas de ~20 % del ancho en celular, 72 px en compu); «Ver todo el mapa» aparte
     (`EXP_MAX` 260).
   - Tocar elige (`expSelect`): la cámara se desliza y la acerca en el espacio libre (`expFree`, `expAim`, `expFocus`) sin mover cartas.
