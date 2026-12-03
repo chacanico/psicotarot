@@ -419,6 +419,90 @@ button.icon{padding:9px 10px}
 .exp-hud button:disabled{opacity:.42}
 body.exploring .bar .group.q > :not(#btnExplore){display:none}
 body.exploring .hint{display:none}
+/* ---------- explorar (v·30): controles y panel ---------- */
+.exp-ui{--esh:0px; --esw:0px}
+.exp-ui[hidden]{display:none}
+.exp-ctl{position:fixed; z-index:6; right:calc(env(safe-area-inset-right,0px) + 12px); bottom:calc(var(--esh) + 14px); display:flex; flex-direction:column; gap:8px; transition:bottom .35s cubic-bezier(.2,.8,.2,1)}
+.exp-ctl button{width:44px; height:44px; padding:0; display:grid; place-items:center; border-radius:999px; border:1px solid rgba(255,255,255,.18); background:rgba(14,12,34,.62); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); color:#fff; cursor:pointer}
+.exp-ctl button:hover{border-color:rgba(255,255,255,.6)}
+.exp-ctl button:focus-visible{outline:2px solid #F2D07E; outline-offset:2px}
+.exp-ctl button:disabled{opacity:.35; cursor:default}
+.exp-ctl svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.exp-sheet{position:fixed; z-index:7; left:0; right:0; bottom:0; max-height:min(78dvh, 720px); display:flex; flex-direction:column;
+  padding:0 0 env(safe-area-inset-bottom,0px); color:#fff; font:400 15px/1.5 Inter, system-ui, sans-serif;
+  background:rgba(12,10,30,.78); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border-top:1px solid rgba(255,255,255,.12);
+  border-radius:22px 22px 0 0; box-shadow:0 -18px 50px rgba(0,0,0,.35); transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.exp-sheet[data-s="intro"]{max-height:min(60dvh, 560px)}
+.exp-sheet[data-s="card"]{max-height:min(46dvh, 400px)}
+.exp-sheet.drag{transition:none}
+.es-grip{flex:none; align-self:center; width:88px; height:44px; margin-bottom:-14px !important; position:relative; z-index:1; padding:0; margin:0; border:0; background:transparent; display:grid; place-items:center; cursor:grab; touch-action:none}
+.es-grip i{display:block; width:40px; height:4px; border-radius:4px; background:rgba(255,255,255,.35)}
+.es-grip:focus-visible{outline:2px solid #F2D07E; outline-offset:-2px; border-radius:12px}
+.es-in{overflow-y:auto; overscroll-behavior:contain; padding:0 20px 18px; -webkit-overflow-scrolling:touch}
+.es-in h2{font:400 26px/1.15 "IM Fell DW Pica", Georgia, serif; margin:2px 0 6px; text-wrap:balance}
+.es-in h3{font:500 13px/1.3 Inter, system-ui, sans-serif; color:rgba(255,255,255,.62); margin:20px 0 8px; letter-spacing:.01em}
+.es-in p{margin:0 0 10px; color:rgba(255,255,255,.86); text-wrap:pretty}
+.es-cat{display:flex; align-items:center; gap:8px; font-size:13px; color:rgba(255,255,255,.7) !important; margin:0 0 2px !important}
+.es-cat i{width:10px; height:10px; border-radius:50%; background:var(--c, #D3AF64); flex:none}
+.es-desc{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden}
+.exp-sheet[data-s="full"] .es-desc{display:block}
+.es-n{font-size:13px; color:rgba(255,255,255,.6) !important}
+.es-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.es-in button{font:500 14px/1.2 Inter, system-ui, sans-serif; color:#fff; cursor:pointer}
+.es-btn{min-height:44px; padding:10px 16px; border-radius:999px; border:1px solid rgba(255,255,255,.24); background:rgba(255,255,255,.06)}
+.es-btn:hover{border-color:rgba(255,255,255,.7)}
+.es-btn.pri{background:#F2D07E; color:#1B1A47 !important; border-color:#F2D07E; font-weight:600}
+.es-btn.pri:hover{background:#F7DC97}
+.es-link{min-height:44px; padding:0 4px; border:0; background:transparent; color:rgba(255,255,255,.82) !important; text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(255,255,255,.35)}
+.es-top{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:8px}
+.es-back{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px 0 6px; border:0; border-radius:999px; background:transparent; color:rgba(255,255,255,.8) !important}
+.es-back svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.es-back:hover{background:rgba(255,255,255,.08)}
+.es-q{width:100%; box-sizing:border-box; min-height:46px; padding:10px 16px 10px 42px; border-radius:999px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.07) no-repeat 15px 50%/18px 18px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff99' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E");
+  color:#fff; font:400 16px/1.3 Inter, system-ui, sans-serif; user-select:text; -webkit-user-select:text}
+.es-q::placeholder{color:rgba(255,255,255,.5)}
+.es-q:focus{outline:none; border-color:#F2D07E}
+.es-chips{display:flex; gap:8px; overflow-x:auto; margin:12px -20px 4px; padding:2px 20px 6px; scrollbar-width:none}
+.es-chips::-webkit-scrollbar{display:none}
+.es-chip{flex:none; min-height:44px; padding:8px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.05); white-space:nowrap}
+.es-chip[aria-pressed="true"]{background:rgba(242,208,126,.16); border-color:#F2D07E}
+.es-chip small{opacity:.6; margin-left:4px; font-weight:400}
+.es-list{list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column}
+.es-list li{border-top:1px solid rgba(255,255,255,.07)}
+.es-list li:first-child{border-top:0}
+.es-it{display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:8px 4px; border:0; background:transparent; text-align:left; border-radius:12px}
+.es-it:hover, .es-it:focus-visible{background:rgba(255,255,255,.06)}
+.es-it i{width:10px; height:10px; border-radius:50%; background:var(--c, #D3AF64); flex:none}
+.es-it span{flex:1; min-width:0}
+.es-it b{display:block; font-weight:500; font-size:15px}
+.es-it small{display:block; font-size:12px; color:rgba(255,255,255,.55); font-weight:400}
+.es-it em{font-style:normal; font-size:12px; color:rgba(255,255,255,.5)}
+.es-it.seen b::after{content:''; display:inline-block; width:5px; height:5px; border-radius:50%; background:#F2D07E; margin-left:7px; vertical-align:middle; opacity:.8}
+.es-g + .es-g{margin-top:6px}
+.es-gt{display:flex; align-items:center; gap:8px; font-size:12px; color:rgba(255,255,255,.58); margin:12px 0 0}
+.es-gt .arr{font-size:13px; color:rgba(255,255,255,.45)}
+.es-gt.pos{color:#9BF2B6} .es-gt.neg{color:#FF9D9D}
+.es-note{font-size:12px !important; color:rgba(255,255,255,.5) !important}
+.es-hint{font-size:13px !important; color:rgba(255,255,255,.55) !important; margin-top:10px !important}
+.es-trail{display:flex; flex-wrap:wrap; gap:6px}
+.es-trail button{min-height:36px; padding:6px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:transparent; font-size:13px; font-weight:400}
+.es-trail button[aria-current="true"]{border-color:#F2D07E; color:#F2D07E !important}
+.es-body h4{font:500 13px/1.3 Inter, system-ui, sans-serif; color:rgba(255,255,255,.62); margin:16px 0 6px}
+.es-body p{white-space:pre-line}
+body.exploring .appver{bottom:calc(var(--expsh, 0px) + 4px)}
+body.exploring #immTop button{min-width:44px; min-height:44px}
+body.exp-grp .exp-sheet{transform:translateY(105%)}
+@media (max-width:760px){ .exp-ui.full .exp-ctl{opacity:0; pointer-events:none} }
+@media (min-width:761px){
+  .exp-sheet{left:auto; top:calc(env(safe-area-inset-top,0px) + 72px); right:16px; bottom:16px; width:min(380px, 34vw); max-height:none !important; border-radius:22px; border:1px solid rgba(255,255,255,.12); box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .exp-sheet[data-s="intro"], .exp-sheet[data-s="card"]{max-height:none}
+  .es-grip{display:none}
+  .es-in{padding-top:18px}
+  .exp-ctl{right:calc(var(--esw) + 32px); bottom:24px}
+  body.exploring .appver{bottom:calc(env(safe-area-inset-bottom,0px) + 10px); right:calc(var(--esw) + 32px)}
+}
+@media (prefers-reduced-motion: reduce){ .exp-sheet, .exp-ctl{transition:none} }
 /* barra superior mínima, la misma idea en la tirada, la mesa libre y la exploración: marca a la izquierda, acciones en texto */
 .bar{padding:calc(env(safe-area-inset-top,0px) + 4px) clamp(12px, 1.6vw, 32px) 0}
 .bar-inner{width:100%; justify-content:space-between; background:none; border:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; padding:8px 0; gap:6px 12px}
@@ -1533,6 +1617,20 @@ body.fin-cards .beta-fb .beta-op{display:none}
   <div class="eh-btns"><button id="expAll" class="primary">Revelar todo</button><button id="expFit" class="quiet">Encuadrar</button><button id="expRestart" class="quiet">Empezar de nuevo</button></div>
 </div>
 
+<!-- explorar (v·30): controles del mapa y panel de la carta (hoja abajo en celular, columna a la derecha en compu) -->
+<div class="exp-ui" id="expUi" hidden>
+  <div class="exp-ctl" role="toolbar" aria-label="Controles del mapa">
+    <button type="button" id="expZin" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" id="expZout" aria-label="Alejar" title="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button type="button" id="expCtr" aria-label="Centrar en la carta elegida" title="Centrar en la carta elegida"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></button>
+    <button type="button" id="expWhole" aria-label="Ver todo el mapa" title="Ver todo el mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </div>
+  <section class="exp-sheet" id="expSheet" aria-label="Carta del mapa" data-s="intro">
+    <button type="button" class="es-grip" id="esGrip" aria-label="Agrandar el panel" aria-expanded="false"><i></i></button>
+    <div class="es-in sc-auto" id="esIn"></div>
+  </section>
+</div>
+
 <section class="panel" id="tablePanel" hidden aria-label="Editar mesa">
   <div class="panel-head"><h2>Escenario y mesa</h2><button class="quiet" id="panelClose">Cerrar</button></div>
   <p class="sub">Escenario (adapta la mesa y la música)</p>
@@ -1630,7 +1728,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·29</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·30</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -3402,10 +3500,10 @@ Sfx.hover = function(deckCard){
   this.noise({dur: deckCard ? .07 : .1, freq: 2000 + Math.random()*1300, to: 1300, q: .9, gain: deckCard ? .055 : .07, attack: .012});
 };
 function hlUpdate(dt, now){
-  const src0 = IMM.on ? null : EXP.on ? detailCard : detailCard || hoverAny, src = revealed(src0) ? src0 : null;
+  const src0 = IMM.on || EXP.on ? null : detailCard || hoverAny, src = revealed(src0) ? src0 : null;
   const set = new Set(src ? src.data.links : []);
   for (const c of allCards){
-    const on = (set.has(c.data.uid) && revealed(c)) || (EXP.on && EXP.mark === c && now < (EXP.markUntil || 0) && c.mapOn);
+    const on = (set.has(c.data.uid) && revealed(c)) || (EXP.on && c.mapOn && (EXP.sel === c || (EXP.mark === c && now < (EXP.markUntil || 0))));
     c.hlv = (c.hlv || 0) + ((on ? 1 : 0) - (c.hlv || 0))*Math.min(1, dt*8);
     if (c.hlv > .01 && !c.hl){
       const g = new THREE.PlaneGeometry(CW*1.5, CH*1.32); g.rotateX(-Math.PI/2);
@@ -3525,8 +3623,9 @@ function linkLayer(L, src, tg, dt, now, o = {}){
 function linkUpdate(dt, now){
   if (EXP.on){
     // en el mapa: la carta elegida muestra sus hilos más brillantes; la que está bajo el cursor, los suyos
-    const sel = detailCard && detailCard.state === 'map' && detailCard.mapOn ? detailCard : null, hv = null;   // en el mapa no hay hilos al pasar el mouse: solo los de la carta elegida
-    linkLayer(linkSel, sel, sel ? expTargets(sel) : [], dt, now, {gain:2.2, size:.19, flat:true, n:110});
+    // solo la carta elegida muestra hilos, y solo hacia las conexiones que se ven en su lista (de a poco, v·30)
+    const sel = EXP.sel && EXP.sel.state === 'map' && EXP.sel.mapOn ? EXP.sel : null, hv = null;
+    linkLayer(linkSel, sel, sel ? expVis(sel).map(x => ({card:x.o})) : [], dt, now, {gain:2.2, size:.19, flat:true, n:110});
     linkLayer(linkSet, hv, hv ? expTargets(hv) : [], dt, now, {gain:.95, size:.11, flat:true, n:90});
     return;
   }
@@ -3983,7 +4082,7 @@ canvasEl.addEventListener('pointermove', e => {
 ['pointerup', 'pointercancel'].forEach(t => canvasEl.addEventListener(t, e => { touchPts.delete(e.pointerId); if (touchPts.size < 2) pinch0 = 0; }, true));
 canvasEl.addEventListener('contextmenu', e => {
   e.preventDefault();
-  if (EXP.on){ setRay(e); const h = expPick(); if (h) openDetail(h.c); else closeDetail(); return; }
+  if (EXP.on){ setRay(e); const h = expPick(); if (h) expSelect(h.c); else expDeselect(); return; }
   if (busy) return;
   if (IMM.on) return;   // en la tirada el clic derecho no hace nada
   setRay(e); const c = pick();
@@ -5662,7 +5761,7 @@ function renderScene(dt){
 
 
 /* ---------- explorar el mazo: todas las cartas como un mapa que se revela de a poco ---------- */
-const EXP_DIR = V(0, 1, .34).normalize(), EXP_MIN = 5, EXP_MAX = 92;
+const EXP_DIR = V(0, 1, .34).normalize(), EXP_MIN = 5, EXP_MAX = 260;
 const expKey = () => 'mesa-mapa-' + (baseMode ? 'base' : 'propio');
 // el circuito en el centro, cada categoría en su territorio alrededor, y fuerzas que acercan lo que está vinculado
 function expSolve(N, nbr, cat, ring, center, rnd, CW, CH){
@@ -5817,19 +5916,17 @@ function expClamp(){
   EXP.tx = Math.max(b.x0 - 4, Math.min(b.x1 + 4, EXP.tx)); EXP.tz = Math.max(b.z0 - 4, Math.min(b.z1 + 4, EXP.tz));
   EXP.dist = Math.max(EXP_MIN, Math.min(EXP_MAX, EXP.dist));
 }
-// encuadra un grupo de cartas, dejando lugar para la barra de arriba y el panel de abajo
+// encuadra un grupo de cartas en el espacio libre (debajo de la barra, arriba de la hoja o a la izquierda del panel)
 function expFit(cards, minDist = 8){
   cards = cards.filter(c => c && c.mp); if (!cards.length) return;
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   cards.forEach(c => { x0 = Math.min(x0, c.mp.x); x1 = Math.max(x1, c.mp.x); z0 = Math.min(z0, c.mp.z); z1 = Math.max(z1, c.mp.z); });
-  const w = x1 - x0 + CW + 1.6, d = z1 - z0 + CH + 1.6, tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-  const avail = Math.max(.45, 1 - (90 + ($('#expHud').offsetHeight || 0) + 20)/innerHeight);
-  EXP.tx = (x0 + x1)/2; EXP.tz = (z0 + z1)/2;
-  EXP.dist = Math.max(minDist, (w/2)/(tf*camera.aspect*.96), (d/2)*EXP_DIR.y/(tf*avail));
-  // el centro se corre para compensar que el panel de abajo es más alto que la barra de arriba
-  const hudH = ($('#expHud').offsetHeight || 0) + 14, topH = 84;
-  EXP.tz += ((hudH - topH)/2)*(2*Math.min(EXP_MAX, EXP.dist)*tf/innerHeight)/EXP_DIR.y;
+  const w = x1 - x0 + CW + 1.2, d = z1 - z0 + CH + 1.2, tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const f = expFree(), fh = Math.max(110, f.bottom - f.top), fw = Math.max(160, f.right - f.left);
+  EXP.dist = Math.max(minDist, (w/2)*innerWidth/(fw*tf*camera.aspect), (d/2)*EXP_DIR.y*innerHeight/(fh*tf));
+  expAim((x0 + x1)/2, (z0 + z1)/2, f);
   expClamp(); expCam();
+  if (reduce){ cam.pos.copy(cam.gpos); cam.look.copy(cam.glook); }
 }
 const expShown = () => allCards.filter(c => c.state === 'map' && c.mapOn);
 const expHidden = c => c.data.links.map(cardByUid).filter(o => o && o !== c && o.state === 'map' && !o.mapOn);
@@ -6016,12 +6113,18 @@ function expEnter(o = {}){
   if (EXP.bb){ const b = EXP.bb; EXP.glow.position.x = (b.x0 + b.x1)/2; EXP.glow.position.z = (b.z0 + b.z1)/2; EXP.glow.scale.set(Math.max(1, (b.x1 - b.x0 + 12)/30), Math.max(1, (b.z1 - b.z0 + 12)/26), 1); }
   expLabelsBuild(); setTableVis(false);
   $('#expHud').hidden = false; expHud(); syncExpBtn(); updateStatus();
+  expReset(); expUiOn(true);
   if (slow) EXP.slowUntil = performance.now() + 4500;
   if (first.size){
     // arranca ya encima de su grupo (sin recorrer el mapa) y se acerca despacio
     expFit([...first], 6); cam.look.copy(cam.glook); cam.pos.copy(cam.glook).addScaledVector(EXP_DIR, EXP.dist*1.45);
     camera.position.copy(cam.pos); camera.lookAt(cam.look);
-  } else expFit(expShown(), 9);
+  } else {
+    // v·30: arranca en el centro del esquema, a una distancia en la que las cartas se leen (no el mapa entero, que de lejos no se lee)
+    expFit(EXP.core, 6);
+    const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), px = innerWidth <= 760 ? innerWidth*.2 : 72, dl = CW*innerWidth/(2*tf*camera.aspect*px);
+    if (EXP.dist > dl){ const cs = EXP.core.filter(c => c.mp), cx = cs.reduce((n, c) => n + c.mp.x, 0)/cs.length, cz = cs.reduce((n, c) => n + c.mp.z, 0)/cs.length; EXP.dist = dl; expAim(cx, cz, expFree()); expClamp(); expCam(); }
+  }
   canvasEl.style.cursor = 'grab';
   Sfx.slide(); Sfx.riffle(24, .6*SPEED, .1);
 }
@@ -6039,7 +6142,7 @@ function expExit(){
     if (c.expTmp) releaseFront(c);
     c.expTmp = false;
   });
-  expLabelsDispose(); if (EXP.glow) EXP.glow.material.opacity = 0; immCardClose();
+  expLabelsDispose(); if (EXP.glow) EXP.glow.material.opacity = 0; immCardClose(); EXP.sel = null; expUiOn(false);
   $('#expHud').hidden = true; setTableVis(true);
   defaultCam(); applyGroups(true); syncExpBtn(); updateStatus();
 }
@@ -6049,7 +6152,7 @@ function expAbort(){
   EXP.on = false; EXP.press = null; EXP.sig = ''; document.body.classList.remove('exploring');
   disposeLinks(linkSel); linkSel.key = ''; linkSel.src = null;
   allCards.forEach(c => { if (!c.bendF) c.body.visible = true; });
-  expLabelsDispose(); $('#expHud').hidden = true; setTableVis(true); syncExpBtn();
+  expLabelsDispose(); $('#expHud').hidden = true; setTableVis(true); syncExpBtn(); EXP.sel = null; expUiOn(false);
 }
 // revela cartas: salen volando desde la carta elegida (o desde su vecina ya visible) hasta su lugar en el mapa
 function expReveal(src, list, o = {}){
@@ -6122,7 +6225,7 @@ function expMove(e){
   if (h) hoverPt.copy(h.p);
   hoverAny = c;
   if (c !== hoverFx){ hoverFx = c; if (c){ c.isTop = true; c.hoverSide = Math.random() < .5 ? -1 : 1; Sfx.hover(false); } }
-  if (c && c !== detailCard){ tip.textContent = `${cardName(c)} · ${catById(c.data.cat).name}`; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.hidden = false; }
+  if (c && c !== EXP.sel){ tip.textContent = `${cardName(c)} · ${catById(c.data.cat).name}`; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.hidden = false; }
   else tip.hidden = true;
   canvasEl.style.cursor = c ? 'pointer' : 'grab';
 }
@@ -6152,6 +6255,7 @@ function expGroupAt(){
 }
 function expGroupOpen(b){
   if (!b) return;
+  if (EXP.on){ EXP.sel = null; EXP.sheet = 'intro'; expSheet(); document.body.classList.add('exp-grp'); expSheetH(); }
   const c0 = b.cards[0], cat = catById(c0.data.cat), single = b.key[0] === '@', name = single ? cardName(c0) : b.key;
   const desc = single ? ((c0.data.src || {}).descripcion || '') : (cat.desc || '');
   const nm = k => { const x = (EXP.blocks || []).find(y => y.key === k); return x ? (k[0] === '@' ? cardName(x.cards[0]) : k) : k; };
@@ -6178,11 +6282,14 @@ function expUp(){
   canvasEl.style.cursor = p.c ? 'pointer' : 'grab';
   if (p.moved) return;
   const c = p.c, now = performance.now();
-  if (!c){ closeDetail(); setRay({clientX:p.x, clientY:p.y}); const g = expGroupAt(); if (g) expGroupOpen(g); else immCardClose(); return; }
+  // v·30: tocar elige (sin doble toque); tocar la elegida agranda o achica el panel; tocar el fondo la suelta
+  if (!c){
+    if (EXP.sel){ expDeselect(); return; }
+    setRay({clientX:p.x, clientY:p.y}); const g = expGroupAt(); if (g) expGroupOpen(g); else immCardClose(); return;
+  }
   immCardClose();
-  if (EXP.tap.c === c && now - EXP.tap.t < 340){ EXP.tap = {c:null, t:0}; expRevealFrom(c); return; }
-  EXP.tap = {c, t:now};
-  if (detailCard !== c) openDetail(c);
+  if (EXP.sel === c){ EXP.sheet = EXP.sheet === 'full' ? 'card' : 'full'; expSheet(); expFocus(c); return; }
+  expSelect(c);
 }
 function expWheel(e){
   setRay(e);
@@ -6193,15 +6300,21 @@ function expWheel(e){
 }
 function expUpdate(dt, now){
   if (EXP.glow) EXP.glow.material.opacity += ((EXP.on ? .32 : 0) - EXP.glow.material.opacity)*Math.min(1, dt*2);
+  // con «Ver todo el mapa» en celular la cámara se aleja más que el plano lejano de siempre (160)
+  const far = EXP.on ? Math.max(160, Math.round(camera.position.distanceTo(cam.look)*1.4 + 20)) : 160;
+  if (Math.abs(camera.far - far) > 4){ camera.far = far; camera.updateProjectionMatrix(); }
   if (!EXP.on) return;
   felt.visible = slab.visible = tableRim.visible = underGlow.visible = ring.visible = handLine.visible = false;
   // la carta bajo el cursor (o, si no hay, la elegida) deja a pleno solo a sus vinculadas; el resto baja a la mitad
-  const focus = hoverAny && hoverAny.state === 'map' && hoverAny.mapOn ? hoverAny : detailCard && detailCard.state === 'map' && detailCard.mapOn ? detailCard : null;
-  const near = focus ? new Set([focus.data.uid, ...focus.data.links]) : null;
+  // v·30: la elegida y sus conexiones visibles quedan a pleno; si no hay, lo buscado o la entrada temática
+  const sel = EXP.sel && EXP.sel.state === 'map' && EXP.sel.mapOn ? EXP.sel : null;
+  const near = sel ? new Set([sel, ...expVis(sel).map(x => x.o)]) : EXP.found && EXP.found.size ? EXP.found : EXP.themeSet;
+  const grp = !!(document.getElementById('immCard') && !document.getElementById('immCard').hidden);
+  if (grp !== document.body.classList.contains('exp-grp')){ document.body.classList.toggle('exp-grp', grp); expSheetH(); }
   for (const c of allCards){
     if (c.state !== 'map') continue;
     if (c.mapOn){
-      const t = !near || near.has(c.data.uid) ? 1 : .2;
+      const t = !near || near.has(c) ? 1 : .2;
       c.dim = (c.dim === undefined ? 1 : c.dim) + (t - (c.dim === undefined ? 1 : c.dim))*Math.min(1, dt*9);
       const fm = c.front.material; fm.color.setScalar(c.dim); fm.emissiveIntensity *= c.dim;
     }
@@ -6226,6 +6339,255 @@ $('#expAll').addEventListener('click', expRevealAll);
 $('#expRestart').addEventListener('click', expRestart);
 $('#expFit').addEventListener('click', () => expFit(expShown(), 9));
 $('#dReveal').addEventListener('click', () => { if (detailCard && detailCard.state === 'map') expRevealFrom(detailCard); });
+
+/* ---------- explorar (v·30): elegir y acercar, conexiones de a poco, búsqueda, entradas y recorrido ---------- */
+// cómo se lee cada tipo de vínculo desde la carta de origen (0) y desde la de destino (1). Todas con «puede» o «suele»:
+// son caminos posibles del mazo, curados a mano, no reglas
+const EXP_REL = {
+  lleva_a:['Puede llevar a', 'Puede venir de'], viene_de:['Puede venir de', 'Puede llevar a'], opuesto:['Contrasta con', 'Contrasta con'],
+  despierta:['Puede despertar', 'Puede despertarse con'], te_hace_pensar:['Puede hacerte pensar en', 'Puede aparecer con'],
+  te_lleva_a:['Puede llevarte a', 'Puede aparecer ante'], puede_atraparte:['Puede atraparte en', 'Puede atraparte a partir de'],
+  te_ayuda:['Te puede ayudar', 'Puede ayudarte con'], te_orienta:['Te puede orientar', 'Puede orientarte en'],
+  'suele_acompañar':['Suele acompañar a', 'Suele venir con'], puede_venir_de:['Puede venir de', 'Puede dar lugar a'],
+  ingrediente:['Tiene como ingrediente', 'Es ingrediente de'], ocurre_en:['Ocurre en', 'En ella puede ocurrir'], actua_sobre:['Actúa sobre', 'Puede cambiar con'],
+  hilo:['Comparte un hilo con', 'Comparte un hilo con'], relacionada:['Relacionada con', 'Relacionada con']
+};
+// entradas temáticas: solo agrupan categorías que ya existen en el mazo
+const EXP_TEMAS = [
+  ['emociones', 'Emociones', ['Emociones de protección', 'Emociones de apertura']],
+  ['patrones', 'Patrones', ['Respuestas automáticas', 'Trampas', 'Distorsiones cognitivas', 'Modos mentales']],
+  ['vinculos', 'Vínculos', ['Vínculos', 'Heridas de infancia', 'Raíces', 'Necesidades']],
+  ['recursos', 'Recursos', ['Recursos', 'Capacidades', 'Actitudes', 'Prácticas']],
+  ['sentido', 'Sentido', ['Brújula', 'Profundidad', 'Esenciales']]
+];
+const expNrm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const expLim = () => innerWidth <= 760 ? 5 : 8;
+const expY = (list, last = ' y ') => list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + last + list[list.length - 1];
+function expReset(){
+  Object.assign(EXP, {sel:null, sheet:'intro', hist:[], seen:new Set(), q:'', theme:'', themeSet:null, found:null, inc:null, conns:null, connFor:null, all:false, fcat:''});
+}
+expReset();
+function expConns(c){
+  if (!c) return [];
+  if (EXP.connFor === c && EXP.conns) return EXP.conns;
+  if (!EXP.inc){ EXP.inc = new Map(); allCards.forEach(o => (o.data.vlinks || []).forEach(v => { if (!EXP.inc.has(v.a)) EXP.inc.set(v.a, []); EXP.inc.get(v.a).push({from:o, tipo:v.tipo}); })); }
+  const best = new Map();
+  const add = (o, tipo, dir) => {
+    if (!o || o === c || o.state !== 'map') return;
+    const t = EXP_REL[tipo] ? tipo : 'relacionada', r = t === 'relacionada' ? 3 : t === 'hilo' ? 2 : dir === 'out' ? 0 : 1;
+    const b = best.get(o); if (!b || r < b.r) best.set(o, {o, tipo:t, dir, r, src:'curada'});   // src: 'curada' (del mazo); las sugeridas por IA irían aparte
+  };
+  (c.data.vlinks || []).forEach(v => add(cardByUid(v.a), v.tipo, 'out'));
+  (EXP.inc.get(c.data.uid) || []).forEach(v => add(v.from, v.tipo, 'in'));
+  c.data.links.forEach(u => add(cardByUid(u), 'relacionada', 'out'));   // vínculos hechos a mano en el editor
+  // de las más relevantes a las menos, alternando tipos para que las primeras no sean todas iguales
+  const groups = new Map(); [...best.values()].sort((a, b) => a.r - b.r).forEach(x => { const k = x.tipo + x.dir; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+  const out = [];
+  [[0, 1], [2], [3]].forEach(tier => {
+    const gs = [...groups.values()].filter(g => tier.includes(g[0].r)), n = gs.reduce((m, g) => Math.max(m, g.length), 0);
+    for (let i = 0; i < n; i++) gs.forEach(g => { if (g[i]) out.push(g[i]); });
+  });
+  EXP.connFor = c; EXP.conns = out;
+  return EXP.conns;
+}
+// las conexiones que se ven (lista e hilos): las más relevantes primero, de a 5 en celular (8 en compu), con el filtro de categoría
+function expVis(c){
+  let a = expConns(c); if (EXP.fcat) a = a.filter(x => x.o.data.cat === EXP.fcat);
+  return EXP.all ? a : a.slice(0, expLim());
+}
+// el espacio libre de la pantalla: debajo de la barra, arriba de la hoja (celular) o a la izquierda del panel (compu)
+function expFree(){
+  const W = innerWidth, H = innerHeight, ui = $('#expUi'), on = ui && !ui.hidden && !document.body.classList.contains('exp-grp');
+  const nav = document.querySelector('#immTop .imm-nav'), top = (nav && nav.getBoundingClientRect().bottom || 56) + 6;
+  const r = on ? $('#expSheet').getBoundingClientRect() : null, desk = W > 760;
+  return {top, bottom:on && !desk ? r.top - 8 : H - 10, left:0, right:on && desk ? r.left - 10 : W};
+}
+function expAim(x, z, f){
+  const W = innerWidth, H = innerHeight, k = 2*Math.min(EXP_MAX, EXP.dist)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/H;
+  EXP.tx = x - ((f.left + f.right)/2 - W/2)*k; EXP.tz = z - ((f.top + f.bottom)/2 - H/2)*k/EXP_DIR.y;
+}
+// la cámara se desliza hasta la carta y la acerca (las cartas no se mueven); queda centrada en el espacio libre
+function expFocus(c){
+  if (!c || !c.mp) return;
+  const f = expFree(), W = innerWidth, H = innerHeight, tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const fh = Math.max(110, f.bottom - f.top), fw = Math.max(160, f.right - f.left);
+  const ph = Math.min(fh*.62, 380);   // alto de la carta en pantalla (en compu, nunca más de 380 px)
+  EXP.dist = Math.max(EXP_MIN, CH*EXP_DIR.y*H/(2*tf*ph), CW*W/(2*tf*camera.aspect*fw*.42));
+  expAim(c.mp.x, c.mp.z, f); expClamp(); expCam();
+  if (reduce){ cam.pos.copy(cam.gpos); cam.look.copy(cam.glook); }
+}
+function expZoom(s){
+  const f = expFree(), W = innerWidth, H = innerHeight, tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), k = 2*EXP.dist*tf/H;
+  // se acerca o se aleja alrededor del centro del espacio libre
+  const px = EXP.tx + ((f.left + f.right)/2 - W/2)*k, pz = EXP.tz + ((f.top + f.bottom)/2 - H/2)*k/EXP_DIR.y;
+  const nd = Math.max(EXP_MIN, Math.min(EXP_MAX, EXP.dist*s)), r = nd/EXP.dist;
+  EXP.tx = px + (EXP.tx - px)*r; EXP.tz = pz + (EXP.tz - pz)*r; EXP.dist = nd; expClamp(); expCam();
+}
+function expSelect(c, o = {}){
+  if (!c || !EXP.on || c.state !== 'map') return;
+  immCardClose(); document.body.classList.remove('exp-grp');
+  if (EXP.sel !== c){ EXP.all = false; EXP.fcat = ''; }
+  EXP.sel = c; EXP.sheet = o.full ? 'full' : 'card';
+  if (o.push !== false && EXP.hist[EXP.hist.length - 1] !== c) EXP.hist.push(c);
+  EXP.seen.add(c);
+  expSheet(); expFocus(c);
+  Sfx.tap(); haptic('tap');
+}
+function expDeselect(){
+  if (!EXP.sel) return;
+  EXP.sel = null; EXP.sheet = 'intro'; expSheet();
+}
+function expBack(){
+  if (EXP.hist.length < 2) return;
+  EXP.hist.pop(); expSelect(EXP.hist[EXP.hist.length - 1], {push:false});
+}
+function expTrailRestart(){
+  EXP.hist = []; EXP.seen = new Set(); EXP.sel = null; EXP.sheet = 'intro'; EXP.theme = ''; EXP.themeSet = null; EXP.q = ''; EXP.found = null;
+  expSheet(); expFit(EXP.core, 6); Sfx.slide();
+}
+const expThemeCards = th => allCards.filter(c => c.state === 'map' && th[2].includes(catById(c.data.cat).name));
+function expTheme(key){
+  const th = EXP_TEMAS.find(t => t[0] === key);
+  EXP.theme = th && EXP.theme !== key ? key : ''; EXP.q = ''; EXP.found = null;
+  EXP.themeSet = EXP.theme ? new Set(expThemeCards(th)) : null;
+  expSheet();
+  if (EXP.themeSet && EXP.themeSet.size) expFit([...EXP.themeSet], 6);
+  Sfx.tap();
+}
+function expSearch(q){
+  const out = [];
+  allCards.forEach(c => {
+    if (c.state !== 'map') return;
+    const cat = catById(c.data.cat);
+    const x = c._sx || (c._sx = {n:expNrm(cardName(c)), k:expNrm(cat.name + ' ' + (c.data.sub || '')), d:expNrm((c.data.src || {}).descripcion || '')});
+    const s = x.n.startsWith(q) ? 0 : x.n.includes(q) ? 1 : x.k.includes(q) ? 2 : x.d.includes(q) ? 3 : -1;
+    if (s >= 0) out.push([s, c]);
+  });
+  return out.sort((a, b) => a[0] - b[0] || cardName(a[1]).localeCompare(cardName(b[1]))).slice(0, 12).map(a => a[1]);
+}
+const expItem = c => { const cat = catById(c.data.cat);
+  return `<li><button type="button" class="es-it${EXP.seen.has(c) ? ' seen' : ''}" data-uid="${esc(c.data.uid)}" style="--c:${cat.edge}"><i></i><span><b>${esc(cardName(c))}</b><small>${esc(cat.name)}</small></span></button></li>`; };
+const expTrailHTML = () => `<div class="es-trail">${[...EXP.seen].map(c => `<button type="button" data-uid="${esc(c.data.uid)}" aria-current="${c === EXP.sel}">${esc(cardName(c))}</button>`).join('')}</div>
+  <button type="button" class="es-link" data-a="restart">Empezar de nuevo</button>`;
+function expResHTML(){
+  const q = expNrm(EXP.q).trim();
+  if (q.length >= 2){
+    const r = expSearch(q); EXP.found = new Set(r);
+    return r.length ? `<ul class="es-list">${r.map(expItem).join('')}</ul>` : `<p class="es-hint">No encontré cartas con «${esc(EXP.q.trim())}».</p>`;
+  }
+  EXP.found = null;
+  const th = EXP_TEMAS.find(t => t[0] === EXP.theme);
+  if (th){ const cs = [...(EXP.themeSet || [])]; return `<p class="es-note">Agrupa ${esc(expY(th[2]))} · ${cs.length} cartas</p><ul class="es-list">${cs.map(expItem).join('')}</ul>`; }
+  return `${EXP.seen.size ? `<h3>Tu recorrido</h3>${expTrailHTML()}` : ''}
+    <p class="es-hint">Tocá una carta para verla de cerca. Arrastrá para moverte; pellizcá o usá + y − para acercarte.</p>`;
+}
+function expIntroHTML(){
+  return `<input class="es-q" id="esQ" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Buscar una carta o un tema" aria-label="Buscar en el mazo" value="${esc(EXP.q)}">
+  <div class="es-chips" role="group" aria-label="Entradas al mapa">${EXP_TEMAS.map(t => `<button type="button" class="es-chip" data-tema="${t[0]}" aria-pressed="${EXP.theme === t[0]}">${esc(t[1])}</button>`).join('')}<button type="button" class="es-chip" data-a="azar">Una carta al azar</button></div>
+  <div id="esRes">${expResHTML()}</div>`;
+}
+function expCardHTML(c){
+  const d = c.data, cat = catById(d.cat), k = d.src || {}, full = EXP.sheet === 'full';
+  const all = expConns(c), fl = EXP.fcat ? all.filter(x => x.o.data.cat === EXP.fcat) : all, vis = expVis(c);
+  const bl = d.blocks.filter(b => b.text && b.text.trim()), n0 = k.descripcion && k.descripcion.trim() ? 1 : bl.length && bl[0].type === 'p' ? 1 : 0;
+  const desc = n0 ? bl[0].text : '', prev = EXP.hist.length > 1 ? EXP.hist[EXP.hist.length - 2] : null;
+  let h = `<div class="es-top">${prev ? `<button type="button" class="es-back" data-a="back" aria-label="Volver a ${esc(cardName(prev))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${esc(cardName(prev))}</button>` : ''}</div>
+    <p class="es-cat" style="--c:${cat.edge}"><i></i>${esc(cat.name)}${d.sub ? ` · ${esc(d.sub)}` : ''}</p>
+    <h2>${esc(cardName(c))}</h2>
+    ${desc ? `<p class="es-desc">${esc(desc)}</p>` : ''}
+    <p class="es-n">${all.length ? `${all.length} conexion${all.length === 1 ? '' : 'es'} en el mazo` : 'Sin conexiones en el mazo'}</p>`;
+  if (!full) return h + `<div class="es-row">${all.length ? '<button type="button" class="es-btn pri" data-a="con">Ver conexiones</button>' : ''}<button type="button" class="es-btn" data-a="more">Leer más</button></div>`;
+  const rest = bl.slice(n0);
+  if (rest.length) h += `<div class="es-body">${rest.map(b => b.type === 'sub' ? `<h4>${esc(b.text)}</h4>` : `<p>${esc(b.text)}</p>`).join('')}</div>`;
+  if (all.length){
+    const cats = []; all.forEach(x => { const id = x.o.data.cat; const e = cats.find(y => y.id === id); if (e) e.n++; else cats.push({id, name:catById(id).name, n:1}); });
+    h += `<h3 id="esCon">Conexiones</h3><p class="es-note">Vínculos curados del mazo: caminos posibles, no reglas.</p>`;
+    if (cats.length > 1) h += `<div class="es-chips" role="group" aria-label="Filtrar por categoría"><button type="button" class="es-chip" data-fcat="" aria-pressed="${!EXP.fcat}">Todas<small>${all.length}</small></button>${cats.map(ct => `<button type="button" class="es-chip" data-fcat="${esc(ct.id)}" aria-pressed="${EXP.fcat === ct.id}">${esc(ct.name)}<small>${ct.n}</small></button>`).join('')}</div>`;
+    const groups = [];
+    vis.forEach(x => { const lab = EXP_REL[x.tipo][x.dir === 'out' ? 0 : 1], key = lab + '|' + x.dir; const g = groups.find(y => y.key === key); if (g) g.arr.push(x); else groups.push({key, lab, dir:x.dir, tipo:x.tipo, arr:[x]}); });
+    h += groups.map(g => `<div class="es-g"><p class="es-gt${POS_TIPOS.has(g.tipo) ? ' pos' : NEG_TIPOS.has(g.tipo) ? ' neg' : ''}"><span class="arr" aria-hidden="true">${g.dir === 'out' ? '→' : '←'}</span>${esc(g.lab)}</p><ul class="es-list">${g.arr.map(x => expItem(x.o)).join('')}</ul></div>`).join('');
+    if (fl.length > vis.length) h += `<button type="button" class="es-link" data-a="all">Ver las ${fl.length} conexiones</button>`;
+    else if (EXP.all && fl.length > expLim()) h += `<button type="button" class="es-link" data-a="less">Ver solo las principales</button>`;
+  }
+  return h + `<h3>Tu recorrido</h3>${expTrailHTML()}`;
+}
+function expSheet(){
+  const sh = $('#expSheet'), inn = $('#esIn'), c = EXP.sel, st = c ? (EXP.sheet === 'full' ? 'full' : 'card') : 'intro';
+  sh.dataset.s = st; inn.innerHTML = c ? expCardHTML(c) : expIntroHTML(); inn.scrollTop = 0;
+  sh.setAttribute('aria-label', c ? cardName(c) : 'Buscar en el mapa');
+  const g = $('#esGrip'); g.hidden = st === 'intro'; g.setAttribute('aria-expanded', String(st === 'full')); g.setAttribute('aria-label', st === 'full' ? 'Achicar el panel' : 'Agrandar el panel');
+  $('#expCtr').disabled = !c; $('#expUi').classList.toggle('full', st === 'full');
+  expSheetH();
+}
+function expSheetH(){
+  const ui = $('#expUi'); if (!ui || ui.hidden) return;
+  const r = $('#expSheet').getBoundingClientRect(), mob = innerWidth <= 760, hid = document.body.classList.contains('exp-grp');
+  const h = mob && !hid ? Math.max(0, innerHeight - r.top) : 0;
+  ui.style.setProperty('--esh', h + 'px'); ui.style.setProperty('--esw', mob || hid ? '0px' : Math.max(0, innerWidth - r.left) + 'px');
+  document.body.style.setProperty('--expsh', h + 'px');
+}
+function expUiOn(on){
+  $('#expUi').hidden = !on;
+  if (on){ expSheet(); return; }
+  document.body.classList.remove('exp-grp'); document.body.style.removeProperty('--expsh');
+}
+$('#esIn').addEventListener('click', e => {
+  if (!EXP.on) return;
+  const t = e.target, inn = $('#esIn');
+  const u = t.closest('[data-uid]'); if (u){ const o = cardByUid(u.dataset.uid); if (o) expSelect(o); return; }
+  const tm = t.closest('[data-tema]'); if (tm){ expTheme(tm.dataset.tema); return; }
+  const fc = t.closest('[data-fcat]'); if (fc){ const y = inn.scrollTop; EXP.fcat = fc.dataset.fcat; EXP.all = false; expSheet(); inn.scrollTop = y; Sfx.tap(); return; }
+  const a = t.closest('[data-a]'); if (!a) return;
+  const k = a.dataset.a, c = EXP.sel;
+  if (k === 'back') return expBack();
+  if (k === 'restart') return expTrailRestart();
+  if (k === 'azar'){ const pool = allCards.filter(x => x.state === 'map' && x !== EXP.sel); if (pool.length) expSelect(pool[Math.floor(Math.random()*pool.length)]); return; }
+  if (!c) return;
+  if (k === 'con' || k === 'more'){ EXP.sheet = 'full'; expSheet(); expFocus(c); if (k === 'con'){ const s = $('#esCon'); if (s) inn.scrollTop = s.offsetTop - 8; } Sfx.tap(); return; }
+  if (k === 'all' || k === 'less'){ const y = inn.scrollTop; EXP.all = k === 'all'; expSheet(); inn.scrollTop = y; Sfx.tap(); }
+});
+$('#esIn').addEventListener('input', e => {
+  if (e.target.id !== 'esQ') return;
+  EXP.q = e.target.value; if (EXP.q.trim()){ EXP.theme = ''; EXP.themeSet = null; document.querySelectorAll('#esIn [data-tema]').forEach(b => b.setAttribute('aria-pressed', 'false')); }
+  $('#esRes').innerHTML = expResHTML(); expSheetH();
+});
+$('#esIn').addEventListener('keydown', e => {
+  if (e.target.id !== 'esQ') return;
+  if (e.key === 'Enter'){ const f = EXP.found && [...EXP.found][0]; if (f){ e.target.blur(); expSelect(f); } }
+  if (e.key === 'Escape' && EXP.q){ e.stopPropagation(); EXP.q = ''; e.target.value = ''; $('#esRes').innerHTML = expResHTML(); expSheetH(); }
+});
+// la manija: tocarla alterna compacto y completo; deslizarla hacia abajo achica o suelta la carta, hacia arriba la agranda
+(() => {
+  const g = $('#esGrip'), sh = $('#expSheet'); let y0 = null, dy = 0, dragged = false;
+  g.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; dragged = false; g.setPointerCapture(e.pointerId); sh.classList.add('drag'); });
+  g.addEventListener('pointermove', e => { if (y0 === null) return; dy = e.clientY - y0; if (Math.abs(dy) > 6) dragged = true; sh.style.transform = dy > 0 ? `translateY(${dy}px)` : ''; });
+  const end = () => {
+    if (y0 === null) return; y0 = null; sh.classList.remove('drag'); sh.style.transform = '';
+    if (!dragged || !EXP.sel) return;
+    if (dy > 60){ if (EXP.sheet === 'full'){ EXP.sheet = 'card'; expSheet(); expFocus(EXP.sel); } else expDeselect(); }
+    else if (dy < -40 && EXP.sheet !== 'full'){ EXP.sheet = 'full'; expSheet(); expFocus(EXP.sel); }
+  };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  g.addEventListener('click', () => { if (dragged){ dragged = false; return; } if (!EXP.sel) return; EXP.sheet = EXP.sheet === 'full' ? 'card' : 'full'; expSheet(); expFocus(EXP.sel); Sfx.tap(); });
+})();
+$('#expZin').addEventListener('click', () => expZoom(1/1.5));
+$('#expZout').addEventListener('click', () => expZoom(1.5));
+$('#expCtr').addEventListener('click', () => { if (EXP.sel) expFocus(EXP.sel); });
+$('#expWhole').addEventListener('click', () => expFit(expShown(), 9));
+addEventListener('keydown', e => {
+  if (!EXP.on || e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
+  if (e.key === 'Escape'){
+    if (document.body.classList.contains('exp-grp')) return;
+    if (EXP.sel && EXP.sheet === 'full'){ EXP.sheet = 'card'; expSheet(); expFocus(EXP.sel); }
+    else if (EXP.sel) expDeselect();
+    else if (EXP.theme) expTheme(EXP.theme);
+    return;
+  }
+  if (e.key === '+' || e.key === '='){ expZoom(1/1.5); e.preventDefault(); }
+  else if (e.key === '-' || e.key === '_'){ expZoom(1.5); e.preventDefault(); }
+  else if (e.key === 'Backspace' && EXP.hist.length > 1){ expBack(); e.preventDefault(); }
+});
+addEventListener('resize', () => { if (!EXP.on) return; expSheetH(); if (EXP.sel) expFocus(EXP.sel); });
 
 /* ---------- el ojo de la mesa mira al cursor ---------- */
 addEventListener('pointermove', e => {

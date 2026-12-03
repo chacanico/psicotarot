@@ -221,8 +221,24 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   barra clásica (`.bar`) no se muestra. El menú ☰ cambia según el modo (`.mm-free` mesa libre: barajar, robar, recoger,
   escenario; `.mm-exp` exploración: encuadrar; `adm-only`: configurar, cargar, actualizar, exportar) y sus ítems con
   `data-k` aprietan los botones de la barra clásica. «Comenzar de nuevo» y la voz solo se ven en la tirada.
-- Exploración: todas las cartas a la vista desde el principio y sin panel de abajo (`#expHud` oculto). Sin hilos ni resaltado al
-  pasar el mouse: solo la carta elegida muestra sus vínculos.
+- Exploración: todas las cartas a la vista desde el principio (`#expHud` oculto; revelar y doble toque ya no se usan). Sin hilos ni
+  resaltado al pasar el mouse: solo la carta elegida muestra sus vínculos.
+- Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
+  - Entrada acercada al centro del esquema (cartas de ~20 % del ancho en celular, 72 px en compu); «Ver todo el mapa» aparte
+    (`EXP_MAX` 260).
+  - Tocar elige (`expSelect`): la cámara se desliza y la acerca en el espacio libre (`expFree`, `expAim`, `expFocus`) sin mover cartas.
+    Tocar la elegida agranda o achica el panel; tocar el fondo la suelta (`expDeselect`; sin carta elegida abre el grupo como antes).
+  - Panel propio `#expUi` (no usa `#detail`): `#expSheet` es hoja abajo en celular y columna a la derecha en compu, con estados
+    `intro` (búsqueda, entradas temáticas `EXP_TEMAS`, carta al azar, recorrido), `card` (categoría, nombre, descripción corta,
+    cantidad de conexiones, «Ver conexiones» y «Leer más») y `full` (texto completo, conexiones, recorrido). La manija `#esGrip`
+    alterna y se desliza; Escape achica o suelta. `--esh`/`--esw` corren los controles y la versión.
+  - Controles `.exp-ctl` de 44 px: acercar, alejar (`expZoom`, alrededor del centro libre), centrar en la elegida y ver todo.
+  - Conexiones (`expConns`): salientes y entrantes con su frase dirigida (`EXP_REL`, siempre con «puede»/«suele»), marcadas
+    `src:'curada'`; orden tipadas salientes y entrantes, hilos, «relacionada», alternando tipos. `expVis` muestra 5 (8 en compu),
+    «Ver las N» y filtro por categoría (`EXP.fcat`); los hilos (`linkUpdate`) y el oscurecido (`expUpdate`) siguen esa misma lista.
+  - Recorrido de la sesión (`EXP.hist` para «Volver», `EXP.seen` para la lista); nada nuevo se guarda en el navegador.
+  - Búsqueda sin tildes por nombre, categoría, subcategoría y descripción (`expSearch`). Las entradas temáticas solo agrupan
+    categorías existentes; no se usa la afinidad del motor profundo (`PRO_CARD`) ni datos de tiradas.
 - Paneles y modales sin cruz (`.imc-x`, `.dclose` ocultos): se cierran tocando afuera (un `pointerdown` global para el DOM;
   sobre la mesa, cada modo decide) o con Escape.
 - Nunca texto en mayúsculas sostenidas (ni `text-transform:uppercase` ni `toUpperCase`), tampoco en el panel.
