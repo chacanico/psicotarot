@@ -1704,6 +1704,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
     <input id="edSearch" type="search" placeholder="Buscar cartas" aria-label="Buscar cartas">
     <div class="seg" role="group" aria-label="Vista"><button data-view="fichas" aria-pressed="true">Fichas</button><button data-view="galeria" aria-pressed="false">Galería</button><button data-view="tabla" aria-pressed="false">Tabla</button></div>
     <div class="seg miss" role="group" aria-label="Mostrar solo cartas incompletas"><button data-miss="desc" aria-pressed="false">Sin descripción</button><button data-miss="img" aria-pressed="false">Sin imagen</button></div>
+    <button type="button" class="quiet ed-load" data-in="inFronts">Cargar frentes</button><button type="button" class="quiet ed-load" data-in="inBacks">Cargar dorso</button>
     <button id="edClose" class="primary">Listo</button>
   </header>
   <div class="ed-body">
@@ -1764,7 +1765,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·34</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·35</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1849,11 +1850,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
     <button class="imm-link adm-only" id="immBetaPro">Tirada profunda (beta)</button>
     <button class="imm-link adm-only" id="immChat">Chat de prueba</button>
     <button class="imm-link adm-only" data-k="btnCards">Configurar cartas</button>
-    <button class="imm-link adm-only" data-k="inFronts">Cargar frentes</button>
-    <button class="imm-link adm-only" data-k="inBacks">Cargar dorso</button>
-    <button class="imm-link adm-only" data-k="inBase">Actualizar desde la base</button>
     <button class="imm-link adm-only" data-k="btnExport">Exportar datos</button>
-    <button class="imm-link adm-only" id="immBg">Fondo: Original</button>
   </div>
   <div class="imm-head"><h2 class="imm-y imm-title" id="immTitle"></h2><p class="imm-y imm-sub" id="immSub"></p></div>
   <div class="imm-x imm-lead" id="immLead" aria-live="polite"></div>
@@ -2166,7 +2163,9 @@ function applyScene(id, applyTable, music){
 /* ---------- cielo cósmico (2D, detrás del 3D): estrellas con parallax, nebulosas, constelaciones, cometas,
    galaxias, agujeros negros, planetas y ovnis. Lo elige el admin en el menú («Fondo»); el resto ve el original ---------- */
 const BG_MODES = {original:'Original', cosmico:'Cósmico'};
-function bgMode(){ if (!ADMIN.on || document.body.classList.contains('janet')) return 'cosmico'; try { const v = localStorage.getItem('mesa-fondo'); return BG_MODES[v] ? v : 'cosmico'; } catch(e){ return 'cosmico'; } }
+// v·35: sin selector de fondo, siempre el cósmico (se borra lo que haya quedado guardado)
+try { localStorage.removeItem('mesa-fondo'); } catch(e){}
+function bgMode(){ return 'cosmico'; }
 function bgSet(v){ try { localStorage.setItem('mesa-fondo', BG_MODES[v] ? v : 'original'); } catch(e){} bgLabel(); }
 function bgLabel(){ const b = document.getElementById('immBg'); if (b) b.textContent = 'Fondo: ' + BG_MODES[bgMode()]; }
 // fondo del modo NOA: «Ocaso norteño» (portado de ocaso-norteno-v5.html). Cielo que va y viene entre el atardecer y la noche
@@ -8882,8 +8881,10 @@ function immEye(){
     const head = (im.querySelector('.imm-head') || {}).offsetHeight || 100, home = im.querySelector('#immEnd .home');
     let cards = home ? home.offsetHeight : (narrow ? W*.66*1.5 + 22 : Math.min(330, .23*W, .39*H)*1.5);
     if (narrow){
-      const room = H - navB - 12 - ((up + dn)*ts + 12 + head + 22) - 26, cw = Math.max(150, Math.min(W*.66, room/1.5));
-      im.style.setProperty('--hcw', cw.toFixed(0) + 'px'); cards = cw*1.5 + 22;
+      // v·35: también entra «No soy X» debajo de las cartas (por eso son un poco más chicas)
+      const nm = im.querySelector('.home-notme'), nmH = nm ? nm.offsetHeight + 22 : 0;
+      const room = H - navB - 12 - ((up + dn)*ts + 12 + head + 22) - 26 - nmH, cw = Math.max(130, Math.min(W*.6, room/1.5));
+      im.style.setProperty('--hcw', cw.toFixed(0) + 'px'); cards = cw*1.5 + 22 + nmH;
     }
     const total = (up + dn)*ts + 12 + head + 22 + cards, start = navB + Math.max(0, (H - 12 - navB - total)/2);
     ty = start + up*ts;
@@ -10731,7 +10732,8 @@ $('#immMenu').addEventListener('click', e => { const b = e.target.closest('[data
   box.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; e.stopPropagation(); backSetColor(b.dataset.c); paint(); Sfx.tap(); });
   box.querySelector('input').addEventListener('input', e => { backSetColor(e.target.value); paint(); });
   box.addEventListener('click', e => e.stopPropagation()); paint(); }
-$('#immBg').addEventListener('click', () => { bgSet(bgMode() === 'cosmico' ? 'original' : 'cosmico'); }); bgLabel();
+// v·35: «Fondo» salió del menú (queda el cósmico); cargar frentes y dorso, desde el editor de cartas
+document.querySelectorAll('#editor .ed-load').forEach(b => b.addEventListener('click', () => { const i = document.getElementById(b.dataset.in); if (i) i.click(); }));
 
 // tirada especial (beta): solo admin; va al inicio si hace falta y arranca la tirada con el motor experimental
 function betaGo(kind){ immMenu(false); if (!ADMIN.on) return; IMM.betaNext = kind; const wait = EXP.on ? 900 : 350; if (!(IMM.on && IMM.mode === 'boot')) immHome(); setTimeout(() => { if (IMM.mode === 'boot') immStart(); else IMM.betaNext = false; }, wait); }
