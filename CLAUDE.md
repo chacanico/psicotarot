@@ -576,7 +576,24 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
     repreguntas también van entre carta y carta: `RD.noaPre = {k, n}` (la de la carta cuenta como la primera; 2 a 3 por carta,
     `NOA_PRE_MAX`); `noaPreQ(última respuesta)` insiste con algo más específico si la respuesta es corta (< 5 palabras) o vaga y, si la
     IA no trae pregunta cuando falta la segunda, usa `NOA_INSISTE`. Con la carta sacada por el oráculo, la lectura no arranca con «Elegiste».
-  - Menú ☰: «No soy X» va debajo de las opciones (antes de «Admin»).
+  - Menú ☰: «No soy X» iba debajo de las opciones; desde v·33 está en el inicio (ver abajo).
+- v2026.12.02·33 (pedidos del usuario):
+  - Celular: el oráculo centrado (capa `c1`) va más arriba (.43) para separarse del saludo. Tocar el oráculo no muestra el recuadro
+    de toque del navegador (`-webkit-tap-highlight-color`, sin selección ni contorno de foco).
+  - Barra: sin los íconos de inicio ni de comenzar de nuevo (`#immHome`, `#immRestart` ocultos por CSS; la marca vuelve al inicio).
+  - «No soy X» va en el inicio, debajo de las cartas (`immHomeHTML`, `.home-notme`, `data-a="notme"`); ya no está en el menú ☰.
+  - Tirada normal: después de la primera pregunta, una repregunta antes de la primera carta (`RD.noaPre = {k, max:1, normal:true}`,
+    `rdPreQ` con Haiku, respaldo `RD_PRE_FB`): más contexto o dónde poner el foco. El comentario del oráculo (`rdQuipFor`) va delante
+    de esa pregunta. Tu respuesta se ve grande como siempre y después sale la carta. En NOA sigue su fase de hasta 3.
+  - Repregunta tras «Seguir» (`RD_PREG_PROF`): varía cómo chequea si resonó («¿Es familiar esto para vos?», «¿Te resuena algo?»,
+    «¿Qué opinás?»…), casi nunca «¿Te suena?».
+  - Lectura final: `RD_FINAL_QS` son pares [frase, botón] (más variantes, no siempre pregunta); la frase va arriba del botón (`.pe-q`),
+    no en la lectura. Mismo combo frase + botón en «Seguir», lectura final y prácticas (`yp`). Los botones de cada paso (`.seg-btn`)
+    son blancos translúcidos, con desenfoque detrás y texto negro. En celular, sin «Volver a mis cartas» bajo «Ver las prácticas».
+  - La lectura con scroll se desvanece arriba y abajo con degradado y desenfoque progresivo (`#immLead.ft/.fb`, `immLeadEdges`).
+  - Cartas del final (`immFront`): sombra más marcada (en el bucle de sombras, `frSet`).
+  - Carrusel del final: las opciones de abajo no se vuelven a dibujar si no cambian (`immEndSet`); deslizar también con eventos táctiles
+    (si el navegador corta el puntero sobre la lectura); gira sin fin; en celular las flechas van a los costados de «Compartir» (`--ay`).
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
