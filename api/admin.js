@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     const visitantes = lista.map((id, i) => {
       const arr = hs[i * 2] || [], o = {}; for (let k = 0; k < arr.length; k += 2) o[arr[k]] = arr[k + 1];
       const n = k => +(o[k] || 0);
-      return { id, first: n('first'), last: n('last'), dev: o.dev || '', so: o.so || '', nombre: o.nombre || '', pais: o.pais || '', ciudad: o.ciudad || '', sesiones: hs[i * 2 + 1] || 0,
+      return { id, first: n('first'), last: n('last'), dev: o.dev || '', so: o.so || '', nav: o.nav || '', nombre: o.nombre || '', pais: o.pais || '', ciudad: o.ciudad || '', sesiones: hs[i * 2 + 1] || 0,
         visitas: n('visita'), tiradas: n('tirada'), preguntas: n('pregunta'), cartas: n('carta'), finales: n('lectura_final'),
         practicas: n('practicas'), compartidas: n('compartir'), explorar: n('explorar'), mesa: n('mesa_libre'), ampliadas: n('ampliar') + n('profundizar'), abiertas: n('abrir_carta'), respuestas: n('respuesta'), noa: n('noa_on'), noaOff: n('noa_off') };
     });
@@ -50,7 +50,7 @@ export default async function handler(req, res) {
 
 // «Soy yo»: saca a una persona (un navegador) del registro y descuenta lo que había sumado. Su id queda en
 // pt:excluidos y api/evento ya no le registra nada. Las preguntas no se pueden quitar: se guardan sin el id.
-const META = new Set(['first', 'last', 'dev', 'so', 'nombre', 'pais', 'ciudad', 'region']);
+const META = new Set(['first', 'last', 'dev', 'so', 'nav', 'nombre', 'pais', 'ciudad', 'region']);
 async function excluir(req, res) {
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   const id = String((b && b.excluir) || '');

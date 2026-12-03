@@ -140,7 +140,7 @@ export default async function handler(req, res) {
   try {
     const cmds = [
       ['HSETNX', `pt:v:${v}`, 'first', ts],
-      ['HSET', `pt:v:${v}`, 'last', ts, 'dev', dev, 'so', so, 'pais', pais, 'ciudad', ciudad, 'region', region],
+      ['HSET', `pt:v:${v}`, 'last', ts, 'dev', dev, 'so', so, 'nav', nav, 'pais', pais, 'ciudad', ciudad, 'region', region],
       ['HINCRBY', `pt:v:${v}`, e, 1],
       ['SADD', `pt:vs:${v}`, s],
       ['ZADD', 'pt:visitors', ts, v],
@@ -172,7 +172,7 @@ export default async function handler(req, res) {
       cartas: String(raw.lista || '').slice(0, 300), texto: e === 'revision' ? limpiar(String(raw.texto || '').trim().slice(0, 600)) : '', noa: !!d.noa, pais, dev })], ['LTRIM', 'pt:reviews', 0, 1999]);
     // modo NOA: el nombre que escribió la persona (solo viene en estos eventos) queda en su ficha y en una lista aparte
     // v2026.12.03·2: queda registrado siempre (antes, solo con nombre: la pestaña NOA del panel mostraba menos personas que el resumen)
-    if (e === 'noa_on' || e === 'noa_off'){ if (d.nombre) cmds.push(['HSET', `pt:v:${v}`, 'nombre', d.nombre]); cmds.push(['LPUSH', 'pt:noa', JSON.stringify({ t: ts, v, e, nombre: d.nombre || '', pais, ciudad })], ['LTRIM', 'pt:noa', 0, 999]); }
+    if (e === 'noa_on' || e === 'noa_off'){ if (d.nombre) cmds.push(['HSET', `pt:v:${v}`, 'nombre', d.nombre]); cmds.push(['LPUSH', 'pt:noa', JSON.stringify({ t: ts, v, e, nombre: d.nombre || '', pais, ciudad, dev, so, nav })], ['LTRIM', 'pt:noa', 0, 999]); }
     if ((e === 'tirada' || e === 'nueva_tirada') && d.noa) cmds.push(['HINCRBY', 'pt:tot', 'tirada_noa', 1]);   // tiradas en modo NOA
     if (texto) {
       const c = await clasificar(texto);

@@ -171,6 +171,10 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
 .ai-tabs{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 4px}
 .ai-pane{display:none} .ai-pane.on{display:block}
 .ai-pane .mej{margin-top:8px}
+/* modo NOA: una tabla con una fila por persona que se despliega */
+.np-h{cursor:pointer} .np-h:hover td{background:var(--soft)} .np-h:focus-visible{outline:2px solid var(--violet); outline-offset:-2px}
+.np-x{display:inline-block; width:12px; color:var(--muted); transition:transform .15s} .np-h.open .np-x{transform:rotate(90deg)}
+.np-d > td{padding:0 0 0 28px; background:#fbfaf7} .np-d table th{background:transparent}
 </style>
 </head>
 <body>
@@ -265,8 +269,8 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
     </section>
     <section class="tab" data-tab="noa">
     <h2>Modo NOA <img src="ui/llama.png" alt="" style="width:20px; height:20px; vertical-align:-3px"> <small class="muted" id="noaN"></small></h2>
-    <div id="noaT" class="lista-alta"></div>
-    <p class="nota">Todas las personas que alguna vez prendieron el modo NOA (las mismas que cuenta el resumen), la más reciente abierta. El nombre es el que escribió en la mesa. El detalle de cada vez que lo prendió o apagó se guarda desde v2026.12.01·58 si había nombre, y siempre desde v2026.12.03·2; antes, solo quedó el conteo.</p>
+    <div id="noaT"></div>
+    <p class="nota">Todas las personas que alguna vez prendieron el modo NOA (las mismas que cuenta el resumen), la más reciente arriba; tocando una fila se ven todas sus veces. Cada fila es un navegador: la misma persona en otro dispositivo, otro navegador o en modo incógnito aparece como otra fila. El nombre es el que escribió en la mesa. El detalle de cada vez que lo prendió o apagó se guarda desde v2026.12.01·58 si había nombre, y siempre desde v2026.12.03·2; antes, solo quedó el conteo. El navegador, desde v2026.12.03·3.</p>
     </section>
     <section class="tab" data-tab="personas">
     <h2>Personas (navegadores) · las que volvieron tienen marca dorada</h2>
@@ -564,10 +568,16 @@ function extras(j){
       noms:[...new Set([...L.map(x => x.nombre), v.nombre].filter(Boolean))], pais:u.pais || v.pais, ciudad:u.ciudad || v.ciudad, t:Math.max(u.t || 0, v.last || 0)}; })
     .sort((a, b) => b.t - a.t);
   $('#noaN').textContent = noaPers.length ? `· ${noaPers.length} ${noaPers.length === 1 ? 'persona' : 'personas'}` : '';
+  // v2026.12.03·3: una sola tabla, una fila por persona (navegador); tocándola se despliegan todas sus veces
+  const sisNav = x => [x.so, x.nav].filter(Boolean).join(' · ');
   $('#noaT').innerHTML = !noaPers.length ? '<div class="tw"><table><tr><td class="muted">Todavía nadie prendió el modo NOA.</td></tr></table></div>'
-    : noaPers.map((P, i) => `<details class="grp"${i === 0 ? ' open' : ''}><summary>${ic('persona')}<b>${esc(P.noms.join(' / ') || 'Sin nombre')}</b><span>${P.on} ${P.on === 1 ? 'vez prendido' : 'veces prendido'} · ${P.off} apagado</span><span class="muted">${flag(P.pais)}${esc(lugar(P.pais, P.ciudad))} · última vez ${fecha(P.t)} · ${esc(P.id.slice(0, 8))}</span></summary><div class="tw"><table><tr><th>Cuándo</th><th>Nombre</th><th>Qué hizo</th><th>Lugar</th></tr>${P.L.length
-      ? P.L.map(x => `<tr><td>${fecha(x.t)}</td><td>${x.nombre ? `<b>${esc(x.nombre)}</b>` : '<span class="muted">sin nombre</span>'}</td><td class="lgs">${ic('cerros')}${x.e === 'noa_on' ? 'Lo prendió' : 'Lo apagó'}</td><td>${flag(x.pais)}${esc(lugar(x.pais, x.ciudad))}</td></tr>`).join('')
-      : '<tr><td colspan="4" class="muted">Sin detalle: lo prendió antes de que se guardara cada vez (solo quedó el conteo).</td></tr>'}</table></div></details>`).join('');
+    : `<div class="tw"><table class="np-t"><thead><tr><th>Persona</th><th>Prendido</th><th>Apagado</th><th>Última vez</th><th>Lugar</th><th>Dispositivo</th><th>Sistema y navegador</th></tr></thead>`
+    + noaPers.map(P => { const v = P.v, u = P.L[0] || {}, dev = v.dev || u.dev, sn = sisNav(v.so ? v : u);
+      return `<tbody class="np"><tr class="np-h" tabindex="0" aria-expanded="false"><td class="lgs"><span class="np-x" aria-hidden="true">›</span>${ic('persona')}<b>${esc(P.noms.join(' / ') || 'Sin nombre')}</b> <span class="muted">${esc(P.id.slice(0, 8))}</span></td>`
+        + `<td class="n">${P.on}</td><td class="n">${P.off}</td><td>${fecha(P.t)}</td><td>${flag(P.pais)}${esc(lugar(P.pais, P.ciudad))}</td><td class="lgs">${logoDev(dev)}${esc(dev || '—')}</td><td class="lgs">${logoSO(v.so || u.so)}${esc(sn || '—')}</td></tr>`
+        + `<tr class="np-d" hidden><td colspan="7"><table><tr><th>Cuándo</th><th>Nombre</th><th>Qué hizo</th><th>Lugar</th><th>Sistema y navegador</th></tr>${P.L.length
+          ? P.L.map(x => `<tr><td>${fecha(x.t)}</td><td>${x.nombre ? `<b>${esc(x.nombre)}</b>` : '<span class="muted">sin nombre</span>'}</td><td class="lgs">${ic('cerros')}${x.e === 'noa_on' ? 'Lo prendió' : 'Lo apagó'}</td><td>${flag(x.pais)}${esc(lugar(x.pais, x.ciudad))}</td><td class="lgs">${x.dev ? logoDev(x.dev) : ''}${esc(sisNav(x) || '—')}</td></tr>`).join('')
+          : '<tr><td colspan="5" class="muted">Sin detalle: lo prendió antes de que se guardara cada vez (solo quedó el conteo).</td></tr>'}</table></td></tr></tbody>`; }).join('') + '</table></div>';
   const pasos = [['Empezaron la tirada', T.tirada], ['Hicieron su pregunta', T.pregunta], ['Vieron la 1.ª carta', T.carta1], ['Llegaron a la 3.ª carta', T.carta3],
     ['Pidieron la lectura final', T.lectura_final], ['Vieron prácticas', T.practicas], ['Compartieron', T.compartir]];
   const base = T.tirada || 0, mx = Math.max(1, ...pasos.map(p => p[1] || 0));
@@ -714,6 +724,10 @@ $('#vis').addEventListener('click', async e => {
   cargar();
 });
 $('#out').addEventListener('click', () => { localStorage.removeItem(K); mostrarLogin(); });
+// modo NOA: cada persona se despliega para ver todas sus veces
+function npToggle(h){ const d = h.nextElementSibling, on = d.hidden; d.hidden = !on; h.setAttribute('aria-expanded', String(on)); h.classList.toggle('open', on); }
+$('#noaT').addEventListener('click', e => { const h = e.target.closest('tr.np-h'); if (h) npToggle(h); });
+$('#noaT').addEventListener('keydown', e => { const h = e.target.closest('tr.np-h'); if (h && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); npToggle(h); } });
 // pestañas: muestran una sección por vez; la elegida queda guardada en este navegador (mesa-admin-tab)
 const TABS = [...document.querySelectorAll('#tabs button')].map(b => b.dataset.tab);
 let TAB = 'resumen'; try { const t = localStorage.getItem('mesa-admin-tab'); if (TABS.includes(t)) TAB = t; } catch(e){}
