@@ -1791,7 +1791,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.03·1</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.03·2</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -8426,6 +8426,9 @@ const RD_ERR = {not_granted:'Para leer las cartas, la mesa necesita tu permiso p
 const RD_GRAVE = /muri|muert|duelo|falleci|suicid|matarme|quitarme la vida|morir|depresi|cancer|enfermedad|diagnost|abus|violenc|maltrat|me pega|divorci|separac|perdi a|perdida|aborto|panico|no tiene sentido|vacio|soledad|me siento sol|lastimar|autolesi|anorex|bulimi|adicci|ludopat/;
 const rdGrave = q => RD_GRAVE.test(rdNorm(q));
 const RD_QUIPS_SOFT = ['Es una pregunta importante. La miramos con cuidado.', 'Vamos con calma.', 'Esto merece tiempo. Lo miramos juntos.', 'Lo tomo con cuidado.', 'Hay mucho ahí. Vamos despacio.', 'Te acompaño a mirarlo.'];
+// ante una pregunta sobre el futuro, el oráculo aclara que no puede anticiparlo (v2026.12.03·2, pedido del usuario); respaldo si la IA no lo trae
+const RD_FUTURO = ['No puedo anticipar lo que va a pasar, pero sí ayudarte a descubrir qué pensamientos y emociones te despierta esto.',
+  'Lo que va a pasar no lo puedo ver. Lo que sí podemos mirar es qué pensás y qué sentís frente a esto.'];
 // devuelve {t: comentario} o, si la pregunta no tiene que ver con la persona, {fuera: true, resp: respuesta del oráculo}
 async function rdQuipFor(q){
   const grave = rdGrave(q), pool = grave ? RD_QUIPS_SOFT : RD_QUIPS.map(x => x);
@@ -8439,7 +8442,7 @@ No sirve (fuera: true) solo si claramente no es sobre la persona: datos o cultur
 Si sirve: decí un comentario muy corto (de 2 a 9 palabras), natural, en español rioplatense con voseo, que reaccione a lo concreto que trajo (el tema, la duda, el tono), no un comentario genérico que serviría para cualquier pregunta. Variá la forma: puede ser una reacción («Uh, el trabajo. Clásico»), una observación («Ahí hay una decisión dando vueltas»), complicidad («Eso le pasa a más gente de la que creés») o curiosidad («Mmm, quiero ver qué sale con eso»). Si es algo cotidiano o liviano, juguetón y cómplice, nunca burlón. Si es algo delicado o doloroso (duelo, enfermedad, violencia, soledad profunda, mucho sufrimiento), sereno y cuidadoso; solo en ese caso podés decir algo como «vamos con calma» o «despacio». Prohibido: agradecer («gracias por…», «gracias por compartir», «gracias por animarte»), «qué bueno que…», «vamos con calma» si no es delicado, repetir la pregunta, dar consejos o adivinar.
 Si no sirve: en "respuesta", de 12 a 28 palabras, con calidez y algo de humor si cabe (nunca burlón), decí que las cartas no responden eso porque son para mirarte a vos (no predicen ni saben datos) e invitá a preguntar algo sobre su vida. No respondas lo que preguntó.
 Si la pregunta llegó incompleta (cortada a la mitad, le falta lo principal) o no se entiende qué quiere preguntar, no saques cartas todavía: marcá "incompleta": true y en "respuesta" (de 8 a 22 palabras, con calidez) pedile que la reformule o la complete, diciendo qué te faltó entender.
-Además, marcá "futuro": true si lo que pregunta es sobre el futuro (qué va a pasar, si algo le va a salir bien, si va a volver alguien…).
+Además, marcá "futuro": true si lo que pregunta es sobre el futuro (qué va a pasar, si algo le va a salir bien, si va a volver alguien…). En ese caso el "comentario" no es una reacción corta: es una aclaración de 14 a 30 palabras que diga, con tus palabras y nombrando lo concreto que trajo, que no podés anticipar lo que va a pasar, pero sí ayudarle a descubrir los pensamientos y las emociones que esa situación o ese desafío le despierta.
 Respondé SOLO con JSON: {"fuera": false, "futuro": false, "comentario": "..."}, {"fuera": true, "respuesta": "..."} o {"incompleta": true, "respuesta": "..."}`;
     const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:noa(prompt), model:'claude-haiku-5-5'}), signal:ctl.signal});
     if (!r.ok) return fallback;
@@ -8447,6 +8450,8 @@ Respondé SOLO con JSON: {"fuera": false, "futuro": false, "comentario": "..."},
     // v·34: una pregunta incompleta o sin sentido se vuelve a pedir igual que una fuera de tema (immQuestion con el aviso)
     if ((j.fuera === true || j.incompleta === true) && cl(j.respuesta).length > 8) return {fuera:true, resp:cl(j.respuesta).slice(0, 260)};
     const t = cl(j.comentario), fut = j.futuro === true;
+    // v2026.12.03·2: ante una pregunta sobre el futuro el comentario es la aclaración (más larga); si no vino, una fija
+    if (fut) return {t:t && t.length <= 240 ? t : RD_FUTURO[Math.floor(Math.random()*RD_FUTURO.length)], futuro:true};
     return t && t.length <= 80 ? {t, futuro:fut} : Object.assign({}, fallback, {futuro:fut});
   } catch(e){ return fallback; }
   finally { clearTimeout(tm); }
@@ -8528,7 +8533,7 @@ async function rdStart(){
     if (!IMM.on || IMM.mode !== 'ask' || RD.gen !== gen) return;
     if (o.fuera){ RD.noaPre = null; RD.pre = null; RD.q = ''; if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; return immQuestion(RD.name, o.resp); }
     // v·34 (pedido del usuario): a una pregunta sobre el futuro, primero una carta con una lectura breve y clara; la repregunta viene después
-    if (npre && o.futuro){ RD.noaPre = null; RD.futuro = true; if (!nnoa && o.t){ oracleMood('glad', 2600); rdSpeak(o.t + ' Barajo las cartas.'); } rdPrefetch(); immFan(); return; }
+    if (npre && o.futuro){ RD.noaPre = null; RD.futuro = true; if (o.t){ orSay(o.t, 9000); if (!nnoa) rdSpeak(o.t + ' Barajo las cartas.'); } rdPrefetch(); immFan(); return; }   // la aclaración se dice y queda en el globo
     if (npre){ const r = await np; if (!nnoa && r && !r.listo && o.t) r.reaccion = o.t; return noaPreNext(r, gen); }
     immFan(); return;
   }

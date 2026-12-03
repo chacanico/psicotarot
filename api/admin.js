@@ -22,7 +22,7 @@ export default async function handler(req, res) {
       const n = k => +(o[k] || 0);
       return { id, first: n('first'), last: n('last'), dev: o.dev || '', so: o.so || '', nombre: o.nombre || '', pais: o.pais || '', ciudad: o.ciudad || '', sesiones: hs[i * 2 + 1] || 0,
         visitas: n('visita'), tiradas: n('tirada'), preguntas: n('pregunta'), cartas: n('carta'), finales: n('lectura_final'),
-        practicas: n('practicas'), compartidas: n('compartir'), explorar: n('explorar'), mesa: n('mesa_libre'), ampliadas: n('ampliar') + n('profundizar'), abiertas: n('abrir_carta'), respuestas: n('respuesta'), noa: n('noa_on') };
+        practicas: n('practicas'), compartidas: n('compartir'), explorar: n('explorar'), mesa: n('mesa_libre'), ampliadas: n('ampliar') + n('profundizar'), abiertas: n('abrir_carta'), respuestas: n('respuesta'), noa: n('noa_on'), noaOff: n('noa_off') };
     });
     const dias = [], hoy = Date.now() - 3 * 3600e3;
     for (let k = 0; k < 30; k++) dias.push(new Date(hoy - k * 864e5).toISOString().slice(0, 10));
@@ -56,7 +56,7 @@ async function excluir(req, res) {
   const id = String((b && b.excluir) || '');
   if (!/^[a-z0-9]{8,40}$/.test(id)) return res.status(400).json({ message: 'id inválido' });
   try {
-    const [arr, ev] = await db([['HGETALL', `pt:v:${id}`], ['LRANGE', 'pt:eventos', 0, 4999]]);
+    const [arr, ev, nl] = await db([['HGETALL', `pt:v:${id}`], ['LRANGE', 'pt:eventos', 0, 4999], ['LRANGE', 'pt:noa', 0, 999]]);
     const o = {}; for (let k = 0; k < (arr || []).length; k += 2) o[arr[k]] = arr[k + 1];
     const cmds = [];
     for (const [k, n] of Object.entries(o)) if (!META.has(k) && +n) cmds.push(['HINCRBY', 'pt:tot', k, -n]);
@@ -77,6 +77,7 @@ async function excluir(req, res) {
       if (x.e === 'respuesta' && ['normal', 'especial', 'profunda', 'noa'].includes(d.tmodo)) cmds.push(['HINCRBY', 'pt:tot', 'resp_m_' + d.tmodo, -1]);
       if (x.e === 'respuesta' && ['nose', 'norep'].includes(d.op)) cmds.push(['HINCRBY', 'pt:tot', 'op_' + d.op, -1], ['HINCRBY', 'pt:tot', `op_${d.tmodo || 'normal'}_${d.op}`, -1]);
       if (x.e === 'resono' && ['si', 'parcial', 'no'].includes(d.r)) { cmds.push(['HINCRBY', 'pt:tot', 'resono_' + d.r, -1]); if (d.noa) cmds.push(['HINCRBY', 'pt:tot', 'resono_noa_' + d.r, -1]); }
+      if ((x.e === 'tirada' || x.e === 'nueva_tirada') && d.noa) cmds.push(['HINCRBY', 'pt:tot', 'tirada_noa', -1]);   // v2026.12.03·2
       if (x.e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', -Math.min(7200, Math.round(+d.seg) || 0)]);
       { const n = x.e === 'satisfaccion' ? Math.round(+d.nota) : 0, m = ['normal', 'especial', 'profunda'].includes(d.modo) ? d.modo : 'normal';
         if (n >= 1 && n <= 5) cmds.push(['HINCRBY', 'pt:tot', 'sat_sum', -n], ['HINCRBY', 'pt:tot', 'sat_' + n, -1], ['HINCRBY', 'pt:tot', `sat_${m}_n`, -1], ['HINCRBY', 'pt:tot', `sat_${m}_sum`, -n]);
@@ -91,6 +92,9 @@ async function excluir(req, res) {
       cmds.push(['DEL', 'pt:eventos']);
       for (let i = 0; i < resto.length; i += 500) cmds.push(['RPUSH', 'pt:eventos', ...resto.slice(i, i + 500)]);
     }
+    // su rastro en el modo NOA también se va (v2026.12.03·2)
+    const nlTodos = nl || [], nlResto = nlTodos.filter(x => { try { return JSON.parse(x).v !== id; } catch (e) { return true; } });
+    if (nlResto.length !== nlTodos.length) { cmds.push(['DEL', 'pt:noa']); if (nlResto.length) cmds.push(['RPUSH', 'pt:noa', ...nlResto]); }
     await db(cmds);
     return res.status(200).json({ ok: true, eventos: suyos.length });
   } catch (e) {

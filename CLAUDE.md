@@ -302,7 +302,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   y `noa_off`, y `tirada`/`nueva_tirada` con `{noa:1}` suman `pt:tot.tirada_noa`; el panel muestra cuántas personas lo activaron,
   el % de tiradas en NOA y una columna NOA en la tabla de personas.
   Excepción a la regla de no guardar nombres (pedido del usuario, 01/12/2026): `noa_on`/`noa_off` mandan el nombre escrito
-  (`d.nombre`); `api/evento` lo guarda en `pt:v:<id>.nombre` y en `pt:noa` (últimos 1000), y el panel lo muestra en «Modo NOA»
+  (`d.nombre`); `api/evento` lo guarda en `pt:v:<id>.nombre` y en `pt:noa` (últimos 1000; desde v2026.12.03·2, también sin nombre), y el panel lo muestra en «Modo NOA»
   y junto al id en la tabla de personas.
 - La voz guardada por el admin vale desde el arranque: antes de confirmarse la clave, `rdVoiceKey`/`rdVoicePick` ya leen
   `mesa-rd-voice` si hay clave guardada, e `immReady` espera a `ADMIN.checked` antes de saludar.
@@ -643,6 +643,18 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
     `OR_SUSTO` (`OR_SUSTO_NOA` en NOA).
   - La llamita se mueve muy poquito cada 11 s (`llamaTic`, con `rotate`/`translate` sueltos para no pisar su `transform`; nada con
     `prefers-reduced-motion`).
+
+- v2026.12.03·2 (pedidos del usuario):
+  - Pregunta sobre el futuro (`futuro` de `rdQuipFor`): el comentario es una aclaración de 14 a 30 palabras («no puedo anticipar lo que va
+    a pasar, pero sí ayudarte a descubrir qué pensamientos y emociones te despierta esto»), con respaldo fijo `RD_FUTURO`; se dice (no en
+    NOA) y queda ~9 s en el globo (`orSay`). La primera lectura sigue con su respuesta breve sin predecir (`RD.futuro`).
+  - `api/evento`: cada pregunta guarda además `region` (provincia; código ISO de Vercel), `so` y `nav` (navegador sacado del User-Agent,
+    que no se guarda). `pt:noa` registra todo `noa_on`/`noa_off`, con o sin nombre (antes solo con nombre: la pestaña NOA mostraba menos
+    personas que el resumen). `api/admin`: los visitantes traen `noaOff`; «Soy yo» también descuenta `tirada_noa` y saca sus entradas de `pt:noa`.
+  - Panel: pestaña NOA armada desde las personas con `noa_on` (las mismas del resumen) más el detalle de `pt:noa`. Preguntas: columnas
+    Provincia (`PROV_AR`, `prov`) y «Sistema y navegador», y barras `#pqProv`/`#pqNav`. Insights en pestañas (`.ai-tabs`, `AI_TAB`).
+    Emojis en emociones y tonos (`EMO`, `emo`). Tablas y listas largas con alto máximo de la pantalla (`.tw`, `.lista-alta`); los ceros
+    en gris claro (`ceros()`, `.cero`); íconos de persona y de cada evento (`EV_IC`, `icEv`).
 
 ### Tirada especial (beta) — motor experimental, solo admin
 

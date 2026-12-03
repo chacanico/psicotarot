@@ -127,6 +127,10 @@ export default async function handler(req, res) {
   const region = String(H['x-vercel-ip-country-region'] || '').slice(0, 8);
   const ua = String(H['user-agent'] || ''), so = /iPhone|iPod/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
     : /Macintosh|Mac OS X/.test(ua) ? (dev === 'celular' ? 'iPad' : 'Mac') : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'otro';
+  // navegador (v2026.12.03·2, para las estadísticas de preguntas; no se guarda el User-Agent): primero los de apps y los derivados de Chrome
+  const nav = /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook' : /TikTok|musical_ly|BytedanceWebview/.test(ua) ? 'TikTok' : /WhatsApp/.test(ua) ? 'WhatsApp'
+    : /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
+    : /Brave/.test(ua) ? 'Brave' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'otro';
   const raw = b.d && typeof b.d === 'object' ? b.d : {};
   const texto = e === 'pregunta' ? String(raw.texto || '').trim().slice(0, 600) : '';
   const rtexto = e === 'respuesta' ? String(raw.texto || '').trim().slice(0, 800) : '';
@@ -167,13 +171,14 @@ export default async function handler(req, res) {
     if (rfb) cmds.push(['LPUSH', 'pt:reviews', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, e, fb: rfb, modo, n: +d.cartas || 0,
       cartas: String(raw.lista || '').slice(0, 300), texto: e === 'revision' ? limpiar(String(raw.texto || '').trim().slice(0, 600)) : '', noa: !!d.noa, pais, dev })], ['LTRIM', 'pt:reviews', 0, 1999]);
     // modo NOA: el nombre que escribió la persona (solo viene en estos eventos) queda en su ficha y en una lista aparte
-    if ((e === 'noa_on' || e === 'noa_off') && d.nombre){ cmds.push(['HSET', `pt:v:${v}`, 'nombre', d.nombre], ['LPUSH', 'pt:noa', JSON.stringify({ t: ts, v, e, nombre: d.nombre, pais, ciudad })], ['LTRIM', 'pt:noa', 0, 999]); }
+    // v2026.12.03·2: queda registrado siempre (antes, solo con nombre: la pestaña NOA del panel mostraba menos personas que el resumen)
+    if (e === 'noa_on' || e === 'noa_off'){ if (d.nombre) cmds.push(['HSET', `pt:v:${v}`, 'nombre', d.nombre]); cmds.push(['LPUSH', 'pt:noa', JSON.stringify({ t: ts, v, e, nombre: d.nombre || '', pais, ciudad })], ['LTRIM', 'pt:noa', 0, 999]); }
     if ((e === 'tirada' || e === 'nueva_tirada') && d.noa) cmds.push(['HINCRBY', 'pt:tot', 'tirada_noa', 1]);   // tiradas en modo NOA
     if (texto) {
       const c = await clasificar(texto);
       cmds.push(
         // la hora va redondeada para que no se pueda cruzar con el evento de la persona
-        ['LPUSH', 'pt:preguntas', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, q: c.anonima, cat: c.categoria, tema: c.tema, tono: c.tono, grave: c.grave, ia: c.ia, palabras: d.palabras || 0, pais, dev })],
+        ['LPUSH', 'pt:preguntas', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, q: c.anonima, cat: c.categoria, tema: c.tema, tono: c.tono, grave: c.grave, ia: c.ia, palabras: d.palabras || 0, pais, region, dev, so, nav })],
         ['LTRIM', 'pt:preguntas', 0, 1999],
         ['HINCRBY', 'pt:cat', c.categoria, 1],
         ['HINCRBY', `pt:catdia:${dia}`, c.categoria, 1],

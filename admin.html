@@ -162,6 +162,15 @@ details.grp[open] > summary::before{transform:rotate(90deg)}
 details.grp > summary b{font-weight:600} details.grp > summary .muted{font-size:12px}
 details.grp > summary:hover{background:var(--soft)}
 details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
+/* v2026.12.03·2: ninguna tabla o lista más alta que la pantalla (descontando la barra de pestañas); los ceros, más claros */
+.tw{max-height:calc(100dvh - 120px); overflow:auto}
+.lista-alta{max-height:calc(100dvh - 120px); overflow:auto; padding-right:2px}
+.cero{color:#c4c0cc !important}
+.emo{display:inline-block; width:1.4em; margin-right:4px; text-align:center; font-style:normal}
+/* insights en pestañas, para que el bloque no sea tan largo */
+.ai-tabs{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 4px}
+.ai-pane{display:none} .ai-pane.on{display:block}
+.ai-pane .mej{margin-top:8px}
 </style>
 </head>
 <body>
@@ -199,10 +208,15 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
       <div class="card"><h3>Por categoría · tocá una para filtrar</h3><div class="hb" id="cats"></div></div>
       <div class="card"><h3>Tono de la pregunta</h3><div class="hb" id="tonos"></div></div>
     </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><h3>Provincia o región de quien pregunta</h3><div class="hb" id="pqProv"></div></div>
+      <div class="card"><h3>Sistema y navegador de quien pregunta</h3><div class="hb" id="pqNav"></div></div>
+    </div>
+    <p class="nota" id="pqDesde"></p>
     <div class="card" style="margin-top:16px"><h3>Temas más repetidos · agrupados por categoría (más grande y más oscuro, más se repite)</h3><div class="temas" id="temas"></div></div>
     <h2>Preguntas <small class="muted" id="pqN"></small><button class="ojo" id="verQ" aria-pressed="false">Mostrar preguntas</button></h2>
     <div class="chips" id="pqChips"></div>
-    <div class="tw" style="max-height:520px; overflow:auto"><table id="pq"></table></div>
+    <div class="tw"><table id="pq"></table></div>
     <p class="nota">Las preguntas se guardan sin el identificador de la persona; la IA les quita nombres, lugares, mails y teléfonos antes de guardarlas.</p>
     <h2>Qué responden <small class="muted" id="rpN"></small></h2>
     <div class="ins" id="rpKpis"></div>
@@ -211,7 +225,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
       <div class="card"><h3>Cuánto se abren · concreta: hechos o ejemplos; profunda: se mira a sí misma</h3><div class="hb" id="rpAp"></div></div>
     </div>
     <div class="card" style="margin-top:16px"><h3>Temas de las respuestas</h3><div class="hb" id="rpTemas"></div></div>
-    <div class="tw" style="max-height:520px; overflow:auto; margin-top:16px"><table id="rpT"></table></div>
+    <div class="tw" style="margin-top:16px"><table id="rpT"></table></div>
     <p class="nota">Desde v2026.12.02·22. Igual que las preguntas: cada respuesta se guarda sin el identificador de la persona, con la hora redondeada, y la IA le quita nombres, lugares, mails y teléfonos (también a la pregunta de la mesa que la provocó). Se ven desenfocadas como las preguntas.</p>
     </section>
     <section class="tab" data-tab="devol">
@@ -219,7 +233,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
     <div class="ins" id="prev"></div>
     <p class="nota">Señales de que una tirada se vuelve previsible: «Es algo que ya sabía» al final, cartas que no resuenan (lo juzga la IA con la respuesta siguiente), «No sé» / «No me representa» durante la tirada (opciones de las tiradas especial y profunda, o dichas así) y respuestas que dicen «ya lo sé» u «obvio». La mesa se retroalimenta con esto: las cartas gastadas (las que salen más de 2,5 veces el promedio) se le avisan a la IA en cada carta para que no las elija por costumbre, y si alguien dice que algo ya lo sabe o no le resonó, la próxima carta busca otro ángulo. Contado desde v2026.12.02·30, salvo las devoluciones del final.</p>
     <h2>Devoluciones del final <small class="muted" id="rvN"></small></h2>
-    <div id="rvT"></div>
+    <div id="rvT" class="lista-alta"></div>
     <p class="nota">«¿Cómo te resultó esta lectura?» al final de cada tirada (desde v2026.12.02·13), agrupadas por día. En las tiradas especial y profunda, si la lectura no encajó, la persona cuenta qué no encajó y la mesa la revisa: ese texto aparece debajo. Se guardan sin el identificador de la persona.</p>
     </section>
     <section class="tab" data-tab="lugares">
@@ -251,14 +265,14 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
     </section>
     <section class="tab" data-tab="noa">
     <h2>Modo NOA <img src="ui/llama.png" alt="" style="width:20px; height:20px; vertical-align:-3px"> <small class="muted" id="noaN"></small></h2>
-    <div id="noaT"></div>
-    <p class="nota">Agrupado por persona (la más reciente, abierta). El nombre es el que escribió cada persona en la mesa. Se guarda solo cuando prende o apaga el modo NOA (desde v2026.12.01·58).</p>
+    <div id="noaT" class="lista-alta"></div>
+    <p class="nota">Todas las personas que alguna vez prendieron el modo NOA (las mismas que cuenta el resumen), la más reciente abierta. El nombre es el que escribió en la mesa. El detalle de cada vez que lo prendió o apagó se guarda desde v2026.12.01·58 si había nombre, y siempre desde v2026.12.03·2; antes, solo quedó el conteo.</p>
     </section>
     <section class="tab" data-tab="personas">
     <h2>Personas (navegadores) · las que volvieron tienen marca dorada</h2>
     <div class="tw"><table id="vis"></table></div>
     <h2>Últimos eventos <small class="muted" id="evN"></small></h2>
-    <div id="ev"></div>
+    <div id="ev" class="lista-alta"></div>
     <p class="muted">Cada «persona» es un navegador: el mismo usuario en otro dispositivo, otro navegador o en modo incógnito cuenta como otra. No se guardan nombres; las preguntas y las respuestas se guardan aparte, anonimizadas y sin ligarlas a la persona.</p>
     </section>
   </main>
@@ -307,6 +321,24 @@ const ic = (k, t) => IP[k] ? `<svg class="ic" viewBox="0 0 24 24"${t ? ` role="i
 const CAT_IC = {'Pareja y amor':'corazon', 'Familia':'casa', 'Amistades y vínculos':'personas', 'Trabajo y vocación':'valija', 'Dinero':'moneda', 'Autoestima e identidad':'persona',
   'Emociones y ansiedad':'olas', 'Duelo y pérdidas':'hoja', 'Decisiones y cambios':'cruce', 'Propósito y sentido':'brujula', 'Cuerpo y salud':'pulso', 'Espiritualidad':'brillo', 'Otro':'puntos'};
 const icCat = c => ic(CAT_IC[c] || 'puntos');
+// emojis de las emociones (respuestas) y los tonos (preguntas): las listas fijas de api/evento.js
+const EMO = {calma:'😌', alivio:'😮‍💨', esperanza:'🌱', curiosidad:'🤔', 'confusión':'😵‍💫', ambivalencia:'🙃', miedo:'😨', angustia:'😣', tristeza:'😢', enojo:'😠', culpa:'😔', 'vergüenza':'😳', cansancio:'😩', neutral:'😐',
+  'búsqueda':'🔎', inquietud:'😟'};
+const emo = k => EMO[k] ? `<i class="emo" aria-hidden="true">${EMO[k]}</i>` : '';
+// provincias argentinas (código ISO 3166-2 que manda Vercel en x-vercel-ip-country-region); en otros países, el código con el país
+const PROV_AR = {A:'Salta', B:'Buenos Aires', C:'CABA', D:'San Luis', E:'Entre Ríos', F:'La Rioja', G:'Santiago del Estero', H:'Chaco', J:'San Juan', K:'Catamarca', L:'La Pampa',
+  M:'Mendoza', N:'Misiones', P:'Formosa', Q:'Neuquén', R:'Río Negro', S:'Santa Fe', T:'Tucumán', U:'Chubut', V:'Tierra del Fuego', W:'Corrientes', X:'Córdoba', Y:'Jujuy', Z:'Santa Cruz'};
+const prov = (p, r) => !r ? '' : p === 'AR' ? (PROV_AR[r] || r) : `${r} (${pais(p)})`;
+// íconos de los eventos (registro de personas y eventos)
+const EV_IC = {visita:'casa', tirada:'cartas', nueva_tirada:'recargar', pregunta:'charla', respuesta:'charla', carta:'cartas', dos_cartas:'cartas', sumar_carta:'cartas', abrir_carta:'foco',
+  ampliar:'hondo', profundizar:'hondo', expandir:'hondo', lectura_final:'estrella', practicas:'hoja', compartir:'sube', satisfaccion:'estrella', revision:'lista', resono:'pulso',
+  explorar:'brujula', mesa_libre:'cartas', noa_on:'cerros', noa_off:'cerros'};
+const icEv = e => ic(EV_IC[e] || 'pulso');
+// los valores en cero se ven más claros (celdas de números, indicadores y conteos)
+function ceros(root = document){
+  root.querySelectorAll('td.n, .kpi b, .ins .card b, .hb .n, .fun .s').forEach(el => { const t = el.textContent.trim(); el.classList.toggle('cero', /^(0|0 %|0 · 0 %)$/.test(t)); });
+  root.querySelectorAll('td').forEach(td => { if (!td.classList.contains('n') && td.children.length === 0 && td.textContent.trim() === '0') td.classList.add('cero'); });
+}
 const AP_IC = {evita:'ojoNo', breve:'corto', concreta:'lista', profunda:'hondo'}, FB_IC = {descubri:'foco', parcial:'medio', sabia:'tilde', no:'cruz'};
 const TAB_IC = {resumen:'barras', pyr:'charla', devol:'estrella', lugares:'pin', cartas:'cartas', apis:'chip', noa:'cerros', personas:'personas'};
 document.querySelectorAll('#tabs button').forEach(b => b.insertAdjacentHTML('afterbegin', ic(TAB_IC[b.dataset.tab])));
@@ -347,7 +379,7 @@ async function cargar(){
   $('#chart').innerHTML = D.map(d => `<div class="d" title="${d.dia}: ${d.unicos || 0} personas, ${d.tirada || 0} tiradas"><div class="row" style="width:100%; gap:2px; align-items:flex-end; flex:1">
     <div class="b u" style="height:${(d.unicos || 0)/mx*100}%; flex:1"></div><div class="b t" style="height:${(d.tirada || 0)/mx*100}%; flex:1"></div></div><small>${d.dia.slice(8)}</small></div>`).join('');
   $('#vis').innerHTML = `<tr><th>Persona</th><th>Primera vez</th><th>Última vez</th><th>Sesiones</th><th>Tiradas</th><th>Cartas</th><th>Lecturas finales</th><th>Profundizó</th><th>Abrió cartas</th><th>Compartió</th><th>Explorar</th><th>Mesa libre</th><th>NOA</th><th>Dispositivo</th><th>Lugar</th><th></th></tr>`
-    + V.map(v => `<tr class="${v.sesiones > 1 || v.tiradas > 1 ? 'vuelve' : ''}"><td>${esc(v.id.slice(0, 8))}${v.nombre ? ` <b>${esc(v.nombre)}</b>` : ''}</td><td>${fecha(v.first)}</td><td>${fecha(v.last)}</td><td class="n">${v.sesiones}</td><td class="n">${v.tiradas}</td><td class="n">${v.cartas}</td><td class="n">${v.finales}</td><td class="n">${v.ampliadas || 0}</td><td class="n">${v.abiertas || 0}</td><td class="n">${v.compartidas}</td><td class="n">${v.explorar}</td><td class="n">${v.mesa}</td><td class="n">${v.noa || 0}</td><td class="lgs">${logoDev(v.dev)}${logoSO(v.so)}${esc((v.so ? v.so + ' · ' : '') + v.dev)}</td><td>${flag(v.pais)}${esc(lugar(v.pais, v.ciudad))}</td><td>${v.id === yo ? '<span class="tag">este navegador</span> ' : ''}<button class="yo" data-x="${esc(v.id)}" title="Sacar a esta persona del registro (vos, tus dispositivos o pruebas)">Soy yo</button></td></tr>`).join('');
+    + V.map(v => `<tr class="${v.sesiones > 1 || v.tiradas > 1 ? 'vuelve' : ''}"><td class="lgs">${ic('persona')}${esc(v.id.slice(0, 8))}${v.nombre ? ` <b>${esc(v.nombre)}</b>` : ''}</td><td>${fecha(v.first)}</td><td>${fecha(v.last)}</td><td class="n">${v.sesiones}</td><td class="n">${v.tiradas}</td><td class="n">${v.cartas}</td><td class="n">${v.finales}</td><td class="n">${v.ampliadas || 0}</td><td class="n">${v.abiertas || 0}</td><td class="n">${v.compartidas}</td><td class="n">${v.explorar}</td><td class="n">${v.mesa}</td><td class="n">${v.noa || 0}</td><td class="lgs">${logoDev(v.dev)}${logoSO(v.so)}${esc((v.so ? v.so + ' · ' : '') + v.dev)}</td><td>${flag(v.pais)}${esc(lugar(v.pais, v.ciudad))}</td><td>${v.id === yo ? '<span class="tag">este navegador</span> ' : ''}<button class="yo" data-x="${esc(v.id)}" title="Sacar a esta persona del registro (vos, tus dispositivos o pruebas)">Soy yo</button></td></tr>`).join('');
   // últimos eventos: agrupados por día (el más reciente abierto), con cuántos hubo de cada tipo y cuántas personas
   const EV = j.eventos || [];
   $('#evN').textContent = EV.length ? `· ${EV.length}` : '';
@@ -355,8 +387,9 @@ async function cargar(){
     vacio:'Todavía no hay eventos.',
     sum:(k, L) => `<b>${esc(diaNom(L[0].t))}</b><span>${L.length} ${L.length === 1 ? 'evento' : 'eventos'} · ${new Set(L.map(e => e.v)).size} ${new Set(L.map(e => e.v)).size === 1 ? 'persona' : 'personas'}</span><span class="muted">${esc(cuenta(L, e => NOM[e.e] || e.e))}</span>`,
     head:'<tr><th>Hora</th><th>Persona</th><th>Qué</th><th>Detalle</th><th>Versión</th></tr>',
-    row:e => `<tr><td>${hora(e.t)}</td><td>${esc(String(e.v).slice(0, 8))}</td><td>${esc(NOM[e.e] || e.e)}</td><td class="muted">${esc(Object.entries(e.d || {}).map(([k, x]) => k + ': ' + x).join(', '))}</td><td class="muted">${esc(e.ver || '')}</td></tr>`});
+    row:e => `<tr><td>${hora(e.t)}</td><td class="lgs">${ic('persona')}${esc(String(e.v).slice(0, 8))}</td><td class="lgs">${icEv(e.e)}${esc(NOM[e.e] || e.e)}</td><td class="muted">${esc(Object.entries(e.d || {}).map(([k, x]) => k + ': ' + x).join(', '))}</td><td class="muted">${esc(e.ver || '')}</td></tr>`});
   mostrarTab();
+  ceros();
 }
 // grupos desplegables: arma un <details> por clave (en el orden en que aparecen; las listas vienen de la más nueva a la más vieja),
 // con un resumen y la tabla de sus filas. Solo el primero (el más reciente) queda abierto.
@@ -522,15 +555,19 @@ function extras(j){
     row:x => x.e === 'revision'
       ? `<tr><td>${hora(x.t)}</td><td colspan="4" style="white-space:normal"><span class="muted">Lo que no encajó (${esc(RVN[x.fb] || x.fb)}):</span> «${esc(x.texto || '')}»</td></tr>`
       : `<tr><td>${hora(x.t)}</td><td>${esc(x.modo)}${x.noa ? ' · NOA' : ''}</td><td class="lgs"><b>${ic(FB_IC[x.fb])}${esc(RVN[x.fb] || x.fb)}</b></td><td>${esc(x.cartas || (x.n ? x.n + ' cartas' : ''))}</td><td>${flag(x.pais)}${esc(x.pais || '')} · ${esc(x.dev || '')}</td></tr>`});
-  const NL = j.noa || [];
-  // agrupado por persona (navegador), la más reciente primero y abierta: nombres que usó, cuántas veces lo prendió y lo apagó
-  $('#noaN').textContent = NL.length ? `· ${new Set(NL.map(x => x.v)).size} personas, ${NL.length} registros` : '';
-  $('#noaT').innerHTML = grupos(NL, x => x.v, {
-    vacio:'Todavía nadie con nombre prendió o apagó el modo NOA.',
-    sum:(k, L) => { const on = L.filter(x => x.e === 'noa_on').length, noms = [...new Set(L.map(x => x.nombre).filter(Boolean))], u = L[0];
-      return `<b>${esc(noms.join(' / ') || 'Sin nombre')}</b><span>${on} ${on === 1 ? 'vez prendido' : 'veces prendido'} · ${L.length - on} apagado</span><span class="muted">${flag(u.pais)}${esc(lugar(u.pais, u.ciudad))} · última vez ${fecha(u.t)} · ${esc(String(k).slice(0, 8))}</span>`; },
-    head:'<tr><th>Cuándo</th><th>Nombre</th><th>Qué hizo</th><th>Lugar</th></tr>',
-    row:x => `<tr><td>${fecha(x.t)}</td><td><b>${esc(x.nombre)}</b></td><td>${x.e === 'noa_on' ? 'Lo prendió' : 'Lo apagó'}</td><td>${flag(x.pais)}${esc(lugar(x.pais, x.ciudad))}</td></tr>`});
+  // v2026.12.03·2: una sola fuente para «quién prendió el modo NOA»: las personas con noa_on (lo mismo que cuenta el resumen),
+  // con el detalle de pt:noa cuando existe (antes solo se guardaba si la persona había escrito su nombre)
+  const NL = j.noa || [], VN = (j.visitantes || []).filter(v => v.noa > 0), PV = new Map(VN.map(v => [v.id, v]));
+  const ids = [...new Set([...NL.map(x => x.v), ...VN.sort((a, b) => b.last - a.last).map(v => v.id)])].filter(id => PV.has(id) || NL.some(x => x.v === id));
+  const noaPers = ids.map(id => { const L = NL.filter(x => x.v === id), v = PV.get(id) || {}, u = L[0] || {};
+    return {id, L, v, on:v.noa != null ? v.noa : L.filter(x => x.e === 'noa_on').length, off:v.noaOff != null ? v.noaOff : L.filter(x => x.e === 'noa_off').length,
+      noms:[...new Set([...L.map(x => x.nombre), v.nombre].filter(Boolean))], pais:u.pais || v.pais, ciudad:u.ciudad || v.ciudad, t:Math.max(u.t || 0, v.last || 0)}; })
+    .sort((a, b) => b.t - a.t);
+  $('#noaN').textContent = noaPers.length ? `· ${noaPers.length} ${noaPers.length === 1 ? 'persona' : 'personas'}` : '';
+  $('#noaT').innerHTML = !noaPers.length ? '<div class="tw"><table><tr><td class="muted">Todavía nadie prendió el modo NOA.</td></tr></table></div>'
+    : noaPers.map((P, i) => `<details class="grp"${i === 0 ? ' open' : ''}><summary>${ic('persona')}<b>${esc(P.noms.join(' / ') || 'Sin nombre')}</b><span>${P.on} ${P.on === 1 ? 'vez prendido' : 'veces prendido'} · ${P.off} apagado</span><span class="muted">${flag(P.pais)}${esc(lugar(P.pais, P.ciudad))} · última vez ${fecha(P.t)} · ${esc(P.id.slice(0, 8))}</span></summary><div class="tw"><table><tr><th>Cuándo</th><th>Nombre</th><th>Qué hizo</th><th>Lugar</th></tr>${P.L.length
+      ? P.L.map(x => `<tr><td>${fecha(x.t)}</td><td>${x.nombre ? `<b>${esc(x.nombre)}</b>` : '<span class="muted">sin nombre</span>'}</td><td class="lgs">${ic('cerros')}${x.e === 'noa_on' ? 'Lo prendió' : 'Lo apagó'}</td><td>${flag(x.pais)}${esc(lugar(x.pais, x.ciudad))}</td></tr>`).join('')
+      : '<tr><td colspan="4" class="muted">Sin detalle: lo prendió antes de que se guardara cada vez (solo quedó el conteo).</td></tr>'}</table></div></details>`).join('');
   const pasos = [['Empezaron la tirada', T.tirada], ['Hicieron su pregunta', T.pregunta], ['Vieron la 1.ª carta', T.carta1], ['Llegaron a la 3.ª carta', T.carta3],
     ['Pidieron la lectura final', T.lectura_final], ['Vieron prácticas', T.practicas], ['Compartieron', T.compartir]];
   const base = T.tirada || 0, mx = Math.max(1, ...pasos.map(p => p[1] || 0));
@@ -549,12 +586,12 @@ function extras(j){
   const pal = PQ.length ? Math.round(PQ.reduce((a, q) => a + (q.palabras || 0), 0) / PQ.length) : 0, tc = top(j.cat), tt = top(j.temas), to = top(j.tono);
   const totQ = Object.values(j.cat || {}).reduce((a, b) => a + b, 0);
   const ins = [[tc ? tc[0] : '—', tc ? `la categoría más preguntada (${Math.round(tc[1] / totQ * 100)} %)` : 'categoría más preguntada'],
-    [tt ? '«' + tt[0] + '»' : '—', 'el tema que más se repite'], [to ? to[0] : '—', 'el tono más común'],
+    [tt ? '«' + tt[0] + '»' : '—', 'el tema que más se repite'], [to ? (EMO[to[0]] ? EMO[to[0]] + ' ' : '') + to[0] : '—', 'el tono más común'],
     [sube && sube[1] > 0 ? sube[0] : '—', 'la que más creció esta semana'], [pal ? pal + ' palabras' : '—', 'largo promedio de una pregunta'],
     [String(T.grave || 0), 'preguntas delicadas (crisis, violencia, autolesión)']];
   $('#insights').innerHTML = ins.map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
   hbars('#cats', j.cat, {max:13, pre:icCat, click:k => { FILTRO = FILTRO === k ? '' : k; pintarPQ(); }, on:FILTRO});
-  hbars('#tonos', j.tono, {});
+  hbars('#tonos', j.tono, {pre:emo});
   temasViz(j);
   hbars('#paises', j.paises, {label:pais, flag:k => k}); MAPA_OK = false;
   hbars('#ciudades', j.ciudades, {flag:k => k.split('|')[0], label:k => { const [p, c] = k.split('|'); return lugar(p === '??' ? '' : p, c === 'sin dato' ? '' : c) || 'Sin dato'; }});
@@ -595,15 +632,15 @@ function pintarResp(j){
   const G = j.guardadas || {};
   $('#pyrN').textContent = G.preguntas != null ? `· ${G.preguntas} preguntas y ${G.respuestas} respuestas guardadas con texto` : '';
   const tv = +T.resp_voz || 0, tx = +T.resp_texto || 0;
-  $('#rpKpis').innerHTML = [[String(tv + tx), 'respuestas desde el principio (el texto, recién desde v2026.12.02·22)'], [pc(tv, tv + tx), 'respondieron con la voz'], [te ? te[0] : '—', 'la emoción más común'], [pc((A.concreta || 0) + (A.profunda || 0), totA), 'se abren (concreta o profunda)'],
+  $('#rpKpis').innerHTML = [[String(tv + tx), 'respuestas desde el principio (el texto, recién desde v2026.12.02·22)'], [pc(tv, tv + tx), 'respondieron con la voz'], [te ? (EMO[te[0]] ? EMO[te[0]] + ' ' : '') + te[0] : '—', 'la emoción más común'], [pc((A.concreta || 0) + (A.profunda || 0), totA), 'se abren (concreta o profunda)'],
     [pc(A.evita || 0, totA), 'esquivan o dicen «no sé»'], [tt ? '«' + tt[0] + '»' : '—', 'el tema que más se repite'],
     [pal ? pal + ' palabras' : '—', 'largo promedio de una respuesta'], [String(T.resp_grave || 0), 'respuestas delicadas']]
     .map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
-  hbars('#rpEmo', E, {});
+  hbars('#rpEmo', E, {pre:emo});
   hbars('#rpAp', Object.fromEntries(['evita', 'breve', 'concreta', 'profunda'].filter(k => A[k]).map(k => [AP_NOM[k], A[k]])), {pre:l => ic(AP_IC[Object.keys(AP_NOM).find(k => AP_NOM[k] === l)])});
   hbars('#rpTemas', j.respTemas, {max:15});
   $('#rpT').innerHTML = R.length ? `<tr><th>Cuándo</th><th>Pregunta de la mesa</th><th>Respuesta</th><th>Emoción</th><th>Apertura</th><th>Cartas</th><th>Lugar</th></tr>` + R.map(x =>
-      `<tr><td>${fecha(x.t)}</td><td class="q"><span class="txt">${esc(x.pq)}</span></td><td class="q"><span class="txt">${esc(x.r)}</span> ${x.grave ? '<span class="tag grave">delicada</span>' : ''}</td><td>${esc(x.emocion)}</td><td class="lgs">${ic(AP_IC[x.apertura])}${esc(x.apertura)}</td><td>${esc(x.cartas)}</td><td>${flag(x.pais)}${esc(pais(x.pais))} · ${esc(x.dev || '')}${x.modo === 'voz' ? ' · voz' : ''}${x.noa ? ' · NOA' : ''}</td></tr>`).join('')
+      `<tr><td>${fecha(x.t)}</td><td class="q"><span class="txt">${esc(x.pq)}</span></td><td class="q"><span class="txt">${esc(x.r)}</span> ${x.grave ? '<span class="tag grave">delicada</span>' : ''}</td><td class="lgs">${emo(x.emocion)}${esc(x.emocion)}</td><td class="lgs">${ic(AP_IC[x.apertura])}${esc(x.apertura)}</td><td>${esc(x.cartas)}</td><td>${flag(x.pais)}${esc(pais(x.pais))} · ${esc(x.dev || '')}${x.modo === 'voz' ? ' · voz' : ''}${x.noa ? ' · NOA' : ''}</td></tr>`).join('')
     : '<tr><td class="muted">Todavía no hay respuestas guardadas (se guardan desde v2026.12.02·22).</td></tr>';
   pintarIns(j.insights);
 }
@@ -620,12 +657,21 @@ function pintarIns(I){
   M = M.map(tx).filter(Boolean);
   const DE = {preguntas:'en las preguntas', respuestas:'en las respuestas', ambas:'en las dos'};
   $('#aiT').textContent = `${fecha(I.t)} · sobre ${I.nq != null ? `${I.nq} preguntas, ` : ''}${I.n} respuestas${I.nrv ? ` y ${I.nrv} devoluciones` : ''}`;
-  $('#aiBody').innerHTML = (d.resumen ? `<p class="res">${esc(d.resumen)}</p>` : '')
-    + (P.length ? `<h4>Lo que se repite</h4><ul class="lst">${P.map(p => { const c = cita(p.cita || (p.citas || [])[0]);
-        return `<li><b>${esc(tx(p.titulo))}</b>${p.titulo && p.detalle ? '. ' : ''}${esc(tx(p.detalle))}${c ? ` <q>«${esc(c)}»</q>` : ''}${DE[p.de] ? ` <small>· ${DE[p.de]}</small>` : ''}</li>`; }).join('')}</ul>` : '')
-    + (M.length ? `<div class="mej"><h4>${ic('sube')}Cosas a mejorar</h4><ul class="lst">${M.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '')
-    + (tx(d.cuidado) ? `<p class="cuid">${ic('alerta')}<span>${esc(d.cuidado)}</span></p>` : '');
+  // v2026.12.03·2: en pestañas (resumen, lo que se repite, cosas a mejorar, cuidado) para que el bloque no sea tan largo
+  const panes = [
+    ['res', 'Resumen', 'brillo', d.resumen ? `<p class="res">${esc(d.resumen)}</p>` : ''],
+    ['rep', 'Lo que se repite', 'lista', P.length ? `<ul class="lst">${P.map(p => { const c = cita(p.cita || (p.citas || [])[0]);
+        return `<li><b>${esc(tx(p.titulo))}</b>${p.titulo && p.detalle ? '. ' : ''}${esc(tx(p.detalle))}${c ? ` <q>«${esc(c)}»</q>` : ''}${DE[p.de] ? ` <small>· ${DE[p.de]}</small>` : ''}</li>`; }).join('')}</ul>` : ''],
+    ['mej', 'Cosas a mejorar', 'sube', M.length ? `<div class="mej"><ul class="lst">${M.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''],
+    ['cui', 'Cuidado', 'alerta', tx(d.cuidado) ? `<p class="cuid">${ic('alerta')}<span>${esc(d.cuidado)}</span></p>` : '']].filter(x => x[3]);
+  if (!panes.some(x => x[0] === AI_TAB)) AI_TAB = (panes[0] || [])[0];
+  $('#aiBody').innerHTML = `<div class="ai-tabs" role="tablist">${panes.map(([k, t, i, h]) => `<button class="chip${k === AI_TAB ? ' on' : ''}" role="tab" aria-selected="${k === AI_TAB}" data-ai="${k}">${ic(i)}${t}${k === 'rep' ? ` <small class="muted">${P.length}</small>` : k === 'mej' ? ` <small class="muted">${M.length}</small>` : ''}</button>`).join('')}</div>`
+    + panes.map(([k, , , h]) => `<div class="ai-pane${k === AI_TAB ? ' on' : ''}" data-ai="${k}">${h}</div>`).join('');
 }
+let AI_TAB = 'res';
+$('#aiBody').addEventListener('click', e => { const b = e.target.closest('.ai-tabs button'); if (!b) return; AI_TAB = b.dataset.ai;
+  $('#aiBody').querySelectorAll('.ai-tabs button').forEach(x => { const on = x.dataset.ai === AI_TAB; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
+  $('#aiBody').querySelectorAll('.ai-pane').forEach(x => x.classList.toggle('on', x.dataset.ai === AI_TAB)); });
 $('#aiGo').addEventListener('click', async () => {
   const b = $('#aiGo'); b.disabled = true; b.textContent = 'Generando… (puede tardar hasta un minuto)';
   try {
@@ -642,7 +688,14 @@ function pintarPQ(){
   $('#pqChips').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { FILTRO = b.dataset.c; pintarPQ(); }));
   const L = PQ.filter(q => !FILTRO || q.cat === FILTRO);
   $('#pqN').textContent = `· ${L.length}${FILTRO ? ' en ' + FILTRO : ''}`;
-  $('#pq').innerHTML = `<tr><th>Cuándo</th><th>Pregunta</th><th>Categoría</th><th>Tema</th><th>Tono</th><th>Lugar</th><th>Disp.</th></tr>` + L.map(q => `<tr><td>${fecha(q.t)}</td><td class="q" title="Tocá para ver la pregunta"><span class="txt">${esc(q.q)}</span> ${q.grave ? '<span class="tag grave">delicada</span>' : ''}</td><td class="lgs">${icCat(q.cat)}${esc(q.cat)}</td><td>${esc(q.tema)}</td><td>${esc(q.tono)}</td><td>${flag(q.pais)}${esc(pais(q.pais))}</td><td class="lgs">${logoDev(q.dev)}${esc(q.dev)}</td></tr>`).join('');
+  $('#pq').innerHTML = `<tr><th>Cuándo</th><th>Pregunta</th><th>Categoría</th><th>Tema</th><th>Tono</th><th>Lugar</th><th>Provincia</th><th>Sistema y navegador</th></tr>` + L.map(q => `<tr><td>${fecha(q.t)}</td><td class="q" title="Tocá para ver la pregunta"><span class="txt">${esc(q.q)}</span> ${q.grave ? '<span class="tag grave">delicada</span>' : ''}</td><td class="lgs">${icCat(q.cat)}${esc(q.cat)}</td><td>${esc(q.tema)}</td><td class="lgs">${emo(q.tono)}${esc(q.tono)}</td><td>${flag(q.pais)}${esc(pais(q.pais))}</td><td>${esc(prov(q.pais, q.region)) || '<span class="muted">—</span>'}</td><td class="lgs">${logoDev(q.dev)}${logoSO(q.so)}${esc([q.so, q.nav].filter(Boolean).join(' · ') || q.dev)}</td></tr>`).join('');
+  // provincia y sistema/navegador (se guardan desde v2026.12.03·2; las preguntas anteriores no los tienen)
+  const cnt = f => { const o = {}; L.forEach(q => { const k = f(q); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
+  hbars('#pqProv', cnt(q => q.region ? prov(q.pais, q.region) : ''), {max:15});
+  hbars('#pqNav', cnt(q => q.so || q.nav ? [q.so, q.nav].filter(Boolean).join(' · ') : ''), {max:12, pre:k => logoSO(k.split(' · ')[0])});
+  const conDato = L.filter(q => q.region || q.so).length;
+  $('#pqDesde').textContent = `Provincia, sistema y navegador se guardan desde v2026.12.03·2: ${conDato} de ${L.length} preguntas${FILTRO ? ' de esta categoría' : ''} los tienen.`;
+  ceros($('#pq'));
 }
 function mostrarLogin(msg){ $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); $('#err').textContent = msg || ''; }
 $('#f').addEventListener('submit', e => { e.preventDefault(); localStorage.setItem(K, $('#tok').value.trim()); cargar(); });
