@@ -1377,6 +1377,7 @@ body.imm-dof .rd-expand, body.imm-q .rd-expand{filter:blur(5px); opacity:.35; po
 .imm-pr .prc{position:absolute; transform:translateX(-50%); text-align:center; display:flex; flex-direction:column; gap:.25em; font-size:clamp(14px, min(1.9dvh, 1.4vw), 24px); line-height:1.3;
   opacity:0; filter:blur(8px); translate:0 6px; transition:opacity .8s ease, filter .8s ease, translate .8s ease}
 .imm-pr.on .prc{opacity:1; filter:none; translate:0 0}
+.imm-pr .prc.wait{opacity:0 !important; filter:blur(8px) !important}
 .imm-pr .prc b{font-weight:400; color:#fff; font-size:1.12em}
 .imm-pr .prt{position:absolute; transform:translateX(-50%); white-space:nowrap; font-size:clamp(16px, 2.1dvh, 28px); color:rgba(255,255,255,.62); opacity:0; filter:blur(8px); transition:opacity .8s ease .6s, filter .8s ease .6s}
 .imm-pr.on .prt{opacity:1; filter:none}
@@ -1763,7 +1764,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·33</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·34</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -4009,7 +4010,7 @@ canvasEl.addEventListener('pointerdown', e => {
   if (!detailEl.hidden) closeDetail();
   if (IMM.on && IMM.mode === 'pick' && (IMM.fan || []).includes(c)){ immPick(c); return; }
   if (c.state === 'deck'){ if (!TIR.on) draw(deckOf(c)); return; }
-  if (IMM.on){ if (IMM.focus){ immCardClose(); return; } if (IMM.mode === 'pick' && (IMM.fan || []).includes(c)) immPick(c); else if (immCardShown(c)){ if (document.body.classList.contains('fin-car')) IMM.pendOpen = c; else immCardOpen(c); } return; }   // v·31: en el carrusel del final se abre al soltar, así deslizar sobre una carta cambia de vista. En la tirada las cartas quedan quietas; tocar una boca arriba muestra su texto
+  if (IMM.on){ if (IMM.focus){ immCardClose(); return; } if (IMM.mode === 'pick' && (IMM.fan || []).includes(c)) immPick(c); else if (immCardShown(c)){ if (document.body.classList.contains('fin-car') || innerWidth < 760) IMM.pendOpen = c; else immCardOpen(c); } return; }   // v·31: en el carrusel del final se abre al soltar, así deslizar sobre una carta cambia de vista. En la tirada las cartas quedan quietas; tocar una boca arriba muestra su texto
   drag = {card:c, sx:e.clientX, sy:e.clientY, moved:false, target:c.g.position.clone(), last:null};
   if (e.pointerType !== 'mouse') drag.lp = setTimeout(() => { if (drag && !drag.moved){ const k = drag.card; drag = null; openDetail(k); } }, 520);
   canvasEl.setPointerCapture(e.pointerId);
@@ -8010,7 +8011,7 @@ function rdDeckCands(pool){
 }
 const RD_PRACT_CATS = ['Prácticas', 'Recursos', 'Capacidades', 'Actitudes'];
 // tirada estándar (v2026.12.02·31, pedido del usuario): entre carta y carta solo «Seguir», que siempre lleva a esta repregunta de la mesa
-const RD_PREG_PROF = 'Después hacé UNA pregunta breve (hasta 22 palabras) para profundizar: la persona siempre la ve después de tocar «Seguir», y su respuesta elige la próxima carta. Que haga dos cosas a la vez, con naturalidad: chequear si lo que leíste le resuena (o qué parte) y abrir una punta concreta para seguir. Puntas posibles: un desafío que enfrenta, un sentimiento, una sensación en el cuerpo, una persona o vínculo, una creencia, una necesidad, un recurso propio, una situación concreta. Elegí la punta según lo que abre la carta y lo que contó, y preferí un tipo que todavía no se haya abierto (mirá las puntas de la tirada, si hay). Variá cómo chequeás si resonó: no uses «¿Te suena?» (salvo muy de vez en cuando) ni repitas la fórmula de una pregunta anterior de la tirada; por ejemplo «¿Es familiar esto para vos?», «¿Te resuena algo?», «¿Qué opinás?», «¿Algo de esto es tuyo?», «¿Te reconocés ahí?», «¿Te hace sentido?», «¿Va por ahí o no tanto?», «¿Qué parte te toca más?», o directamente entrar a la punta sin chequear. Ejemplos del tono: «¿Es familiar esto para vos? ¿Con quién te pasa más?», «¿Algo de esto es tuyo? ¿Qué sentís en el cuerpo cuando pasa?», «¿Va por ahí? ¿Qué te decís en ese momento?». Que su respuesta pueda orientar la próxima carta. No repitas un ángulo que la mesa ya preguntó y no supongas nada que no dijo. Podés inspirarte en la «pregunta propia» de la carta, sin copiarla. Nada de preguntas de logística o anecdóticas (cuándo, dónde, qué día, en qué momento de la semana).';
+const RD_PREG_PROF = 'Después hacé UNA pregunta breve (hasta 22 palabras) para profundizar: la persona siempre la ve después de tocar «Seguir», y su respuesta elige la próxima carta. Que haga dos cosas a la vez, con naturalidad: chequear si lo que leíste le resuena (o qué parte) y abrir una punta concreta para seguir. Puntas posibles: un desafío que enfrenta, un sentimiento, una sensación en el cuerpo, una persona o vínculo, una creencia, una necesidad, un recurso propio, una situación concreta. Elegí la punta según lo que abre la carta y lo que contó, y preferí un tipo que todavía no se haya abierto (mirá las puntas de la tirada, si hay). No preguntes «¿Te suena?», «¿Te resuena?» ni variantes: chequeá si resonó de forma indirecta, con una pregunta situacional y concreta que lo ponga en una escena de su vida; su respuesta ya dice si le tocó. Ejemplos del tono: «¿Qué es lo peor que imaginás que pasaría si le decís que no?», «La última vez que pasó, ¿qué hiciste justo después?», «Cuando tu jefe te pide algo así, ¿qué te decís por dentro?», «¿Qué cambiaría en tu semana si eso no pesara tanto?». No repitas la forma de una pregunta anterior de la tirada. Que su respuesta pueda orientar la próxima carta. No repitas un ángulo que la mesa ya preguntó y no supongas nada que no dijo. Podés inspirarte en la «pregunta propia» de la carta, sin copiarla. Nada de preguntas de logística o anecdóticas (cuándo, dónde, qué día, en qué momento de la semana).';
 // puntas (v2026.12.02·27, pedido del usuario): de cada respuesta a la repregunta la IA saca lo que abre la persona (desafíos, sentimientos,
 // vínculos…); quedan en RD.puntas durante la tirada y orientan las cartas siguientes y el cierre
 const RD_PUNTA_T = ['desafío', 'sentimiento', 'sensación', 'vínculo', 'creencia', 'necesidad', 'recurso', 'situación'];
@@ -8070,6 +8071,7 @@ function rdPrompt(last, cands, two){
 Hablás en español rioplatense (voseo), con calidez y claridad, en frases cortas y concretas que suenen bien leídas en voz alta. Sé conciso: decí lo justo. Animate a ser incisivo: no te quedes en lo obvio ni repitas lo que dijo con palabras lindas; con respeto, señalá una contradicción, lo que da por sentado, lo que evita mirar o su propia parte, y nombrá lo que está en juego. Calidez sí, complacencia no. Evitá las muletillas típicas de IA: nada de «no es X, es Y», «no se trata de X sino de Y», «más que X, Y», ni frases grandilocuentes o de autoayuda. No uses listas, emojis ni markdown. No des diagnósticos ni indicaciones médicas o terapéuticas. Si la persona expresa riesgo de hacerse daño o de dañar a otros, dejá la tirada de lado, respondé con cuidado y sugerile hablar ya con alguien de confianza o con una línea de ayuda de su país.
 
 ${RD.name ? `La persona se llama ${RD.name}: podés nombrarla alguna vez, sin abusar.\n` : ''}Pregunta de la persona: «${RD.q}»
+${RD.futuro && idx === 0 ? 'Es una pregunta sobre el futuro y todavía no le preguntaste nada: en la lectura de esta primera carta dale primero una respuesta breve y clara a lo que preguntó (qué muestra la carta sobre eso, en una o dos frases directas, sin predecir ni prometer), así baja la impaciencia; recién después la pregunta.\n' : ''}Si en sus respuestas se nota cansancio o impaciencia (respuestas muy cortas, «no sé», «ya está», «dale», «obvio», apuro), nada de humor, chistes ni jerga: tono sobrio, frases más cortas, ir al punto y preguntas fáciles de responder.
 Las posiciones de la tirada son sentidos de lectura, no lugares: las cartas están una al lado de la otra, así que nunca digas «debajo», «arriba», «al lado» ni «a la izquierda». No inventes personas ni situaciones: nombrá a alguien (un amigo, tu pareja, tu jefe, tu familia) solo si la persona lo mencionó.
 No elijas una carta redundante con las que ya salieron: ni una que repita su sentido con otro nombre, ni una más general que englobe a otra más específica que ya salió (por ejemplo, Necesidad cuando ya salió Seguridad, que es una necesidad), ni otra de la misma categoría si no suma un ángulo nuevo. Cada carta nueva tiene que abrir algo distinto que se conecte con lo anterior.
 Elegí cartas proporcionadas a lo que la persona contó: cada carta tiene que poder explicarse en una frase a partir de su pregunta o de sus respuestas. No subas la intensidad (explotar, heridas, traumas, pérdidas, crisis) si la persona no la trajo: preferí lo cotidiano y lo más cercano a sus palabras. Ejemplo: para «¿por qué me cuesta poner límites?» encajan Decir que no, Complacer o Culpa; Explotar no, salvo que la persona cuente que termina estallando.
@@ -8192,6 +8194,7 @@ const NOA_STYLE = `MODO NOA: escribí como Janet, una vecina de tu mamá, chusma
 - Informal y con voseo, con expresiones del NOA con naturalidad (ni ahí, de una, al toque, ¡ah, bueno!, qué lo tiró), sin burlarte de nadie ni de su tonada. Apelativos según el género que deducís del nombre o de cómo habla: a una mujer «mamita», «changa», «mija»; a un varón «papito», «mijito», «chango», «papá»; si no está claro, «corazón», «cielo», «che», sin adivinar.
 - Las preguntas también: cortitas y de chusma («¿y vos qué le dijiste?», «¿y eso desde cuándo, eh?»), con ejemplos de respuesta de una o dos palabras.
 - Cuando la persona te respondió algo, la lectura arranca reaccionando a lo que dijo, algo irreverente y divertido («¡Ah, no, el jefe otra vez!», «Mirá vos, ¿y te lo bancaste?»), con calidez y sin burlarte nunca de la persona ni de lo que siente.
+- Si la persona ya muestra cansancio o impaciencia (respuestas muy cortas, «no sé», «ya está», apuro), bajá el humor y la jerga: sin chistes ni apelativos, cortito, sobrio y al punto.
 Lo único que no cambia: no predecís el futuro, no diagnosticás, no inventás personas, y si el tema es delicado (dolor fuerte, violencia, crisis, ideas de hacerse daño) dejás la chusma y acompañás con cariño y en serio. Mantené exactamente el formato de respuesta pedido (las mismas claves del JSON).\n\n`;
 const noa = p => document.body.classList.contains('janet') ? NOA_STYLE + p : p;
 async function rdAsk(prompt){
@@ -8392,13 +8395,16 @@ Primero decidí si la mesa puede trabajar con esto. Sirve todo lo que se pueda l
 No sirve (fuera: true) solo si claramente no es sobre la persona: datos o cultura general, noticias, deportes, resultados de azar (lotería, apuestas), pedidos de tareas (recetas, código, textos, cuentas), cosas sin sentido o pruebas («hola», «asdf», «test»).
 Si sirve: decí un comentario muy corto (de 2 a 9 palabras), natural, en español rioplatense con voseo, que reaccione a lo concreto que trajo (el tema, la duda, el tono), no un comentario genérico que serviría para cualquier pregunta. Variá la forma: puede ser una reacción («Uh, el trabajo. Clásico»), una observación («Ahí hay una decisión dando vueltas»), complicidad («Eso le pasa a más gente de la que creés») o curiosidad («Mmm, quiero ver qué sale con eso»). Si es algo cotidiano o liviano, juguetón y cómplice, nunca burlón. Si es algo delicado o doloroso (duelo, enfermedad, violencia, soledad profunda, mucho sufrimiento), sereno y cuidadoso; solo en ese caso podés decir algo como «vamos con calma» o «despacio». Prohibido: agradecer («gracias por…», «gracias por compartir», «gracias por animarte»), «qué bueno que…», «vamos con calma» si no es delicado, repetir la pregunta, dar consejos o adivinar.
 Si no sirve: en "respuesta", de 12 a 28 palabras, con calidez y algo de humor si cabe (nunca burlón), decí que las cartas no responden eso porque son para mirarte a vos (no predicen ni saben datos) e invitá a preguntar algo sobre su vida. No respondas lo que preguntó.
-Respondé SOLO con JSON: {"fuera": false, "comentario": "..."} o {"fuera": true, "respuesta": "..."}`;
+Si la pregunta llegó incompleta (cortada a la mitad, le falta lo principal) o no se entiende qué quiere preguntar, no saques cartas todavía: marcá "incompleta": true y en "respuesta" (de 8 a 22 palabras, con calidez) pedile que la reformule o la complete, diciendo qué te faltó entender.
+Además, marcá "futuro": true si lo que pregunta es sobre el futuro (qué va a pasar, si algo le va a salir bien, si va a volver alguien…).
+Respondé SOLO con JSON: {"fuera": false, "futuro": false, "comentario": "..."}, {"fuera": true, "respuesta": "..."} o {"incompleta": true, "respuesta": "..."}`;
     const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:noa(prompt), model:'claude-haiku-5-5'}), signal:ctl.signal});
     if (!r.ok) return fallback;
     const j = (await r.json()) || {}, cl = x => String(x || '').replace(/\s+/g, ' ').trim().replace(/([^.!?…])$/, '$1.');
-    if (j.fuera === true && cl(j.respuesta).length > 8) return {fuera:true, resp:cl(j.respuesta).slice(0, 260)};
-    const t = cl(j.comentario);
-    return t && t.length <= 80 ? {t} : fallback;
+    // v·34: una pregunta incompleta o sin sentido se vuelve a pedir igual que una fuera de tema (immQuestion con el aviso)
+    if ((j.fuera === true || j.incompleta === true) && cl(j.respuesta).length > 8) return {fuera:true, resp:cl(j.respuesta).slice(0, 260)};
+    const t = cl(j.comentario), fut = j.futuro === true;
+    return t && t.length <= 80 ? {t, futuro:fut} : Object.assign({}, fallback, {futuro:fut});
   } catch(e){ return fallback; }
   finally { clearTimeout(tm); }
 }
@@ -8472,12 +8478,14 @@ async function rdStart(){
     // modo NOA (v·30, pedido del usuario): antes de la primera carta, el oráculo repregunta hasta 3 veces para tener más contexto
     // tirada normal (v·33, pedido del usuario): una repregunta antes de la primera carta, para tener más contexto o saber dónde poner el foco
     const npre = !RD.beta && !!(RD.api || RD.sample || RD.ollama) && STANDALONE, nnoa = document.body.classList.contains('janet');
-    RD.noaPre = npre ? (nnoa ? {k:0} : {k:0, max:1, normal:true}) : null;
+    RD.noaPre = npre ? (nnoa ? {k:0} : {k:0, max:1, normal:true}) : null; RD.futuro = false;
     const qp = rdQuipFor(q), gen = RD.gen = (RD.gen || 0) + 1, np = npre ? noaPreQ() : null;
     qp.then(o => { RD.speakPending = false; if (IMM.on && IMM.mode === 'ask' && !o.fuera && !npre){ if (!rdGrave(q)) oracleMood('glad', 2600); rdSpeak(o.t + ' Barajo las cartas.'); } });
     if (!npre) rdPrefetch(); await shown; const o = await qp;
     if (!IMM.on || IMM.mode !== 'ask' || RD.gen !== gen) return;
     if (o.fuera){ RD.noaPre = null; RD.pre = null; RD.q = ''; if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; return immQuestion(RD.name, o.resp); }
+    // v·34 (pedido del usuario): a una pregunta sobre el futuro, primero una carta con una lectura breve y clara; la repregunta viene después
+    if (npre && o.futuro){ RD.noaPre = null; RD.futuro = true; if (!nnoa && o.t){ oracleMood('glad', 2600); rdSpeak(o.t + ' Barajo las cartas.'); } rdPrefetch(); immFan(); return; }
     if (npre){ const r = await np; if (!nnoa && r && !r.listo && o.t) r.reaccion = o.t; return noaPreNext(r, gen); }
     immFan(); return;
   }
@@ -8737,13 +8745,13 @@ Ya le preguntaste ${RD.noaPre.k} de ${NOA_PRE_MAX} veces como máximo después d
 ${RD.noaPre.k < 2 ? 'Todavía tenés que hacerle al menos una pregunta más (listo: false).' : 'Decidí si ya hay material para sacar la próxima carta (listo: true) o si conviene una pregunta más.'}
 ${corta ? 'Su última respuesta fue muy corta o vaga: insistí con una pregunta más específica, concreta y fácil de responder, que le pida contexto (un ejemplo, con quién, qué pasó, qué sintió).' : 'Profundizá en lo que dijo, sin repetir lo que ya preguntaste.'}
 Si preguntás, hacé UNA pregunta corta (hasta 16 palabras). Solo marcá listo: true antes de tiempo si respondió «no sé» dos veces seguidas o si el tema es delicado y preguntar más sería invasivo.
-En «reaccion», una reacción cortita (2 a 9 palabras) a lo último que dijo: algo irreverente y divertida, con calidez, nunca burlona; si es delicado, cariñosa y en serio.`
+En «reaccion», una reacción cortita (2 a 9 palabras) a lo último que dijo: algo irreverente y divertida, con calidez, nunca burlona; si es delicado, cariñosa y en serio; si ya muestra cansancio o impaciencia, sobria, sin chiste ni jerga (o vacía).`
   : `Sos el oráculo de una mesa de cartas de reflexión personal (no adivinatoria), en su modo más charlatán. Antes de sacar la primera carta querés entender bien qué le pasa a la persona.
 Su pregunta: «${RD.q}».${prev ? `\nLo que ya le preguntaste antes de la primera carta:\n${prev}` : ''}
 Ya le preguntaste ${RD.noaPre.k} de ${NOA_PRE_MAX} veces como máximo.
 Decidí si ya hay contexto suficiente para elegir una primera carta que le hable a su caso. Hace falta tener las tres cosas: con quién o dónde le pasa, un ejemplo concreto (una vez puntual en que le pasó, con lo que pasó) y algo de lo que siente o hace en ese momento. Mientras falte alguna, preguntá (listo: false). Solo marcá listo: true antes si la persona respondió casi nada o «no sé» dos veces seguidas, o si el tema es delicado y preguntar más sería invasivo.
 Si falta, hacé UNA pregunta corta (hasta 16 palabras) que pida lo que más falta, sin repetir lo que ya preguntaste. Cuando sea pertinente, pedí un ejemplo concreto («¿Me contás la última vez que te pasó?», «¿Un ejemplo, así lo veo?»).${prev && corta ? ' Su última respuesta fue muy corta: insistí con algo más específico y fácil de responder.' : ''}
-${prev ? 'En «reaccion», una reacción cortita (2 a 9 palabras) a lo último que dijo: algo irreverente y divertida, con calidez, nunca burlona; si es delicado, cariñosa y en serio.' : 'En «reaccion», poné "".'}
+${prev ? 'En «reaccion», una reacción cortita (2 a 9 palabras) a lo último que dijo: algo irreverente y divertida, con calidez, nunca burlona; si es delicado, cariñosa y en serio; si ya muestra cansancio o impaciencia, sobria, sin chiste ni jerga (o vacía).' : 'En «reaccion», poné "".'}
 Respondé SOLO con JSON: {"listo": true|false, "reaccion": "...", "pregunta": "...", "ejemplos": ["...", "..."]}`;
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
   try {
@@ -9199,7 +9207,7 @@ function immFan(){
   // el abanico es simbólico: cartas al azar; la que se lee la elige la mesa (con IA) entre todo el mazo al tocar una
   const K = immFanCount(pool), next = immRandomCards(pool, K);
   IMM.cnt = RD.cards.length + 1; immRelayout(); IMM.stack = false; immCardClose();
-  IMM.mode = 'pick'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1;
+  IMM.mode = 'pick'; IMM.panX = 0; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1;
   immLayout('t'); immInput(null); defaultCam();
   immBlur(RD.cards.length > 0);
   const cur = (IMM.fan || []).filter(c => pool.includes(c) && !c.faceUp);
@@ -9334,7 +9342,7 @@ function immPick(c, auto){
     if (!IMM.sel.length){ IMM.sel = [c]; c.sel = true; Sfx.pick(); haptic('tap'); immSet({title:immPickT(true, true), end:'one'}); return; }
     return immPickTwo([IMM.sel[0], c]);
   }
-  IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; oracleMood('surprise', 650);
+  IMM.mode = 'read'; IMM.panX = 0; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; oracleMood('surprise', 650);
   immGrow([c]); haptic('pick');
   immFanDrop([c]);
   IMM.fan = [];
@@ -9390,7 +9398,7 @@ function immPickTwo(cs){
   if (IMM.mode !== 'pick' || RD.busy) return;
   cs.forEach(c => c.sel = false); IMM.sel = []; IMM.pickMax = 1; track('dos_cartas');
   rdExtendRoles(); IMM.queue = [];
-  IMM.mode = 'read'; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; oracleMood('surprise', 650);
+  IMM.mode = 'read'; IMM.panX = 0; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1; oracleMood('surprise', 650);
   IMM.cnt = RD.cards.length + 2; immRelayout();
   immGrow(cs); haptic('pick');
   immFanDrop(cs);
@@ -9462,7 +9470,11 @@ function immFanHover(dt){
     const f = c.fl || (c.fl = {v:0, a:0});
     if (c.anim){ f.a = 0; continue; }
     // hacia afuera del abanico (su «arriba» en pantalla), a la misma altura: no pasa por encima de la vecina
-    const ry = c.g.rotation.y, dx = -Math.sin(ry)*.26, dz = -Math.cos(ry)*.26;
+    const ry = c.g.rotation.y;
+    // celular (mazo, v·34): la primera de dos cartas se aparta bien a la izquierda y arriba, así queda mazo a la vista para tocar la segunda
+    const far = IMM.deck && c.sel, dx = far ? -.66*CW : -Math.sin(ry)*.26, dz = far ? -.16*CH : -Math.cos(ry)*.26;
+    if (f.far !== far){ c.g.position.x -= f.a*(f.dx || 0); c.g.position.z -= f.a*(f.dz || 0); f.a = 0; f.v = 0; f.far = far; }   // cambia el tipo de corrimiento: se rehace desde cero
+    f.dx = dx; f.dz = dz;
     c.g.position.x -= f.a*dx; c.g.position.z -= f.a*dz;
     f.v += ((IMM.mode === 'pick' && (IMM.hov === c || c.sel) ? 1 : 0) - f.v)*Math.min(1, dt*12); if (f.v < .002) f.v = 0;
     f.a = f.v; c.g.position.x += f.a*dx; c.g.position.z += f.a*dz;
@@ -9918,6 +9930,15 @@ addEventListener('keydown', e => { if (!document.body.classList.contains('fin-ca
     if (!document.body.classList.contains('fin-car') || IMM.focus || e.target.closest('button, input, textarea, .imm-menu')) return;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)*1.4 && performance.now() - st < 900){ IMM.swipeT = performance.now(); immFinStep(dx < 0 ? 1 : -1); } }, {capture:true, passive:true});
   addEventListener('pointercancel', () => { on = false; }, true);
+  // v·34: en celular, arrastrar de costado sobre la mesa (con la lectura de una carta) corre la cámara por las cartas que salieron
+  let pan = null;
+  addEventListener('pointerdown', e => { pan = null; if (!(IMM.on && innerWidth < 760 && IMM.l === 's' && !IMM.focus && RD.cards.length > 1) || e.target !== canvasEl) return;
+    pan = {x:e.clientX, y:e.clientY, b:IMM.panX || 0, on:false}; }, {capture:true, passive:true});
+  addEventListener('pointermove', e => { if (!pan) return; const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+    if (!pan.on){ if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return; pan.on = true; IMM.pendOpen = null; }
+    const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), dist = cam.gpos.distanceTo(cam.glook), vw = 2*tf*dist*camera.aspect;
+    IMM.panX = pan.b - dx*vw/innerWidth; immCam(); }, {capture:true, passive:true});
+  addEventListener('pointerup', () => { if (pan && pan.on) IMM.swipeT = performance.now(); pan = null; }, true);
   // v·33: con el dedo, si el navegador corta el puntero (por ejemplo, sobre la lectura con scroll), igual vale el gesto
   let tx = 0, ty = 0, tt = 0;
   addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; tt = performance.now(); }, {capture:true, passive:true});
@@ -9941,18 +9962,27 @@ function rdShortDesc(c){
   const k = c.data.src || {}, d = String(k.esencia || k.descripcion || '').replace(/\s+/g, ' ').trim(), f = (d.match(/^.{12,}?[.!?](\s|$)/) || [d])[0].trim().replace(/\.$/, '');
   return f.length > 70 ? f.slice(0, 68).replace(/\s+\S*$/, '') + '…' : f;
 }
+// las prácticas que todavía no salieron (por ejemplo, si cambiaste de vista mientras salían de a una)
+function immPracAll(){ const pr = IMM.pr || []; for (let j = 0; j < pr.length; j++) if (!(IMM.prac || []).includes(pr[j].c)) immPlacePractices(pr, finY(), j); }
 function immPracticeSay(pr){ return 'Para llevar a la práctica: ' + pr.map(x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '')).join('. ') + '.'; }
 function immShowPractices(){
   IMM.yn = null; immInput(null); immCardClose(); const pr = IMM.pr || []; IMM.fin = IMM.fin || {};
   if (IMM.fin.prShown){ IMM.fin.view = 'practicas'; immLayout('p'); if (IMM.frontY > .6) immFrontTo(finY()); immSet({title:'', sub:'', lead:'', end:'pfin'}); return; }
   IMM.fin.prShown = true; IMM.fin.view = 'practicas'; track('practicas', {n:pr.length}); oracleMood('glad', 4000);
-  immLayout('p'); immPlacePractices(pr, finY());
+  // v·34 (pedido del usuario): las prácticas salen de a una; el oráculo dice el nombre y qué hacer, y recién después sale la siguiente
+  immLayout('p'); immPlacePractices(pr, finY(), 0);
   // cada práctica lleva su texto debajo de la carta (immPrUpdate lo acomoda cuadro a cuadro)
   const box = immPrBox(); box.innerHTML = `<div class="prt"><span class="prt-t">Para llevar a la práctica</span></div><small class="prh">Tocá una carta para ver más</small>` + pr.map((x, j) => `<div class="prc p" style="transition-delay:${(1.1 + j*.25).toFixed(2)}s">${x.why ? `<span>${esc(x.why)}</span>` : ''}</div>`).join('')
     + RD.cards.map(c => `<div class="prc t"><span>${esc(rdShortDesc(c))}</span></div>`).join('');
-  IMM.pracView = 'prac';
+  IMM.pracView = 'prac'; box.querySelectorAll('.prc.p').forEach((e, j) => { if (j > 0) e.classList.add('wait'); });
   requestAnimationFrame(() => box.classList.add('on'));
-  rdSpeak(immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:'pfin'});
+  const one = x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '') + '.';
+  rdSpeak(pr.length ? 'Para llevar a la práctica: ' + one(pr[0]) : immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:'pfin'});
+  const step = j => { if (j >= pr.length) return; immAfterSpeech(() => {
+    if (!IMM.on || !IMM.fin || IMM.prac.length >= pr.length) return;
+    if (IMM.fin.view !== 'practicas' || IMM.pracView !== 'prac'){ immPracAll(); return; }   // si cambiaste de vista, las que faltan salen sin voz
+    immPlacePractices(pr, finY(), j); rdSpeak(one(pr[j])); step(j + 1); }, 700, 40000); };
+  step(1);
 }
 // cartas de la tirada que se pueden abrir: las apoyadas, sus ampliaciones y las prácticas (boca arriba)
 function immCardShown(c){
@@ -10173,6 +10203,7 @@ function immFrontRow(n, sy, pr){
 // y las del fondo al frente, a la vez. El fondo sigue desenfocado y en penumbra
 function immRotate(){
   if (!(IMM.prac || []).length || IMM.rotBusy) return;
+  immPracAll();
   IMM.rotBusy = true; immCardClose();
   const toTirada = IMM.pracView !== 'tirada', front = immFront(), back = toTirada ? RD.cards : IMM.prac;
   if (toTirada) RD.cards.forEach(c => { if (!c.tablePos){ c.tablePos = c.g.position.clone(); c.tableRot = c.g.rotation.clone(); } });
@@ -10333,20 +10364,25 @@ function immPracticeList(){
   return list;
 }
 // las prácticas flotan aparte, centradas y delante de la tirada (que queda desenfocada): no se alinean con ninguna carta
-function immPlacePractices(pr, sy){
-  IMM.prac = [];
+// only: índice de la única práctica a ubicar (v·34: de a una); sin only, todas
+function immPlacePractices(pr, sy, only){
+  if (only === undefined || only === 0) IMM.prac = [];
   if (!pr.length) return;
-  defaultCam();
-  const row = immFrontRow(pr.length, sy, true), S = row.S;
+  if (only === undefined || only === 0){ defaultCam(); IMM.pracRow = immFrontRow(pr.length, sy, true); }
+  const row = IMM.pracRow, S = row.S;
   pr.forEach((x, j) => {
+    if (only !== undefined && j !== only) return;
+    if (IMM.prac.includes(x.c)) return;
     const c = x.c;
     allDecks().forEach(d => { const k = d.cards.indexOf(c); if (k >= 0) d.cards.splice(k, 1); });
     c.dk = null; ensureFront(c); c.faceUp = true; c.yaw = 0; c.rev = 0; c.anim = null; c.g.scale.setScalar(S);
     if (!table.includes(c)) table.push(c); c.state = 'table';
     c.pracPos = row.pts[j].clone(); c.hideAt = 0;
-    moveTo(c, c.pracPos.clone(), V(Math.PI, row.rot ? row.rot[j] : (Math.random() - .5)*.07, 0), {dur:900, delay:j*240, arc:.7});
-    Sfx.slide(j*.24); Sfx.place(.8*SPEED + j*.24);
+    const dl = only === undefined ? j*240 : 0;
+    moveTo(c, c.pracPos.clone(), V(Math.PI, row.rot ? row.rot[j] : (Math.random() - .5)*.07, 0), {dur:900, delay:dl, arc:.7});
+    Sfx.slide(dl/1000); Sfx.place(.8*SPEED + dl/1000);
     IMM.prac.push(c);
+    const pe = document.querySelectorAll('#immPr .prc.p')[j]; if (pe) pe.classList.remove('wait');
   });
 }
 // escribir es la alternativa: si tocás una tecla, el texto va al campo activo y la mesa deja de escuchar
@@ -10634,7 +10670,9 @@ function immBand(){
 function immCam(){
   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), narrow = innerWidth < 760;
   // celular: la cámara sigue a la última carta (o al lugar de la próxima); las anteriores pueden quedar a medias a la izquierda
-  const xs = tirXs(), cx = narrow ? xs[xs.length - 1] : (xs[0] + xs[xs.length - 1])/2, rowW = narrow ? CW : xs[xs.length - 1] - xs[0] + CW;
+  // v·34 (pedido del usuario): en celular se puede deslizar la mesa a los costados para ver las cartas que quedaron fuera (IMM.panX)
+  const xs = tirXs(); if (narrow) IMM.panX = Math.max(xs[0] - xs[xs.length - 1], Math.min(0, IMM.panX || 0)); else IMM.panX = 0;
+  const cx = narrow ? xs[xs.length - 1] + IMM.panX : (xs[0] + xs[xs.length - 1])/2, rowW = narrow ? CW : xs[xs.length - 1] - xs[0] + CW;
   // con ampliaciones (cartas apoyadas debajo) la cámara se aleja para que todo entre en la franja media
   const ext = Math.max(0, ...Object.values(RD.ext || {}).map(l => l.length)), D = CH + ext*EXT_SHIFT;
   // frac: alto que ocupa todo lo apoyado (fila + ampliaciones); top: dónde empieza. Ambos como fracción de la pantalla

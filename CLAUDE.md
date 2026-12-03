@@ -595,6 +595,19 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   - Carrusel del final: las opciones de abajo no se vuelven a dibujar si no cambian (`immEndSet`); deslizar también con eventos táctiles
     (si el navegador corta el puntero sobre la lectura); gira sin fin; en celular las flechas van a los costados de «Compartir» (`--ay`).
 
+- v2026.12.02·34 (pedidos del usuario):
+  - Celular: con la tirada en la mesa (capa `s`) se puede deslizar de costado para ver las cartas que quedaron fuera de cuadro (`IMM.panX`
+    en `immCam`, entre la primera y la última; vuelve a 0 en `immPick`/`immFan`). Tocar una carta la abre al soltar (`IMM.pendOpen`), así
+    deslizar sobre una carta no la abre.
+  - Prácticas de a una: `immShowPractices` pone la primera (`immPlacePractices(pr, sy, j)`), dice su título y qué hacer y, cuando termina
+    de hablar, la siguiente (las que faltan llevan `.prc.wait`). Si cambiás de vista, `immPracAll` pone las que falten sin voz.
+  - Celular, dos cartas: la primera que sacás del mazo se aparta bien a un costado (`far` en `immFanHover`) para poder tocar el mazo otra vez.
+  - Prompts: `rdQuipFor` marca `incompleta` (pregunta cortada o sin sentido → pide que la reformule antes de sacar cartas, como `fuera`) y
+    `futuro`; con una pregunta sobre el futuro se saltea la repregunta inicial (también en NOA) y la primera lectura empieza con una
+    respuesta breve y clara, sin predecir (`RD.futuro`); la repregunta viene después. `RD_PREG_PROF` ya no pregunta «¿Te suena?/¿Te
+    resuena?»: chequea con preguntas situacionales y concretas (peor escenario, qué hiciste justo después, qué te decís). Con cansancio o
+    impaciencia (respuestas cortas, «no sé», apuro), nada de humor ni jerga (`rdPrompt`, `NOA_STYLE`, reacciones de `noaPreQ`).
+
 ### Tirada especial (beta) — motor experimental, solo admin
 
 Sección `/* ---------- tirada especial (beta) ---------- */` de `index.html`; informe y resultados en `docs/auditoria-motor.md`.

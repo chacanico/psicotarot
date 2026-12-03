@@ -74,7 +74,8 @@ tr.vuelve td:first-child{border-left:3px solid var(--gold)}
 #temas.burbujas{display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-end; gap:18px 26px; padding:6px 0 4px}
 #temas .tg{margin:0; display:flex; flex-direction:column; align-items:center; gap:6px; max-width:100%}
 #temas .tg figcaption{font:600 12.5px Inter, system-ui, sans-serif; color:var(--ink)} #temas .tg figcaption small{color:var(--muted); font-weight:500}
-#temas svg{display:block; max-width:100%; height:auto; border-radius:50%; background:var(--soft)}
+#temas svg:not(.ic){display:block; max-width:100%; height:auto; border-radius:50%; background:var(--soft)}
+#temas figcaption .ic{width:13px; height:13px; margin-right:5px; vertical-align:-2px}
 #temas .cat circle{fill:var(--soft); stroke:var(--line)}
 #temas .cat text{font:600 12px Inter, system-ui, sans-serif; fill:var(--muted); text-anchor:middle}
 #temas .tm circle{fill:var(--violet); stroke:#fff; stroke-width:1.5; transition:opacity .2s}
@@ -97,12 +98,22 @@ button.yo{padding:3px 9px; font-size:12px; white-space:nowrap}
 /* insights de las respuestas (IA) */
 .ai-h{display:flex; align-items:center; gap:12px; flex-wrap:wrap} .ai-h h3{margin:0; flex:1}
 .ai-h button{font-size:13px} .ai-h button:disabled{opacity:.6; cursor:wait}
-.ai .res{font-size:15px; line-height:1.5; margin:12px 0 4px}
-.ai .pat{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin:12px 0}
-.ai .pat > div{border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:var(--soft)}
-.ai .pat b{display:block; margin-bottom:4px} .ai .pat p{margin:0 0 6px; font-size:13px; line-height:1.45}
-.ai .pat q{display:block; font-size:12px; color:var(--muted); font-style:italic; margin-top:4px}
-.ai h4{margin:14px 0 4px; font-size:13px} .ai ul{margin:4px 0; padding-left:18px; font-size:13px; line-height:1.5} .ai .txt2{font-size:13px; line-height:1.5; margin:0}
+.ai .res{font-size:15px; line-height:1.55; margin:12px 0 4px; max-width:80ch}
+.ai h4{display:flex; align-items:center; margin:18px 0 6px; font-size:13px; font-weight:600}
+.ai ul.lst{margin:0; padding-left:18px; font-size:13.5px; line-height:1.55; max-width:84ch}
+.ai ul.lst li{margin:0 0 7px}
+.ai ul.lst q{color:var(--muted); font-style:italic; quotes:none}
+.ai ul.lst small{color:var(--muted); font-size:11.5px}
+.ai .mej{border-left:3px solid var(--gold); padding:2px 0 2px 14px; margin-top:20px}
+.ai .mej h4{color:var(--gold); margin-top:0}
+.ai .cuid{color:var(--muted); font-size:12.5px; margin:14px 0 0; display:flex; align-items:baseline}
+/* íconos de línea propios (mismo trazo en todo el panel; toman el color del texto) */
+.ic{display:inline-block; width:15px; height:15px; margin-right:6px; vertical-align:-3px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; opacity:.8}
+.tabs button .ic{width:14px; height:14px; vertical-align:-2px}
+h2 .ic{width:17px; height:17px; vertical-align:-2px; color:var(--violet)}
+.ai-h h3 .ic{color:var(--violet); opacity:1}
+.chip .ic{width:13px; height:13px; margin-right:4px; vertical-align:-2px}
+header button .ic{width:14px; height:14px; vertical-align:-2px}
 /* consumo de ElevenLabs: área acumulada contra el límite del plan (un solo eje: caracteres) */
 .elc svg{display:block; width:100%; height:auto; overflow:visible}
 .elc .ax{stroke:var(--line); stroke-width:1} .elc .lim{stroke:#b4422c; stroke-width:1.5; stroke-dasharray:5 4}
@@ -151,8 +162,6 @@ details.grp[open] > summary::before{transform:rotate(90deg)}
 details.grp > summary b{font-weight:600} details.grp > summary .muted{font-size:12px}
 details.grp > summary:hover{background:var(--soft)}
 details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
-.ai .two{display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; margin-top:10px}
-.ai .two > div > h4:first-child{margin-top:4px; font-size:14px}
 </style>
 </head>
 <body>
@@ -259,6 +268,50 @@ const $ = s => document.querySelector(s), K = 'mesa-admin';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha = ts => ts ? new Date(+ts).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
 const NOM = {resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
+// íconos de línea (SVG en el HTML, trazo con currentColor): pestañas, categorías, apertura, devoluciones e insights
+const IP = {
+  barras:'<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>',
+  charla:'<path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1-4.6A8.5 8.5 0 1 1 21 12z"/>',
+  estrella:'<path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  cartas:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7.5V19a2 2 0 0 0 2 2h9"/>',
+  chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/>',
+  cerros:'<path d="M2 20l6.5-11 4 6.5 3-4.5L22 20z"/>',
+  personas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/>',
+  corazon:'<path d="M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9C20 15.2 12 20 12 20z"/>',
+  casa:'<path d="M3.5 11L12 4l8.5 7v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',
+  valija:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/>',
+  moneda:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9.3c-.5-.8-1.5-1.3-2.8-1.3-1.6 0-2.8.8-2.8 2s1.2 1.6 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.3 0-2.3-.5-2.8-1.3M12 6.5v11"/>',
+  persona:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  olas:'<path d="M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0M2 15c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0"/>',
+  hoja:'<path d="M20 4C9.5 4 4 9.5 4 20c10.5 0 16-5.5 16-16zM4 20l8.5-8.5"/>',
+  cruce:'<path d="M12 21v-6.5L4.5 7M12 14.5L19.5 7M4 11.5V6.5h5M20 11.5V6.5h-5"/>',
+  brujula:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  pulso:'<path d="M3 12h4l2.2-5 4.3 10 2.2-5H21"/>',
+  brillo:'<path d="M11 3l1.7 5L18 9.7l-5.3 1.7L11 16.5l-1.7-5.1L4 9.7 9.3 8zM18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+  puntos:'<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+  ojoNo:'<path d="M3 3l18 18M10.6 5.1A9 9 0 0 1 12 5c6 0 9.5 7 9.5 7a16 16 0 0 1-3 3.8M6.6 6.6A16 16 0 0 0 2.5 12S6 19 12 19a9 9 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  corto:'<path d="M4 9h11M4 15h6"/>',
+  lista:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  hondo:'<path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 17l8 4 8-4"/>',
+  foco:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  medio:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>',
+  tilde:'<path d="M4.5 12.5l5 5 10-11"/>',
+  cruz:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  sube:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  alerta:'<path d="M12 3.5l9.5 17h-19zM12 10v4.5M12 17.5h.01"/>',
+  recargar:'<path d="M20 11.5a8 8 0 1 0-2.4 5.7M20 4.5v7h-7"/>',
+  salir:'<path d="M9.5 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4.5M14.5 16l4-4-4-4M18.5 12H9"/>'};
+const ic = (k, t) => IP[k] ? `<svg class="ic" viewBox="0 0 24 24"${t ? ` role="img" aria-label="${esc(t)}"` : ' aria-hidden="true"'}>${IP[k]}</svg>` : '';
+// la lista fija de categorías de las preguntas (CATEGORIAS en api/evento.js)
+const CAT_IC = {'Pareja y amor':'corazon', 'Familia':'casa', 'Amistades y vínculos':'personas', 'Trabajo y vocación':'valija', 'Dinero':'moneda', 'Autoestima e identidad':'persona',
+  'Emociones y ansiedad':'olas', 'Duelo y pérdidas':'hoja', 'Decisiones y cambios':'cruce', 'Propósito y sentido':'brujula', 'Cuerpo y salud':'pulso', 'Espiritualidad':'brillo', 'Otro':'puntos'};
+const icCat = c => ic(CAT_IC[c] || 'puntos');
+const AP_IC = {evita:'ojoNo', breve:'corto', concreta:'lista', profunda:'hondo'}, FB_IC = {descubri:'foco', parcial:'medio', sabia:'tilde', no:'cruz'};
+const TAB_IC = {resumen:'barras', pyr:'charla', devol:'estrella', lugares:'pin', cartas:'cartas', apis:'chip', noa:'cerros', personas:'personas'};
+document.querySelectorAll('#tabs button').forEach(b => b.insertAdjacentHTML('afterbegin', ic(TAB_IC[b.dataset.tab])));
+$('#ref').insertAdjacentHTML('afterbegin', ic('recargar')); $('#out').insertAdjacentHTML('afterbegin', ic('salir'));
+document.querySelector('.ai-h h3').insertAdjacentHTML('afterbegin', ic('brillo'));
 async function cargar(){
   const tok = localStorage.getItem(K); if (!tok) return mostrarLogin();
   const r = await fetch('api/admin', {headers:{authorization:'Bearer ' + tok}, cache:'no-store'});
@@ -384,7 +437,7 @@ function temasViz(j){
       return `<g class="tm"><circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="${l.r.toFixed(1)}" style="opacity:${op.toFixed(2)}"><title>${esc(d.t)} · ${d.n} ${d.n === 1 ? 'pregunta' : 'preguntas'}${d.tono ? ' · tono ' + esc(d.tono) : ''}</title></circle>`
         + (ls.length ? `<text style="font-size:${fs.toFixed(1)}px; fill:${dark ? '#fff' : 'var(--ink)'}">${ls.map((t, i) => `<tspan x="${l.x.toFixed(1)}" y="${(l.y + (i - (ls.length - 1)/2)*fs*1.15 + fs*.35).toFixed(1)}">${esc(t)}</tspan>`).join('')}</text>` : '') + '</g>';
     }).join('');
-    return `<figure class="tg"><figcaption>${esc(g.c)} <small>${g.tot}</small></figcaption><svg viewBox="0 0 ${D} ${D}" width="${D}" height="${D}" role="img" aria-label="${esc(g.c)}">${leaves}</svg></figure>`;
+    return `<figure class="tg"><figcaption>${icCat(g.c)}${esc(g.c)} <small>${g.tot}</small></figcaption><svg viewBox="0 0 ${D} ${D}" width="${D}" height="${D}" role="img" aria-label="${esc(g.c)}">${leaves}</svg></figure>`;
   }).join('');
   el.className = 'burbujas'; el.innerHTML = html;
 }
@@ -468,7 +521,7 @@ function extras(j){
     head:'<tr><th>Hora</th><th>Modo</th><th>Respuesta</th><th>Cartas</th><th>Lugar</th></tr>',
     row:x => x.e === 'revision'
       ? `<tr><td>${hora(x.t)}</td><td colspan="4" style="white-space:normal"><span class="muted">Lo que no encajó (${esc(RVN[x.fb] || x.fb)}):</span> «${esc(x.texto || '')}»</td></tr>`
-      : `<tr><td>${hora(x.t)}</td><td>${esc(x.modo)}${x.noa ? ' · NOA' : ''}</td><td><b>${esc(RVN[x.fb] || x.fb)}</b></td><td>${esc(x.cartas || (x.n ? x.n + ' cartas' : ''))}</td><td>${flag(x.pais)}${esc(x.pais || '')} · ${esc(x.dev || '')}</td></tr>`});
+      : `<tr><td>${hora(x.t)}</td><td>${esc(x.modo)}${x.noa ? ' · NOA' : ''}</td><td class="lgs"><b>${ic(FB_IC[x.fb])}${esc(RVN[x.fb] || x.fb)}</b></td><td>${esc(x.cartas || (x.n ? x.n + ' cartas' : ''))}</td><td>${flag(x.pais)}${esc(x.pais || '')} · ${esc(x.dev || '')}</td></tr>`});
   const NL = j.noa || [];
   // agrupado por persona (navegador), la más reciente primero y abierta: nombres que usó, cuántas veces lo prendió y lo apagó
   $('#noaN').textContent = NL.length ? `· ${new Set(NL.map(x => x.v)).size} personas, ${NL.length} registros` : '';
@@ -500,7 +553,7 @@ function extras(j){
     [sube && sube[1] > 0 ? sube[0] : '—', 'la que más creció esta semana'], [pal ? pal + ' palabras' : '—', 'largo promedio de una pregunta'],
     [String(T.grave || 0), 'preguntas delicadas (crisis, violencia, autolesión)']];
   $('#insights').innerHTML = ins.map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
-  hbars('#cats', j.cat, {max:13, click:k => { FILTRO = FILTRO === k ? '' : k; pintarPQ(); }, on:FILTRO});
+  hbars('#cats', j.cat, {max:13, pre:icCat, click:k => { FILTRO = FILTRO === k ? '' : k; pintarPQ(); }, on:FILTRO});
   hbars('#tonos', j.tono, {});
   temasViz(j);
   hbars('#paises', j.paises, {label:pais, flag:k => k}); MAPA_OK = false;
@@ -547,30 +600,31 @@ function pintarResp(j){
     [pal ? pal + ' palabras' : '—', 'largo promedio de una respuesta'], [String(T.resp_grave || 0), 'respuestas delicadas']]
     .map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
   hbars('#rpEmo', E, {});
-  hbars('#rpAp', Object.fromEntries(['evita', 'breve', 'concreta', 'profunda'].filter(k => A[k]).map(k => [AP_NOM[k], A[k]])), {});
+  hbars('#rpAp', Object.fromEntries(['evita', 'breve', 'concreta', 'profunda'].filter(k => A[k]).map(k => [AP_NOM[k], A[k]])), {pre:l => ic(AP_IC[Object.keys(AP_NOM).find(k => AP_NOM[k] === l)])});
   hbars('#rpTemas', j.respTemas, {max:15});
   $('#rpT').innerHTML = R.length ? `<tr><th>Cuándo</th><th>Pregunta de la mesa</th><th>Respuesta</th><th>Emoción</th><th>Apertura</th><th>Cartas</th><th>Lugar</th></tr>` + R.map(x =>
-      `<tr><td>${fecha(x.t)}</td><td class="q"><span class="txt">${esc(x.pq)}</span></td><td class="q"><span class="txt">${esc(x.r)}</span> ${x.grave ? '<span class="tag grave">delicada</span>' : ''}</td><td>${esc(x.emocion)}</td><td>${esc(x.apertura)}</td><td>${esc(x.cartas)}</td><td>${flag(x.pais)}${esc(pais(x.pais))} · ${esc(x.dev || '')}${x.modo === 'voz' ? ' · voz' : ''}${x.noa ? ' · NOA' : ''}</td></tr>`).join('')
+      `<tr><td>${fecha(x.t)}</td><td class="q"><span class="txt">${esc(x.pq)}</span></td><td class="q"><span class="txt">${esc(x.r)}</span> ${x.grave ? '<span class="tag grave">delicada</span>' : ''}</td><td>${esc(x.emocion)}</td><td class="lgs">${ic(AP_IC[x.apertura])}${esc(x.apertura)}</td><td>${esc(x.cartas)}</td><td>${flag(x.pais)}${esc(pais(x.pais))} · ${esc(x.dev || '')}${x.modo === 'voz' ? ' · voz' : ''}${x.noa ? ' · NOA' : ''}</td></tr>`).join('')
     : '<tr><td class="muted">Todavía no hay respuestas guardadas (se guardan desde v2026.12.02·22).</td></tr>';
   pintarIns(j.insights);
 }
+// insights: un resumen, lo que se repite (una lista simple, con una cita corta como mucho) y «Cosas a mejorar».
+// Tolera el formato viejo guardado en pt:insights (patrones separados en preguntas y respuestas, para_la_mesa, previsible, no_encajo).
 function pintarIns(I){
   if (!I || !I.data) return;
-  const d = I.data, L = a => Array.isArray(a) && a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-  const pats = (P, que) => Array.isArray(P) && P.length ? `<div class="pat">${P.map(p => `<div><b>${esc(p.titulo)}</b><p>${esc(p.detalle)}</p>${p.cuantas ? `<span class="muted" style="font-size:12px">≈ ${esc(p.cuantas)} ${que}</span>` : ''}${(p.citas || []).map(c => `<q>«${esc(String(c).replace(/^[«"]|[»"]$/g, ''))}»</q>`).join('')}</div>`).join('')}</div>` : '';
-  const bloque = (t, x, que) => x ? `<div><h4>${t}</h4>${x.resumen ? `<p class="txt2">${esc(x.resumen)}</p>` : ''}${pats(x.patrones, que)}</div>` : '';
+  const d = I.data, tx = x => String(x ?? '').trim(), cita = c => tx(c).replace(/^[«"“]+|[»"”]+$/g, '');
+  let P = Array.isArray(d.patrones) ? d.patrones : [];
+  if (!P.length) P = [...(((d.preguntas || {}).patrones) || []).map(p => ({...p, de:'preguntas'})), ...(((d.respuestas || {}).patrones) || []).map(p => ({...p, de:'respuestas'}))];
+  P = P.filter(p => p && (p.titulo || p.detalle)).slice(0, 6);
+  let M = Array.isArray(d.mejorar) ? d.mejorar : [];
+  if (!M.length) M = [...(Array.isArray(d.para_la_mesa) ? d.para_la_mesa : []), d.previsible && 'Para que no sea previsible: ' + d.previsible, d.no_encajo && 'Lo que no encajó: ' + d.no_encajo];
+  M = M.map(tx).filter(Boolean);
+  const DE = {preguntas:'en las preguntas', respuestas:'en las respuestas', ambas:'en las dos'};
   $('#aiT').textContent = `${fecha(I.t)} · sobre ${I.nq != null ? `${I.nq} preguntas, ` : ''}${I.n} respuestas${I.nrv ? ` y ${I.nrv} devoluciones` : ''}`;
-  $('#aiBody').innerHTML = `<p class="res">${esc(d.resumen)}</p>`
-    // formato nuevo: preguntas y respuestas lado a lado; el viejo (solo respuestas) traía «patrones» sueltos
-    + (d.preguntas || d.respuestas ? `<div class="two">${bloque('Lo que preguntan', d.preguntas, 'preguntas')}${bloque('Lo que responden', d.respuestas, 'respuestas')}</div>` : pats(d.patrones, 'respuestas'))
-    + (d.cruce ? `<h4>De la pregunta a la respuesta</h4><p class="txt2">${esc(d.cruce)}</p>` : '')
-    + (d.clima ? `<h4>Clima emocional</h4><p class="txt2">${esc(d.clima)}</p>` : '')
-    + (d.apertura ? `<h4>Dónde se abren y dónde se cierran</h4><p class="txt2">${esc(d.apertura)}</p>` : '')
-    + (L(d.evitan) ? `<h4>Lo que evitan o dejan sin decir</h4>${L(d.evitan)}` : '')
-    + (d.previsible ? `<h4>Dónde la mesa se vuelve previsible</h4><p class="txt2">${esc(d.previsible)}</p>` : '')
-    + (d.no_encajo ? `<h4>Lo que no encajó en las lecturas</h4><p class="txt2">${esc(d.no_encajo)}</p>` : '')
-    + (L(d.para_la_mesa) ? `<h4>Para mejorar la mesa</h4>${L(d.para_la_mesa)}` : '')
-    + (d.cuidado ? `<h4>Cuidado</h4><p class="txt2">${esc(d.cuidado)}</p>` : '');
+  $('#aiBody').innerHTML = (d.resumen ? `<p class="res">${esc(d.resumen)}</p>` : '')
+    + (P.length ? `<h4>Lo que se repite</h4><ul class="lst">${P.map(p => { const c = cita(p.cita || (p.citas || [])[0]);
+        return `<li><b>${esc(tx(p.titulo))}</b>${p.titulo && p.detalle ? '. ' : ''}${esc(tx(p.detalle))}${c ? ` <q>«${esc(c)}»</q>` : ''}${DE[p.de] ? ` <small>· ${DE[p.de]}</small>` : ''}</li>`; }).join('')}</ul>` : '')
+    + (M.length ? `<div class="mej"><h4>${ic('sube')}Cosas a mejorar</h4><ul class="lst">${M.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '')
+    + (tx(d.cuidado) ? `<p class="cuid">${ic('alerta')}<span>${esc(d.cuidado)}</span></p>` : '');
 }
 $('#aiGo').addEventListener('click', async () => {
   const b = $('#aiGo'); b.disabled = true; b.textContent = 'Generando… (puede tardar hasta un minuto)';
@@ -582,13 +636,13 @@ $('#aiGo').addEventListener('click', async () => {
   b.disabled = false; b.textContent = 'Generar insights';
 });
 function pintarPQ(){
-  if (DATA) hbars('#cats', DATA.cat, {max:13, click:k => { FILTRO = FILTRO === k ? '' : k; pintarPQ(); }, on:FILTRO});
+  if (DATA) hbars('#cats', DATA.cat, {max:13, pre:icCat, click:k => { FILTRO = FILTRO === k ? '' : k; pintarPQ(); }, on:FILTRO});
   const cats = [...new Set(PQ.map(q => q.cat))];
-  $('#pqChips').innerHTML = ['', ...cats].map(c => `<button class="chip${FILTRO === c ? ' on' : ''}" data-c="${esc(c)}">${c ? esc(c) : 'Todas'}</button>`).join('');
+  $('#pqChips').innerHTML = ['', ...cats].map(c => `<button class="chip${FILTRO === c ? ' on' : ''}" data-c="${esc(c)}">${c ? icCat(c) + esc(c) : 'Todas'}</button>`).join('');
   $('#pqChips').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { FILTRO = b.dataset.c; pintarPQ(); }));
   const L = PQ.filter(q => !FILTRO || q.cat === FILTRO);
   $('#pqN').textContent = `· ${L.length}${FILTRO ? ' en ' + FILTRO : ''}`;
-  $('#pq').innerHTML = `<tr><th>Cuándo</th><th>Pregunta</th><th>Categoría</th><th>Tema</th><th>Tono</th><th>Lugar</th><th>Disp.</th></tr>` + L.map(q => `<tr><td>${fecha(q.t)}</td><td class="q" title="Tocá para ver la pregunta"><span class="txt">${esc(q.q)}</span> ${q.grave ? '<span class="tag grave">delicada</span>' : ''}</td><td>${esc(q.cat)}</td><td>${esc(q.tema)}</td><td>${esc(q.tono)}</td><td>${flag(q.pais)}${esc(pais(q.pais))}</td><td class="lgs">${logoDev(q.dev)}${esc(q.dev)}</td></tr>`).join('');
+  $('#pq').innerHTML = `<tr><th>Cuándo</th><th>Pregunta</th><th>Categoría</th><th>Tema</th><th>Tono</th><th>Lugar</th><th>Disp.</th></tr>` + L.map(q => `<tr><td>${fecha(q.t)}</td><td class="q" title="Tocá para ver la pregunta"><span class="txt">${esc(q.q)}</span> ${q.grave ? '<span class="tag grave">delicada</span>' : ''}</td><td class="lgs">${icCat(q.cat)}${esc(q.cat)}</td><td>${esc(q.tema)}</td><td>${esc(q.tono)}</td><td>${flag(q.pais)}${esc(pais(q.pais))}</td><td class="lgs">${logoDev(q.dev)}${esc(q.dev)}</td></tr>`).join('');
 }
 function mostrarLogin(msg){ $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); $('#err').textContent = msg || ''; }
 $('#f').addEventListener('submit', e => { e.preventDefault(); localStorage.setItem(K, $('#tok').value.trim()); cargar(); });

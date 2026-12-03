@@ -154,16 +154,10 @@ ${RV.length ? `
 LO QUE NO ENCAJÓ (devoluciones del final):
 ${lineasRV}
 ` : ''}
-Escribí insights útiles para quien diseña la mesa, en español rioplatense, concretos y basados en lo que se lee (nada genérico; si algo es poco frecuente, decilo). Dale el mismo peso a lo que preguntan y a lo que responden. No cites datos que identifiquen a alguien; las citas, cortas (máx. 12 palabras) y tal cual aparecen. Sé breve: cada texto, 2 o 3 frases. Respondé SOLO un objeto JSON con:
-- "resumen": 3 o 4 frases con lo más importante de las dos cosas
-- "preguntas": {"resumen" (2 o 3 frases sobre qué y cómo preguntan), "patrones": de 2 a 5 objetos {"titulo", "detalle", "cuantas" (número aproximado de preguntas), "citas" (1 o 2 citas cortas)}}
-- "respuestas": {"resumen" (2 o 3 frases sobre qué y cómo responden; si hay pocas, decilo), "patrones": de 1 a 5 objetos con la misma forma (cuantas = respuestas)}
-- "cruce": 2 o 3 frases sobre la relación entre lo que preguntan y lo que después responden (qué se repite, qué cambia, qué aparece recién al responder)
-- "previsible": 2 a 4 frases sobre cuándo y por qué las tiradas se vuelven previsibles (cartas que se repiten para preguntas distintas, lecturas que confirman lo que la persona ya sabe, preguntas de la mesa que no abren nada nuevo), con lo que dicen las señales y los textos, y qué cambiar
-- "clima": 2 o 3 frases sobre el clima emocional
-- "apertura": 2 o 3 frases sobre qué preguntas o cartas hacen que la gente se abra y cuáles la cierran o la hacen esquivar
-- "evitan": lista de 2 a 4 cosas que la gente evita, contradice o deja sin decir
-${RV.length ? '- "no_encajo": 1 o 2 frases sobre lo que contaron que no encajó en las lecturas\n' : ''}- "para_la_mesa": lista de 3 a 5 sugerencias concretas para mejorar las preguntas o las lecturas
+Escribí insights útiles para quien diseña la mesa, en español rioplatense, concretos y basados en lo que se lee (nada genérico; si algo es poco frecuente, decilo). Dale el mismo peso a lo que preguntan y a lo que responden. No cites datos que identifiquen a alguien; las citas, cortas (máx. 12 palabras) y tal cual aparecen. Sé simple y breve: pocas cosas, bien dichas. Respondé SOLO un objeto JSON con:
+- "resumen": 2 o 3 frases con lo más importante de las dos cosas
+- "patrones": de 3 a 6 objetos {"titulo" (pocas palabras), "detalle" (una frase), "de" ("preguntas", "respuestas" o "ambas"), "cita" (una cita corta tal cual aparece, o "")}
+- "mejorar": lista de 3 a 6 cosas a mejorar en la mesa (preguntas, cartas o lecturas), una frase concreta cada una; incluí dónde se vuelve previsible (según las señales), lo que la gente evita o deja sin decir${RV.length ? ' y lo que contaron que no encajó' : ''}
 - "cuidado": una frase sobre señales delicadas (cuántas y de qué tipo, sin citar), o "" si no hay`;
     // se corta antes de que Vercel corte la función (60 s), para poder avisar en el panel
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 55000);
