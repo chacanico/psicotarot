@@ -539,6 +539,27 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
     la IA juzga si la carta anterior resonó) y, en `respuesta`, `op` («nose»/«norep») y `tmodo` (normal, noa, especial, profunda).
     `api/evento` suma `pt:tot.resp_m_<modo>`, `op_<op>`, `op_<modo>_<op>`, `resono_<r>`, `resono_noa_<r>`; «Soy yo» los descuenta. Panel,
     pestaña Devoluciones: «Qué tan previsible es la mesa» (`pintarPrev`); los insights reciben esas señales y devuelven `previsible`.
+- v2026.12.02·31 (pedidos del usuario):
+  - Celular: el mazo (primera pregunta y «Sacá una carta») no pasa de ~41 % del alto y se centra en el hueco entre el texto y lo de
+    abajo (`deckB` en `immBand`; `dy` compensa que el mazo flota más cerca de la cámara).
+  - La lectura con scroll en celular baja de a líneas enteras (`immLeadScroll` redondea al principio de una línea): no corta la de arriba.
+  - Final: sin «Volver al menú» (`.fin-menu` ya no se arma; el inicio está en la barra); en celular el oráculo va más arriba (capa `f`,
+    .2) y el título de cada vista es más chico (19 px). Prácticas en celular: 76 % del tamaño y casi derechas (`row.rot` .035/-.026).
+  - Carrusel: chevrons centrados en su círculo; deslizar funciona con dedo o mouse (`pointerdown`/`pointerup` en captura, 45 px) y, en el
+    carrusel, tocar una carta la abre al soltar (`IMM.pendOpen`), así deslizar sobre una carta cambia de vista.
+  - NOA: el oráculo elige sin mostrar abanico ni mazo (las cartas quedan fuera de cuadro y la elegida vuela a la mesa); el título es una
+    frase simple de `NOA_ELIJO` («Voy a sacar una carta para vos», «Saco una carta», «A ver qué te sale»…), en voz solo la primera.
+  - Logo del arranque: cada letra (`.bl-l`, armadas al cargar; `blMeasure` les da `--o` y a la palabra `--W`) recorta el mismo degradado
+    nacarado con grano sutil, borde fino dorado y sombra; el destello (`--sx`, `@property`, `blShine`) pasa solo por las letras; entran
+    como goma (`blJelly`) y cada tanto se aplastan y rebotan (`blWob`).
+  - Entre carta y carta (tirada normal y NOA): la frase del oráculo va arriba del botón, en blanco y sin cursiva (`.pe-q`), y el botón
+    responde acorde (`OR_PE`/`OR_PE_NOA` son pares [frase, botón], p. ej. «Tengo más preguntas para hacerte sobre esto» → «Bueno, dale»;
+    `IMM.peQ`). Ya no va `.seg-q` debajo de la lectura (sigue en las beta). «Preguntame»/«preguntá» dichos en voz alta valen (`IMM_GO`).
+  - NOA más ágil: tu respuesta no aparece grande y centrada (queda chica al pie con `immHeard`) y el oráculo repregunta enseguida. Las
+    repreguntas también van entre carta y carta: `RD.noaPre = {k, n}` (la de la carta cuenta como la primera; 2 a 3 por carta,
+    `NOA_PRE_MAX`); `noaPreQ(última respuesta)` insiste con algo más específico si la respuesta es corta (< 5 palabras) o vaga y, si la
+    IA no trae pregunta cuando falta la segunda, usa `NOA_INSISTE`. Con la carta sacada por el oráculo, la lectura no arranca con «Elegiste».
+  - Menú ☰: «No soy X» va debajo de las opciones (antes de «Admin»).
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
