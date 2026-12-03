@@ -633,6 +633,17 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
     salen de cuadro (se ven 3 a 5 enteras) en la franja de `immBand` debajo del texto. Con «Continuar» caen fuera de cuadro (`immFanDrop`).
   - Texto de la intro: en compu más angosto (620 px, más saltos de línea); en celular, todo el ancho menos 12 px por lado.
 
+- v2026.12.03·1 (pedidos del usuario):
+  - El oráculo se duerme si pasan 45 s (`OR_SLEEP_MS`) esperando sin respuesta: en la tirada o en el inicio con el menú, quieto o
+    escuchando, sin carta abierta ni intro (`oracleTick` → `data-mood="sleep"`, `OR.sleep`, `OR.act`). Cierra el ojo, baja la mirada, se
+    inclina, respira lento (`OR4.sl` en `or4Tick`), la órbita casi se frena, sin globo y con tres «z» que suben (`.or-zzz`, compensa
+    `--os`). En NOA no toma mate dormido. Un toque, una tecla, la rueda, tu voz o que la mesa hable/piense lo despiertan (`orWake`).
+  - Tocar al oráculo dormido lo despierta de un susto (`OR.startle` → el clic de `.rd-badge`): salta, tiembla, abre grande el ojo
+    (`OR4.stT`), suena `Sfx.susto` (respingo, soplido y dos campanitas; respeta «Efectos»), vibra (`haptic('magia')`) y dice una frase de
+    `OR_SUSTO` (`OR_SUSTO_NOA` en NOA).
+  - La llamita se mueve muy poquito cada 11 s (`llamaTic`, con `rotate`/`translate` sueltos para no pisar su `transform`; nada con
+    `prefers-reduced-motion`).
+
 ### Tirada especial (beta) — motor experimental, solo admin
 
 Sección `/* ---------- tirada especial (beta) ---------- */` de `index.html`; informe y resultados en `docs/auditoria-motor.md`.

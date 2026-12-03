@@ -121,6 +121,10 @@ body.janet .imm-end .fin-share{background:linear-gradient(180deg, #F0A65A, #D978
 /* al pasar se asoma hasta la mitad; activada, se ve entera */
 .llama:hover img, .llama:focus-visible img{left:-15px; transform:rotate(8deg) translateX(32px) scaleX(-1); opacity:1}
 body.janet .llama{width:52px}
+/* cada tanto se mueve muy poquito, como si se acomodara (v2026.12.03·1, pedido del usuario); usa rotate/translate sueltos para no pisar el transform */
+.llama img{animation:llamaTic 11s ease-in-out 4s infinite}
+@keyframes llamaTic{0%, 84%, 100%{rotate:0deg; translate:0 0} 87%{rotate:-5deg; translate:0 -1px} 90%{rotate:3deg; translate:0 0} 92%{rotate:-2deg} 94%{rotate:0deg}}
+@media (prefers-reduced-motion:reduce){ .llama img{animation:none} }
 .llama:focus-visible{outline:none}
 body.janet .llama img{left:12px; transform:translateX(32px) scaleX(-1); opacity:.95}
 .or4-noa{position:absolute; inset:0; display:none; pointer-events:none}
@@ -1217,6 +1221,15 @@ body.imm-on .oracle .rd-badge::after{scale:calc(1 + var(--vx, 0)*.22)}
   transition:opacity .22s ease, transform .22s ease-in}
 .oracle-bubble::after{content:""; position:absolute; left:24px; bottom:-7px; width:14px; height:8px; background:#FFF6E4; clip-path:polygon(0 0, 100% 0, 50% 100%)}
 .oracle-bubble.show{opacity:1; transform:none; transition:opacity .3s ease, transform .5s cubic-bezier(.34,1.7,.5,1)}
+/* dormido (v2026.12.03·1): tres «z» que suben desde arriba a la derecha del oráculo */
+.or-zzz{position:absolute; left:66%; bottom:78%; width:2.4em; height:2.4em; pointer-events:none; opacity:0; transition:opacity .8s ease;
+  font-size:max(38px, calc(19px / var(--os, 1)))}   /* compensa la escala del oráculo: chico en el inicio, igual se leen */
+#oracle[data-mood="sleep"] .or-zzz{opacity:1}
+.or-zzz i{position:absolute; left:0; bottom:0; font:italic 400 1em/1 "IM Fell DW Pica", Georgia, serif; color:#F6E6C8; opacity:0;
+  text-shadow:0 0 .3em rgba(255,210,140,.55); animation:zzz 3.6s ease-out infinite}
+.or-zzz i:nth-child(2){animation-delay:1.2s; font-size:.8em} .or-zzz i:nth-child(3){animation-delay:2.4s; font-size:.64em}
+#oracle:not([data-mood="sleep"]) .or-zzz i{animation-play-state:paused}
+@keyframes zzz{0%{opacity:0; transform:translate(0,0) scale(.6) rotate(-8deg)} 18%{opacity:.95} 100%{opacity:0; transform:translate(1.6em,-2.5em) scale(1.15) rotate(12deg)}}
 /* con texto de lectura en pantalla, el globo se va abajo a la izquierda del oráculo para no pisarlo */
 .oracle-bubble.alt{left:auto; right:80%; bottom:auto; top:80%; transform-origin:90% 0}
 .oracle-bubble.alt::after{left:auto; right:24px; bottom:auto; top:-7px; clip-path:polygon(50% 0, 100% 100%, 0 100%)}
@@ -1778,7 +1791,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·37</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.03·1</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1816,7 +1829,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
   <clipPath id="eyeClip"><path d="M7 32c6.5-9.5 14.5-14.5 25-14.5S50.5 22.5 57 32c-6.5 9.5-14.5 14.5-25 14.5S13.5 41.5 7 32z"/></clipPath>
 </defs></svg>
 <div class="tip" id="tip" hidden></div>
-<div class="oracle" id="oracle" hidden><div class="rd-badge" aria-hidden="true"></div><div class="or4" aria-hidden="true"><svg class="or4-defs" width="0" height="0"><defs><clipPath id="or4Eye" clipPathUnits="objectBoundingBox"><path transform="scale(0.0020947 0.0047788)" d="M250.633 0.136693C140.209 -3.59965 37.5343 70.1898 0 107.552C31.1345 139.724 99.1116 209.257 250.633 209.257C376.485 209.257 454.218 143.183 477.396 107.552C447.818 73.3034 361.057 3.87304 250.633 0.136693Z"/></clipPath><radialGradient id="or4Ball" cx="34%" cy="30%" r="72%"><stop offset="0" stop-color="#FFF8DA"/><stop offset=".3" stop-color="#FFD36E"/><stop offset=".72" stop-color="#D98B26"/><stop offset="1" stop-color="#7A3E0C"/></radialGradient><radialGradient id="or4BallDim" cx="34%" cy="30%" r="72%"><stop offset="0" stop-color="#E8C680"/><stop offset=".5" stop-color="#A8681F"/><stop offset="1" stop-color="#4A2408"/></radialGradient><linearGradient id="or4RingF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".5" stop-color="#F2BA52"/><stop offset="1" stop-color="#A9631A"/></linearGradient><linearGradient id="or4RingB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5318"/><stop offset="1" stop-color="#D49A44"/></linearGradient><linearGradient id="or4SkinU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D3AC"/><stop offset=".75" stop-color="#E9BC8E"/><stop offset="1" stop-color="#D9A274"/></linearGradient><linearGradient id="or4SkinL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2AF83"/><stop offset="1" stop-color="#F0C79D"/></linearGradient></defs></svg><div class="or4-corona"><img src="ui/oraculo2/corona.png" alt=""></div><svg class="or4-orbit back" viewBox="0 0 1194 1367" preserveAspectRatio="none"><path class="ring" d=""/><circle class="ball" r="30"/><circle class="ball" r="30"/></svg><div class="or4-body"><img class="or4-skin" src="ui/oraculo2/body.png" alt=""><div class="or4-noa" aria-hidden="true"><img class="n-sombra" src="ui/noa/sombra.svg" alt=""><img class="n-poncho" src="ui/noa/poncho.png" alt=""><img class="n-tira n-tl" src="ui/noa/strap-l.png" alt=""><img class="n-tira n-tr" src="ui/noa/strap-r.png" alt=""><img class="n-gorro" src="ui/noa/hat-top.png" alt=""></div><div class="or4-lid"><img src="ui/oraculo2/lid.png" alt=""></div><div class="or4-ball"><img class="or4-white" src="ui/oraculo2/white.svg" alt=""><div class="or4-iris"><img src="ui/oraculo2/iris.png" alt=""></div><img class="or4-shade" src="ui/oraculo2/shade.svg" alt=""><svg class="or4-lu" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M-2 -2H102V56Q50 76 -2 56Z" fill="url(#or4SkinU)"/><path d="M-2 56Q50 76 102 56" fill="none" stroke="#2B1A22" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg><svg class="or4-ll" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M-2 56Q50 76 102 56V102H-2Z" fill="url(#or4SkinL)"/><path d="M-2 56Q50 76 102 56" fill="none" stroke="#2B1A22" stroke-width="1.1" vector-effect="non-scaling-stroke" opacity=".45"/></svg></div></div><svg class="or4-orbit front" viewBox="0 0 1194 1367" preserveAspectRatio="none"><path class="ring" d=""/><circle class="ball" r="30"/><circle class="ball" r="30"/></svg><img class="or4-star" src="ui/oraculo2/star.png" alt=""><div class="or4-mate" aria-hidden="true"><img src="ui/noa/mate.png" alt=""><span class="humo"><i></i><i></i><i></i><i></i></span></div></div><div class="oracle-bubble" aria-hidden="true"><svg class="ear" viewBox="12 6 44 56"><path d="M19 27c0-9.5 7-16 16-16s16 6.5 16 16c0 7-3.6 10.4-6.8 13.4-2.7 2.6-3.7 4.6-3.7 8.2 0 5.3-4.2 9.4-9.3 9.4-3.9 0-6.9-2.2-8-5.4"/><path d="M27 28c0-5 3.6-8.6 8.2-8.6s8.2 3.6 8.2 8.4c0 3.8-2.4 5.6-4.6 7.2"/><path d="M31.5 33.5c2.4-.4 4.8 1 5 3.6"/></svg><span class="ob-t"></span></div></div>
+<div class="oracle" id="oracle" hidden><div class="rd-badge" aria-hidden="true"></div><div class="or4" aria-hidden="true"><svg class="or4-defs" width="0" height="0"><defs><clipPath id="or4Eye" clipPathUnits="objectBoundingBox"><path transform="scale(0.0020947 0.0047788)" d="M250.633 0.136693C140.209 -3.59965 37.5343 70.1898 0 107.552C31.1345 139.724 99.1116 209.257 250.633 209.257C376.485 209.257 454.218 143.183 477.396 107.552C447.818 73.3034 361.057 3.87304 250.633 0.136693Z"/></clipPath><radialGradient id="or4Ball" cx="34%" cy="30%" r="72%"><stop offset="0" stop-color="#FFF8DA"/><stop offset=".3" stop-color="#FFD36E"/><stop offset=".72" stop-color="#D98B26"/><stop offset="1" stop-color="#7A3E0C"/></radialGradient><radialGradient id="or4BallDim" cx="34%" cy="30%" r="72%"><stop offset="0" stop-color="#E8C680"/><stop offset=".5" stop-color="#A8681F"/><stop offset="1" stop-color="#4A2408"/></radialGradient><linearGradient id="or4RingF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".5" stop-color="#F2BA52"/><stop offset="1" stop-color="#A9631A"/></linearGradient><linearGradient id="or4RingB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5318"/><stop offset="1" stop-color="#D49A44"/></linearGradient><linearGradient id="or4SkinU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D3AC"/><stop offset=".75" stop-color="#E9BC8E"/><stop offset="1" stop-color="#D9A274"/></linearGradient><linearGradient id="or4SkinL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2AF83"/><stop offset="1" stop-color="#F0C79D"/></linearGradient></defs></svg><div class="or4-corona"><img src="ui/oraculo2/corona.png" alt=""></div><svg class="or4-orbit back" viewBox="0 0 1194 1367" preserveAspectRatio="none"><path class="ring" d=""/><circle class="ball" r="30"/><circle class="ball" r="30"/></svg><div class="or4-body"><img class="or4-skin" src="ui/oraculo2/body.png" alt=""><div class="or4-noa" aria-hidden="true"><img class="n-sombra" src="ui/noa/sombra.svg" alt=""><img class="n-poncho" src="ui/noa/poncho.png" alt=""><img class="n-tira n-tl" src="ui/noa/strap-l.png" alt=""><img class="n-tira n-tr" src="ui/noa/strap-r.png" alt=""><img class="n-gorro" src="ui/noa/hat-top.png" alt=""></div><div class="or4-lid"><img src="ui/oraculo2/lid.png" alt=""></div><div class="or4-ball"><img class="or4-white" src="ui/oraculo2/white.svg" alt=""><div class="or4-iris"><img src="ui/oraculo2/iris.png" alt=""></div><img class="or4-shade" src="ui/oraculo2/shade.svg" alt=""><svg class="or4-lu" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M-2 -2H102V56Q50 76 -2 56Z" fill="url(#or4SkinU)"/><path d="M-2 56Q50 76 102 56" fill="none" stroke="#2B1A22" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg><svg class="or4-ll" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M-2 56Q50 76 102 56V102H-2Z" fill="url(#or4SkinL)"/><path d="M-2 56Q50 76 102 56" fill="none" stroke="#2B1A22" stroke-width="1.1" vector-effect="non-scaling-stroke" opacity=".45"/></svg></div></div><svg class="or4-orbit front" viewBox="0 0 1194 1367" preserveAspectRatio="none"><path class="ring" d=""/><circle class="ball" r="30"/><circle class="ball" r="30"/></svg><img class="or4-star" src="ui/oraculo2/star.png" alt=""><div class="or4-mate" aria-hidden="true"><img src="ui/noa/mate.png" alt=""><span class="humo"><i></i><i></i><i></i><i></i></span></div></div><div class="oracle-bubble" aria-hidden="true"><svg class="ear" viewBox="12 6 44 56"><path d="M19 27c0-9.5 7-16 16-16s16 6.5 16 16c0 7-3.6 10.4-6.8 13.4-2.7 2.6-3.7 4.6-3.7 8.2 0 5.3-4.2 9.4-9.3 9.4-3.9 0-6.9-2.2-8-5.4"/><path d="M27 28c0-5 3.6-8.6 8.2-8.6s8.2 3.6 8.2 8.4c0 3.8-2.4 5.6-4.6 7.2"/><path d="M31.5 33.5c2.4-.4 4.8 1 5 3.6"/></svg><span class="ob-t"></span></div><div class="or-zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div></div>
 <div class="rd-related" id="rdRelated" aria-live="polite"></div>
 <div class="rd-expand" id="rdExpandBtns" hidden></div>
 <div class="rd-overlay" id="rdWelcome" hidden role="dialog" aria-labelledby="rwTitle">
@@ -3541,6 +3554,18 @@ Sfx.boing = function(){
   o.type = 'sine'; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(430, t + .05); o.frequency.exponentialRampToValueAtTime(230, t + .2);
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.11, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .26);
   o.connect(g); g.connect(this.master); o.start(t); o.stop(t + .3);
+};
+// el oráculo dormido se despierta de un susto (v2026.12.03·1): un respingo que sube de golpe, un soplido de aire y un temblor
+Sfx.susto = function(){
+  if (!this.ok()) return;
+  const c = this.ctx, t = c.currentTime;
+  const o = c.createOscillator(), g = c.createGain(), lf = c.createOscillator(), lg = c.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(980, t + .09); o.frequency.exponentialRampToValueAtTime(620, t + .42);
+  lf.frequency.value = 26; lg.gain.value = 38; lf.connect(lg); lg.connect(o.frequency);   // el temblor
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.09, t + .02); g.gain.exponentialRampToValueAtTime(.03, t + .2); g.gain.exponentialRampToValueAtTime(.0001, t + .5);
+  o.connect(g); g.connect(this.master); o.start(t); lf.start(t); o.stop(t + .55); lf.stop(t + .55);
+  this.noise({dur:.22, freq:1800, to:4200, q:.8, gain:.05, attack:.04});   // la inspiración de golpe
+  [.34, .46].forEach((d, i) => this.chime(d, 4 + i));
 };
 Sfx.hover = function(deckCard){
   const t = performance.now(); if (t - lastHoverSnd < 70) return; lastHoverSnd = t;
@@ -6681,8 +6706,14 @@ document.addEventListener('click', e => {
   const st = e.target.closest && e.target.closest('#oracle .or4-star'); if (!st) return;
   e.stopPropagation(); Sfx.init(); Sfx.bell(); haptic('tap'); OR4.starHit = performance.now();
 }, true);
+const OR_SUSTO = ['¡Ay! ¿Qué pasó?', '¡Uy! Estaba soñando', '¡Eh! Acá estoy, acá estoy', '¡Ah! Me ganó el sueño', '¡Uh! Perdón, me fui un ratito'],
+  OR_SUSTO_NOA = ['¡Ay, me agarró la siesta!', '¡Uy! Estaba soñando con empanadas', '¡Chuy! Qué susto me diste, {ape}', '¡Eh! No dormía, eh, descansaba la vista'];
 document.querySelector('#oracle .rd-badge').addEventListener('click', e => {
-  const b = e.currentTarget; Sfx.init(); Sfx.boing(); haptic('tap'); oracleMood('surprise', 700);
+  const b = e.currentTarget; Sfx.init();
+  // dormido: tocarlo lo despierta de un susto (salta, abre grande el ojo y tiembla) (v2026.12.03·1, pedido del usuario)
+  if (OR.startle && performance.now() - OR.startle < 1500){ OR.startle = 0; Sfx.susto(); haptic('magia'); oracleMood('surprise', 1500); oracleMood('glad', 3200);
+    OR4.stT = performance.now(); if (OR.ilu) OR4.spv = (OR4.spv || 0) + 24;
+    const SU = document.body.classList.contains('janet') ? OR_SUSTO_NOA : OR_SUSTO; orSay(noaApe(SU[Math.floor(Math.random()*SU.length)]), 2800); return; } Sfx.boing(); haptic('tap'); oracleMood('surprise', 700);
   if (OR.ilu){ OR4.spv = (OR4.spv || 0) + 9; b.classList.remove('jelly'); }
   const CL = document.body.classList.contains('janet') ? OR_CLICK_NOA : OR_CLICK;
   let k; do { k = Math.floor(Math.random()*CL.length); } while (k === OR.clickK && CL.length > 1); OR.clickK = k; orSay(noaApe(CL[k]), 2400);
@@ -8315,7 +8346,7 @@ function sorbo(){
   if (!document.body.classList.contains('janet') || document.hidden) return;
   const o = document.getElementById('oracle'), m = o && o.querySelector('.or4-mate');
   // no interrumpe: ni mientras habla, escucha o piensa, ni con una carta abierta
-  if (!m || o.hidden || !OR.ilu || RD.speaking || RD.speakPending || RD.busy || IMM.focus || document.body.classList.contains('rd-listening')){ clearTimeout(sorboT); sorboT = setTimeout(sorbo, 3000 + Math.random()*3000); return; }
+  if (!m || o.hidden || !OR.ilu || OR.sleep || RD.speaking || RD.speakPending || RD.busy || IMM.focus || document.body.classList.contains('rd-listening')){ clearTimeout(sorboT); sorboT = setTimeout(sorbo, 3000 + Math.random()*3000); return; }
   m.classList.remove('sorbo'); void m.offsetWidth; m.classList.add('sorbo'); setTimeout(() => m.classList.remove('sorbo'), 2000);
   setTimeout(() => { oracleMood('glad', 1200); }, 500);
   if (Sfx.on) setTimeout(() => { try { sorboA = sorboA || new Audio('ui/noa/sorbo.mp3'); sorboA.volume = .75; sorboA.currentTime = 0; sorboA.play().catch(() => {}); } catch(e){} }, 420);
@@ -10522,17 +10553,19 @@ function or4Tick(dt, m, glad){
   // parpadeo gradual; cerrado al pensar o con el cursor sobre el ojo
   OR4.next -= dt; if (OR4.next <= 0){ OR4.blink = 1; OR4.next = 2.6 + Math.random()*3.6; }
   OR4.blink = Math.max(0, OR4.blink - dt*6.5);
-  const hover = !!o.querySelector('.rd-badge.closed'), want = m === 'think' || hover ? 1 : Math.sin(Math.min(1, OR4.blink)*Math.PI);
-  OR4.c += (want - OR4.c)*Math.min(1, dt*(want > OR4.c ? 22 : 12));
+  OR4.sl = (OR4.sl || 0) + ((m === 'sleep' ? 1 : 0) - (OR4.sl || 0))*Math.min(1, dt*1.4); const SL = OR4.sl;   // dormido: se acomoda de a poco
+  const hover = !!o.querySelector('.rd-badge.closed'), want = m === 'think' || m === 'sleep' || hover ? 1 : Math.sin(Math.min(1, OR4.blink)*Math.PI);
+  const ST = OR4.stT ? Math.max(0, 1 - (performance.now() - OR4.stT)/1300) : 0;   // susto al despertarlo: ojo bien abierto, salto y temblor
+  OR4.c += ((ST > .05 ? 0 : want) - OR4.c)*Math.min(1, dt*(ST > .05 ? 40 : want > OR4.c ? 22 : 12));
   // los párpados bajan y suben (el iris no se estira); contento: el de abajo sube un poco
   if (!E.lu){ E.lu = o.querySelector('.or4-lu'); E.ll = o.querySelector('.or4-ll'); }
   const sm = glad && m !== 'think' ? .3 : 0;
-  E.lu.style.transform = `translateY(${(-80*(1 - OR4.c)).toFixed(2)}%)`;
-  E.ll.style.transform = `translateY(${(50*(1 - OR4.c)*(1 - sm)).toFixed(2)}%)`;
+  E.lu.style.transform = `translateY(${(-(80 + 14*ST)*(1 - OR4.c)).toFixed(2)}%)`;
+  E.ll.style.transform = `translateY(${((50 + 10*ST)*(1 - OR4.c)*(1 - sm)).toFixed(2)}%)`;
   // mirada: el cursor, con un pequeño recorrido propio; al pensar mira hacia arriba
   OR4.wx = Math.sin(t*.5)*.5 + Math.sin(t*1.3)*.25;
   let tx = OR.cur.x + (m === 'listen' ? 0 : OR4.wx*.2), ty = OR.cur.y*.85 + Math.sin(t*.8)*.06;
-  if (m === 'think'){ tx = .15; ty = -.7; } if (m === 'speak'){ tx *= .5; ty *= .5; }
+  if (m === 'think'){ tx = .15; ty = -.7; } if (m === 'sleep'){ tx = 0; ty = .6; } if (m === 'speak'){ tx *= .5; ty *= .5; }
   OR4.ix += (tx - OR4.ix)*Math.min(1, dt*6); OR4.iy += (ty - OR4.iy)*Math.min(1, dt*6);
   E.iris.style.transform = `translate(${(OR4.ix*34).toFixed(2)}%, ${(OR4.iy*20).toFixed(2)}%)`;   // más recorrido: la pupila sigue más al cursor
   // cuerpo: flota y se inclina apenas; al escuchar se acerca
@@ -10540,15 +10573,15 @@ function or4Tick(dt, m, glad){
   const by = (Math.sin(t*1.35)*2.6 - (glad ? Math.abs(Math.sin(t*5))*2 : 0))*X + J*Math.sin(t*2.7)*1.6, br = (Math.sin(t*.8)*1.1 + (m === 'listen' ? -3 : 0) + OR.cur.x*1.5)*X + J*Math.sin(t*1.9 + .7)*2.2;
   // resorte del clic (elástico, se sostiene un momento) y estiramientos al hablar, en varios ejes
   OR4.spv = (OR4.spv || 0) + (-170*(OR4.sp || 0) - 6.5*(OR4.spv || 0))*dt; OR4.sp = (OR4.sp || 0) + OR4.spv*dt;
-  const tk = m === 'speak' ? Math.max(.25, vx) : 0, spr = OR4.sp;
-  const sy = 1 + (spr*.14 + tk*(.05 + .03*Math.sin(t*9.3)))*X, sx = 1 + (-spr*.11 + tk*(-.02 + .025*Math.sin(t*7.1 + 1)))*X;
-  const rot = br + (tk*2.2*Math.sin(t*5.7) + spr*4)*X, lift = by - tk*3*Math.abs(Math.sin(t*4.4))*X;
+  const tk = m === 'speak' ? Math.max(.25, vx) : 0, spr = OR4.sp, brz = Math.sin(t*1.15);   // brz: respiración lenta del dormido
+  const sy = 1 + (spr*.14 + tk*(.05 + .03*Math.sin(t*9.3)))*X + SL*.035*brz, sx = 1 + (-spr*.11 + tk*(-.02 + .025*Math.sin(t*7.1 + 1)))*X - SL*.018*brz;
+  const rot = br*(1 - .7*SL) + (tk*2.2*Math.sin(t*5.7) + spr*4)*X - SL*(7 + Math.sin(t*.5)*1.5) + Math.sin(t*63)*6*ST, lift = by*(1 - .7*SL) - tk*3*Math.abs(Math.sin(t*4.4))*X + SL*(6 - brz*2.5) - 22*ST*ST + Math.sin(t*70)*3*ST;
   if (J) or4Noa(dt, t, rot, lift, tk, m);
   E.body.style.transform = `translateY(${lift.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${(sx*(m === 'listen' ? 1.03 : 1)).toFixed(3)}, ${(sy*(m === 'listen' ? 1.03 : 1)).toFixed(3)})`;
   // corona: se mueve por su cuenta (otro ritmo), brilla con la voz y al pensar respira
   const cy = Math.sin(t*1.05 + 1.3)*3.6 + by*.35, cr = Math.sin(t*.62 + .5)*2.4 + (m === 'think' ? Math.sin(t*1.8)*3 : 0);
   const cs = 1 + vx*.05 + (m === 'think' ? .025*Math.sin(t*2.6) : 0) + (m === 'surprise' ? .06 : 0);
-  const glow = .55 + .25*Math.sin(t*1.7) + vx*.9 + mx*.4 + (glad ? .3 : 0) + (m === 'think' ? .25 : 0);
+  const glow = (1 - .6*SL)*(.55 + .25*Math.sin(t*1.7)) + vx*.9 + mx*.4 + (glad ? .3 : 0) + (m === 'think' ? .25 : 0);
   E.corona.style.transform = `translateY(${cy.toFixed(2)}px) rotate(${cr.toFixed(2)}deg) scale(${cs.toFixed(3)})`;
   E.corona.style.filter = `brightness(${(1 + glow*.22).toFixed(3)}) drop-shadow(0 0 ${(4 + glow*9).toFixed(1)}px rgba(255,200,100,${(.35 + glow*.3).toFixed(2)}))`;
   // al tocarla vibra rápido y se va calmando (con un destello)
@@ -10556,7 +10589,7 @@ function or4Tick(dt, m, glad){
   E.star.style.transform = `translate(${(Math.sin(ns*70)*4*vib).toFixed(2)}px, ${(Math.sin(t*1.6 + 2)*2 + Math.cos(ns*61)*2.5*vib).toFixed(2)}px) scale(${(1 + .1*Math.sin(t*2.3) + vx*.08 + .22*vib).toFixed(3)}) rotate(${(Math.sin(t*.9)*6 + Math.sin(ns*55)*14*vib).toFixed(1)}deg)`;
   E.star.style.filter = vib > .01 ? `drop-shadow(0 1px ${(13 + 22*vib).toFixed(0)}px #ffd27a) brightness(${(1 + .6*vib).toFixed(2)})` : '';
   // órbita horizontal (más rápida al pensar, ondulada como en el 2D)
-  const sp = m === 'think' ? 2.2 : m === 'speak' ? 1.1 : m === 'listen' ? .4 : .65; OR4.a = (OR4.a || 0) + dt*sp;
+  const sp = m === 'sleep' ? .12 : m === 'think' ? 2.2 : m === 'speak' ? 1.1 : m === 'listen' ? .4 : .65; OR4.a = (OR4.a || 0) + dt*sp;
   const cx = 597, cY = 905 + by*7, rx = 690, ry = 112, A = (OR.wa || 0)*28;
   const pt = th => { const k = A*Math.sin(th*9 + t*5); return [cx + (rx + k*.6)*Math.cos(th), cY + (ry + k*.3)*Math.sin(th) + k*.5]; };
   const path = (a0, a1) => { let d = ''; for (let i = 0; i <= 36; i++){ const [x, y] = pt(a0 + (a1 - a0)*i/36); d += (i ? 'L' : 'M') + x.toFixed(0) + ' ' + y.toFixed(0); } return d; };
@@ -10639,6 +10672,7 @@ function orBubble(listen, m){
   if (segI !== OR.segI){ OR.segI = segI; OR.segT = segI < 0 ? '' : noaApe(lst[segI]); }   // el apelativo se elige una vez por frase
   const seg = segI < 0 ? '' : OR.segT;
   let want = IMM.on && IMM.mode === 'boot' && !document.querySelector('#immEnd .home') ? '' : say ? 't:' + say : think ? 'p:' + think : OR.waitText && IMM.on ? 'p:' + OR.waitText : seg ? 't:' + seg : listen && IMM.on ? 't:Te escucho' : '';   // p: globo de pensamiento
+  if (m === 'sleep') want = '';   // dormido: sin globo (las «z» lo dicen)
   b.classList.toggle('alt', !!(IMM.on && ($('#immLead').dataset.v || '').trim()));
   // el globo nunca dice lo mismo que el texto de abajo (título, lectura o pregunta grande)
   if (want.startsWith('t:') || want.startsWith('p:')){
@@ -10653,10 +10687,23 @@ function orBubble(listen, m){
   OR.bub = want; OR.bubWant = want; clearTimeout(OR.bubT);
   if (b.classList.contains('show')){ b.classList.remove('show'); OR.bubT = setTimeout(put, 240); } else put();
 }
+// si pasa mucho tiempo sin respuesta, el oráculo se duerme (v2026.12.03·1, pedido del usuario): cierra el ojo, respira lento,
+// se inclina y le salen «z». Un toque, una tecla o tu voz lo despiertan (se sobresalta y se alegra)
+const OR_SLEEP_MS = 45000;
+OR.act = performance.now();
+function orWake(e){ OR.act = performance.now(); if (!OR.sleep) return; OR.sleep = false;
+  // tocándolo se despierta de un susto (lo resuelve el clic del oráculo); con cualquier otra cosa, se despierta tranquilo
+  if (e && e.type === 'pointerdown' && e.target.closest && e.target.closest('#oracle .rd-badge')) OR.startle = OR.act; else oracleMood('glad', 1500); }
+['pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, orWake, {capture:true, passive:true}));
 function oracleTick(dt){
   const o = document.getElementById('oracle'); if (!o || o.hidden) return;
   const now = performance.now(), listen = document.body.classList.contains('rd-listening'), wait = !!$('#immWait').dataset.v || !!OR.waitText;
-  const m = OR.until.surprise > now ? 'surprise' : RD.speaking ? 'speak' : listen ? 'listen' : (RD.busy || RD.speakPending || wait || OR.work > 0 || OR.stt) ? 'think' : 'idle';
+  let m = OR.until.surprise > now ? 'surprise' : RD.speaking ? 'speak' : listen ? 'listen' : (RD.busy || RD.speakPending || wait || OR.work > 0 || OR.stt) ? 'think' : 'idle';
+  // solo se duerme esperando: quieto o escuchando, en la tirada (o en el inicio, ya con el menú), sin carta abierta
+  const quiet = IMM.on && (m === 'idle' || m === 'listen') && !IMM.focus && !IMM.intro && (IMM.mode !== 'boot' || !!document.querySelector('#immEnd .home'));
+  if (!quiet || (listen && (OR.mx || 0) > .35)) orWake();   // habla, piensa o te escucha hablar: despierto
+  else if (!OR.sleep && now - OR.act > OR_SLEEP_MS) OR.sleep = true;
+  if (OR.sleep) m = 'sleep';
   if (m !== OR.mood){ OR.mood = m; o.dataset.mood = m; }
   o.classList.toggle('glad', OR.until.glad > now && m !== 'surprise');
   orBubble(listen, m);
