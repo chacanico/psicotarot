@@ -206,6 +206,9 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
     <p class="nota">Desde v2026.12.02·22. Igual que las preguntas: cada respuesta se guarda sin el identificador de la persona, con la hora redondeada, y la IA le quita nombres, lugares, mails y teléfonos (también a la pregunta de la mesa que la provocó). Se ven desenfocadas como las preguntas.</p>
     </section>
     <section class="tab" data-tab="devol">
+    <h2>Qué tan previsible es la mesa</h2>
+    <div class="ins" id="prev"></div>
+    <p class="nota">Señales de que una tirada se vuelve previsible: «Es algo que ya sabía» al final, cartas que no resuenan (lo juzga la IA con la respuesta siguiente), «No sé» / «No me representa» durante la tirada (opciones de las tiradas especial y profunda, o dichas así) y respuestas que dicen «ya lo sé» u «obvio». La mesa se retroalimenta con esto: las cartas gastadas (las que salen más de 2,5 veces el promedio) se le avisan a la IA en cada carta para que no las elija por costumbre, y si alguien dice que algo ya lo sabe o no le resonó, la próxima carta busca otro ángulo. Contado desde v2026.12.02·30, salvo las devoluciones del final.</p>
     <h2>Devoluciones del final <small class="muted" id="rvN"></small></h2>
     <div id="rvT"></div>
     <p class="nota">«¿Cómo te resultó esta lectura?» al final de cada tirada (desde v2026.12.02·13), agrupadas por día. En las tiradas especial y profunda, si la lectura no encajó, la persona cuenta qué no encajó y la mesa la revisa: ese texto aparece debajo. Se guardan sin el identificador de la persona.</p>
@@ -255,7 +258,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
 const $ = s => document.querySelector(s), K = 'mesa-admin';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha = ts => ts ? new Date(+ts).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
-const NOM = {satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
+const NOM = {resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
 async function cargar(){
   const tok = localStorage.getItem(K); if (!tok) return mostrarLogin();
   const r = await fetch('api/admin', {headers:{authorization:'Bearer ' + tok}, cache:'no-store'});
@@ -504,10 +507,32 @@ function extras(j){
   hbars('#ciudades', j.ciudades, {flag:k => k.split('|')[0], label:k => { const [p, c] = k.split('|'); return lugar(p === '??' ? '' : p, c === 'sin dato' ? '' : c) || 'Sin dato'; }});
   hbars('#origen', j.ref, {});
   hbars('#cartasTop', j.cartas, {}); hbars('#ampTop', j.ampliadas, {}); top10(j.cartas);
-  pintarPQ(); pintarResp(j);
+  pintarPQ(); pintarResp(j); pintarPrev(j);
 }
 // qué responden: indicadores, emoción, apertura, temas, la tabla (desenfocada) y los insights de la IA
 const AP_NOM = {evita:'Evita o esquiva', breve:'Breve', concreta:'Concreta', profunda:'Profunda'};
+// v·30: señales de previsibilidad (ver la nota de la pestaña Devoluciones)
+function pintarPrev(j){
+  const T = j.tot || {}, n = k => +T[k] || 0, pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
+  const fbT = ['descubri', 'parcial', 'sabia', 'no'].reduce((m, k) => m + n('sat_fb_' + k), 0);
+  const rs = n('resono_si') + n('resono_parcial') + n('resono_no');
+  const MD = ['normal', 'noa', 'especial', 'profunda'], MN = {normal:'normal', noa:'NOA', especial:'especial', profunda:'profunda'};
+  const rm = MD.reduce((m, k) => m + n('resp_m_' + k), 0), ops = n('op_nose') + n('op_norep');
+  const porModo = op => MD.filter(k => n(`op_${k}_${op}`)).map(k => `${MN[k]}: ${n(`op_${k}_${op}`)} de ${n('resp_m_' + k)}`).join(' · ');
+  const C = Object.entries(j.cartas || {}).map(([k, v]) => [k, +v || 0]).sort((a, b) => b[1] - a[1]), ct = C.reduce((m, x) => m + x[1], 0);
+  const media = ct / Math.max(60, C.length), gast = ct >= 80 ? C.filter(([, v]) => v >= 6 && v >= media * 2.5).slice(0, 12) : [];
+  const OBV = /\bya (lo )?s(e|é|abía|abia)\b|\bobvio\b|\blo de siempre\b|\bnada nuevo\b|\bpredecible\b/i, R = j.respuestas || [], ob = R.filter(x => OBV.test(x.r || '')).length;
+  $('#prev').innerHTML = [
+    [pc(n('sat_fb_sabia'), fbT), `dijeron «Es algo que ya sabía» al final (${n('sat_fb_sabia')} de ${fbT})`],
+    [pc(n('sat_fb_no'), fbT), `dijeron «No me representa» al final`],
+    [rs ? pc(n('resono_si'), rs) : '—', rs ? `de las cartas le resonaron (${n('resono_si')} sí · ${n('resono_parcial')} en parte · ${n('resono_no')} no)` : 'de las cartas resonaron (se mide desde v·30)'],
+    [rm ? pc(n('op_nose'), rm) : '—', `respuestas «No sé»${porModo('nose') ? ' (' + porModo('nose') + ')' : ''}`],
+    [rm ? pc(n('op_norep'), rm) : '—', `respuestas «No me representa»${porModo('norep') ? ' (' + porModo('norep') + ')' : ''}`],
+    [String(ob), `respuestas guardadas que dicen «ya lo sé» u «obvio» (de ${R.length})`],
+    [ct ? pc(C.slice(0, 10).reduce((m, x) => m + x[1], 0), ct) : '—', `de las cartas que salen son siempre las mismas 10 (${ct} cartas en total)`],
+    [gast.length ? String(gast.length) : '0', gast.length ? 'cartas gastadas: ' + gast.map(([k, v]) => `${k} (${v})`).join(', ') : 'cartas gastadas (todavía ninguna sale de más)']
+  ].map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
+}
 function pintarResp(j){
   const R = j.respuestas || [], T = j.tot || {}, E = j.respEmo || {}, A = j.respAp || {};
   const totA = Object.values(A).reduce((a, b) => a + b, 0), pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
@@ -542,6 +567,7 @@ function pintarIns(I){
     + (d.clima ? `<h4>Clima emocional</h4><p class="txt2">${esc(d.clima)}</p>` : '')
     + (d.apertura ? `<h4>Dónde se abren y dónde se cierran</h4><p class="txt2">${esc(d.apertura)}</p>` : '')
     + (L(d.evitan) ? `<h4>Lo que evitan o dejan sin decir</h4>${L(d.evitan)}` : '')
+    + (d.previsible ? `<h4>Dónde la mesa se vuelve previsible</h4><p class="txt2">${esc(d.previsible)}</p>` : '')
     + (d.no_encajo ? `<h4>Lo que no encajó en las lecturas</h4><p class="txt2">${esc(d.no_encajo)}</p>` : '')
     + (L(d.para_la_mesa) ? `<h4>Para mejorar la mesa</h4>${L(d.para_la_mesa)}` : '')
     + (d.cuidado ? `<h4>Cuidado</h4><p class="txt2">${esc(d.cuidado)}</p>` : '');

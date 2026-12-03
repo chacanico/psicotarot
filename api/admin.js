@@ -73,6 +73,10 @@ async function excluir(req, res) {
       if ((x.e === 'ampliar' || x.e === 'profundizar') && d.carta) cmds.push(['HINCRBY', 'pt:ampliadas', d.carta, -1]);
       if (x.e === 'visita') cmds.push(['HINCRBY', 'pt:ref', d.ref || 'directo', -1]);
       if (x.e === 'respuesta' && d.modo) cmds.push(['HINCRBY', 'pt:tot', 'resp_' + (d.modo === 'voz' ? 'voz' : 'texto'), -1]);
+      // v·30: respuestas por modo, «No sé» / «No me representa» y si la carta resonó
+      if (x.e === 'respuesta' && ['normal', 'especial', 'profunda', 'noa'].includes(d.tmodo)) cmds.push(['HINCRBY', 'pt:tot', 'resp_m_' + d.tmodo, -1]);
+      if (x.e === 'respuesta' && ['nose', 'norep'].includes(d.op)) cmds.push(['HINCRBY', 'pt:tot', 'op_' + d.op, -1], ['HINCRBY', 'pt:tot', `op_${d.tmodo || 'normal'}_${d.op}`, -1]);
+      if (x.e === 'resono' && ['si', 'parcial', 'no'].includes(d.r)) { cmds.push(['HINCRBY', 'pt:tot', 'resono_' + d.r, -1]); if (d.noa) cmds.push(['HINCRBY', 'pt:tot', 'resono_noa_' + d.r, -1]); }
       if (x.e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', -Math.min(7200, Math.round(+d.seg) || 0)]);
       { const n = x.e === 'satisfaccion' ? Math.round(+d.nota) : 0, m = ['normal', 'especial', 'profunda'].includes(d.modo) ? d.modo : 'normal';
         if (n >= 1 && n <= 5) cmds.push(['HINCRBY', 'pt:tot', 'sat_sum', -n], ['HINCRBY', 'pt:tot', 'sat_' + n, -1], ['HINCRBY', 'pt:tot', `sat_${m}_n`, -1], ['HINCRBY', 'pt:tot', `sat_${m}_sum`, -n]);
@@ -120,7 +124,14 @@ async function insights(res) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return res.status(503).json({ message: 'falta ANTHROPIC_API_KEY en Vercel' });
   try {
-    const [rp, pq, rv] = await db([['LRANGE', 'pt:respuestas', 0, TOPE_R - 1], ['LRANGE', 'pt:preguntas', 0, TOPE_Q - 1], ['LRANGE', 'pt:reviews', 0, 1999]]);
+    const [rp, pq, rv, tt, ca] = await db([['LRANGE', 'pt:respuestas', 0, TOPE_R - 1], ['LRANGE', 'pt:preguntas', 0, TOPE_Q - 1], ['LRANGE', 'pt:reviews', 0, 1999], ['HGETALL', 'pt:tot'], ['HGETALL', 'pt:cartas']]);
+    // v·30: señales de previsibilidad (devoluciones, si resonó, «No sé» / «No me representa», cartas que más salen)
+    const H = l => { const o = {}; for (let i = 0; i + 1 < (l || []).length; i += 2) o[l[i]] = +l[i + 1] || 0; return o; }, T = H(tt), C = Object.entries(H(ca)).sort((a, b) => b[1] - a[1]);
+    const ctot = C.reduce((m, x) => m + x[1], 0), n = k => T[k] || 0;
+    const senales = `Devoluciones del final: descubrió algo ${n('sat_fb_descubri')}, parcialmente ${n('sat_fb_parcial')}, ya lo sabía ${n('sat_fb_sabia')}, no me representa ${n('sat_fb_no')}.
+¿Le resonó la carta anterior? (lo juzga la IA con la respuesta siguiente, desde hace poco): sí ${n('resono_si')}, en parte ${n('resono_parcial')}, no ${n('resono_no')}.
+Durante la tirada: «No sé» ${n('op_nose')} y «No me representa» ${n('op_norep')} (respuestas por modo: normal ${n('resp_m_normal')}, NOA ${n('resp_m_noa')}, especial ${n('resp_m_especial')}, profunda ${n('resp_m_profunda')}).
+Cartas que más salen (de ${ctot}): ${C.slice(0, 15).map(([k, v]) => `${k} ${v}`).join(', ') || '(sin datos)'}.`;
     const P = l => (l || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
     const corto = (t, n = 300) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
     const R = P(rp).filter(x => x.r), Q = P(pq).filter(x => x.q), RV = P(rv).filter(x => x.e === 'revision' && x.texto).slice(0, TOPE_RV);
@@ -136,6 +147,9 @@ ${lineasQ || '(ninguna)'}
 
 RESPUESTAS A LA MESA (entre corchetes: emoción · apertura · tema · cartas):
 ${lineasR || '(ninguna)'}
+
+SEÑALES DE PREVISIBILIDAD (conteos):
+${senales}
 ${RV.length ? `
 LO QUE NO ENCAJÓ (devoluciones del final):
 ${lineasRV}
@@ -145,6 +159,7 @@ Escribí insights útiles para quien diseña la mesa, en español rioplatense, c
 - "preguntas": {"resumen" (2 o 3 frases sobre qué y cómo preguntan), "patrones": de 2 a 5 objetos {"titulo", "detalle", "cuantas" (número aproximado de preguntas), "citas" (1 o 2 citas cortas)}}
 - "respuestas": {"resumen" (2 o 3 frases sobre qué y cómo responden; si hay pocas, decilo), "patrones": de 1 a 5 objetos con la misma forma (cuantas = respuestas)}
 - "cruce": 2 o 3 frases sobre la relación entre lo que preguntan y lo que después responden (qué se repite, qué cambia, qué aparece recién al responder)
+- "previsible": 2 a 4 frases sobre cuándo y por qué las tiradas se vuelven previsibles (cartas que se repiten para preguntas distintas, lecturas que confirman lo que la persona ya sabe, preguntas de la mesa que no abren nada nuevo), con lo que dicen las señales y los textos, y qué cambiar
 - "clima": 2 o 3 frases sobre el clima emocional
 - "apertura": 2 o 3 frases sobre qué preguntas o cartas hacen que la gente se abra y cuáles la cierran o la hacen esquivar
 - "evitan": lista de 2 a 4 cosas que la gente evita, contradice o deja sin decir

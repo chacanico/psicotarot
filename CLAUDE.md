@@ -224,7 +224,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Exploración: todas las cartas a la vista desde el principio (`#expHud` oculto; revelar y doble toque ya no se usan). Sin hilos ni
   resaltado al pasar el mouse: solo la carta elegida muestra sus vínculos.
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
-  - Para probarlo: el admin entra con `#explorar` en la dirección (v·31; espera el arranque y la clave, y llama a `immBootTo('explore')`).
+  - Para probarlo: el admin entra con `#explorar` en la dirección (v·32; espera el arranque y la clave, y llama a `immBootTo('explore')`).
   - Entrada acercada al centro del esquema (cartas de ~20 % del ancho en celular, 72 px en compu); «Ver todo el mapa» aparte
     (`EXP_MAX` 260).
   - Tocar elige (`expSelect`): la cámara se desliza y la acerca en el espacio libre (`expFree`, `expAim`, `expFocus`) sin mover cartas.
@@ -544,6 +544,18 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   - Globos: con opciones abajo (`#imm.ops`) no hay «Te escucho» ni frases de espera; sin cartas en juego (`RD.cards` y `IMM.fan`
     vacíos) el globo de pensamiento no usa frases que nombren cartas, mazo o barajar.
   - Celular: `immBand` baja la franja de la carta y el mazo 12 px.
+- v2026.12.02·30 (pedidos del usuario):
+  - Modo NOA, tirada normal: el oráculo elige todas las cartas (`noaAuto` en `immFan` → `IMM.auto`, como en la especial; anuncia con
+    `NOA_ELIJO`). Antes de la primera carta repregunta hasta 3 veces (`RD.noaPre`, `NOA_PRE_MAX`, `noaPreQ` con Haiku: pide con quién,
+    un ejemplo concreto y qué siente; `noaPreNext` arma la pregunta con una reacción irreverente y cálida a lo último que dijiste y, con
+    `listo`, saca la carta). Esas respuestas van en `RD.answers` con `n:0` («Antes de la primera carta» en el prompt); mientras dura no se
+    precalcula carta. `NOA_STYLE` pide además que cada lectura arranque reaccionando a lo que dijiste, sin burlarse.
+  - Tirada previsible: `rdPrevLine` suma al prompt de cada carta (tirada normal y NOA) las cartas gastadas (`RD_GASTADAS`, de
+    `api/evento?gastadas=1`: las que salen ≥ 2,5 veces el promedio, con 80 cartas o más registradas; caché 1 h), y si la última respuesta
+    dice «ya lo sé»/«obvio» (`RD_OBVIO`) o la carta anterior no resonó, pide otro ángulo. Eventos nuevos: `resono` (`{r, n, noa}`, cuando
+    la IA juzga si la carta anterior resonó) y, en `respuesta`, `op` («nose»/«norep») y `tmodo` (normal, noa, especial, profunda).
+    `api/evento` suma `pt:tot.resp_m_<modo>`, `op_<op>`, `op_<modo>_<op>`, `resono_<r>`, `resono_noa_<r>`; «Soy yo» los descuenta. Panel,
+    pestaña Devoluciones: «Qué tan previsible es la mesa» (`pintarPrev`); los insights reciben esas señales y devuelven `previsible`.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 

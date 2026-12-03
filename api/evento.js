@@ -7,7 +7,8 @@
 import { db, dbListo, uso } from './_datos.js';
 
 const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'carta', 'dos_cartas', 'sumar_carta', 'expandir',
-  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision']);
+  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono']);
+const TMODOS = ['normal', 'especial', 'profunda', 'noa'];
 const SAT_FB = ['descubri', 'parcial', 'sabia', 'no'];
 const CATEGORIAS = ['Pareja y amor', 'Familia', 'Amistades y vínculos', 'Trabajo y vocación', 'Dinero', 'Autoestima e identidad',
   'Emociones y ansiedad', 'Duelo y pérdidas', 'Decisiones y cambios', 'Propósito y sentido', 'Cuerpo y salud', 'Espiritualidad', 'Otro'];
@@ -97,6 +98,20 @@ Respondé SOLO un objeto JSON con:
 }
 
 export default async function handler(req, res) {
+  // cartas «gastadas» (v2026.12.02·30): las que salen mucho más que el promedio en todas las tiradas. La mesa las pide una vez por visita
+  // y le avisa a la IA que no las elija por costumbre (para que las tiradas no se vuelvan previsibles). Solo nombres de cartas y conteos.
+  if (req.method === 'GET' && req.query && req.query.gastadas) {
+    res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
+    if (!dbListo()) return res.status(200).json({ cartas: [] });
+    try {
+      const [h] = await db([['HGETALL', 'pt:cartas']]);
+      const m = {}; for (let i = 0; i + 1 < (h || []).length; i += 2) m[h[i]] = +h[i + 1] || 0;
+      const tot = Object.values(m).reduce((a, b) => a + b, 0), media = tot / Math.max(60, Object.keys(m).length);
+      if (tot < 80) return res.status(200).json({ cartas: [], tot });
+      const cartas = Object.entries(m).filter(([, n]) => n >= 6 && n >= media * 2.5).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k]) => k);
+      return res.status(200).json({ cartas, tot });
+    } catch (x) { return res.status(200).json({ cartas: [] }); }
+  }
   if (req.method !== 'POST') return res.status(405).json({ message: 'Método no permitido' });
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
@@ -135,6 +150,12 @@ export default async function handler(req, res) {
     if ((e === 'ampliar' || e === 'profundizar') && d.carta) cmds.push(['HINCRBY', 'pt:ampliadas', d.carta, 1]);
     if (e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', Math.min(7200, Math.round(+d.seg) || 0)]);
     if (e === 'respuesta' && d.modo) cmds.push(['HINCRBY', 'pt:tot', 'resp_' + (d.modo === 'voz' ? 'voz' : 'texto'), 1]);
+    // v·30: respuestas por modo de tirada, y cuántas fueron «No sé» / «No me representa» (en total y por modo)
+    const tmodo = TMODOS.includes(d.tmodo) ? d.tmodo : '', op = ['nose', 'norep'].includes(d.op) ? d.op : '';
+    if (e === 'respuesta' && tmodo) cmds.push(['HINCRBY', 'pt:tot', 'resp_m_' + tmodo, 1]);
+    if (e === 'respuesta' && op) cmds.push(['HINCRBY', 'pt:tot', 'op_' + op, 1], ['HINCRBY', 'pt:tot', `op_${tmodo || 'normal'}_${op}`, 1]);
+    // ¿le resonó la carta anterior? (lo juzga la IA con la respuesta siguiente; tirada normal y NOA)
+    if (e === 'resono' && ['si', 'parcial', 'no'].includes(d.r)) cmds.push(['HINCRBY', 'pt:tot', 'resono_' + d.r, 1], ...(d.noa ? [['HINCRBY', 'pt:tot', 'resono_noa_' + d.r, 1]] : []));
     if (e === 'visita') cmds.push(['HINCRBY', 'pt:ref', d.ref || 'directo', 1]);
     // devolución al final de la tirada («¿Cómo te resultó?»): conteo por respuesta, total y por modo, en pt:tot
     // (hasta v2026.12.02·10 era una nota de 1 a 5: sat_sum, sat_<nota>, sat_<modo>_n/_sum siguen guardadas)
@@ -167,7 +188,7 @@ export default async function handler(req, res) {
       // igual que las preguntas: sin el id de la persona y con la hora redondeada
       cmds.push(['LPUSH', 'pt:respuestas', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, r: c.anonima, pq: c.pq, tema: c.tema, emocion: c.emocion,
         apertura: c.apertura, grave: c.grave, ia: c.ia, cartas: String(raw.lista || '').slice(0, 200), n: +d.n || 0, palabras: d.palabras || 0,
-        modo: d.modo === 'voz' ? 'voz' : 'texto', noa: !!d.noa, pais, dev })], ['LTRIM', 'pt:respuestas', 0, 1999]);
+        modo: d.modo === 'voz' ? 'voz' : 'texto', noa: !!d.noa, tmodo, op, pais, dev })], ['LTRIM', 'pt:respuestas', 0, 1999]);
       if (c.emocion) cmds.push(['HINCRBY', 'pt:resp_emo', c.emocion, 1]);
       if (c.apertura) cmds.push(['HINCRBY', 'pt:resp_ap', c.apertura, 1]);
       if (c.tema) cmds.push(['HINCRBY', 'pt:resp_temas', c.tema, 1]);
