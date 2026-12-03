@@ -33,7 +33,8 @@ export default async function handler(req, res) {
     const [ev, pq, tot, cat, tono, temas, paises, ciudades, ref, cartas, ampliadas, disp, noaLog, reviews] = await db([
       ['LRANGE', 'pt:eventos', 0, 299], ['LRANGE', 'pt:preguntas', 0, 499], ['HGETALL', 'pt:tot'], ['HGETALL', 'pt:cat'], ['HGETALL', 'pt:tono'],
       ['HGETALL', 'pt:temas'], ['HGETALL', 'pt:paises'], ['HGETALL', 'pt:ciudades'], ['HGETALL', 'pt:ref'], ['HGETALL', 'pt:cartas'], ['HGETALL', 'pt:ampliadas'], ['HGETALL', 'pt:disp'], ['LRANGE', 'pt:noa', 0, 199], ['LRANGE', 'pt:reviews', 0, 299]]);
-    const [rp, remo, rap, rtem, rins] = await db([['LRANGE', 'pt:respuestas', 0, 499], ['HGETALL', 'pt:resp_emo'], ['HGETALL', 'pt:resp_ap'], ['HGETALL', 'pt:resp_temas'], ['GET', 'pt:insights']]);
+    const [rp, remo, rap, rtem, rins, nPq, nRp, nRv] = await db([['LRANGE', 'pt:respuestas', 0, 499], ['HGETALL', 'pt:resp_emo'], ['HGETALL', 'pt:resp_ap'], ['HGETALL', 'pt:resp_temas'], ['GET', 'pt:insights'],
+      ['LLEN', 'pt:preguntas'], ['LLEN', 'pt:respuestas'], ['LLEN', 'pt:reviews']]);
     let ins = null; try { ins = rins ? JSON.parse(rins) : null; } catch (e) {}
     const cuotaP = cuotas();
     const cd = await db(dias.map(d => ['HGETALL', `pt:catdia:${d}`]));
@@ -41,7 +42,7 @@ export default async function handler(req, res) {
     const usoDia = dias.map((d, i) => ({ dia: d, ...hash(ud[i]) })).reverse();
     const catPorDia = dias.map((d, i) => ({ dia: d, ...hash(cd[i]) })).reverse();
     return res.status(200).json({ base: true, total, visitantes, porDia, eventos: json(ev), preguntas: json(pq), tot: hash(tot), cat: hash(cat),
-      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia, uso: hash(u0), usoDia, disp: hash(disp), noa: json(noaLog), reviews: json(reviews), respuestas: json(rp), respEmo: hash(remo), respAp: hash(rap), respTemas: hash(rtem), insights: ins, cuotas: await cuotaP });
+      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia, uso: hash(u0), usoDia, disp: hash(disp), noa: json(noaLog), reviews: json(reviews), respuestas: json(rp), respEmo: hash(remo), respAp: hash(rap), respTemas: hash(rtem), insights: ins, guardadas: { preguntas: +nPq || 0, respuestas: +nRp || 0, reviews: +nRv || 0 }, cuotas: await cuotaP });
   } catch (e) {
     return res.status(502).json({ message: 'no pude leer la base' });
   }
@@ -111,49 +112,62 @@ async function cuotas() {
   return out;
 }
 
-// insights de las respuestas: la IA (Sonnet) lee las últimas respuestas anonimizadas (y las preguntas) y devuelve patrones,
-// clima emocional, dónde la gente se abre o se cierra y qué mejorar en la mesa. Se guarda en pt:insights; se regenera a pedido.
-const MOD_INS = 'claude-sonnet-5-5';
+// insights de lo que preguntan y responden: la IA (Sonnet) lee todo lo guardado (preguntas iniciales, respuestas a la mesa y lo
+// que contaron al final cuando la lectura no encajó), ya anonimizado, y devuelve patrones de las dos cosas por igual, el cruce entre
+// ellas y qué mejorar en la mesa. Se guarda en pt:insights; se regenera a pedido. Topes para entrar en los 60 s de la función.
+const MOD_INS = 'claude-sonnet-5-5', TOPE_Q = 600, TOPE_R = 600, TOPE_RV = 200;
 async function insights(res) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return res.status(503).json({ message: 'falta ANTHROPIC_API_KEY en Vercel' });
   try {
-    const [rp, pq] = await db([['LRANGE', 'pt:respuestas', 0, 299], ['LRANGE', 'pt:preguntas', 0, 149]]);
+    const [rp, pq, rv] = await db([['LRANGE', 'pt:respuestas', 0, TOPE_R - 1], ['LRANGE', 'pt:preguntas', 0, TOPE_Q - 1], ['LRANGE', 'pt:reviews', 0, 1999]]);
     const P = l => (l || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
-    const R = P(rp), Q = P(pq);
-    if (R.length < 3) return res.status(400).json({ message: 'todavía hay muy pocas respuestas guardadas (mínimo 3)' });
-    const lineasR = R.map((x, i) => `${i + 1}. [${x.emocion || '?'} · ${x.apertura || '?'} · ${x.tema || '?'}${x.cartas ? ' · cartas: ' + x.cartas : ''}${x.grave ? ' · DELICADA' : ''}] Mesa: ${x.pq || '—'} | Persona: ${x.r}`).join('\n');
-    const lineasQ = Q.map(x => `- [${x.cat} · ${x.tono || '?'}] ${x.q}`).join('\n');
-    const prompt = `Sos analista de experiencia de Psicotarot, una mesa de cartas para reflexión personal (no predicción ni diagnóstico). En cada tirada la persona hace una pregunta inicial, la mesa saca cartas y le hace preguntas, y la persona responde. Abajo están las últimas ${R.length} respuestas (anonimizadas, sin datos de quién las dio), con la pregunta de la mesa que las provocó, y las últimas ${Q.length} preguntas iniciales.
+    const corto = (t, n = 300) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
+    const R = P(rp).filter(x => x.r), Q = P(pq).filter(x => x.q), RV = P(rv).filter(x => x.e === 'revision' && x.texto).slice(0, TOPE_RV);
+    if (Q.length + R.length < 3) return res.status(400).json({ message: 'todavía hay muy pocas preguntas y respuestas guardadas (mínimo 3)' });
+    const lineasQ = Q.map((x, i) => `Q${i + 1}. [${x.cat || '?'} · ${x.tono || '?'} · ${x.tema || '?'}${x.grave ? ' · DELICADA' : ''}] ${corto(x.q)}`).join('\n');
+    const lineasR = R.map((x, i) => `R${i + 1}. [${x.emocion || '?'} · ${x.apertura || '?'} · ${x.tema || '?'}${x.cartas ? ' · cartas: ' + corto(x.cartas, 120) : ''}${x.grave ? ' · DELICADA' : ''}] Mesa: ${corto(x.pq, 200) || '—'} | Persona: ${corto(x.r)}`).join('\n');
+    const FBN = { parcial: 'tiene sentido parcialmente', no: 'no me representa', descubri: 'descubrió algo', sabia: 'ya lo sabía' };
+    const lineasRV = RV.map((x, i) => `D${i + 1}. [${FBN[x.fb] || x.fb || '?'} · ${x.modo || '?'}] ${corto(x.texto)}`).join('\n');
+    const prompt = `Sos analista de experiencia de Psicotarot, una mesa de cartas para reflexión personal (no predicción ni diagnóstico). En cada tirada la persona hace una pregunta inicial, la mesa saca cartas y le hace preguntas, y la persona responde. Abajo está todo lo guardado hasta ahora, anonimizado y sin datos de quién lo dijo: ${Q.length} preguntas iniciales, ${R.length} respuestas a las preguntas de la mesa (cada una con la pregunta de la mesa que la provocó)${RV.length ? ` y ${RV.length} devoluciones del final donde la persona contó qué no encajó` : ''}. Las respuestas con texto existen recién desde hace poco: si son pocas, decilo y no generalices de más.
 
-RESPUESTAS (entre corchetes: emoción · apertura · tema · cartas):
-${lineasR}
+PREGUNTAS INICIALES (entre corchetes: categoría · tono · tema):
+${lineasQ || '(ninguna)'}
 
-PREGUNTAS INICIALES:
-${lineasQ}
-
-Escribí insights útiles para quien diseña la mesa, en español rioplatense, concretos y basados en lo que se lee (nada genérico; si algo es poco frecuente, decilo). No cites datos que identifiquen a alguien; las citas, cortas (máx. 12 palabras) y tal cual aparecen. Respondé SOLO un objeto JSON con:
-- "resumen": 3 o 4 frases con lo más importante
-- "patrones": de 3 a 6 objetos {"titulo", "detalle" (2 o 3 frases), "cuantas" (número aproximado de respuestas), "citas" (1 o 2 citas cortas)}
+RESPUESTAS A LA MESA (entre corchetes: emoción · apertura · tema · cartas):
+${lineasR || '(ninguna)'}
+${RV.length ? `
+LO QUE NO ENCAJÓ (devoluciones del final):
+${lineasRV}
+` : ''}
+Escribí insights útiles para quien diseña la mesa, en español rioplatense, concretos y basados en lo que se lee (nada genérico; si algo es poco frecuente, decilo). Dale el mismo peso a lo que preguntan y a lo que responden. No cites datos que identifiquen a alguien; las citas, cortas (máx. 12 palabras) y tal cual aparecen. Sé breve: cada texto, 2 o 3 frases. Respondé SOLO un objeto JSON con:
+- "resumen": 3 o 4 frases con lo más importante de las dos cosas
+- "preguntas": {"resumen" (2 o 3 frases sobre qué y cómo preguntan), "patrones": de 2 a 5 objetos {"titulo", "detalle", "cuantas" (número aproximado de preguntas), "citas" (1 o 2 citas cortas)}}
+- "respuestas": {"resumen" (2 o 3 frases sobre qué y cómo responden; si hay pocas, decilo), "patrones": de 1 a 5 objetos con la misma forma (cuantas = respuestas)}
+- "cruce": 2 o 3 frases sobre la relación entre lo que preguntan y lo que después responden (qué se repite, qué cambia, qué aparece recién al responder)
 - "clima": 2 o 3 frases sobre el clima emocional
 - "apertura": 2 o 3 frases sobre qué preguntas o cartas hacen que la gente se abra y cuáles la cierran o la hacen esquivar
 - "evitan": lista de 2 a 4 cosas que la gente evita, contradice o deja sin decir
-- "para_la_mesa": lista de 3 a 5 sugerencias concretas para mejorar las preguntas o las lecturas
+${RV.length ? '- "no_encajo": 1 o 2 frases sobre lo que contaron que no encajó en las lecturas\n' : ''}- "para_la_mesa": lista de 3 a 5 sugerencias concretas para mejorar las preguntas o las lecturas
 - "cuidado": una frase sobre señales delicadas (cuántas y de qué tipo, sin citar), o "" si no hay`;
+    // se corta antes de que Vercel corte la función (60 s), para poder avisar en el panel
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 55000);
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model: MOD_INS, max_tokens: 4000, system: 'Respondé únicamente con un objeto JSON válido, sin texto antes ni después y sin bloques de código. Dentro de los textos no uses comillas dobles: usá «comillas latinas».', messages: [{ role: 'user', content: prompt }] }),
-    });
+      signal: ctl.signal,
+    }).finally(() => clearTimeout(to));
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return res.status(502).json({ message: (j.error && j.error.message) || `error ${r.status}` });
     await uso('insights', MOD_INS, { in: (j.usage || {}).input_tokens, out: (j.usage || {}).output_tokens });
     const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
     let data = null; try { data = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); } catch (e) {}
     if (!data) return res.status(502).json({ message: 'la IA no devolvió JSON válido' });
-    const out = { t: Date.now(), n: R.length, modelo: MOD_INS, data };
+    const out = { t: Date.now(), n: R.length, nq: Q.length, nrv: RV.length, modelo: MOD_INS, data };
     await db([['SET', 'pt:insights', JSON.stringify(out)]]);
     return res.status(200).json(out);
   } catch (e) {
+    if (e && e.name === 'AbortError') return res.status(504).json({ message: 'la IA tardó demasiado; probá de nuevo en un rato' });
     return res.status(502).json({ message: 'no pude generar los insights' });
   }
 }

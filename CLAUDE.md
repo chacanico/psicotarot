@@ -318,9 +318,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Tirada estándar (pedido del usuario, 02/12/2026, v·13): de 3 a 5 cartas y decide la mesa. Desde la tercera, `rdPrompt` pide
   `suficiente` (`RD_DECIDE`); si es false y hay pregunta, `rdMoreNeeded` → `rdExtendOne` suma un lugar (`RD.roles`; usar `rdRoles()`, no
   `RD_ROLES[RD.n]`; evento `sumar_carta {auto:1}`). Ya no se pregunta «¿Sumar una carta?». La primera carta nunca es de Prácticas
-  (`rdDeckCands`), y el tono es más incisivo. Entre carta y carta (`end:'pe'`, `.pe-ops`): «Profundizar» (ir más hondo en la carta: la
-  pregunta de la mesa, `RD_PREG_PROF`, puede llevar al cuerpo o a una sensación) y «Seguir» (antes «Expandir»; `immExpand`: otra carta aledaña sin
-  pregunta, `{exp:true}` en `RD.answers`, evento `expandir`). También se dicen en voz alta. La especial sigue con «Seguir».
+  (`rdDeckCands`), y el tono es más incisivo. Entre carta y carta (`end:'pe'`, `.pe-ops`): solo «Seguir»
+  (v·29, pedido del usuario: «Profundizar» y «Expandir» ya no son opciones), que siempre lleva a la repregunta de la mesa (`immAskNext`,
+  `RD_PREG_PROF`: chequea si resonó y abre una punta; ver «Puntas»). También vale decirlo en voz alta («seguí», «dale», «otra carta»).
+  `immExpand` y `{exp:true}` quedan en el código sin uso; los eventos `profundizar` y `expandir` ya no se mandan. La especial sigue con «Seguir».
 - Abrir una carta desenfoca las demás (`IMM.focus` en `renderScene`). Los subtítulos del detalle llevan íconos (`SEC_ICO`).
 - En el final, «Ver las cartas de la tirada» intercambia frente y fondo: las de adelante salen por un costado y las
   de atrás por el otro, y entran cruzadas (`immRotate`, `immFront`, `immFrontRow`).
@@ -456,8 +457,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `#rdResult`) queda en el HTML pero no se muestra en este modo.
 
 - Opciones abajo (v2026.12.02·17, pedido del usuario): `immSet` pone en `#imm` las clases `ops` (hay opciones), `pe` y `yp`. Siempre
-  llevan detrás un fondo oscuro y desenfocado (`::before` de `.imm-end`, con máscara radial). Entre carta y carta: solo «Profundizar»
-  y «Seguir», botones de una línea, sin onda, sin bruma y sin tu última frase (`#imm.pe .imm-heard`). En celular, con opciones abajo
+  llevan detrás un fondo oscuro y desenfocado (`::before` de `.imm-end`, con máscara radial). Entre carta y carta: solo
+  «Seguir», botón de una línea, sin onda, sin bruma y sin tu última frase (`#imm.pe .imm-heard`). En celular, con opciones abajo
   nunca se ve tu última frase.
 - Modal de la carta en celular: la carta ocupa la mitad de arriba (`immCam` con `fd` a ~39 % del alto) y el panel va de la mitad hasta
   abajo, de borde a borde, sin bordes ni radio: fondo desenfocado con el borde de arriba difuminado y el texto en `.imc-in`, que se
@@ -482,7 +483,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Con micrófono, la onda y «Te escucho» van con la bruma (`body.tu-turno`): suben juntas desde abajo cuando es tu turno y bajan al
   terminar. En celular la onda está más abajo (2,5 dvh del borde).
 - Celular (v2026.12.02·28): la versión (`.appver`) va en 7 px, a 3 px del borde derecho y 1 px del de abajo.
-- Puntas (v2026.12.02·27, pedido del usuario; tirada normal): la pregunta de «Profundizar» (`RD_PREG_PROF`) chequea si la carta
+- Puntas (v2026.12.02·27, pedido del usuario; tirada normal): la repregunta de la mesa tras «Seguir» (`RD_PREG_PROF`) chequea si la carta
   resonó y abre una punta (desafío, sentimiento, sensación, vínculo, creencia, necesidad, recurso, situación: `RD_PUNTA_T`). Con la
   respuesta, la IA devuelve junto con la carta `resono` (si/parcial/no), `puntas` (0 a 3 nuevas, con las palabras de la persona) y `sigue`
   (la punta que toma la carta elegida). `rdPuntas(res)` (después de `rdDedupe` en `rdNext`, `rdNextTwo` y el chat) las guarda en
@@ -512,6 +513,20 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   más» debajo de él (`immFinTitle`, `immPrUpdate`), sin el texto debajo de cada práctica, cartas grandes que se pisan (paso 72 %;
   con dos, inclinadas: `row.rot`), flechas centradas en las cartas y abajo Compartir, «¿Cómo te resultó…?», Nueva tirada y «Volver
   al menú» (`.fin-menu`, `data-a="menu"` → `immHome`; solo en celular).
+- v2026.12.02·29 (pedidos del usuario):
+  - Música: la página arranca con una pista propia, más movida y mística («Inicio», `intro:true` en `TRACKS`: acordes, arpegio
+    punteado `pluck`/`arp`, bombo y platillo suave `hatHit`/`hat`); se intenta apenas carga y, si el navegador no deja, con el primer
+    toque. Al empezar cualquier modo (`immStart`, `immBootTo`, `rdNewTirada`) `musNext` pasa a una de las tranquilas (nunca a la de
+    inicio); `immHome` vuelve a la de inicio (`musIntro`). La de inicio no se guarda en `mesa-track`.
+  - Logo del arranque: estrellas y partículas alrededor (`.bl-fx`, armadas al cargar), un brillo que lo recorre (`.bl-t::after`) y
+    un sonido mágico al aparecer (`Sfx.logo`; solo si el navegador ya deja sonar).
+  - iPhone: `Sfx.init` fija `navigator.audioSession.type = 'playback'` para que la voz (un `<audio>`) no corte el sonido de elegir una
+    opción del menú (no probado en un iPhone real).
+  - Comentario tras la primera pregunta (`rdQuipFor`): reacciona a lo concreto, varía la forma, nunca agradece («gracias por
+    compartir/animarte») y «vamos con calma» solo en temas delicados; `RD_QUIPS` y `RD_QUIPS_SOFT` más variados.
+  - Globos: con opciones abajo (`#imm.ops`) no hay «Te escucho» ni frases de espera; sin cartas en juego (`RD.cards` y `IMM.fan`
+    vacíos) el globo de pensamiento no usa frases que nombren cartas, mazo o barajar.
+  - Celular: `immBand` baja la franja de la carta y el mazo 12 px.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
@@ -572,7 +587,7 @@ Para probar las respuestas de la tirada rápido: menú ☰ → «Admin» → «C
 - Cada respuesta de la IA muestra cuántas candidatas hubo, cuánto tardó y su JSON plegado. Las cartas se ven como miniatura con
   nombre, categoría y posición. En las beta: «No sé» / «No me representa», y al final «¿Cómo te resultó?» («parcial» o «no me
   representa» piden qué no encajó y revisan la lectura). No registra eventos ni guarda devoluciones. En la común, después de cada
-  carta, «Profundizar» o «Expandir» (`chatPE`).
+  carta, la repregunta de la mesa (v·29; `chatPE` queda sin uso).
 - Columna «Backend» (`#ctSide`, botón arriba; en pantallas angostas se superpone): qué va pensando el oráculo en lenguaje natural
   (`chatThink`). Antes de cada carta, lo que hace la mesa (`chatCandInfo`: prácticas sacadas, cartas repetidas, cuántas van a la IA,
   las más cercanas por palabras o, en las beta, las candidatas por motivo). Después, lo que dice la IA: solo en el chat el prompt suma
@@ -657,7 +672,7 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
 - `track(evento, datos)` manda a `api/evento` un id por navegador (`mesa-vid`), uno por visita, la versión y el
   dispositivo; país, región y ciudad los pone Vercel. Eventos: visita (`ref`: utm_source o sitio de origen), tirada,
   explorar, mesa_libre, pregunta, respuesta (palabras, voz/texto; el texto va aparte, ver abajo), carta (nombre), dos_cartas,
-  sumar_carta (`auto` si la decidió la mesa), expandir, ampliar, profundizar (la carta sobre la que se tocó o dijo «Profundizar»; se
+  sumar_carta (`auto` si la decidió la mesa), expandir y profundizar (no se mandan desde v·29), ampliar (la carta; se
   suma junto con ampliar en `pt:ampliadas`, «Las que más se profundizan» del panel, y en la columna «Profundizó» de personas), abrir_carta, satisfaccion, revision, lectura_final (`seg` desde que empezó, `TRK.t0`), practicas, compartir,
   nueva_tirada. El admin no se registra; dentro de Claude tampoco. Para sumar un evento nuevo, agregarlo también a la
   lista de `api/evento.js` y a `NOM` en `admin.html`.
@@ -668,9 +683,16 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   (`d.lista`); `api/evento` no los deja en `pt:eventos` y los guarda **aparte** en `pt:respuestas` (últimas 2000), sin el id y con la hora
   redondeada. Haiku (`clasificarResp`) anonimiza respuesta y pregunta y les pone `tema`, `emocion` (`EMOCIONES`), `apertura` (evita, breve,
   concreta, profunda) y `grave`; se cuentan en `pt:resp_emo`, `pt:resp_ap`, `pt:resp_temas` y `pt:tot.resp_grave`. En el panel, «Qué
-  responden»: indicadores, emoción, apertura, temas, la tabla desenfocada y «Generar insights» (POST `api/admin {insights:1}`: Sonnet lee las
-  últimas 300 respuestas y 150 preguntas y devuelve resumen, patrones con citas, clima, dónde se abren, qué evitan y sugerencias para la
-  mesa; queda en `pt:insights`; `vercel.json` le da 60 s a `api/admin`).
+  preguntan y responden»: indicadores, emoción, apertura, temas, la tabla desenfocada y «Generar insights» (POST `api/admin {insights:1}`;
+  v·29: Sonnet lee hasta 600 preguntas, 600 respuestas y 200 textos de «qué no encajó» (`revision` en `pt:reviews`), cada uno cortado a
+  ~300 caracteres, y devuelve resumen, `preguntas` y `respuestas` (resumen y patrones con citas cada una), `cruce`, clima, apertura,
+  evitan, `no_encajo`, sugerencias y cuidado; con al menos 3 entre preguntas y respuestas; corta a los 55 s con 504; queda en
+  `pt:insights` como `{t, n, nq, nrv, modelo, data}`; `vercel.json` le da 60 s a `api/admin`). Las respuestas anteriores a v·22 solo
+  quedaron contadas, sin texto. GET también devuelve `guardadas` (cuántas preguntas, respuestas y devoluciones hay guardadas).
+- Panel en pestañas (v·29, pedido del usuario): barra fija arriba (Resumen, Preguntas y respuestas, Devoluciones, Lugares y origen,
+  Cartas, Consumo de APIs, Modo NOA, Personas y eventos; la elegida en `mesa-admin-tab`). El mapa se dibuja recién cuando su pestaña se
+  ve; las burbujas y el gráfico de ElevenLabs se redibujan al abrir la suya. Modo NOA agrupado por persona; devoluciones y últimos eventos
+  por día, en grupos plegables (`<details>`, abierto solo el más reciente) con un resumen en el encabezado.
 - Consumo de las APIs: `uso(api, modelo, {in, out, car, seg})` en `api/_datos.js` suma llamadas, tokens, caracteres y
   segundos en `pt:uso` y `pt:usodia:<día>` (campos «api|modelo|dato»). Lo llaman `api/lectura` (tokens de Claude, también la
   corrección), `api/evento` (clasificar), `api/voz` (caracteres; tokens en Gemini) y `api/transcribir` (tokens o segundos).
