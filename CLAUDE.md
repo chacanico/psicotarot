@@ -615,6 +615,16 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
     de cartas («Configurar cartas», botones `.ed-load` en la cabecera, que abren `#inFronts`/`#inBacks`). El fondo es siempre el cósmico
     (`bgMode`; se borra `mesa-fondo`).
 
+- v2026.12.02·36 (pedidos del usuario):
+  - Intro corta al elegir «Tirada»: después de `immWelcome`, `immIntro` (capa `i`, sin velo ni desenfoque: el oráculo arriba, debajo
+    `IMM_INTRO` grande y centrado, con voz, y debajo el mazo de `immDeckIntro`; en celular `immBand` mide una copia invisible del texto
+    entero, `IMM.introY`, porque el texto crece palabra por palabra). Texto fijo, sin IA, escrito por el usuario: preguntas, lo que dicen las cartas, que no lee el
+    futuro y que el objetivo es entender más sobre vos. No sigue sola: espera el botón «Continuar» (`.seg-btn`,
+    `data-a="skipintro"`; si la voz sigue hablando, se corta); `immIntroDone` guarda el mazo y sigue
+    al nombre o a la primera pregunta.
+  - Celular, lectura con scroll: más alta (hasta 8,5 líneas o el borde de la carta, `immLeadFit`; la carta empieza a 38,5 % del alto en
+    `immBand`), bordes desvanecidos más anchos y con más desenfoque, y arriba sube 26 px para fundirse con el oráculo.
+
 ### Tirada especial (beta) — motor experimental, solo admin
 
 Sección `/* ---------- tirada especial (beta) ---------- */` de `index.html`; informe y resultados en `docs/auditoria-motor.md`.
