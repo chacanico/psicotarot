@@ -174,7 +174,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
 /* modo NOA: una tabla con una fila por persona que se despliega */
 .np-h{cursor:pointer} .np-h:hover td{background:var(--soft)} .np-h:focus-visible{outline:2px solid var(--violet); outline-offset:-2px}
 .np-x{display:inline-block; width:12px; color:var(--muted); transition:transform .15s} .np-h.open .np-x{transform:rotate(90deg)}
-.np-d > td{padding:0 0 0 28px; background:#fbfaf7} .np-d table th{background:transparent}
+.np-d > td{padding:0 0 0 28px; background:#fbfaf7} .np-d table tr:last-child td{border-bottom:0}   /* sin encabezado propio: ya está el de la tabla (v2026.12.03·4) */
 </style>
 </head>
 <body>
@@ -575,7 +575,7 @@ function extras(j){
     + noaPers.map(P => { const v = P.v, u = P.L[0] || {}, dev = v.dev || u.dev, sn = sisNav(v.so ? v : u);
       return `<tbody class="np"><tr class="np-h" tabindex="0" aria-expanded="false"><td class="lgs"><span class="np-x" aria-hidden="true">›</span>${ic('persona')}<b>${esc(P.noms.join(' / ') || 'Sin nombre')}</b> <span class="muted">${esc(P.id.slice(0, 8))}</span></td>`
         + `<td class="n">${P.on}</td><td class="n">${P.off}</td><td>${fecha(P.t)}</td><td>${flag(P.pais)}${esc(lugar(P.pais, P.ciudad))}</td><td class="lgs">${logoDev(dev)}${esc(dev || '—')}</td><td class="lgs">${logoSO(v.so || u.so)}${esc(sn || '—')}</td></tr>`
-        + `<tr class="np-d" hidden><td colspan="7"><table><tr><th>Cuándo</th><th>Nombre</th><th>Qué hizo</th><th>Lugar</th><th>Sistema y navegador</th></tr>${P.L.length
+        + `<tr class="np-d" hidden><td colspan="7"><table>${P.L.length
           ? P.L.map(x => `<tr><td>${fecha(x.t)}</td><td>${x.nombre ? `<b>${esc(x.nombre)}</b>` : '<span class="muted">sin nombre</span>'}</td><td class="lgs">${ic('cerros')}${x.e === 'noa_on' ? 'Lo prendió' : 'Lo apagó'}</td><td>${flag(x.pais)}${esc(lugar(x.pais, x.ciudad))}</td><td class="lgs">${x.dev ? logoDev(x.dev) : ''}${esc(sisNav(x) || '—')}</td></tr>`).join('')
           : '<tr><td colspan="5" class="muted">Sin detalle: lo prendió antes de que se guardara cada vez (solo quedó el conteo).</td></tr>'}</table></td></tr></tbody>`; }).join('') + '</table></div>';
   const pasos = [['Empezaron la tirada', T.tirada], ['Hicieron su pregunta', T.pregunta], ['Vieron la 1.ª carta', T.carta1], ['Llegaron a la 3.ª carta', T.carta3],

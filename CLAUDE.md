@@ -659,7 +659,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - v2026.12.03·3 (pedido del usuario): la pestaña NOA del panel es una sola tabla (`.np-t`), una fila por persona (navegador) con
   prendido, apagado, última vez, lugar, dispositivo y sistema · navegador; tocándola (o Enter) se despliega con todas sus veces
   (`tr.np-h` → `tr.np-d`, `npToggle`). `api/evento` guarda el navegador (`nav`) en `pt:v:<id>` y `dev`/`so`/`nav` en cada entrada de `pt:noa`;
-  `api/admin` devuelve `nav` por visitante. Cada fila es un navegador: «Sin nombre» no garantiza personas distintas.
+  `api/admin` devuelve `nav` por visitante. Lo desplegado va sin encabezado propio (v·4: el de la tabla alcanza). Cada fila es un navegador: «Sin nombre» no garantiza personas distintas.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
