@@ -617,13 +617,21 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 
 - v2026.12.02·36 (pedidos del usuario):
   - Intro corta al elegir «Tirada»: después de `immWelcome`, `immIntro` (capa `i`, sin velo ni desenfoque: el oráculo arriba, debajo
-    `IMM_INTRO` grande y centrado, con voz, y debajo el mazo de `immDeckIntro`; en celular `immBand` mide una copia invisible del texto
+    `IMM_INTRO` grande y centrado, con voz, y debajo las cartas (desde v·37, `immIntroFan`); en celular `immBand` mide una copia invisible del texto
     entero, `IMM.introY`, porque el texto crece palabra por palabra). Texto fijo, sin IA, escrito por el usuario: preguntas, lo que dicen las cartas, que no lee el
     futuro y que el objetivo es entender más sobre vos. No sigue sola: espera el botón «Continuar» (`.seg-btn`,
     `data-a="skipintro"`; si la voz sigue hablando, se corta); `immIntroDone` guarda el mazo y sigue
     al nombre o a la primera pregunta.
   - Celular, lectura con scroll: más alta (hasta 8,5 líneas o el borde de la carta, `immLeadFit`; la carta empieza a 38,5 % del alto en
     `immBand`), bordes desvanecidos más anchos y con más desenfoque, y arriba sube 26 px para fundirse con el oráculo.
+
+- v2026.12.02·37 (pedidos del usuario):
+  - Saludo: si ya conoce tu nombre, «Hola, X. Qué bueno verte de nuevo por la mesa» y no vuelve a decir que es el oráculo (`immHello`,
+    `immHelloHtml`; frase neutra, sin adivinar el género). Sin nombre, el saludo de siempre.
+  - Intro: en vez del mazo, un abanico de cartas boca arriba (`immIntroFan`: al azar, sin dos de la misma categoría juntas, `ensureFront`
+    para cargar los frentes; no se abren, `IMM.intro` en `immCardShown`). En compu, 9 cartas al 60 % debajo del texto; en celular, 11 que
+    salen de cuadro (se ven 3 a 5 enteras) en la franja de `immBand` debajo del texto. Con «Continuar» caen fuera de cuadro (`immFanDrop`).
+  - Texto de la intro: en compu más angosto (620 px, más saltos de línea); en celular, todo el ancho menos 12 px por lado.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 

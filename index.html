@@ -1331,8 +1331,9 @@ body.imm-dof .rd-expand, body.imm-q .rd-expand{filter:blur(5px); opacity:.35; po
   .imm.imm.fin2[data-l="f"] .imm-lead{top:var(--flc, calc(var(--lt, 20dvh)/2 + 40dvh)) !important; translate:0 -50% !important; max-height:var(--flh, 40dvh) !important} }
 .imm[data-l="f"] .imm-end{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 7dvh)}
 /* v·36: intro de la tirada: el oráculo al centro y el texto grande debajo, como la lectura final; «Saltear intro» sin contenedor */
-.imm.imm[data-l="i"] .imm-lead{top:calc(var(--lt, 30dvh) + 2dvh); translate:0 0; left:0; right:0; margin-inline:auto; width:min(900px, 88vw); text-align:center; max-height:none; font-size:clamp(22px, min(3.4dvh, 2.6vw), 46px); line-height:1.3; text-wrap:balance}
+.imm.imm[data-l="i"] .imm-lead{top:calc(var(--lt, 30dvh) + 2dvh); translate:0 0; left:0; right:0; margin-inline:auto; width:min(620px, 88vw); text-align:center; max-height:none; font-size:clamp(22px, min(3.4dvh, 2.6vw), 46px); line-height:1.3; text-wrap:balance}
 .imm[data-l="i"] .imm-end{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 6dvh)}
+@media (max-width:760px){ .imm.imm[data-l="i"] .imm-lead{width:calc(100vw - 24px); padding-inline:0} }
 .imm.imm[data-l="i"] .imm-end::before{display:none !important}
 
 .imm-end .imm-q2{flex-basis:100%; margin:0 0 .4em; text-align:center; color:#fff; font-size:1.05em}
@@ -1777,7 +1778,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·36</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.02·37</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9030,8 +9031,10 @@ function immAfterSpeech(fn, min = 1800, max = 12000){
 function immSay(text){ if (RD.acted) rdSpeak(text); else addEventListener('pointerdown', () => { if (IMM.on) rdSpeak(text); }, {once:true}); }
 // pasos
 // saludo inicial: con nombre guardado, «Hola, X.» (la pregunta de la tirada ya no lo repite)
-const immHello = () => `Hola${RD.name ? ', ' + RD.name : ''}. Soy el oráculo. Te doy la bienvenida a la mesa.`,
-  immHelloHtml = () => `Hola${RD.name ? ', ' + esc(RD.name) : ''}. Soy el oráculo.<br>Te doy la bienvenida a la mesa`;
+// v·37 (pedido del usuario): si ya conoce tu nombre, la bienvenida es de reencuentro y no vuelve a presentarse
+// (frase neutra: no adivina el género por el nombre)
+const immHello = () => RD.name ? `Hola, ${RD.name}. Qué bueno verte de nuevo por la mesa.` : 'Hola. Soy el oráculo. Te doy la bienvenida a la mesa.',
+  immHelloHtml = () => RD.name ? `Hola, ${esc(RD.name)}.<br>Qué bueno verte de nuevo por la mesa` : 'Hola. Soy el oráculo.<br>Te doy la bienvenida a la mesa';
 function immWelcome(){
   IMM.slots = false; immInput(null); immLayout('c1');
   // si ya saludó al abrir, no lo repite; si no, el saludo vuelve a aparecer palabra por palabra junto con la voz
@@ -9049,15 +9052,36 @@ function immIntro(){
   IMM.intro = true; immLayout('i'); immSay(IMM_INTRO);
   immSet({title:'', sub:'', lead:IMM_INTRO, big:true, say:true, end:'intro'});
   // el mazo aparece con el texto ya ubicado (immText lo pone después de un fundido; immBand lo usa en celular)
-  setTimeout(() => { if (IMM.intro) immDeckIntro(); }, 150);   // immBand mide el texto entero (celular)
+  setTimeout(() => { if (IMM.intro) immIntroFan(); }, 150);   // immBand mide el texto entero (celular)
   // v·36: no sigue sola: espera «Continuar» (si la voz sigue hablando, se corta)
+}
+// v·37 (pedido del usuario): en la intro, un abanico de cartas boca arriba, al azar y sin dos de la misma categoría juntas.
+// En celular es más ancho que la pantalla: se ven 3 a 5 enteras y las de las puntas salen de cuadro
+function immIntroFan(){
+  const pool = allDecks().flatMap(d => d.cards); if (!pool.length) return;
+  const narrow = innerWidth < 760, K = Math.min(pool.length, narrow ? 11 : 9), sh = pool.slice();
+  for (let j = sh.length - 1; j > 0; j--){ const q = Math.floor(Math.random()*(j + 1)); [sh[j], sh[q]] = [sh[q], sh[j]]; }
+  const out = [], cat = c => (c.data && c.data.cat) || '';
+  sh.forEach(c => { if (out.length < K && !(out.length && cat(out[out.length - 1]) === cat(c))) out.push(c); });
+  sh.forEach(c => { if (out.length < K && !out.includes(c)) out.push(c); });
+  IMM.fanTok = (IMM.fanTok || 0) + 1; IMM.stack = true; IMM.hov = null; defaultCam();
+  const sp = immFanSpots(K), half = (K - 1)/2 || 1, mid = sp[Math.floor(K/2)].p;
+  if (IMM.fan && IMM.fan.length) immFanSwap([]);
+  IMM.fan = out;
+  out.forEach((c, k) => {
+    // en compu, más chicas (60 %) para que el abanico entre debajo del texto y encima de «Continuar»
+    const S = narrow ? 1 : .6, t = (k - half)/half, p = V(mid.x + (k - half)*CW*S*(narrow ? .74 : .78), IMM_FAN_Y + k*.012, mid.z + t*t*CH*S*(narrow ? .5 : .35));
+    ensureFront(c); c.faceUp = true; c.anim = null; c.fl = null; c.sel = false; c.sTo = 0; c.g.scale.setScalar(S);
+    moveTo(c, p, fanRot(t*(narrow ? 2.2 : 1.6), true), {dur:800, delay:k*55, arc:.6});
+  });
+  Sfx.slide && Sfx.slide();
 }
 function immIntroDone(skip){
   if (!IMM.intro) return; IMM.intro = false;
   if (!IMM.on || IMM.mode !== 'ask') return;
   if (skip){ IMM.seq++; rdStopVoice(); }
   immSet({lead:'', end:false});
-  if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false;   // el mazo vuelve a aparecer con la primera pregunta
+  if (IMM.fan && IMM.fan.length) immFanDrop([]); IMM.fan = []; IMM.stack = false;   // las cartas de la intro caen fuera de cuadro; el mazo vuelve con la primera pregunta
   RD.name ? immGreet(RD.name) : immAskName();
 }
 function immAskName(){
@@ -9117,7 +9141,7 @@ function immFanSpots(K){
   _fc.copy(camera); _fc.position.copy(cam.gpos); _fc.lookAt(cam.glook); _fc.updateMatrixWorld();
   _fp.constant = -IMM_FAN_Y;
   const narrow = innerWidth < 760, hit = (x, y) => { _fv.set(x, y); _fr.setFromCamera(_fv, _fc); const p = V(0, 0, 0); return _fr.ray.intersectPlane(_fp, p) ? p : V(0, IMM_FAN_Y, 0); };
-  const lift = IMM.mode === 'pick' && RD.cards.length > 0, yN = narrow && IMM.band && IMM.band.deck ? 1 - 2*((IMM.band.top + IMM.band.bot)/2/innerHeight) : 1 - 2*(lift ? (narrow ? .655 : .65) : IMM.l === 'i' ? .7 : narrow ? .6 : .6), c = hit(0, yN), visW = (c.x - hit(-1, yN).x)*2;
+  const lift = IMM.mode === 'pick' && RD.cards.length > 0, yN = narrow && IMM.band && IMM.band.deck ? 1 - 2*((IMM.band.top + IMM.band.bot)/2/innerHeight) : 1 - 2*(lift ? (narrow ? .655 : .65) : IMM.l === 'i' ? .66 : narrow ? .6 : .6), c = hit(0, yN), visW = (c.x - hit(-1, yN).x)*2;
   // en celular la cámara encuadra la mesa con cartas chicas (immCam), así el abanico entra sin achicarlas
   // y la carta elegida va a la mesa del mismo tamaño: solo se desliza
   const S = 1, cw = CW*S, ch = CH*S;
@@ -10020,7 +10044,7 @@ function immShowPractices(){
 }
 // cartas de la tirada que se pueden abrir: las apoyadas, sus ampliaciones y las prácticas (boca arriba)
 function immCardShown(c){
-  if (!c.faceUp || IMM.mode === 'pick' || IMM.rotBusy) return false;
+  if (!c.faceUp || IMM.mode === 'pick' || IMM.rotBusy || IMM.intro) return false;
   // con la escena desenfocada detrás de una pregunta o de la lectura final, las cartas no se señalan ni se abren
   if (document.body.classList.contains('imm-q') || document.body.classList.contains('fin-sec')) return false;
   if ((IMM.prac || []).length) return immFront().includes(c);
@@ -10700,7 +10724,7 @@ function immBand(){
   if (IMM.l === 'i' && IMM.stack){
     const el = document.getElementById('immLead'), key = W + 'x' + H; let y = IMM.introY && IMM.introY.k === key ? IMM.introY.y : H*.5;
     if (el && !(IMM.introY && IMM.introY.k === key)){ const c = el.cloneNode(false); c.removeAttribute('id'); c.textContent = IMM_INTRO; c.style.visibility = 'hidden'; c.setAttribute('aria-hidden', 'true'); el.parentNode.appendChild(c); y = c.getBoundingClientRect().bottom; c.remove(); IMM.introY = {k:key, y}; }
-    return deckB(cl(y + 16, H*.4, H*.66), H - 150);
+    const t0 = cl(y + 56, H*.4, H*.68); return {top:t0, bot:Math.min(H - 150, t0 + Math.min(.27*H, .72*W*CH/CW)), deck:true};
   }
   if (IMM.l === 't' && IMM.stack && !RD.cards.length){ const s = r('immSub') || r('immTitle'); return deckB(cl(s ? s.bottom + 28 : H*.3, H*.28, H*.38), H - 150); }
   // la carta que salió: debajo de la lectura (4 líneas y «¿Seguimos?») y encima de las opciones
