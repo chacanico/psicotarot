@@ -1791,7 +1791,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.04·3</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.04·4</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -4329,6 +4329,9 @@ const TRACKS = [
   // pista de la pantalla de inicio (v2026.12.04·2, pedido del usuario): ya no es generativa, es el audio ui/intro2.mp3
   // (original en assets/music/intro2.mp3; `file`, `vol`). Suena una sola vez por visita, sin loop (v·3, `once`): volviendo al inicio, silencio. Las demás (generativas, más tranquilas) suenan al empezar cualquier modo (musNext)
   {id:'inicio', name:'Inicio', intro:true, file:'ui/intro2.mp3', vol:.06, once:true},
+  // pista grabada de la tirada (v2026.12.04·4, pedido del usuario): suena por defecto al empezar cualquier modo (musNext), en loop.
+  // Es larga (3 min): va por un <audio> (`stream`) en vez de decodificarse entera. Original en assets/music/tirada-pale-observer.mp3
+  {id:'pale', name:'Pale Observer', file:'ui/tirada-pale-observer.mp3', stream:true, vol:.045, dflt:true},
   {id:'bruma', name:'Bruma', dur:9, wave:'triangle', cutoff:900, wind:true, bellP:.55, gap:[.85,2.25],
    chords:[[38,53,57,60,64],[34,50,53,57,64],[43,55,58,62,69],[45,52,57,62,64]], bells:[62,65,67,69,72,74,77,79,81]},
   {id:'raices', name:'Raíces', dur:10, wave:'sine', cutoff:700, wind:false, bellP:.7, gap:[.4,.95], decay:1.5, bellGain:1.2, echo:false,
@@ -4446,6 +4449,14 @@ const Music = {
   fileStart(c){
     const K = this.trk, tok = this.fileTok = (this.fileTok || 0) + 1;
     if (K.once && K.done) return;
+    if (K.stream){
+      if (!K.el){ const a = new Audio(K.file); a.loop = true; a.preload = 'auto'; const g = c.createGain(); g.gain.value = 0;
+        try { c.createMediaElementSource(a).connect(g); } catch(e){} g.connect(c.destination); K.el = [a, g]; }
+      const [a, g] = K.el, t = c.currentTime, gen = K.gen = (K.gen || 0) + 1;
+      g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(K.vol || .05, t + 2);
+      try { a.currentTime = 0; } catch(e){} const p = a.play(); if (p && p.catch) p.catch(() => {});
+      this.fileSrc = [{stop(){ if (K.gen === gen) a.pause(); }}, g]; return;
+    }
     musFileBuf(K.file, c).then(b => {
       if (!b || !this.playing || this.trk !== K || this.fileTok !== tok) return;
       const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; s.loop = !K.once; if (K.once) K.done = true;
@@ -4472,7 +4483,7 @@ function musFileBuf(url, c){
   const m = MUS_FILES[url] || (MUS_FILES[url] = {raw: fetch(url).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)});
   return m.buf || (m.buf = m.raw.then(a => a ? new Promise(ok => c.decodeAudioData(a, ok, () => ok(null))) : null));
 }
-TRACKS.forEach(t => { if (t.file) MUS_FILES[t.file] = {raw: fetch(t.file).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)}; });
+TRACKS.forEach(t => { if (t.file && !t.stream) MUS_FILES[t.file] = {raw: fetch(t.file).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)}; });
 const btnMusic = $('#btnMusic');
 let trackIdx = 0;
 try { trackIdx = Math.max(0, TRACKS.findIndex(t => t.id === localStorage.getItem('mesa-track'))); } catch(e){}
@@ -4492,7 +4503,7 @@ function switchTrack(id, force){
   if (!Music.want) return;
   if (Music.playing){ Music.stop(); setTimeout(() => { if (Music.want) Music.start(); }, 1600); } else Music.start();
 }
-selTrack.addEventListener('change', () => { const v = selTrack.value; if (v.startsWith('noa:')) return noaPick(+v.slice(4)); switchTrack(v, true); });
+selTrack.addEventListener('change', () => { const v = selTrack.value; if (v.startsWith('noa:')) return noaPick(+v.slice(4)); Music.picked = v; switchTrack(v, true); });
 // el selector de pista muestra las del modo NOA mientras dura el modo (v·26, pedido del usuario)
 function trackFill(){
   const noa = document.body.classList.contains('janet');
@@ -4503,6 +4514,10 @@ function trackFill(){
 // cada tirada nueva alterna familia: una con melodía (Bruma, Raíces, Cosmos, Ritual) y otra con frecuencias (432 Hz, 528 Hz);
 // dentro de cada familia sigue su propio orden (guardado en «mesa-rot-m» / «mesa-rot-f»)
 function musNext(){
+  // por defecto suena la pista grabada (`dflt`); si en esta visita se eligió otra a mano en el menú, queda esa
+  const D = TRACKS.find(t => t.dflt);
+  const id = Music.picked || (D && D.id);
+  if (id){ if (Music.trk.id !== id) switchTrack(id); return; }
   const pool = TRACKS.filter(t => !t.tone && !t.intro && t !== Music.trk); if (!pool.length) return;
   switchTrack(pool[Math.floor(Math.random()*pool.length)].id);
 }
