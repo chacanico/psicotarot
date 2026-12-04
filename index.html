@@ -115,9 +115,9 @@ body.janet .imm-end .fin-share{background:linear-gradient(180deg, #F0A65A, #D978
 .llama{position:fixed; left:0; bottom:calc(env(safe-area-inset-bottom,0px) + 16px); z-index:79; width:30px; height:42px; padding:0; border:0; background:none; cursor:pointer}
 /* el área que se puede señalar queda fija; solo se mueve la imagen adentro (así el hover no se pierde y no tiembla) */
 /* la imagen va reflejada (translateX + scaleX(-1) al final de cada transform) para que asome la cabeza y no la cola */
-.llama img{position:absolute; left:-14px; bottom:8px; width:32px; height:32px; display:block; pointer-events:none; transform:rotate(24deg) scale(.6) translateX(32px) scaleX(-1); transform-origin:0 100%; opacity:.5; filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
+.llama img{position:absolute; left:-14px; bottom:8px; width:32px; height:32px; display:block; pointer-events:none; transform:rotate(24deg) scale(.7) translateX(32px) scaleX(-1); transform-origin:0 100%; opacity:.75; filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
   transition:left .45s cubic-bezier(.34,1.5,.5,1), transform .45s cubic-bezier(.34,1.5,.5,1), opacity .3s}
-@media (max-width:760px){ .llama img{transform:rotate(24deg) scale(.42) translateX(32px) scaleX(-1); left:-10px} }
+@media (max-width:760px){ .llama img{transform:rotate(24deg) scale(.5) translateX(32px) scaleX(-1); left:-10px} }
 /* al pasar se asoma hasta la mitad; activada, se ve entera */
 .llama:hover img, .llama:focus-visible img{left:-15px; transform:rotate(8deg) translateX(32px) scaleX(-1); opacity:1}
 body.janet .llama{width:52px}
@@ -1791,7 +1791,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.04·3</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.04·4</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
