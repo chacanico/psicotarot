@@ -115,9 +115,9 @@ body.janet .imm-end .fin-share{background:linear-gradient(180deg, #F0A65A, #D978
 .llama{position:fixed; left:0; bottom:calc(env(safe-area-inset-bottom,0px) + 16px); z-index:79; width:30px; height:42px; padding:0; border:0; background:none; cursor:pointer}
 /* el área que se puede señalar queda fija; solo se mueve la imagen adentro (así el hover no se pierde y no tiembla) */
 /* la imagen va reflejada (translateX + scaleX(-1) al final de cada transform) para que asome la cabeza y no la cola */
-.llama img{position:absolute; left:-14px; bottom:8px; width:32px; height:32px; display:block; pointer-events:none; transform:rotate(24deg) scale(.6) translateX(32px) scaleX(-1); transform-origin:0 100%; opacity:.5; filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
+.llama img{position:absolute; left:-14px; bottom:8px; width:32px; height:32px; display:block; pointer-events:none; transform:rotate(24deg) scale(.7) translateX(32px) scaleX(-1); transform-origin:0 100%; opacity:.75; filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
   transition:left .45s cubic-bezier(.34,1.5,.5,1), transform .45s cubic-bezier(.34,1.5,.5,1), opacity .3s}
-@media (max-width:760px){ .llama img{transform:rotate(24deg) scale(.42) translateX(32px) scaleX(-1); left:-10px} }
+@media (max-width:760px){ .llama img{transform:rotate(24deg) scale(.5) translateX(32px) scaleX(-1); left:-10px} }
 /* al pasar se asoma hasta la mitad; activada, se ve entera */
 .llama:hover img, .llama:focus-visible img{left:-15px; transform:rotate(8deg) translateX(32px) scaleX(-1); opacity:1}
 body.janet .llama{width:52px}

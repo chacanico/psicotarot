@@ -488,7 +488,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   sin), «Compartir» y las opciones son más compactos. Viendo cartas o prácticas (`finNoOr`) el oráculo se oculta (`body.fin-noor`),
   las cartas suben (`finY()` .38 en celular, .47 en compu; la cámara con `top` .26) y el título va debajo de la barra (`finTopY`).
   En la lectura el oráculo vuelve.
-- La llama está más abajo (16 px del borde) y más tenue (opacidad .5).
+- La llama está más abajo (16 px del borde); escondida asoma con opacidad .75 y escala .7 (.5 en celular) (v2026.12.04·4, pedido del usuario: un poco más visible, pero no del todo).
 - Compu, viendo cartas o prácticas en el final (v·18): la devolución es solo la píldora «¿Cómo te resultó esta lectura?», que abre la hoja
   de opciones (`body.fin-cards`, `fbSheet`); en la lectura final las opciones siguen a la vista. `immFrontRow` achica y centra las
   cartas en el alto libre entre el oráculo (con el título) y las opciones de abajo, así nada las tapa.
