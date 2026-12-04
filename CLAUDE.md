@@ -191,7 +191,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   puntero grueso (celular); en compu siempre la descarga (en Mac el menú de compartir no servía).
 - Tu respuesta grande sube y se desvanece; la chica entra por abajo y empuja a la anterior (`immFlyDown`, `immHeard`).
   Las zonas con scroll (`.sc-auto`) muestran la barra solo mientras se desplazan. «Ampliar» se desenfoca con el fondo.
-- Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og3.jpg` (1200 × 630, JPG liviano; el original es `ui/og3.png`, fuera de git; `og.png` y `og2.jpg` son las anteriores).
+- Vista previa al compartir: metadatos Open Graph y Twitter en el `<head>`, imagen `ui/og3.jpg` (1200 × 630, JPG liviano; el original es `ui/og3.png`, fuera de git; `og2.jpg` es la anterior; `og.png` se borró el 04/12/2026).
   Cada imagen nueva va con otro nombre, así las redes no siguen mostrando la vieja.
 - Respuestas: tu pregunta y cada respuesta se ven grandes en el centro y después bajan, chicas, al pie
   (`immFlyDown` → `immHeard`). Antes de irse esperan a escribirse enteras (`immWriteMs`: palabra por palabra + un rato para leer;

@@ -4,3 +4,4 @@ models/*.onnx
 .vercel/
 .env*
 assets/
+ui/og3.png
