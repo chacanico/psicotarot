@@ -1791,7 +1791,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.04·1</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.04·2</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -4326,11 +4326,9 @@ syncSound();
 
 /* ---------- música ambiente generativa (pads + campanas + viento) ---------- */
 const TRACKS = [
-  // pista de la pantalla de inicio (v2026.12.02·31, pedido del usuario): más movida, divertida y mística; arranca con la página.
-  // Las demás (más tranquilas) suenan al empezar cualquier modo (musNext)
-  {id:'inicio', name:'Inicio', intro:true, dur:4.36, wave:'triangle', padGain:.75, cutoff:1500, wind:false, drum:.545, hat:.2725, bellP:.3, gap:[1.1,2.2], decay:2.2, bellGain:.8,
-   arp:[69,72,76,79,81,79,76,72], arpStep:.2725, arpRoots:[0,-4,-2,-5],
-   chords:[[45,57,60,64,71],[41,53,57,60,67],[43,55,59,62,69],[40,52,55,59,66]], bells:[81,84,86,88,91,93]},
+  // pista de la pantalla de inicio (v2026.12.04·2, pedido del usuario): ya no es generativa, es el audio ui/intro2.mp3 en loop
+  // (original en assets/music/intro2.mp3; `file`, `vol`). Las demás (generativas, más tranquilas) suenan al empezar cualquier modo (musNext)
+  {id:'inicio', name:'Inicio', intro:true, file:'ui/intro2.mp3', vol:.06},
   {id:'bruma', name:'Bruma', dur:9, wave:'triangle', cutoff:900, wind:true, bellP:.55, gap:[.85,2.25],
    chords:[[38,53,57,60,64],[34,50,53,57,64],[43,55,58,62,69],[45,52,57,62,64]], bells:[62,65,67,69,72,74,77,79,81]},
   {id:'raices', name:'Raíces', dur:10, wave:'sine', cutoff:700, wind:false, bellP:.7, gap:[.4,.95], decay:1.5, bellGain:1.2, echo:false,
@@ -4419,26 +4417,11 @@ const Music = {
     l.connect(lg); lg.connect(g.gain); s.connect(f); f.connect(g); g.connect(this.wet);
     s.start(); l.start(); this.windSrc = [s, l];
   },
-  // arpegio punteado (pista de inicio): sigue la raíz del acorde que suena
-  pluck(c, t, m){
-    const g = c.createGain(), v = .022 + Math.random()*.008;
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t+.006); g.gain.exponentialRampToValueAtTime(.0001, t+.55);
-    g.connect(this.dry); g.connect(this.wet); g.connect(this.delay);
-    [[1,1],[2,.18],[3,.05]].forEach(([r,a]) => { const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.value = this.hz(m)*r; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t+.6); });
-  },
-  hatHit(c, t, acc){
-    const s = c.createBufferSource(); s.buffer = Sfx.buf; const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
-    const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(acc ? .02 : .011, t+.004); g.gain.exponentialRampToValueAtTime(.0001, t+.07);
-    s.connect(f); f.connect(g); g.connect(this.dry); s.start(t, Math.random()*.5); s.stop(t+.09);
-  },
   tick(){
-    const c = Sfx.ctx; if (!c || !this.playing) return;
+    const c = Sfx.ctx; if (!c || !this.playing || this.trk.file) return;
     const ahead = c.currentTime + 1.5;
     const K = this.trk;
     if (K.chords) while (this.nextChord < ahead){ this.pad(c, this.nextChord, K.chords[this.ci % K.chords.length], K.dur); this.ci++; this.nextChord += K.dur; }
-    if (K.arp) while (this.nextArp < ahead){ const per = Math.round(K.dur/K.arpStep), ch = Math.floor(this.ai/per) % (K.arpRoots || [0]).length;
-      if (this.ai % 16 !== 15 || Math.random() < .5) this.pluck(c, this.nextArp, K.arp[this.ai % K.arp.length] + (K.arpRoots || [0])[ch]); this.ai++; this.nextArp += K.arpStep; }
-    if (K.hat) while (this.nextHat < ahead){ if (this.hi % 2 === 1 || Math.random() < .35) this.hatHit(c, this.nextHat, this.hi % 4 === 3); this.hi++; this.nextHat += K.hat; }
     while (this.nextBell < ahead){ if (Math.random() < K.bellP) this.bell(c, this.nextBell); this.nextBell += K.gap[0] + Math.random()*(K.gap[1]-K.gap[0]); }
     if (K.drum) while (this.nextDrum < ahead){ this.drum(c, this.nextDrum, this.di++ % 4 === 0); this.nextDrum += K.drum; }
   },
@@ -4452,22 +4435,43 @@ const Music = {
     if (!this.out) this.build(c);
     this.playing = true; const t = c.currentTime;
     this.out.gain.cancelScheduledValues(t); this.out.gain.setValueAtTime(this.out.gain.value, t); this.out.gain.linearRampToValueAtTime(.55, t+4);
+    if (this.trk.file) return this.fileStart(c);
     this.padF.frequency.value = this.trk.cutoff;
-    this.nextChord = t + .1; this.nextBell = t + 2; this.nextDrum = t + 1; this.di = 0; this.ci = 0; this.nextArp = t + .1; this.ai = 0; this.nextHat = t + 1; this.hi = 0;
+    this.nextChord = t + .1; this.nextBell = t + 2; this.nextDrum = t + 1; this.di = 0; this.ci = 0;
     if (this.trk.wind) this.wind(c);
     if (this.trk.tone) this.tone(c);
     this.timer = setInterval(() => this.tick(), 300); this.tick();
   },
+  // pista grabada (la de inicio): un AudioBuffer en loop, con su propio volumen y fundido; no pasa por la reverberación
+  fileStart(c){
+    const K = this.trk, tok = this.fileTok = (this.fileTok || 0) + 1;
+    musFileBuf(K.file, c).then(b => {
+      if (!b || !this.playing || this.trk !== K || this.fileTok !== tok) return;
+      const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; s.loop = true;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(K.vol || .06, t + 2);
+      s.connect(g); g.connect(c.destination); s.start(t); this.fileSrc = [s, g];
+    });
+  },
   stop(){
     noaMus(false);
     const c = Sfx.ctx; if (!c || !this.playing) return;
-    this.playing = false; clearInterval(this.timer);
+    this.playing = false; clearInterval(this.timer); this.fileTok = (this.fileTok || 0) + 1;
+    if (this.fileSrc){ const [s, g] = this.fileSrc, t0 = c.currentTime; this.fileSrc = null;
+      g.gain.cancelScheduledValues(t0); g.gain.setValueAtTime(g.gain.value, t0); g.gain.linearRampToValueAtTime(0, t0 + 1.5);
+      setTimeout(() => { try { s.stop(); } catch(e){} }, 1600); }
     const t = c.currentTime;
     this.out.gain.cancelScheduledValues(t); this.out.gain.setValueAtTime(this.out.gain.value, t); this.out.gain.linearRampToValueAtTime(0, t+1.5);
     const ws = [...(this.windSrc || []), ...(this.toneSrc || [])]; this.windSrc = this.toneSrc = null;
     setTimeout(() => ws.forEach(n => { try { n.stop(); } catch(e){} }), 1700);
   }
 };
+// audio de las pistas grabadas: se baja apenas carga la página y se decodifica una vez
+const MUS_FILES = {};
+function musFileBuf(url, c){
+  const m = MUS_FILES[url] || (MUS_FILES[url] = {raw: fetch(url).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)});
+  return m.buf || (m.buf = m.raw.then(a => a ? new Promise(ok => c.decodeAudioData(a, ok, () => ok(null))) : null));
+}
+TRACKS.forEach(t => { if (t.file) MUS_FILES[t.file] = {raw: fetch(t.file).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)}; });
 const btnMusic = $('#btnMusic');
 let trackIdx = 0;
 try { trackIdx = Math.max(0, TRACKS.findIndex(t => t.id === localStorage.getItem('mesa-track'))); } catch(e){}

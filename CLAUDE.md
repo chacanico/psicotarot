@@ -531,8 +531,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   con dos, inclinadas: `row.rot`), flechas centradas en las cartas y abajo Compartir, «¿Cómo te resultó…?», Nueva tirada y «Volver
   al menú» (`.fin-menu`, `data-a="menu"` → `immHome`; solo en celular).
 - v2026.12.02·29 (pedidos del usuario):
-  - Música: la página arranca con una pista propia, más movida y mística («Inicio», `intro:true` en `TRACKS`: acordes, arpegio
-    punteado `pluck`/`arp`, bombo y platillo suave `hatHit`/`hat`); se intenta apenas carga y, si el navegador no deja, con el primer
+  - Música: la página arranca con una pista propia («Inicio», `intro:true` en `TRACKS`; desde v2026.12.04·2 es el audio
+    `ui/intro2.mp3` en loop, no generativa: `file`/`vol` .06, `Music.fileStart`, `musFileBuf`; original en `assets/music/intro2.mp3`); se intenta apenas carga y, si el navegador no deja, con el primer
     toque. Al empezar cualquier modo (`immStart`, `immBootTo`, `rdNewTirada`) `musNext` pasa a una de las tranquilas (nunca a la de
     inicio); `immHome` vuelve a la de inicio (`musIntro`). La de inicio no se guarda en `mesa-track`.
   - Logo del arranque: estrellas y partículas alrededor (`.bl-fx`, armadas al cargar), un brillo que lo recorre (`.bl-t::after`) y
