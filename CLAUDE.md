@@ -202,7 +202,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Dorso por defecto (`defaultBackCanvas`): relieve muy sutil (`bumpScale` .016), enrejado fino satinado sobre fondo
   mate; el color se elige en el menú (`BACK_COLORS`, `mesa-dorso-color`, `backSetColor`). Por defecto, bordó (`#3A0A16`).
 - Al empezar un modo o una tirada nueva (`immStart`, `immBootTo`, `rdNewTirada`), `musNext` pone la pista grabada «Pale Observer»
-  (`ui/tirada-pale-observer.mp3`, `dflt`, `stream`: va por un `<audio>` con `MediaElementSource`, en loop, `vol` .045; desde v2026.12.04·4,
+  (`ui/tirada-pale-observer.mp3`, `dflt`, `stream`: va por un `<audio>` con `MediaElementSource`, en loop, `vol` .045; desde v2026.12.04·5,
   pedido del usuario; original en `assets/music/`), salvo que en esta visita se haya elegido otra en el menú (`Music.picked`). Las
   generativas (Bruma, Raíces, Cosmos, Ritual) siguen en el menú.
   Las de solo frecuencias (432 Hz, 528 Hz) nunca suenan solas: solo si alguien las elige en el menú (ni siquiera al recargar).
