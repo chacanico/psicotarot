@@ -203,7 +203,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   una carta de Necesidades); el prompt también lo pide.
 - Dorso por defecto (`defaultBackCanvas`): relieve muy sutil (`bumpScale` .016), enrejado fino satinado sobre fondo
   mate; el color se elige en el menú (`BACK_COLORS`, `mesa-dorso-color`, `backSetColor`). Por defecto, bordó (`#3A0A16`).
-- Al empezar un modo o una tirada nueva (`immStart`, `immBootTo`, `rdNewTirada`), `musNext` pone la pista grabada «Pale Observer»
+- Al empezar un modo o una tirada nueva (`immStart`, `immBootTo`, `rdNewTirada`), `musNext` ponía (hasta v2026.12.05·13; ahora pone una generativa al azar) la pista grabada «Pale Observer»
   (`ui/tirada-pale-observer.mp3`, `dflt`, `stream`: va por un `<audio>` con `MediaElementSource`, en loop, `vol` .065 (era .045; v2026.12.05·1); desde v2026.12.04·5,
   pedido del usuario; original en `assets/music/`), salvo que en esta visita se haya elegido otra en el menú (`Music.picked`). Las
   generativas (Bruma, Raíces, Cosmos, Ritual) siguen en el menú.
@@ -443,6 +443,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   al terminar. Al tocar o sumar un movimiento de cartas, pasarle sus números a `Sfx.mv`/`Sfx.group`.
   Con menos de 8 cartas (`SFX_POCAS`, v2026.12.05·11, pedido del usuario) no suena «mezclar»: `Sfx.group` (y `immFanDrop`) le dan a
   cada carta un sonido individual al azar (`Sfx.card`: tomar1-3 o poner, sin repetir el anterior) en su propio momento.
+  v2026.12.05·14 (pedidos del usuario): todos los sonidos de cartas más bajos (tomar .3, poner .33, mezclar .3, por carta .26). Al elegir
+  carta solo suena el «tomar» de la elegida (`immFanDrop(keep, true)` no suena y `Sfx.mv(..., false)` no apoya). Cada vez que el oráculo
+  queda esperando algo de vos (campo, sí/no, botones de abajo o elegir carta; 350 ms estable, no antes de 3 s del anterior, en
+  `immWaveLoop`) suena `Sfx.espera`: dos notas suaves de cristal. La música de inicio suena más fuerte (`vol` .17) hasta que el oráculo
+  habla por primera vez (`Music.spoke` en `rdDuck`) y ahí baja a `talk` (.085). La música de la tirada vuelve a ser generativa al azar:
+  «Pale Observer» ya no es `dflt` y `musNext` no elige pistas con archivo.
 - v2026.12.05·12 (pedido del usuario): «Tocá una carta para ver más» (`.prh`) más chico y con interletrado más ajustado; en compu,
   durante la lectura (capa `s` con texto) el oráculo va un poco más abajo, más cerca del texto y más grande (`[.31, .235, .136]`); el
   título de cada vista del carrusel final (`.imm-fint`) es más grande y va pegado al oráculo (`immFinTitle`: `ob + 10`).
