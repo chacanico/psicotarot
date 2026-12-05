@@ -1794,7 +1794,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·3</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·4</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -2650,8 +2650,14 @@ function edgeMatFor(cat){
   m.color.set(cat.edge); m.metalness = .15; m.roughness = .55; m.envMapIntensity = .5;
   return m;
 }
+const IMM_SEMI = {k:.5, e:.5, r:.62, env:.18, beam:.1};   // frentes en la tirada: luz directa, emisión, aspereza, reflejo del entorno
 function frontMat(tex, finish){
-  if (typeof IMM !== 'undefined' && IMM.on) return new THREE.MeshStandardMaterial({map:tex, alphaMap:geo.alpha, alphaTest:.5, emissiveMap:tex, emissive:0xffffff, emissiveIntensity:.05, roughness:.92, metalness:0, color:0xeeeae4});
+  // en la tirada, semimate: la imagen se ve sobre todo por la luz de ambiente (emisión pareja) y la luz directa
+  // suma poco, así al levantarse o inclinarse (hover) la carta no se quema ni se oscurece; un reflejo muy leve del entorno
+  if (typeof IMM !== 'undefined' && IMM.on){
+    const m = new THREE.MeshStandardMaterial({map:tex, alphaMap:geo.alpha, alphaTest:.5, emissiveMap:tex, emissive:0xffffff, emissiveIntensity:IMM_SEMI.e, roughness:IMM_SEMI.r, metalness:0, envMap:envTex, envMapIntensity:IMM_SEMI.env});
+    m.color.setScalar(IMM_SEMI.k); m.userData.k0 = IMM_SEMI.k; return m;
+  }
   const b = {map:tex, alphaMap:geo.alpha, alphaTest:.5, emissiveMap:tex, emissive:0xffffff, emissiveIntensity:.06, envMap:envTex, bumpMap:tex, bumpScale:.014};
   switch (finish){
     case 'mate': return new THREE.MeshStandardMaterial({...b, envMap:null, roughness:.95, metalness:0});
@@ -6241,7 +6247,7 @@ function expExit(){
   allCards.forEach(c => {
     if (c.state !== 'map') return;
     c.state = 'aside'; c.anim = null; c.faceUp = false; c.mapOn = false; c.g.visible = false; c.g.scale.set(1, 1, 1); c.g.position.set(0, -60, 0); if (!c.bendF) c.body.visible = true;
-    c.dim = 1; c.front.material.color.setScalar(1);
+    c.dim = 1; c.front.material.color.setScalar(c.front.material.userData.k0 || 1);
     if (c.expTmp) releaseFront(c);
     c.expTmp = false;
   });
@@ -6419,7 +6425,7 @@ function expUpdate(dt, now){
     if (c.mapOn){
       const t = !near || near.has(c) ? 1 : .2;
       c.dim = (c.dim === undefined ? 1 : c.dim) + (t - (c.dim === undefined ? 1 : c.dim))*Math.min(1, dt*9);
-      const fm = c.front.material; fm.color.setScalar(c.dim); fm.emissiveIntensity *= c.dim;
+      const fm = c.front.material; fm.color.setScalar((fm.userData.k0 || 1)*c.dim); fm.emissiveIntensity *= c.dim;
     }
     if (!c.mapOn){ c.g.visible = false; continue; }
     const wait = c.anim && now < c.anim.t0;
@@ -10283,10 +10289,10 @@ function immFocusFx(dt){
     if (hc){ IMM.beamC = hc; }
     const bc = IMM.beamC;
     if (bc){ IMM.beam.position.set(bc.g.position.x, bc.g.position.y + T/2 + .01, bc.g.position.z); IMM.beam.scale.setScalar(bc.g.scale.x); }
-    IMM.beam.material.opacity = .26*IMM.hovK; IMM.beam.visible = IMM.hovK > .01;
+    IMM.beam.material.opacity = IMM_SEMI.beam*IMM.hovK; IMM.beam.visible = IMM.hovK > .01;
   }
   const dim = 1 - .2*IMM.hovK, list = [...RD.cards, ...(IMM.prac || []), ...Object.values(RD.ext || {}).flat().map(x => x && x.c).filter(Boolean)];
-  for (const c of list){ const m = c.front.material; if (!m || !m.color) continue; m.color.setScalar(c === IMM.beamC && hc ? 1 : dim); }
+  for (const c of list){ const m = c.front.material; if (!m || !m.color) continue; m.color.setScalar((m.userData.k0 || 1)*(c === IMM.beamC && hc ? 1 : dim)); }
 }
 // en el final, alternar entre las prácticas (al frente, con la tirada desenfocada) y las cartas de la tirada
 // las cartas que están al frente en el final: las prácticas o (al alternar) las de la tirada

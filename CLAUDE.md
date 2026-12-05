@@ -176,7 +176,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Gemini tiene poca cuota (modelos de voz en vista previa): no se le piden audios por adelantado (`oaiPrefetch` lo
   saltea) y, si responde 429, descansa un minuto (`OAI.gemPause`) y mientras tanto habla OpenAI.
 - En la tirada los frentes usan un material sencillo, sin holograma, metálico ni brillo (`frontMat` con `IMM.on`;
-  `immFronts` los cambia al entrar y salir).
+  `immFronts` los cambia al entrar y salir). Semimate (v2026.12.05·4, pedido del usuario: en hover se veían muy blancos o muy negros): la imagen se ve sobre todo
+  por emisión pareja y la luz directa suma poco (`IMM_SEMI`: `k` color .5, `e` emisión .5, aspereza .62, reflejo del entorno .18, haz
+  del hover `beam` .1, antes .26). `m.userData.k0` guarda el color base: quien atenúe frentes (`immFocusFx`, exploración) lo multiplica.
 - Final de la tirada: la lectura final va centrada y grande en la capa `f` (escena desenfocada); después pregunta por
   las prácticas (por voz o tocando). Con la lectura dicha, el final es un carrusel de tres vistas: «Lectura final», «Tu tirada» y
   «Prácticas» (`FIN_NOM`, `immFinViews`, `immFinGo`, `immFinStep`; `#immCar`: flechas a los costados —en celular, abajo—, flechas
