@@ -443,6 +443,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   al terminar. Al tocar o sumar un movimiento de cartas, pasarle sus números a `Sfx.mv`/`Sfx.group`.
   Con menos de 8 cartas (`SFX_POCAS`, v2026.12.05·11, pedido del usuario) no suena «mezclar»: `Sfx.group` (y `immFanDrop`) le dan a
   cada carta un sonido individual al azar (`Sfx.card`: tomar1-3 o poner, sin repetir el anterior) en su propio momento.
+- v2026.12.05·12 (pedido del usuario): «Tocá una carta para ver más» (`.prh`) más chico y con interletrado más ajustado; en compu,
+  durante la lectura (capa `s` con texto) el oráculo va un poco más abajo, más cerca del texto y más grande (`[.31, .235, .136]`); el
+  título de cada vista del carrusel final (`.imm-fint`) es más grande y va pegado al oráculo (`immFinTitle`: `ob + 10`).
 - Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con
