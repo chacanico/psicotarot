@@ -441,6 +441,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   momento justo; `Sfx.mv(delay, dur, land)` recibe los mismos ms que el `moveTo` (tomar a ~30 % del recorrido, poner cuando apoya) y
   `Sfx.group(n, step, dur, start)` los del movimiento escalonado: `Sfx.shuffle(delay, span)` elige un tramo de largo parecido y lo corta
   al terminar. Al tocar o sumar un movimiento de cartas, pasarle sus números a `Sfx.mv`/`Sfx.group`.
+  Con menos de 8 cartas (`SFX_POCAS`, v2026.12.05·11, pedido del usuario) no suena «mezclar»: `Sfx.group` (y `immFanDrop`) le dan a
+  cada carta un sonido individual al azar (`Sfx.card`: tomar1-3 o poner, sin repetir el anterior) en su propio momento.
 - Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con

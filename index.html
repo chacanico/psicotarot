@@ -1795,7 +1795,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·10</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·11</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -2027,7 +2027,20 @@ Sfx.shuffle = function(delay = 0, span = 0){
   if (this.play(b, {delay:delay - SFX_PRE, off, dur, gain:.5})) this._mzEnd = now + dur;
 };
 // varias cartas con el mismo moveTo escalonado: n cartas, step entre una y otra, dur de cada una, start antes de la primera (ms)
-Sfx.group = function(n, stepMs, durMs, startMs = 0){ if (n > 0) this.shuffle(startMs/1000*SPEED, ((n - 1)*stepMs + durMs)/1000*SPEED); };
+// Con menos de 8 cartas (SFX_POCAS, v2026.12.05·11, pedido del usuario) no suena «mezclar»: cada carta lleva su propio sonido individual.
+const SFX_POCAS = 8;
+Sfx.group = function(n, stepMs, durMs, startMs = 0){
+  if (n <= 0) return;
+  if (n < SFX_POCAS || !this.smp.mezclar){ for (let k = 0; k < n; k++) this.card((startMs + k*stepMs)/1000*SPEED, durMs/1000*SPEED); return; }
+  this.shuffle(startMs/1000*SPEED, ((n - 1)*stepMs + durMs)/1000*SPEED);
+};
+// una carta de un grupo: uno de los sonidos individuales al azar (tomar1-3 o poner), sin repetir el anterior, en su momento
+Sfx.card = function(delay = 0, dur = .5){
+  const L = ['tomar1', 'tomar2', 'tomar3', 'poner'].filter(k => this.smp[k] && k !== this._cd);
+  if (!L.length) return this.whoosh(delay);
+  const k = this._cd = L[Math.floor(Math.random()*L.length)];
+  this.play(this.smp[k], {delay:delay + (k === 'poner' ? dur : .3*dur) - SFX_HIT[k], gain:.42, rate:.94 + Math.random()*.12});
+};
 
 /* ---------- dimensiones ---------- */
 const CW = 1.2;            // ancho de carta
@@ -9517,6 +9530,7 @@ function immFanDrop(keep){
   rest.forEach((o, i) => {
     o.g.scale.set(1, 1, 1);
     const delay = Math.abs(i - mid)*28 + Math.random()*60, dur = 760 + Math.random()*160; t0 = Math.min(t0, delay); t1 = Math.max(t1, delay + dur);
+    if (rest.length < SFX_POCAS) Sfx.card(delay/1000*SPEED, dur/1000*SPEED);
     const p = o.g.position.clone().addScaledVector(down, 9 + Math.random()*1.5).addScaledVector(back, -.6);
     moveTo(o, p, V(o.g.rotation.x, o.g.rotation.y + (Math.random() - .5)*.5, o.g.rotation.z + (Math.random() - .5)*.6), {dur, delay});
     setTimeout(() => {
@@ -9524,7 +9538,7 @@ function immFanDrop(keep){
       const d = deckOf(o); o.anim = null; o.faceUp = false; o.g.position.copy(posIn(d, Math.max(0, d.cards.indexOf(o)))); o.g.rotation.set(0, o.j || 0, 0);
     }, (delay + dur)*SPEED + 120);
   });
-  if (rest.length) Sfx.shuffle(t0/1000*SPEED, (t1 - t0)/1000*SPEED);
+  if (rest.length >= SFX_POCAS) Sfx.shuffle(t0/1000*SPEED, (t1 - t0)/1000*SPEED);
 }
 // celular: la cámara espera a que caigan las cartas que no elegiste y recién ahí se acerca, de a poco
 // (ya no: en celular las cartas no cambian de tamaño y la cámara casi no se mueve; queda por si vuelve)
