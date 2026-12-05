@@ -112,6 +112,16 @@ export default async function handler(req, res) {
       return res.status(200).json({ cartas, tot });
     } catch (x) { return res.status(200).json({ cartas: [] }); }
   }
+  // las 3 cartas que más salieron en todas las tiradas (v2026.12.05·22, pedido del usuario): se muestran en el inicio. Solo nombres y conteos.
+  if (req.method === 'GET' && req.query && req.query.top) {
+    res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=86400');
+    if (!dbListo()) return res.status(200).json({ cartas: [] });
+    try {
+      const [h] = await db([['HGETALL', 'pt:cartas']]);
+      const l = []; for (let i = 0; i + 1 < (h || []).length; i += 2) l.push({ carta: h[i], n: +h[i + 1] || 0 });
+      return res.status(200).json({ cartas: l.filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 3) });
+    } catch (x) { return res.status(200).json({ cartas: [] }); }
+  }
   if (req.method !== 'POST') return res.status(405).json({ message: 'Método no permitido' });
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
