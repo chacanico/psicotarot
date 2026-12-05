@@ -202,7 +202,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Dorso por defecto (`defaultBackCanvas`): relieve muy sutil (`bumpScale` .016), enrejado fino satinado sobre fondo
   mate; el color se elige en el menú (`BACK_COLORS`, `mesa-dorso-color`, `backSetColor`). Por defecto, bordó (`#3A0A16`).
 - Al empezar un modo o una tirada nueva (`immStart`, `immBootTo`, `rdNewTirada`), `musNext` pone la pista grabada «Pale Observer»
-  (`ui/tirada-pale-observer.mp3`, `dflt`, `stream`: va por un `<audio>` con `MediaElementSource`, en loop, `vol` .045; desde v2026.12.04·5,
+  (`ui/tirada-pale-observer.mp3`, `dflt`, `stream`: va por un `<audio>` con `MediaElementSource`, en loop, `vol` .065 (era .045; v2026.12.05·1); desde v2026.12.04·5,
   pedido del usuario; original en `assets/music/`), salvo que en esta visita se haya elegido otra en el menú (`Music.picked`). Las
   generativas (Bruma, Raíces, Cosmos, Ritual) siguen en el menú.
   Las de solo frecuencias (432 Hz, 528 Hz) nunca suenan solas: solo si alguien las elige en el menú (ni siquiera al recargar).
@@ -535,7 +535,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   al menú» (`.fin-menu`, `data-a="menu"` → `immHome`; solo en celular).
 - v2026.12.02·29 (pedidos del usuario):
   - Música: la página arranca con una pista propia («Inicio», `intro:true` en `TRACKS`; desde v2026.12.04·2 es el audio
-    `ui/intro2.mp3`, no generativa, una sola vez por visita y sin loop (v·3, `once`; volviendo al inicio no vuelve a sonar): `file`/`vol` .06, `Music.fileStart`, `musFileBuf`; original en `assets/music/intro2.mp3`); se intenta apenas carga y, si el navegador no deja, con el primer
+    `ui/intro2.mp3`, no generativa, una sola vez por visita y sin loop (v·3, `once`; volviendo al inicio no vuelve a sonar): `file`/`vol` .085 (era .06; v2026.12.05·1), `Music.fileStart`, `musFileBuf`; original en `assets/music/intro2.mp3`); se intenta apenas carga y, si el navegador no deja, con el primer
     toque. Al empezar cualquier modo (`immStart`, `immBootTo`, `rdNewTirada`) `musNext` pasa a una de las tranquilas (nunca a la de
     inicio); `immHome` vuelve a la de inicio (`musIntro`). La de inicio no se guarda en `mesa-track`.
   - Logo del arranque: estrellas y partículas alrededor (`.bl-fx`, armadas al cargar), un brillo que lo recorre (`.bl-t::after`) y
