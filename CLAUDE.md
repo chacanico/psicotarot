@@ -399,7 +399,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   el ojo no cambia. Con el cursor encima se cierra; al tocarlo rebota como goma (`.jelly` + `Sfx.boing`).
 - Parallax: en la tirada la cámara se traslada apenas según el cursor (`PAR`; se corren juntas la posición y el
   punto de mira, no gira) y las estrellas se desplazan en capas (`PAR_U` en el shader de `ambMat`).
-  En celular/tablet (v2026.12.05·14, pedido del usuario) lo maneja el acelerómetro (`INCL`, `deviceorientation`): inclinar el aparato
+  En celular/tablet (v2026.12.05·15, pedido del usuario) lo maneja el acelerómetro (`INCL`, `deviceorientation`): inclinar el aparato
   mueve `PAR.tx/ty` (fondo y cartas) e `IMM.px/py` (la carta abierta), respecto de una postura de reposo que se acomoda sola en ~4 s
   (±18° = todo el recorrido). Donde existe `DeviceOrientationEvent.requestPermission` (iPhone, Chrome nuevo) se pide con el primer
   toque; si no lo dan, queda sin parallax. No probado en un teléfono real. Hover del abanico: la carta se desliza hacia afuera, a la misma altura (no pasa sobre la vecina).
