@@ -1795,7 +1795,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·6</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·7</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1918,6 +1918,7 @@ const Sfx = {
       const b = this.buf = c.createBuffer(1, c.sampleRate, c.sampleRate);
       const d = b.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
       this.master = c.createGain(); this.master.gain.value = .9; this.master.connect(c.destination);
+      this.load();
       // iPhone (Safari 16.4+): sesión de audio de reproducción desde el principio, así cuando empieza la voz (un <audio>) no se
       // cambia la sesión y no se corta el sonido que estaba sonando (p. ej. el de elegir una opción del menú) (v·29)
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
@@ -1972,6 +1973,48 @@ const Sfx = {
     n = Math.min(n, 48);
     for (let i=0;i<n;i++) this.noise({delay: delay + span*i/n + Math.random()*.004, dur:.022, freq:2600+Math.random()*1800, q:2.2, gain:.1+Math.random()*.05});
   }
+};
+
+// Sonidos grabados de cartas (v2026.12.05·7, pedido del usuario; originales en assets/sound/): «tomar» (3 variantes) cuando se
+// levanta o desliza una sola carta, «poner» cuando se apoya, y «mezclar» (un archivo con 14 tramos de flipping-various, ver
+// SFX_MEZ: [inicio, duración] en s) cada vez que se mueven varias cartas rápido a la vez (barajar, repartir, abanico, mazo).
+// Si no cargan (p. ej. dentro de Claude), quedan los sintéticos de siempre.
+const SFX_MEZ = [[0.3,1.42],[2.02,2.98],[5.3,0.9],[6.5,1.0],[7.8,0.76],[8.86,1.28],[10.44,1.44],[12.18,1.24],[13.72,0.98],[15.0,1.8],[17.1,2.54],[19.94,2.1],[22.34,0.98],[23.62,1.34]];
+Sfx.smp = {};
+Sfx.load = function(){
+  if (this._ld || !this.ctx) return; this._ld = 1; const c = this.ctx;
+  ['tomar1', 'tomar2', 'tomar3', 'poner', 'mezclar'].forEach(k => fetch('ui/sfx/' + k + '.mp3')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => new Promise((ok, ko) => c.decodeAudioData(b, ok, ko)))
+    .then(b => { this.smp[k] = b; }).catch(() => {}));
+};
+Sfx.play = function(buf, o = {}){
+  if (!this.ok() || !buf) return false;
+  const c = this.ctx, t = c.currentTime + Math.max(0, o.delay || 0), s = c.createBufferSource(), g = c.createGain(), v = o.gain || .5;
+  s.buffer = buf; s.playbackRate.value = o.rate || 1; g.gain.setValueAtTime(v, t);
+  if (o.dur){ g.gain.setValueAtTime(v, t + Math.max(.01, o.dur - .14)); g.gain.linearRampToValueAtTime(.0001, t + o.dur); }
+  s.connect(g); g.connect(this.master);
+  if (o.dur) s.start(t, o.off || 0, o.dur + .02); else s.start(t, o.off || 0);
+  return true;
+};
+Sfx.whoosh = Sfx.slide;   // roce sintético: cámara y paneles, no cartas
+Sfx._place = Sfx.place; Sfx._flip = Sfx.flip;
+Sfx.take = function(delay = 0, gain = .5){
+  const L = ['tomar1', 'tomar2', 'tomar3'].filter(k => this.smp[k]); if (!L.length) return false;
+  let i = Math.floor(Math.random()*L.length); if (L.length > 1 && L[i] === this._tk) i = (i + 1) % L.length; this._tk = L[i];
+  return this.play(this.smp[L[i]], {delay, gain, rate:.95 + Math.random()*.1});
+};
+Sfx.slide = function(delay = 0){ if (!this.take(delay)) this.whoosh(delay); };
+Sfx.place = function(delay = 0){ if (!this.play(this.smp.poner, {delay, gain:.55, rate:.94 + Math.random()*.12})) this._place(delay); };
+Sfx.flip = function(){ if (!this.take(0, .4)) this._flip(); };
+Sfx.shuffle = function(delay = 0, max = 0){
+  if (!this.ok()) return;
+  const b = this.smp.mezclar;
+  if (!b) return this.riffle(36, .6*SPEED, delay);
+  const now = this.ctx.currentTime + delay; if (now < (this._mzEnd || 0) - .25) return;   // no se pisan dos mezclas
+  let i = Math.floor(Math.random()*SFX_MEZ.length); if (i === this._mz) i = (i + 1 + Math.floor(Math.random()*(SFX_MEZ.length - 1))) % SFX_MEZ.length; this._mz = i;
+  const [off, d] = SFX_MEZ[i], dur = max ? Math.min(d, max) : d;
+  if (this.play(b, {delay, off, dur, gain:.5})) this._mzEnd = now + dur;
 };
 
 /* ---------- dimensiones ---------- */
@@ -3933,7 +3976,7 @@ async function shuffle(){
       });
       wait = Math.max(wait, 300 + half*st + 60);
     });
-    Sfx.slide();
+    Sfx.shuffle();
     await sleep(wait);
     wait = 0;
     ds.forEach(d => {
@@ -3943,7 +3986,6 @@ async function shuffle(){
       a.forEach((c,i) => moveTo(c, posIn(d, i), V(0,c.j,0), {dur:260, arc:.2, delay:i*st}));
       wait = Math.max(wait, 260 + n*st + 80);
     });
-    Sfx.riffle(48, wait/1000*SPEED);
     await sleep(wait);
   }
   busy = false; updateStatus();
@@ -3962,7 +4004,7 @@ function collect(){
     if (d){ d.cards.push(c); c.dk = d === MAIN ? null : d; }
     else { c.state = 'aside'; c.dk = null; c.anim = null; c.g.visible = false; c.g.position.set(0, -60, 0); }
   });
-  Sfx.slide(); back.slice(0,8).forEach((c,k) => Sfx.place((k*45+500)/1000*SPEED));
+  Sfx.shuffle(.1);
   allDecks().forEach(d => d.cards.forEach((c,i) => {
     const k = back.indexOf(c);
     moveTo(c, posIn(d, i), V(0,c.j,0), k>=0 ? {dur:560, arc:.9, delay:k*45} : {dur:200});
@@ -4199,7 +4241,7 @@ async function loadFronts(fileList, catId){
       const p = deckPos(deck.length-1);
       c.g.position.set(p.x, p.y + 3, p.z); c.g.rotation.set(0, c.j, 0);
       moveTo(c, p, V(0,c.j,0), {dur:380, delay:Math.min(added,30)*25});
-      if (added < 16) Sfx.place((added*25+360)/1000*SPEED);
+      if (!added) Sfx.shuffle(.2);
       added++;
     }
     if (subDecks.length) applyGroups(true);
@@ -4313,7 +4355,7 @@ $('#gApply').addEventListener('click', () => {
   const sel = [...document.querySelectorAll('#glist input:checked')].map(i => i.value);
   if (mode === 'cats' && !sel.length) return toast('Elegí al menos una categoría para separar.');
   groupCfg = {mode, sel}; saveGroupCfg(); setGroupsMenu(false);
-  applyGroups(true); Sfx.riffle(48, .9*SPEED);
+  applyGroups(true); Sfx.shuffle();
   const n = subDecks.length;
   toast(mode === 'single' ? 'Un solo mazo, barajado.' : mode === 'lentes' ? 'Tres mazos por lente, barajados. Las cartas sin lente quedan fuera del juego.' : `${n === 1 ? '1 mazo' : n + ' mazos'} por categoría, barajados. Las demás categorías quedan fuera del juego.${sel.length > SLOTS.length ? ` Hay lugar para ${SLOTS.length}: el resto también quedó fuera.` : ''}`);
 });
@@ -6296,7 +6338,7 @@ function expReveal(src, list, o = {}){
     moveTo(c, V(c.mp.x, T/2, c.mp.z), V(Math.PI, 0, 0), {dur:950, arc:1.1, delay:k*st});
     setTimeout(() => { if (c.state === 'map' && c.mapOn) ensureFront(c); }, Math.max(0, k*st - 120)*SPEED);
   });
-  Sfx.slide(); for (let k=0; k<Math.min(5, n); k++) Sfx.chime(.05 + k*.13*SPEED, k);
+  Sfx.whoosh(); for (let k=0; k<Math.min(5, n); k++) Sfx.chime(.05 + k*.13*SPEED, k);
   expSave(); expHud();
   if (detailCard) fillDetail();
   // si alguna de las nuevas queda fuera de cuadro, la cámara se abre para mostrarlas
@@ -6315,7 +6357,7 @@ function expRestart(){
   closeDetail();
   allCards.forEach(c => { if (c.state === 'map' && c.mapOn && !EXP.core.includes(c)){ c.mapOn = false; c.anim = null; c.g.visible = false; c.g.position.set(c.mp.x, -60, c.mp.z); } });
   disposeLinks(linkSet); linkSet.key = ''; linkSet.src = null; hoverAny = hoverFx = null;
-  expSave(); expHud(); expFit(EXP.core, 9); Sfx.slide();
+  expSave(); expHud(); expFit(EXP.core, 9); Sfx.whoosh();
 }
 // puntero en el mapa: tocar elige, doble toque revela, arrastrar mueve, rueda o pellizco acercan
 function expPick(){
@@ -6566,7 +6608,7 @@ function expBack(){
 }
 function expTrailRestart(){
   EXP.hist = []; EXP.seen = new Set(); EXP.sel = null; EXP.sheet = 'intro'; EXP.theme = ''; EXP.themeSet = null; EXP.q = ''; EXP.found = null;
-  expSheet(); expFit(EXP.core, 6); Sfx.slide();
+  expSheet(); expFit(EXP.core, 6); Sfx.whoosh();
 }
 const expThemeCards = th => allCards.filter(c => c.state === 'map' && th[2].includes(catById(c.data.cat).name));
 function expTheme(key){
@@ -9155,7 +9197,7 @@ function immIntroFan(){
     ensureFront(c); c.faceUp = true; c.anim = null; c.fl = null; c.sel = false; c.sTo = 0; c.g.scale.setScalar(S);
     moveTo(c, p, fanRot(t*(narrow ? 2.2 : 1.6), true), {dur:800, delay:k*55, arc:.6});
   });
-  Sfx.slide && Sfx.slide();
+  Sfx.shuffle();
 }
 function immIntroDone(skip){
   if (!IMM.intro) return; IMM.intro = false;
@@ -9253,12 +9295,12 @@ function immFanSwap(next){
 function immFanShuffle(next, done){
   const seq = IMM.seq, tok = IMM.fanTok, spots = immFanSpots(next.length), mid = spots[Math.floor(spots.length/2)].p;
   (IMM.fan || []).forEach((c, k) => { c.sTo = spots[0].s; moveTo(c, mid.clone().add(V(0, k*.01, 0)), V(0, 0, 0), {dur:300, delay:k*22, arc:.15}); });
-  Sfx.slide();
+  Sfx.shuffle();
   setTimeout(() => {
     if (seq !== IMM.seq || tok !== IMM.fanTok) return;
     immFanSwap(next);
     next.forEach((c, k) => { if (Math.abs(c.g.scale.x - spots[k].s) > .002) c.sTo = spots[k].s; moveTo(c, spots[k].p, fanRot(spots[k].r, false), {dur:480, delay:k*32, arc:.25}); });
-    Sfx.slide();
+    Sfx.shuffle();
     if (done) setTimeout(() => { if (seq === IMM.seq && tok === IMM.fanTok) done(); }, 480 + next.length*32);
   }, 300 + next.length*22 + 60);
 }
@@ -9289,7 +9331,7 @@ function immDeckIntro(){
     c.faceUp = false; c.anim = null; c.fl = null; c.sTo = 0; c.g.scale.setScalar(ds);
     moveTo(c, mid.p.clone().add(V((Math.random() - .5)*.05, k*.016, (Math.random() - .5)*.05)), V(0, (Math.random() - .5)*.07, 0), {dur:800, delay:k*45, arc:.8});
   });
-  Sfx.riffle(K, .6*SPEED, .1); Sfx.place(.85*SPEED);
+  Sfx.shuffle(.1);
 }
 const IMM_DFX = (() => {
   const g = new THREE.Group(); g.visible = false; scene.add(g);
@@ -9331,7 +9373,7 @@ function immRowIntro(){
     c.g.position.set(off, IMM_FAN_Y, spots[k].p.z); c.g.rotation.set(Math.PI, 0, 0);
     moveTo(c, spots[k].p, V(Math.PI, spots[k].a, 0), {dur:700, delay:k*70, arc:.2});
   });
-  Sfx.slide(); Sfx.slide(.35);
+  Sfx.shuffle();
   const flipAt = 700 + K*70 + 1400, gap = 85;
   setTimeout(() => {
     if (seq !== IMM.seq || tok !== IMM.fanTok) return;
@@ -9364,13 +9406,13 @@ function immFan(){
     if (!(cur.length === K)){ immFanSwap([]); IMM.fan = next; }
     IMM.fan.forEach((c, k) => { c.faceUp = false; c.fl = null; c.sel = false; c.sTo = Math.abs(c.g.scale.x - 1) > .002 ? 1 : 0; if (!keep) c.g.scale.setScalar(1);
       moveTo(c, ctr.clone().add(V((Math.random() - .5)*.04, k*.016, (Math.random() - .5)*.04)), V(0, (Math.random() - .5)*.07, 0), {dur:keep ? 520 : 750, delay:k*35, arc:keep ? .2 : .6}); });
-    Sfx.slide();
+    Sfx.shuffle();
   }
   else if (cur.length === K) immFanShuffle(next);   // el abanico ya está en la mesa (después de la pregunta): se vuelve a mezclar
   else {
     immFanSwap([]); IMM.fan = next; const spots = immFanSpots(K);
     next.forEach((c, k) => { c.faceUp = false; c.g.scale.setScalar(spots[k].s); moveTo(c, spots[k].p, fanRot(spots[k].r, false), {dur:750, delay:k*45, arc:.5}); });
-    Sfx.slide();
+    Sfx.shuffle();
   }
   // si tu última respuesta dio bastante contexto, podés elegir dos cartas (la tirada suma un lugar)
   const lastA = RD.cards.length ? ((RD.answers || []).slice(-1)[0] || {}).a || '' : '';
@@ -9453,7 +9495,7 @@ function immFanDrop(keep){
       const d = deckOf(o); o.anim = null; o.faceUp = false; o.g.position.copy(posIn(d, Math.max(0, d.cards.indexOf(o)))); o.g.rotation.set(0, o.j || 0, 0);
     }, (delay + dur)*SPEED + 120);
   });
-  if (rest.length) Sfx.slide(.1);
+  if (rest.length) Sfx.shuffle(.1, 1.3);
 }
 // celular: la cámara espera a que caigan las cartas que no elegiste y recién ahí se acerca, de a poco
 // (ya no: en celular las cartas no cambian de tamaño y la cámara casi no se mueve; queda por si vuelve)
@@ -9962,7 +10004,7 @@ function immSecCards(list){
     c.secIn = true; c.secS = S; c.anim = null;
     moveTo(c, row.pts[j].clone(), V(Math.PI, (Math.random() - .5)*.06, 0), {dur:720, delay:120 + j*70});
   });
-  if (n) Sfx.slide(.08);
+  if (n) Sfx.shuffle(.08, 1.3);
 }
 // las cartas que están al frente en el final se corren a otra altura de la pantalla (sy): con la lectura final
 // abierta bajan para dejarle lugar al texto; al volver a las cartas suben a su lugar
@@ -9977,7 +10019,7 @@ function immFrontOut(){
   const f = immFront(); if (!f.length || IMM.rotBusy) return;
   const down = V(0, -1, 0).applyQuaternion(camera.quaternion).normalize(); IMM.frontY = 2; $('#imm').classList.remove('prl');
   f.forEach((c, j) => { c.anim = null; moveTo(c, c.g.position.clone().addScaledVector(down, 8), c.g.rotation.clone(), {dur:650, delay:j*50}); });
-  Sfx.slide(.05);
+  Sfx.shuffle(.05, 1.3);
 }
 // final de la tirada: la lectura, las cartas de la tirada y las prácticas son tres vistas de un carrusel (flechas a los
 // costados, puntos abajo, teclado y deslizar en el celular); lo que no se ve sale de cuadro
@@ -10017,7 +10059,7 @@ function immFinTitle(on){
   if (Math.abs((parseFloat(t.style.top) || 0) - y) > .5) t.style.top = y.toFixed(1) + 'px';
 }
 function immFinStep(d){
-  const vs = immFinViews(), i = Math.max(0, vs.indexOf((IMM.fin || {}).view)); haptic('tap'); Sfx.slide(.05);
+  const vs = immFinViews(), i = Math.max(0, vs.indexOf((IMM.fin || {}).view)); haptic('tap'); Sfx.shuffle(.05, 1.3);
   immFinGo(vs[(i + d + vs.length) % vs.length]);
 }
 function immCarBox(){
@@ -10353,7 +10395,7 @@ function immRotate(){
   front.forEach((c, j) => moveTo(c, c.g.position.clone().add(V(-12, 0, 0)), c.g.rotation.clone(), {dur:480, delay:j*40}));
   back.forEach((c, j) => moveTo(c, c.g.position.clone().add(V(12, 0, 0)), c.g.rotation.clone(), {dur:480, delay:j*40}));
   if (toTirada) exts.forEach(c => { c.extPos = c.extPos || c.g.position.clone(); c.hideAt = performance.now() + 420; moveTo(c, c.g.position.clone().add(V(12, 0, 0)), c.g.rotation.clone(), {dur:420}); });
-  Sfx.slide();
+  Sfx.shuffle(0, 1.6);
   setTimeout(() => {
     IMM.pracView = toTirada ? 'tirada' : 'prac';
     const nf = immFront(), nb = toTirada ? IMM.prac : RD.cards, row = immFrontRow(nf.length, finY(), nf.some(c => IMM.prac.includes(c))); IMM.frontY = finY(); $('#imm').classList.remove('prl');
@@ -10364,7 +10406,7 @@ function immRotate(){
       const dest = toTirada ? V(cx + (j - (nb.length - 1)/2)*(CW + .4), T/2 + .004, TIR_ROWZ) : c.tablePos || c.g.position.clone();
       c.g.position.set(dest.x - 12, dest.y, dest.z); moveTo(c, dest, toTirada ? V(Math.PI, (Math.random() - .5)*.06, 0) : (c.tableRot || V(Math.PI, 0, 0)), {dur:680, delay:j*70}); });
     if (!toTirada) exts.forEach(c => { c.hideAt = 0; c.g.visible = true; if (c.extPos){ c.g.position.set(c.extPos.x - 12, c.extPos.y, c.extPos.z); moveTo(c, c.extPos.clone(), c.g.rotation.clone(), {dur:680}); } });
-    $('#immEnd').dataset.v = ''; immSet({end:'pfin'}); Sfx.slide(.1);
+    $('#immEnd').dataset.v = ''; immSet({end:'pfin'}); Sfx.shuffle(.1, 1.3);
     setTimeout(() => { IMM.rotBusy = false; }, 760);
   }, 520);
 }

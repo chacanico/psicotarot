@@ -431,6 +431,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   quieta: `--flc`/`--flh` se calculan con el destino del oráculo (`OR.ty`, `orExt`) y solo cambian si se corren más de 4 px; en `fin2`
   la lectura no desliza `top`. `immEndSet` anota `dataset.v` aunque no redibuje y `rdNewTirada` sube `IMM.seq` y cierra `#fbSheet`:
   así «Nueva tirada» siempre borra «¿Cómo te resultó esta lectura?».
+- Sonidos de cartas grabados (v2026.12.05·7, pedido del usuario; originales en `assets/sound/`, en web `ui/sfx/`): `Sfx.load` los
+  decodifica al crear el contexto. Una sola carta que se levanta o desliza: `Sfx.slide` = «tomar» al azar (`tomar1-3`, `Sfx.take`); al
+  apoyarla, `Sfx.place` = `poner`; dar vuelta (`Sfx.flip`), un «tomar» más bajo. Varias cartas rápido a la vez (barajar, recoger,
+  repartir, abanico, mazo, fila de la intro, cartas que caen o cambian en el final): `Sfx.shuffle(delay, max)`, un tramo al azar de
+  `mezclar.mp3` (14 tramos de «flipping-various», `SFX_MEZ`; no repite el anterior ni se pisa con otro). Los roces de cámara/paneles de
+  exploración siguen sintéticos (`Sfx.whoosh`). Sin archivos (p. ej. dentro de Claude) vuelven los sintéticos.
 - Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con
