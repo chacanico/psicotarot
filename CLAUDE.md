@@ -48,7 +48,6 @@ ui/oraculo2/          el oráculo ilustrado: partes de Figma (body, corona, lid,
 ui/menu-*.png         las cartas del menú principal (originales en assets/menu-originales/)
 .claude/launch.json   servidor "mesa" para el navegador integrado de Claude
 LEEME.md              instrucciones para el usuario final (uso local y publicación)
-lectura.js            copia vieja en la raíz (la función real es api/lectura.js)
 files.zip             copia vieja de index.html + lectura.js (28/11); no se usa
 assets/               respaldo local, fuera de git: mazo viejo (03/11), zips y png originales
 ```
@@ -61,7 +60,8 @@ originales están en `assets/png-2026-11-29/frente/<id de la carta>.png`; se pas
 ### GitHub y publicación
 
 - Repo: https://github.com/chacanico/psicotarot (rama `main`). Es la fuente de la versión publicada.
-- `.gitignore` deja afuera `assets/`, los `.zip`, `models/*.onnx` (>100 MB) y `.env*`.
+- `.gitignore` deja afuera `assets/`, los `.zip`, `models/*.onnx` (>100 MB) y su `.onnx.json` (van juntos, solo locales), y `.env*`.
+- La copia vieja `lectura.js` de la raíz se borró el 05/12/2026 (la función real es `api/lectura.js`).
 - Publicación en Vercel: proyecto `psicotarot` → https://psicotarot.vercel.app.
 - Publicar siempre: al terminar y probar un cambio, commit (solo los archivos del cambio) y push a `main`; después
   confirmar que psicotarot.vercel.app sirve el `#appVer` nuevo (pedido del usuario, 30/11/2026).

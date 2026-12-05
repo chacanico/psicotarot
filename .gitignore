@@ -5,3 +5,4 @@ models/*.onnx
 .env*
 assets/
 ui/og3.png
+models/*.onnx.json
