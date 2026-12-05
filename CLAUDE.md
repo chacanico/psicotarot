@@ -700,6 +700,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   - Tocar al oráculo dormido lo despierta de un susto (`OR.startle` → el clic de `.rd-badge`): salta, tiembla, abre grande el ojo
     (`OR4.stT`), suena `Sfx.susto` (respingo, soplido y dos campanitas; respeta «Efectos»), vibra (`haptic('magia')`) y dice una frase de
     `OR_SUSTO` (`OR_SUSTO_NOA` en NOA).
+  - Favicon (v2026.12.05·19, pedido del usuario): dormido, la pestaña muestra el ojo cerrado (`ui/favicon-dormido.svg`, `orFavicon` en
+    `oracleTick`); al despertar vuelve `ui/favicon.svg`. Como con la pestaña de fondo el bucle se frena, un intervalo de 5 s lo duerme igual
+    si estaba esperando quieto (`OR.quiet`).
   - La llamita se mueve muy poquito cada 11 s (`llamaTic`, con `rotate`/`translate` sueltos para no pisar su `transform`; nada con
     `prefers-reduced-motion`).
 

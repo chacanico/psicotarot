@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Psicotarot</title>
 <link rel="icon" type="image/svg+xml" href="ui/favicon.svg">
+<link rel="preload" as="image" href="ui/favicon-dormido.svg">
 <link rel="apple-touch-icon" href="ui/favicon.svg">
 <meta name="theme-color" content="#14123F">
 <meta name="description" content="Una mesa de cartas para reflexionar sobre vos, guiada por un oráculo.">
@@ -10983,6 +10984,11 @@ function orWake(e){ OR.act = performance.now(); if (!OR.sleep) return; OR.sleep 
   // tocándolo se despierta de un susto (lo resuelve el clic del oráculo); con cualquier otra cosa, se despierta tranquilo
   if (e && e.type === 'pointerdown' && e.target.closest && e.target.closest('#oracle .rd-badge')) OR.startle = OR.act; else oracleMood('glad', 1500); }
 ['pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, orWake, {capture:true, passive:true}));
+// favicon: con el oráculo dormido, el ojo cerrado (v2026.12.05·19, pedido del usuario). Con la pestaña de fondo el bucle se frena,
+// así que un intervalo lo duerme igual si estaba esperando quieto cuando dejaste la pestaña
+function orFavicon(){ const z = !!OR.sleep; if (OR.fav === z) return; OR.fav = z;
+  document.querySelectorAll('link[rel="icon"]').forEach(l => l.href = z ? 'ui/favicon-dormido.svg' : 'ui/favicon.svg'); }
+setInterval(() => { if (OR.quiet && !OR.sleep && performance.now() - OR.act > OR_SLEEP_MS){ OR.sleep = true; orFavicon(); } }, 5000);
 function oracleTick(dt){
   const o = document.getElementById('oracle'); if (!o || o.hidden) return;
   const now = performance.now(), listen = document.body.classList.contains('rd-listening'), wait = !!$('#immWait').dataset.v || !!OR.waitText;
@@ -10991,6 +10997,8 @@ function oracleTick(dt){
   const quiet = IMM.on && (m === 'idle' || m === 'listen') && !IMM.focus && !IMM.intro && (IMM.mode !== 'boot' || !!document.querySelector('#immEnd .home'));
   if (!quiet || (listen && (OR.mx || 0) > .35)) orWake();   // habla, piensa o te escucha hablar: despierto
   else if (!OR.sleep && now - OR.act > OR_SLEEP_MS) OR.sleep = true;
+  OR.quiet = quiet && !(listen && (OR.mx || 0) > .35);
+  orFavicon();
   if (OR.sleep) m = 'sleep';
   if (m !== OR.mood){ OR.mood = m; o.dataset.mood = m; }
   o.classList.toggle('glad', OR.until.glad > now && m !== 'surprise');

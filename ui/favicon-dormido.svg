@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="f" cx="42%" cy="35%" r="75%"><stop offset="0" stop-color="#FFE7A6"/><stop offset=".6" stop-color="#F5C55E"/><stop offset="1" stop-color="#DDA33C"/></radialGradient>
+  </defs>
+  <!-- el oráculo dormido: mismo fondo, el ojo cerrado (párpado curvo con pestañas) -->
+  <rect width="64" height="64" rx="14" fill="url(#f)"/>
+  <path d="M7 30c7 10 15 15 25 15s18-5 25-15" fill="none" stroke="#2B1D3A" stroke-width="3.8" stroke-linecap="round"/>
+  <g stroke="#2B1D3A" stroke-width="3" stroke-linecap="round">
+    <path d="M16 40.5l-3.5 5"/><path d="M24.5 44l-1.6 6"/><path d="M32 45v6.2"/><path d="M39.5 44l1.6 6"/><path d="M48 40.5l3.5 5"/>
+  </g>
+</svg>
