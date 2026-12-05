@@ -1,7 +1,7 @@
 // Función de Vercel para la mesa: recibe el prompt de la tirada y lo manda a Claude
 // con la clave guardada en Vercel (ANTHROPIC_API_KEY). Solo el administrador (ADMIN_TOKEN) puede elegir el modelo;
 // el resto usa el modelo por defecto (y Haiku, que la mesa pide para los comentarios cortos).
-import { esAdmin, uso } from './_datos.js';
+import { esAdmin, uso, tiempo } from './_datos.js';
 
 const MODELOS = [
   { id: 'claude-haiku-5-5',  nombre: 'Claude Haiku 5.5',  nota: 'rápido' },
@@ -48,16 +48,20 @@ export default async function handler(req, res) {
     return null;
   };
 
+  // cuánto tarda cada lectura, de punta a punta (con la corrección, si hizo falta): queda en pt:lat para el panel
+  const t0 = Date.now(), medir = d => tiempo(model, Date.now() - t0, d);
   try {
     const first = await ask([{ role: 'user', content: prompt }]);
     if (!first.r.ok) {
+      await medir({ err: true });
       return res.status(first.r.status === 429 ? 429 : 502).json({ message: (first.j.error && first.j.error.message) || `error ${first.r.status}` });
     }
     const tok = j => uso('lectura', model, { in: ((j.usage || {}).input_tokens || 0) + ((j.usage || {}).cache_read_input_tokens || 0) + ((j.usage || {}).cache_creation_input_tokens || 0), out: (j.usage || {}).output_tokens });
     await tok(first.j);
     const text = textOf(first.j);
-    let out = parse(text);
+    let out = parse(text), corrigio = false;
     if (!out) {
+      corrigio = true;
       // queda registrado en los logs de Vercel para poder ver qué pasó
       console.error('lectura: JSON inválido', JSON.stringify({ stop: first.j.stop_reason, largo: text.length, inicio: text.slice(0, 300), fin: text.slice(-300) }));
       const fix = await ask([{ role: 'user', content: prompt }, { role: 'assistant', content: text },
@@ -65,9 +69,11 @@ export default async function handler(req, res) {
       if (fix.r.ok){ await tok(fix.j); out = parse(textOf(fix.j)); }
       if (!out) console.error('lectura: la corrección tampoco fue JSON válido', fix.j.stop_reason);
     }
+    await medir({ fix: corrigio, err: !out, out: (first.j.usage || {}).output_tokens });
     if (out) return res.status(200).json(out);
     return res.status(502).json({ message: first.j.stop_reason === 'max_tokens' ? 'la IA no devolvió JSON válido (la respuesta se cortó por largo)' : 'la IA no devolvió JSON válido' });
   } catch (e) {
+    await medir({ err: true });
     return res.status(502).json({ message: 'no pude conectarme con Anthropic' });
   }
 }

@@ -1795,7 +1795,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·16</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·17</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -8725,7 +8725,8 @@ async function rdNext(forced, slot){
     rdMsg('me ctx', esc(RD.q));
     if (RD.notice) rdMsg('wait', RD.notice);
   }   // el motivo de la lectura sin IA queda visible en cada carta
-  const pre = IMM.on && RD.pre && RD.pre.n === RD.cards.length && RD.pre.gen === (RD.gen || 0) && RD.pre.last === (RD.cards.length + 1 >= RD.n) ? RD.pre : null; RD.pre = null;
+  const hadPre = RD.pre, pre = IMM.on && RD.pre && RD.pre.n === RD.cards.length && RD.pre.gen === (RD.gen || 0) && RD.pre.last === (RD.cards.length + 1 >= RD.n) ? RD.pre : null; RD.pre = null;
+  const esp = {t0:performance.now(), pre:pre ? (pre.done ? 'listo' : 'esperando') : hadPre ? 'descartado' : 'nuevo'};   // cuánto se espera esta lectura (v2026.12.05·17)
   const last = RD.cards.length + 1 >= RD.n, cands = pre ? pre.cands : IMM.on ? rdDeckCands(pool) : rdCandidates(pool), gen = RD.gen || 0;
   const wait = rdMsg('wait', forced || slot ? 'Estoy leyendo tu carta' : RD.cards.length ? 'Estoy eligiendo la próxima carta' : 'Estoy buscando la carta de tu pregunta');
   RD.busy = true;
@@ -8756,8 +8757,9 @@ async function rdNext(forced, slot){
     const fl = document.querySelector(`#rdRelated .rel-card[data-uid="${c.data.uid}"]`);
     if (fl){ fl.style.opacity = 0; setTimeout(() => { fl.remove(); rdRelatedLayout(); }, 700); }
     // si la IA eligió una carta que no estaba entre las candidatas, se pide la lectura de la que eligió la mesa
-    if (!res && (RD.sample || RD.api || RD.ollama)){ res = await rdAsk(rdPrompt(last)); if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; } }
+    if (!res && (RD.sample || RD.api || RD.ollama)){ esp.reask = 1; res = await rdAsk(rdPrompt(last)); if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; } }
   } catch(e){ wait.remove(); RD.busy = false; return; }
+  esp.ia = performance.now() - esp.t0; esp.ult = last; esp.ok = !!(res && typeof res.lectura === 'string');
   if (!res || typeof res.lectura !== 'string') res = rdFallback(c, last);
   rdDedupe(res); rdPuntas(res);
   wait.remove(); RD.busy = false;
@@ -8769,19 +8771,19 @@ async function rdNext(forced, slot){
     RD.reads.push({c, role:rdRoles()[RD.cards.length - 1], lectura:res.lectura});
     const intro = pre && pre.c === c && pre.intro ? pre.intro : rdIntro(c, res.lectura);
     const more = last && rdMoreNeeded(res); if (more) rdExtendOne();
-    if (!more && (last || (RD.beta && res.suficiente === true && RD.cards.length >= 3))){ RD.final = res; IMM.yn = 'resumen'; RD.pending = rdFinalQ(); rdSpeak([intro.text, res.lectura, RD.pending].filter(Boolean).join(' ')); immCard(c, res.lectura, RD.pending, '', true, intro); return; }
+    if (!more && (last || (RD.beta && res.suficiente === true && RD.cards.length >= 3))){ RD.final = res; IMM.yn = 'resumen'; RD.pending = rdFinalQ(); rdSpeak([intro.text, res.lectura, RD.pending].filter(Boolean).join(' ')); immCard(c, res.lectura, RD.pending, '', true, intro); return rdEspera(esp); }
     if (IMM.queue && IMM.queue.length){
       rdSpeak([intro.text, res.lectura].filter(Boolean).join(' '));
       immCard(c, res.lectura, null, '', false, intro, false); immSet({end:false});
       immAfterSpeech(() => { const s2 = IMM.queue.shift(); if (s2 && IMM.on) rdNext(null, s2); }, 1800, 90000);
-      return;
+      return rdEspera(esp);
     }
     RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?'; RD.pendingFn = res.funcion || '';
     RD.pendingEx = Array.isArray(res.ejemplos) ? res.ejemplos.map(x => String(x).trim()).filter(Boolean).slice(0, 3) : [];
     // primero la lectura (se escucha y se lee); la pregunta viene después, sola y centrada, cuando confirmás
     rdSpeak([intro.text, res.lectura].filter(Boolean).join(' '));
     immCard(c, res.lectura, null, '', false, intro, true);
-    return;
+    return rdEspera(esp);
   }
   const cat = catById(c.data.cat);
   const box = rdMsg('mesa', `<span class="cardchip"><i style="background:${cat.id ? cat.edge : '#fff'}"></i>${esc(cardName(c))}</span><span class="tx"></span>`);
@@ -9114,7 +9116,7 @@ addEventListener('resize', () => { if (IMM.on){ immEye(); if (IMM.l === 'fs' && 
 // ¿hay texto al lado del oráculo? (lectura, título o aviso de espera): si no, el oráculo va al centro
 function immSideText(){ return ['#immLead', '#immTitle', '#immWait'].some(q => { const e = document.querySelector(q); return e && (e.textContent || '').trim(); }); }
 // cambia un texto flotante: el anterior se desvanece desenfocándose y el nuevo aparece en su lugar
-function immRelease(){ document.querySelectorAll('#imm .hold').forEach(e => e.classList.remove('hold')); }
+function immRelease(){ document.querySelectorAll('#imm .hold').forEach(e => e.classList.remove('hold')); if (RD.esp) rdEsperaFin(); }
 function immWords(el){
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let i = 0;
   const per = el.classList.contains('hold') ? 310 : el.classList.contains('fast') ? 22 : 120;   // con voz, ~3,2 palabras por segundo; sin voz, también pausado
@@ -9634,10 +9636,32 @@ function immPick(c, auto){
   immSet({title:''}); defaultCam();
   rdNext(null, c);
 }
+// cuánto espera la persona cada lectura (v2026.12.05·17, pedido del usuario: «hay lecturas que tardan mucho»): desde que eligió la
+// carta hasta que la lectura empieza a verse (la IA, la carta que se revela y, si la voz está por hablar, hasta que suena). Se manda
+// como evento «espera» (api/evento lo guarda aparte, sin el id de la persona; también del admin, marcado) y el panel lo muestra
+function rdEspera(esp){
+  if (RD.esp) rdEsperaFin();
+  esp.tC = performance.now(); RD.esp = esp;
+  // si nada espera a la voz (sin voz, o ya empezó a sonar), se manda enseguida; si no, cuando suena (immRelease) o a los 8 s
+  // (el texto también se suelta solo a los 6 s: por eso se mira cada 200 ms si queda algo esperando)
+  const iv = setInterval(() => { if (RD.esp !== esp){ clearInterval(iv); return; } if (!document.querySelector('#imm .hold') || performance.now() - esp.tC > 8200){ clearInterval(iv); rdEsperaFin(); } }, 200);
+}
+function rdEsperaFin(){
+  const e = RD.esp; RD.esp = null; if (!e) return;
+  const now = performance.now(), d = {ms:Math.round(now - e.t0), ia:Math.round(e.ia || 0), voz:Math.max(0, Math.round(now - e.tC)), pre:e.pre, n:RD.cards.length,
+    tmodo:RD.beta === 'pro' ? 'profunda' : RD.beta ? 'especial' : document.body.classList.contains('janet') ? 'noa' : 'normal'};
+  if (e.dos) d.dos = 1; if (e.reask) d.reask = 1; if (e.ult) d.ult = 1; if (e.ok === false) d.ok = false;
+  // no cuentan los navegadores automáticos; el admin y los dispositivos marcados como tuyos sí, marcados («adm»): sus pruebas sirven para medir
+  if (!STANDALONE || location.protocol === 'file:' || navigator.webdriver || /HeadlessChrome|Lighthouse|bot\b|crawl|spider|Prerender/i.test(navigator.userAgent || '')) return;
+  if (ADMIN.on || TRK_OFF) d.adm = 1;
+  try { fetch('api/evento', {method:'POST', keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify({v:TRK.v, s:TRK.s, e:'espera', d,
+    ver:(document.getElementById('appVer') || {}).textContent || '', dev:innerWidth < 760 ? 'm' : 'd'})}).catch(() => {}); } catch(err){}
+}
 // dos cartas: se lee la primera, después la segunda (la tirada suma un lugar), y recién ahí viene la pregunta
 async function rdNextTwo(s1, s2){
   const pool = allDecks().flatMap(d => d.cards), last = RD.cards.length + 2 >= RD.n, cands = rdDeckCands(pool), gen = RD.gen || 0;
   const wait = rdMsg('wait', 'Estoy leyendo tus cartas'); RD.busy = true;
+  const esp = {t0:performance.now(), pre:'nuevo', dos:1};   // las dos cartas nunca vienen precalculadas
   let res = null, c1 = null, c2 = null;
   try { res = await rdAsk(rdPrompt(last, cands, true)); } catch(e){ wait.remove(); RD.busy = false; return; }
   if (!res && IMM.on && RD.api && RD.aiDown){ wait.remove(); RD.busy = false; return iaCaida(() => rdNextTwo(s1, s2)); }
@@ -9661,7 +9685,8 @@ async function rdNextTwo(s1, s2){
     RD.cards.push(c); track('carta', {n:RD.cards.length, carta:cardName(c), doble:1});
   });
   IMM.xs = tirXs(); updateStatus(); defaultCam();
-  if (!res && (RD.sample || RD.api || RD.ollama)){ try { res = await rdAsk(rdPrompt(last, null, true)); } catch(e){} if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; } }
+  if (!res && (RD.sample || RD.api || RD.ollama)){ esp.reask = 1; try { res = await rdAsk(rdPrompt(last, null, true)); } catch(e){} if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; } }
+  esp.ia = performance.now() - esp.t0; esp.ult = last; esp.ok = !!(res && typeof res.lectura === 'string');
   if (!res || typeof res.lectura !== 'string'){ const r1 = rdFallback(c1, false), r2 = rdFallback(c2, last); const cut = t => String(t || '').replace(/^\s*Sali[oó]\s[^.]*\.\s*/i, ''); res = Object.assign({}, r2, {lectura:(cut(r1.lectura) + ' ' + cut(r2.lectura)).trim()}); }
   rdDedupe(res); rdPuntas(res);
   wait.remove(); RD.busy = false;
@@ -9669,11 +9694,12 @@ async function rdNextTwo(s1, s2){
   if (gen !== (RD.gen || 0) || !IMM.on) return;
   const roles = rdRoles(); RD.reads.push({c:c1, role:roles[RD.cards.length - 2], lectura:res.lectura}, {c:c2, role:roles[RD.cards.length - 1], lectura:res.lectura});
   const n1 = cardName(c1), n2 = cardName(c2), intro = {text:`Salieron ${n1} y ${n2}.`, html:`Salieron <b>${esc(n1)}</b> y <b>${esc(n2)}</b>. `};
-  if (last){ RD.final = res; IMM.yn = 'resumen'; RD.pending = rdFinalQ(); rdSpeak([intro.text, res.lectura, RD.pending].join(' ')); immCard(c2, res.lectura, RD.pending, '', true, intro); return; }
+  if (last){ RD.final = res; IMM.yn = 'resumen'; RD.pending = rdFinalQ(); rdSpeak([intro.text, res.lectura, RD.pending].join(' ')); immCard(c2, res.lectura, RD.pending, '', true, intro); return rdEspera(esp); }
   RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?';
   RD.pendingEx = Array.isArray(res.ejemplos) ? res.ejemplos.map(x => String(x).trim()).filter(Boolean).slice(0, 3) : [];
   rdSpeak([intro.text, res.lectura].join(' '));
   immCard(c2, res.lectura, null, '', false, intro, true);
+  rdEspera(esp);
 }
 function immPickTwo(cs){
   if (IMM.mode !== 'pick' || RD.busy) return;

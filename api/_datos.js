@@ -31,3 +31,17 @@ export async function uso(api, modelo, d = {}) {
   cmds.push(['EXPIRE', `pt:usodia:${dia}`, 60 * 60 * 24 * 200]);
   try { await db(cmds); } catch (e) {}
 }
+
+// tiempos de la IA de la lectura (v2026.12.05·17, pedido del usuario: «hay lecturas que tardan mucho»): por modelo, cuántas consultas,
+// milisegundos sumados, cuántas necesitaron una segunda consulta para corregir el JSON, cuántas fallaron y en qué tramo cayó cada una
+// (b0 < 3 s, b1 3–6 s, b2 6–10 s, b3 10–20 s, b4 ≥ 20 s), en total (pt:lat) y por día (pt:latdia:<día>). Nunca guarda el texto.
+export const LAT_TRAMOS = [3000, 6000, 10000, 20000];
+export async function tiempo(modelo, ms, d = {}) {
+  if (!dbListo()) return;
+  const dia = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), cmds = [];
+  const b = LAT_TRAMOS.filter(x => ms >= x).length;
+  const add = (f, n) => { n = Math.round(+n || 0); if (n > 0) cmds.push(['HINCRBY', 'pt:lat', `${modelo}|${f}`, n], ['HINCRBY', `pt:latdia:${dia}`, `${modelo}|${f}`, n]); };
+  add('n', 1); add('ms', ms); add('b' + b, 1); add('fix', d.fix ? 1 : 0); add('err', d.err ? 1 : 0); add('out', d.out);
+  cmds.push(['EXPIRE', `pt:latdia:${dia}`, 60 * 60 * 24 * 200]);
+  try { await db(cmds); } catch (e) {}
+}

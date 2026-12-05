@@ -7,7 +7,7 @@
 import { db, dbListo, uso } from './_datos.js';
 
 const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'carta', 'dos_cartas', 'sumar_carta', 'expandir',
-  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono']);
+  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono', 'espera']);
 const TMODOS = ['normal', 'especial', 'profunda', 'noa'];
 const SAT_FB = ['descubri', 'parcial', 'sabia', 'no'];
 const CATEGORIAS = ['Pareja y amor', 'Familia', 'Amistades y vínculos', 'Trabajo y vocación', 'Dinero', 'Autoestima e identidad',
@@ -119,6 +119,16 @@ export default async function handler(req, res) {
   const v = String(b.v || ''), s = String(b.s || ''), e = String(b.e || '');
   if (!/^[a-z0-9]{8,40}$/.test(v) || !/^[a-z0-9]{4,40}$/.test(s) || !EVENTOS.has(e)) return res.status(400).json({ message: 'evento inválido' });
   if (!dbListo()) return res.status(200).json({ ok: false, motivo: 'sin base' });
+  // cuánto esperó la persona cada lectura (v2026.12.05·17, pedido del usuario): va a una lista aparte (pt:esperas), sin el id de la
+  // persona y sin sumar a sus eventos. Se registra también al admin (marcado «adm»), porque sirve para medir sus pruebas.
+  if (e === 'espera') {
+    const r = b.d && typeof b.d === 'object' ? b.d : {}, ms = x => Math.max(0, Math.min(600000, Math.round(+x || 0))), ts = Date.now();
+    const o = { t: Math.floor(ts / 60e3) * 60e3, dia: new Date(ts - 3 * 3600e3).toISOString().slice(0, 10), ms: ms(r.ms), ia: ms(r.ia), voz: ms(r.voz),
+      pre: ['listo', 'esperando', 'nuevo', 'descartado'].includes(r.pre) ? r.pre : 'nuevo', dos: !!r.dos, reask: !!r.reask, ult: !!r.ult, n: Math.min(9, +r.n || 0),
+      tmodo: TMODOS.includes(r.tmodo) ? r.tmodo : 'normal', adm: !!r.adm, ok: r.ok !== false, dev: b.dev === 'm' ? 'celular' : 'compu', ver: String(b.ver || '').slice(0, 24) };
+    try { await db([['LPUSH', 'pt:esperas', JSON.stringify(o)], ['LTRIM', 'pt:esperas', 0, 2999]]); } catch (x) {}
+    return res.status(200).json({ ok: true });
+  }
   // navegadores marcados con «Soy yo» en el panel (el admin, sus dispositivos, pruebas): no se registran
   try { const [ex] = await db([['SISMEMBER', 'pt:excluidos', v]]); if (ex === 1) return res.status(200).json({ ok: false, motivo: 'excluido' }); } catch (x) {}
   const ts = Date.now(), dia = new Date(ts - 3 * 3600e3).toISOString().slice(0, 10);   // día de Argentina (UTC-3)

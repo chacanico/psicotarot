@@ -886,6 +886,12 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   aparte en `ELEVENLABS_READ_KEY`); debajo, `elChart`: caracteres de ElevenLabs acumulados en 30 días (de `usoDia`, modelos `eleven_*`)
   contra la línea del límite del plan; Anthropic, OpenAI y Gemini no informan saldo por API y
   el panel enlaza a sus consolas.
+- Tiempos de las lecturas (v2026.12.05·17, pedido del usuario: «hay lecturas que tardan mucho»): `api/lectura` mide cada consulta de punta
+  a punta (`tiempo()` en `api/_datos.js` → `pt:lat` y `pt:latdia:<día>`, por modelo: `n`, `ms`, tramos `b0`–`b4` de `LAT_TRAMOS`, `fix`, `err`,
+  `out`). La mesa manda el evento `espera` (`rdEspera`/`rdEsperaFin`, desde `rdNext` y `rdNextTwo`): `ms` desde que elegís la carta hasta
+  que la lectura se ve, `ia`, `voz` (texto retenido esperando la voz), `pre` (listo, esperando, descartado, nuevo), `dos`, `ult`, `reask`.
+  `api/evento` lo guarda aparte en `pt:esperas` (últimas 3000, sin el id ni en `pt:eventos`); también el admin y los dispositivos `mesa-notrack`
+  (marcados `adm`), no los navegadores automáticos. Panel, pestaña Consumo de APIs: «Cuánto tardan las lecturas».
 - Dispositivo: `api/evento` saca el sistema del User-Agent (iPhone, iPad, Android, Mac, Windows…; no guarda el UA) en
   `pt:v:<id>.so` y cuenta personas por `dev|so` en `pt:disp`.
 - Panel: `/admin.html` (claro, en Inter; temas más repetidos en burbujas, un grupo por categoría (d3-hierarchy 3.1.2 por jsDelivr,

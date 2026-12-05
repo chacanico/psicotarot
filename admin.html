@@ -266,6 +266,16 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
     <p class="nota" id="usoNota"></p>
     <div class="chart" id="usoDia" style="margin-top:12px"></div>
     <div class="legend" id="usoLey"></div>
+    <h2>Cuánto tardan las lecturas</h2>
+    <p class="nota">Desde v2026.12.05·17. «Espera» es lo que pasa desde que la persona elige la carta hasta que la lectura empieza a verse:
+      la IA, la carta que se da vuelta y, si la voz va a hablar, hasta que suena. «La mesa la tenía pensada» = la lectura se pidió antes, mientras la persona respondía.</p>
+    <label class="nota" style="display:inline-flex; gap:6px; align-items:center"><input type="checkbox" id="espMias"> Incluir mis pruebas (admin y dispositivos marcados)</label>
+    <div class="kpis" id="espK"></div>
+    <div class="tw" style="margin-top:12px"><table id="espT"></table></div>
+    <div class="tw" style="margin-top:12px"><table id="latT"></table></div>
+    <p class="nota">Tiempo de la IA en el servidor, por modelo: cada consulta de punta a punta (incluye la corrección si la respuesta no vino bien armada). Incluye los comentarios cortos de Haiku.</p>
+    <h3 class="nota" style="margin-top:14px">Las 15 esperas más largas</h3>
+    <div class="tw"><table id="espL"></table></div>
     </section>
     <section class="tab" data-tab="noa">
     <h2>Modo NOA <img src="ui/llama.png" alt="" style="width:20px; height:20px; vertical-align:-3px"> <small class="muted" id="noaN"></small></h2>
@@ -285,7 +295,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
 const $ = s => document.querySelector(s), K = 'mesa-admin';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha = ts => ts ? new Date(+ts).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
-const NOM = {resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
+const NOM = {espera:'Esperó una lectura', resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
 // íconos de línea (SVG en el HTML, trazo con currentColor): pestañas, categorías, apertura, devoluciones e insights
 const IP = {
   barras:'<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>',
@@ -544,10 +554,34 @@ function usoTabla(j, T){
   $('#usoDia').innerHTML = D.map(d => `<div class="d" title="${d.dia}: ${fmt(d.t)} tokens${mots.filter(m => d.p[m]).map(m => `\n${m}: ${fmt(d.p[m])}`).join('')}"><div class="pila" style="height:${d.t / mx * 100}%">${mots.filter(m => d.p[m]).map(m => `<span style="flex:${d.p[m]} 1 0; background:${col(m)}"></span>`).join('')}</div><small>${d.dia.slice(8)}</small></div>`).join('');
   $('#usoLey').innerHTML = mots.length ? 'Tokens por día (entrada + salida), por motor:' + mots.map(m => `<i style="background:${col(m)}"></i>${logoIA(m)}${esc(m)} <span class="muted">${fmt(MOT[m])}</span>`).join('') : '';
 }
+// cuánto tardan las lecturas (v2026.12.05·17): las esperas que mide la mesa (pt:esperas) y los tiempos de la IA en el servidor (pt:lat)
+function esperas(j){
+  const seg = ms => ms >= 60000 ? Math.floor(ms / 60000) + ' min ' + Math.round(ms % 60000 / 1000) + ' s' : (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+  const pct = (L, f) => L.length ? Math.round(L.filter(f).length / L.length * 100) + ' %' : '—';
+  const q = (L, k, p) => { if (!L.length) return 0; const v = L.map(x => +x[k] || 0).sort((a, b) => a - b); return v[Math.min(v.length - 1, Math.floor(p * v.length))]; };
+  const all = j.esperas || [], E = $('#espMias') && $('#espMias').checked ? all : all.filter(x => !x.adm);
+  const PRE = {listo:'La mesa la tenía pensada', esperando:'La mesa todavía la estaba pensando', descartado:'Lo pensado se descartó (cambió algo)', nuevo:'No estaba pensada de antes'};
+  $('#espK').innerHTML = E.length ? [[E.length, 'lecturas medidas'], [seg(q(E, 'ms', .5)), 'espera típica (mediana)'], [seg(q(E, 'ms', .9)), '9 de cada 10 esperan menos de'],
+    [pct(E, x => x.ms >= 10000), 'esperan 10 s o más'], [seg(q(E, 'ia', .5)), 'de eso, la IA (mediana)'], [seg(q(E.filter(x => x.voz > 0), 'voz', .5)), 'esperando la voz (mediana, cuando la hay)']]
+    .map(([b, t]) => `<div class="kpi"><b>${b}</b><span>${t}</span></div>`).join('') : `<span class="muted">Todavía sin datos${all.length ? ' (solo hay pruebas tuyas: tildá «Incluir mis pruebas»)' : ''}.</span>`;
+  const G = [['Todas', () => true], ...Object.keys(PRE).map(k => [PRE[k], x => x.pre === k && !x.dos]), ['Dos cartas a la vez', x => x.dos], ['Última carta (con el cierre)', x => x.ult],
+    ['La IA eligió una carta no válida (segunda consulta)', x => x.reask], ['Sin lectura de la IA (falló)', x => x.ok === false], ['Celular', x => x.dev === 'celular'], ['Compu', x => x.dev === 'compu'], ['Modo NOA', x => x.tmodo === 'noa']];
+  $('#espT').innerHTML = E.length ? '<tr><th>Situación</th><th>Lecturas</th><th>Espera típica</th><th>9 de cada 10, menos de</th><th>10 s o más</th><th>La IA (típico)</th><th>La voz (típico)</th></tr>'
+    + G.map(([n, f]) => { const L = E.filter(f); return L.length ? `<tr><td>${esc(n)}</td><td class="n">${L.length}</td><td class="n">${seg(q(L, 'ms', .5))}</td><td class="n">${seg(q(L, 'ms', .9))}</td><td class="n">${pct(L, x => x.ms >= 10000)}</td><td class="n">${seg(q(L, 'ia', .5))}</td><td class="n">${seg(q(L, 'voz', .5))}</td></tr>` : ''; }).join('') : '';
+  const M = {}; Object.entries(j.lat || {}).forEach(([k, n]) => { const i = k.lastIndexOf('|'), m = k.slice(0, i); (M[m] = M[m] || {})[k.slice(i + 1)] = +n || 0; });
+  const ms = Object.entries(M).filter(([, d]) => d.n);
+  $('#latT').innerHTML = ms.length ? '<tr><th>Modelo</th><th>Consultas</th><th>Promedio</th><th>Menos de 3 s</th><th>3 a 6 s</th><th>6 a 10 s</th><th>10 a 20 s</th><th>20 s o más</th><th>Con corrección</th><th>Fallas</th></tr>'
+    + ms.map(([m, d]) => `<tr><td class="lgs">${logoIA(m)}${esc(m)}</td><td class="n">${d.n}</td><td class="n">${seg(d.ms / d.n)}</td>${[0, 1, 2, 3, 4].map(b => `<td class="n">${Math.round((d['b' + b] || 0) / d.n * 100)} %</td>`).join('')}<td class="n">${d.fix || 0}</td><td class="n">${d.err || 0}</td></tr>`).join('')
+    : '<tr><td class="muted">Todavía sin datos del servidor.</td></tr>';
+  const top = E.slice().sort((a, b) => b.ms - a.ms).slice(0, 15);
+  $('#espL').innerHTML = top.length ? '<tr><th>Cuándo</th><th>Espera</th><th>La IA</th><th>La voz</th><th>Situación</th><th>Carta</th><th>Dispositivo</th><th>Versión</th></tr>'
+    + top.map(x => `<tr><td>${esc(new Date(x.t).toLocaleString('es-AR', {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'}))}</td><td class="n"><b>${seg(x.ms)}</b></td><td class="n">${seg(x.ia)}</td><td class="n">${seg(x.voz)}</td><td>${esc([PRE[x.pre], x.dos && 'dos cartas', x.ult && 'última', x.reask && 'segunda consulta', x.ok === false && 'sin IA', x.adm && 'prueba tuya'].filter(Boolean).join(' · '))}</td><td class="n">${x.n}</td><td>${esc(x.dev)}</td><td>${esc(x.ver)}</td></tr>`).join('') : '';
+}
 function extras(j){
   DATA = j; const T = j.tot || {};
   hbars('#disp', Object.fromEntries(Object.entries(j.disp || {}).filter(([, n]) => +n > 0)), {pre:k => { const [d, so] = k.split('|'); return logoDev(d) + logoSO(so); }, label:k => { const [d, so] = k.split('|'); return `${so} · ${d}`; }});
   usoTabla(j, T);
+  esperas(j); const em = $('#espMias'); if (em && !em.dataset.on){ em.dataset.on = 1; em.addEventListener('change', () => esperas(DATA)); }
   const RV = j.reviews || [], RVN = {descubri:'Me hizo descubrir algo', parcial:'Tiene sentido parcialmente', sabia:'Es algo que ya sabía', no:'No me representa'};
   $('#rvN').textContent = RV.length ? `· ${RV.filter(x => x.e === 'satisfaccion').length} respuestas` : '';
   // agrupadas por día (el más reciente abierto), con cuántas hubo de cada respuesta y cuántas contaron qué no encajó

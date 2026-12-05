@@ -39,10 +39,12 @@ export default async function handler(req, res) {
     const cuotaP = cuotas();
     const cd = await db(dias.map(d => ['HGETALL', `pt:catdia:${d}`]));
     const [u0, ...ud] = await db([['HGETALL', 'pt:uso'], ...dias.map(d => ['HGETALL', `pt:usodia:${d}`])]);
+    const [lat, esperas, ...ld] = await db([['HGETALL', 'pt:lat'], ['LRANGE', 'pt:esperas', 0, 1999], ...dias.map(d => ['HGETALL', `pt:latdia:${d}`])]);
+    const latDia = dias.map((d, i) => ({ dia: d, ...hash(ld[i]) })).reverse();
     const usoDia = dias.map((d, i) => ({ dia: d, ...hash(ud[i]) })).reverse();
     const catPorDia = dias.map((d, i) => ({ dia: d, ...hash(cd[i]) })).reverse();
     return res.status(200).json({ base: true, total, visitantes, porDia, eventos: json(ev), preguntas: json(pq), tot: hash(tot), cat: hash(cat),
-      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia, uso: hash(u0), usoDia, disp: hash(disp), noa: json(noaLog), reviews: json(reviews), respuestas: json(rp), respEmo: hash(remo), respAp: hash(rap), respTemas: hash(rtem), insights: ins, guardadas: { preguntas: +nPq || 0, respuestas: +nRp || 0, reviews: +nRv || 0 }, cuotas: await cuotaP });
+      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia, uso: hash(u0), usoDia, lat: hash(lat), latDia, esperas: json(esperas), disp: hash(disp), noa: json(noaLog), reviews: json(reviews), respuestas: json(rp), respEmo: hash(remo), respAp: hash(rap), respTemas: hash(rtem), insights: ins, guardadas: { preguntas: +nPq || 0, respuestas: +nRp || 0, reviews: +nRv || 0 }, cuotas: await cuotaP });
   } catch (e) {
     return res.status(502).json({ message: 'no pude leer la base' });
   }
