@@ -381,6 +381,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   el abanico nítido encima (capa 1). `immBlur(on)` solo prende `IMM.veil`; el contenido de las cartas no se toca.
   Al elegir, las que no elegiste caen hacia abajo fuera de la pantalla y vuelven sin verse a su mazo (`immFanDrop`).
   Cada carta del abanico sombrea a la de abajo (`IMM.fanSet` en el bucle de sombras) para que no se fundan los bordes. Los lugares punteados (`immSlots`) quedan apagados. Pasar por el abanico suena (`Sfx.fanHover`).
+- Anillo (v2026.12.05·9, pedido del usuario; solo compu, en celular sigue el mazo): al elegir carta el abanico es un anillo grande de
+  cartas al azar, del mismo tamaño de siempre, que sale de cuadro por los dos lados y gira despacio (`IMM_RING_V`; más lento con una carta
+  señalada). `immRingGeo` arma el anillo desde `immFanSpots(1)` (centro debajo de la pantalla, radio ~95 % del ancho visible, `IMM.ring`);
+  `immRingAng`/`immRingPos` dan el ángulo y el lugar de cada carta (la que sale por un costado vuelve, sin verse, por el otro) y
+  `immFanHover` las ubica cada cuadro, recién cuando todas llegaron. `immFanShuffle` acepta más cartas que el mazo de la pregunta (las que
+  faltan salen del montón). El oráculo de la especial elige solo entre las que se ven (`immRingVis`).
 - Grupo de cartas siempre centrado: `tirXs()` da las posiciones para `IMM.cnt` lugares (las apoyadas, más la
   próxima mientras elegís) y `immRelayout` corre las apoyadas y sus ampliaciones. Usar `tirXs()`, no `TIR_X(RD.n)`.
 - Oráculo (`#oracle`): solo el ilustrado (`.or4`; desde v2026.12.02·28 se sacaron el 2D SVG y el 3D, pedido del usuario; el modelo
