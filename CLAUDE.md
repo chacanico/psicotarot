@@ -437,6 +437,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   repartir, abanico, mazo, fila de la intro, cartas que caen o cambian en el final): `Sfx.shuffle(delay, max)`, un tramo al azar de
   `mezclar.mp3` (14 tramos de «flipping-various», `SFX_MEZ`; no repite el anterior ni se pisa con otro). Los roces de cámara/paneles de
   exploración siguen sintéticos (`Sfx.whoosh`). Sin archivos (p. ej. dentro de Claude) vuelven los sintéticos.
+  Sincronizados con la animación (v2026.12.05·8, pedido del usuario): `SFX_HIT` corre cada archivo para que su golpe caiga en el
+  momento justo; `Sfx.mv(delay, dur, land)` recibe los mismos ms que el `moveTo` (tomar a ~30 % del recorrido, poner cuando apoya) y
+  `Sfx.group(n, step, dur, start)` los del movimiento escalonado: `Sfx.shuffle(delay, span)` elige un tramo de largo parecido y lo corta
+  al terminar. Al tocar o sumar un movimiento de cartas, pasarle sus números a `Sfx.mv`/`Sfx.group`.
 - Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con
