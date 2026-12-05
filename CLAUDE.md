@@ -464,6 +464,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   (`RD.pendingFn` «aclarar una respuesta confusa», `immAskNext`), descarta `RD.pre` y marca la respuesta `conf` (el prompt de la carta lo
   sabe). La aclaración no se vuelve a revisar; «sí», «no sé» y parecidas (`RD_CLARO`) no se revisan; la beta no. En NOA lo hace la
   repregunta de `noaPreQ`, y en la primera pregunta, `rdQuipFor` (`incompleta`). Evento `aclarar`.
+- Prácticas que asoman (v2026.12.05·21, pedido del usuario): mientras el oráculo dice la lectura final se cargan sus frentes y su voz
+  (`immSummary`); cuando termina y pregunta por las prácticas (`immAskPractices`), `immPracPeek` las hace subir desde abajo hasta asomar
+  detrás de las opciones: la franja de las opciones (`#imm.peek`, su `::before` con `--pt/--pl/--pr/--pb`) va de lado a lado hasta abajo,
+  más oscura y desenfocada, y las tapa en parte; `body.peek-on` saca el desenfoque CSS del 3D (las prácticas quedan nítidas, el resto
+  sigue con el suyo). «Ver las prácticas» → `immShowPractices`: si asomaban, suben todas juntas a su lugar (`immPlacePractices(..., soft)`)
+  y el oráculo las dice seguidas (sin el de a una de v·34). «Volver a mis cartas» o «no» las bajan (`immPeekAway`).
 - Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con

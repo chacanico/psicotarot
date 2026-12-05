@@ -1563,6 +1563,12 @@ body:not(.is-admin) .adm-only{display:none !important}
   background:rgba(8,6,20,.58); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
   -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 52%, #000 45%, rgba(0,0,0,.6) 68%, transparent 100%); mask-image:radial-gradient(ellipse 62% 58% at 50% 52%, #000 45%, rgba(0,0,0,.6) 68%, transparent 100%)}
 @media (max-width:760px){ .imm:not([data-l="h"]) .imm-end:has(button)::before{inset:-34px -3vw -26px; background:rgba(8,6,20,.62)} }
+/* v2026.12.05·21: con las prácticas asomando, la franja de las opciones va de lado a lado hasta abajo, más oscura y desenfocada, y las tapa en parte */
+#imm.peek.imm .imm-end:has(button)::before{inset:var(--pt, -46px) var(--pr, -100vw) var(--pb, -40vh) var(--pl, -100vw); background:rgba(6,4,16,.78);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); -webkit-mask-image:linear-gradient(to bottom, transparent 0, rgba(0,0,0,.75) 34px, #000 64px); mask-image:linear-gradient(to bottom, transparent 0, rgba(0,0,0,.75) 34px, #000 64px); animation:peekBand .7s ease both}
+@keyframes peekBand{from{opacity:0} to{opacity:1}}
+/* la escena de la lectura final está desenfocada por CSS: con las prácticas asomando, el 3D queda solo con su propio desenfoque (las prácticas, nítidas) */
+body.imm-q.peek-on #stage canvas:not(.cosmos){filter:none}
 /* Profundizar / Seguir: botones simples (sin subtítulo) y sin la línea de lo que dijiste */
 .imm-end .pe-ops .seg-btn{flex-direction:row; justify-content:center; padding:.5em 1.9em}
 #imm.pe .imm-heard{opacity:0 !important; pointer-events:none}
@@ -1801,7 +1807,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·20</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·21</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9939,6 +9945,7 @@ function immHome(){
   immMenu(false); closeDetail(); immCardClose(); AUTO.target = null; if (rdRec) rdRec.stop();
   const go = () => {
     rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.sum = false; IMM.pr = null; RD.beta = false; RD.map = null; proMapShow(false); IMM.betaFb = null; document.body.classList.remove('rd-beta', 'rd-pro');
+    allCards.forEach(c => { if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } });
     (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.prac = []; IMM.pracView = null; immPrClear();
     allCards.forEach(c => { if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null;
     if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; IMM.cnt = 0; IMM.xs = null; immBlur(false);
@@ -10123,12 +10130,14 @@ function immSummary(){
       .concat([{n:'Para cerrar', t:'', html:'', cards:[], end:true}]);
     pr = IMM.pr = [];   // en la especial las prácticas son parte del resumen: no se pregunta
   }
-  IMM.prQ = ''; if (pr.length){ oaiPrefetch(immPrQ()); oaiPrefetch(immPracticeSay(pr)); }
+  // v2026.12.05·21: mientras el oráculo dice la lectura final, las prácticas se preparan de fondo (frentes y voz)
+  IMM.prQ = ''; if (pr.length){ pr.forEach(x => ensureFront(x.c)); oaiPrefetch(immPrQ()); oaiPrefetch(immPracticeSay(pr)); }
   immFinLectura(true);
 }
 // la lectura final, sola, centrada y grande; la escena queda desenfocada y oscura detrás
 function immFinLectura(first){
   if (IMM.slides) return immFinSlide(0, first);
+  immPeekAway();
   IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {}; IMM.fin.view = 'lectura';
   immLayout('f'); const text = IMM.sumText || '';
   if (first){
@@ -10311,10 +10320,49 @@ function immAskPractices(){
   if (!IMM.on || !IMM.sum) return;
   IMM.yn = 'practicas'; rdSpeak(immPrQ()); immSet({end:'yp'});
   $('#rdA').value = ''; immInput(immMicSync() ? null : 'rdA');
+  requestAnimationFrame(() => requestAnimationFrame(immPracPeek));
+}
+// v2026.12.05·21 (pedido del usuario): apenas el oráculo termina la lectura final, las prácticas asoman desde abajo, detrás de
+// las opciones (que llevan una franja oscura y desenfocada que las tapa en parte); al continuar solo se acomodan en la mesa
+function immPracPeek(){
+  const pr = IMM.pr || []; if (!IMM.on || IMM.yn !== 'practicas' || !pr.length || (IMM.prac || []).length || IMM.slides) return;
+  const ops = document.querySelector('#immEnd .pe-ops'); if (!ops) return;
+  const row = immFrontRow(pr.length, finY(), true), S = row.S, H = innerHeight;
+  // alto de la carta en pantalla y adónde va su borde de arriba: un poco por encima de la franja de las opciones
+  const p = row.pts[0]; _pc2.set(p.x, p.y, p.z - CH*S/2).project(_fc); _pc3.set(p.x, p.y, p.z + CH*S/2).project(_fc);
+  const hpx = Math.abs(_pc3.y - _pc2.y)/2*H, cy = (1 - (_pc2.y + _pc3.y)/2)/2*H;
+  const vis = Math.max(48, Math.min(hpx*.36, innerWidth < 760 ? 120 : 105)), top = ops.getBoundingClientRect().top - 46 - vis;
+  // de pantalla a la mesa: el rayo de la cámara de destino por el centro y por el lugar nuevo
+  const zAt = y => { _fv.set(0, 1 - 2*y/H); _fr.setFromCamera(_fv, _fc); const q = V(0, IMM_FAN_Y, 0); _fr.ray.intersectPlane(_fp, q); return q.z; };
+  const dz = zAt(top + hpx/2) - zAt(cy), down = V(0, -1, 0).applyQuaternion(camera.quaternion).normalize();
+  // la franja oscura de las opciones (su ::before) va de lado a lado de la pantalla y hasta abajo
+  const ee = $('#immEnd'), er = ee.getBoundingClientRect(), bt = ops.getBoundingClientRect().top - 46;
+  ee.style.setProperty('--pt', (bt - er.top).toFixed(1) + 'px'); ee.style.setProperty('--pl', (-er.left).toFixed(1) + 'px');
+  ee.style.setProperty('--pr', (er.right - innerWidth).toFixed(1) + 'px'); ee.style.setProperty('--pb', (er.bottom - H - 2).toFixed(1) + 'px');
+  IMM.prac = []; IMM.pracView = 'prac'; IMM.peek = true; $('#imm').classList.add('peek'); document.body.classList.add('peek-on');
+  pr.forEach((x, j) => {
+    const c = x.c;
+    allDecks().forEach(d => { const k = d.cards.indexOf(c); if (k >= 0) d.cards.splice(k, 1); });
+    c.dk = null; ensureFront(c); c.faceUp = true; c.yaw = 0; c.rev = 0; c.anim = null; c.hideAt = 0; c.g.visible = true; c.g.scale.setScalar(S);
+    if (!table.includes(c)) table.push(c); c.state = 'table';
+    const to = row.pts[j].clone(); to.z += dz; c.peekPos = to;
+    c.g.position.copy(to).addScaledVector(down, 7); c.g.rotation.set(Math.PI, row.rot ? row.rot[j] : (Math.random() - .5)*.06, 0);
+    moveTo(c, to.clone(), c.g.rotation.clone(), {dur:1100, delay:150 + j*120});
+    IMM.prac.push(c);
+  });
+  Sfx.group(pr.length, 120, 1100, 150);
+}
+function immPeekEnd(){ IMM.peek = false; $('#imm').classList.remove('peek'); document.body.classList.remove('peek-on'); }
+// si no se piden las prácticas (volver a las cartas, «no»), las que asomaban vuelven a bajar y desaparecen
+function immPeekAway(){
+  if (!IMM.peek) return; immPeekEnd();
+  const down = V(0, -1, 0).applyQuaternion(camera.quaternion).normalize();
+  (IMM.prac || []).forEach((c, j) => { c.anim = null; c.hideAt = performance.now() + 700 + j*50; moveTo(c, c.g.position.clone().addScaledVector(down, 8), c.g.rotation.clone(), {dur:650, delay:j*50}); });
+  IMM.prac = [];
 }
 // volver a ver las cartas (antes de las prácticas: la mesa; con prácticas: la vista de la tirada)
 function immFinCartas(){
-  IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {};
+  immPeekAway(); IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {};
   if ((IMM.prac || []).length){ IMM.fin.view = 'cartas'; immLayout('p'); immSet({title:'', sub:'', lead:''}); if (IMM.pracView !== 'tirada') immRotate(); else { if (IMM.frontY > .6) immFrontTo(finY()); immSet({title:'', lead:'', end:'pfin'}); } return; }
   IMM.fin.view = 'cartas'; immLayout('s'); immSet({title:'', sub:'', lead:'', end:'fin'}); defaultCam();
 }
@@ -10331,12 +10379,15 @@ function immShowPractices(){
   if (IMM.fin.prShown){ IMM.fin.view = 'practicas'; immLayout('p'); if (IMM.frontY > .6) immFrontTo(finY()); immSet({title:'', sub:'', lead:'', end:'pfin'}); return; }
   IMM.fin.prShown = true; IMM.fin.view = 'practicas'; track('practicas', {n:pr.length}); oracleMood('glad', 4000);
   // v·34 (pedido del usuario): las prácticas salen de a una; el oráculo dice el nombre y qué hacer, y recién después sale la siguiente
-  immLayout('p'); immPlacePractices(pr, finY(), 0);
+  // v2026.12.05·21: si ya asomaban (immPracPeek), se acomodan todas juntas en la mesa y el oráculo las dice seguidas
+  const peek = !!IMM.peek && (IMM.prac || []).length === pr.length; immPeekEnd();
+  immLayout('p'); immPlacePractices(pr, finY(), peek ? undefined : 0, peek);
   // cada práctica lleva su texto debajo de la carta (immPrUpdate lo acomoda cuadro a cuadro)
   const box = immPrBox(); box.innerHTML = `<div class="prt"><span class="prt-t">Para llevar a la práctica</span></div><small class="prh">Tocá una carta para ver más</small>` + pr.map((x, j) => `<div class="prc p" style="transition-delay:${(1.1 + j*.25).toFixed(2)}s">${x.why ? `<span>${esc(x.why)}</span>` : ''}</div>`).join('')
     + RD.cards.map(c => `<div class="prc t"><span>${esc(rdShortDesc(c))}</span></div>`).join('');
-  IMM.pracView = 'prac'; box.querySelectorAll('.prc.p').forEach((e, j) => { if (j > 0) e.classList.add('wait'); });
+  IMM.pracView = 'prac'; if (!peek) box.querySelectorAll('.prc.p').forEach((e, j) => { if (j > 0) e.classList.add('wait'); });
   requestAnimationFrame(() => box.classList.add('on'));
+  if (peek){ rdSpeak(immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:'pfin'}); return; }
   const one = x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '') + '.';
   rdSpeak(pr.length ? 'Para llevar a la práctica: ' + one(pr[0]) : immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:'pfin'});
   const step = j => { if (j >= pr.length) return; immAfterSpeech(() => {
@@ -10347,7 +10398,7 @@ function immShowPractices(){
 }
 // cartas de la tirada que se pueden abrir: las apoyadas, sus ampliaciones y las prácticas (boca arriba)
 function immCardShown(c){
-  if (!c.faceUp || IMM.mode === 'pick' || IMM.rotBusy || IMM.intro) return false;
+  if (!c.faceUp || IMM.mode === 'pick' || IMM.rotBusy || IMM.intro || IMM.peek) return false;
   // con la escena desenfocada detrás de una pregunta o de la lectura final, las cartas no se señalan ni se abren
   if (document.body.classList.contains('imm-q') || document.body.classList.contains('fin-sec')) return false;
   if ((IMM.prac || []).length) return immFront().includes(c);
@@ -10639,7 +10690,7 @@ async function immShare(){
   const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'psicotarot-tirada.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 function immPrBox(){ let b = document.getElementById('immPr'); if (!b){ b = document.createElement('div'); b.id = 'immPr'; b.className = 'imm-pr'; $('#imm').appendChild(b); } return b; }
-function immPrClear(){ const b = document.getElementById('immPr'); if (b){ b.classList.remove('on'); b.innerHTML = ''; } }
+function immPrClear(){ if (IMM.peek) immPeekEnd(); const b = document.getElementById('immPr'); if (b){ b.classList.remove('on'); b.innerHTML = ''; } }
 const _pp = new THREE.Vector3();
 // la lectura nunca pisa las cartas: su alto máximo llega hasta el borde de arriba de la fila (si no entra, scroll)
 const _lf = new THREE.Vector3();
@@ -10726,10 +10777,10 @@ function immPracticeList(){
 }
 // las prácticas flotan aparte, centradas y delante de la tirada (que queda desenfocada): no se alinean con ninguna carta
 // only: índice de la única práctica a ubicar (v·34: de a una); sin only, todas
-function immPlacePractices(pr, sy, only){
+function immPlacePractices(pr, sy, only, soft){
   if (only === undefined || only === 0) IMM.prac = [];
   if (!pr.length) return;
-  if (only === undefined || only === 0){ defaultCam(); IMM.pracRow = immFrontRow(pr.length, sy, true); }
+  if (only === undefined || only === 0){ defaultCam(); IMM.pracRow = immFrontRow(pr.length, sy, true); if (soft) Sfx.group(pr.length, 90, 850); }
   const row = IMM.pracRow, S = row.S;
   pr.forEach((x, j) => {
     if (only !== undefined && j !== only) return;
@@ -10738,10 +10789,10 @@ function immPlacePractices(pr, sy, only){
     allDecks().forEach(d => { const k = d.cards.indexOf(c); if (k >= 0) d.cards.splice(k, 1); });
     c.dk = null; ensureFront(c); c.faceUp = true; c.yaw = 0; c.rev = 0; c.anim = null; c.g.scale.setScalar(S);
     if (!table.includes(c)) table.push(c); c.state = 'table';
-    c.pracPos = row.pts[j].clone(); c.hideAt = 0;
-    const dl = only === undefined ? j*240 : 0;
-    moveTo(c, c.pracPos.clone(), V(Math.PI, row.rot ? row.rot[j] : (Math.random() - .5)*.07, 0), {dur:900, delay:dl, arc:.7});
-    Sfx.mv(dl, 900);
+    c.pracPos = row.pts[j].clone(); c.hideAt = 0; c.g.visible = true;
+    const dl = only === undefined ? j*(soft ? 90 : 240) : 0;
+    if (soft) moveTo(c, c.pracPos.clone(), V(Math.PI, row.rot ? row.rot[j] : c.g.rotation.y, 0), {dur:850, delay:dl});   // ya asomaba: solo sube a su lugar
+    else { moveTo(c, c.pracPos.clone(), V(Math.PI, row.rot ? row.rot[j] : (Math.random() - .5)*.07, 0), {dur:900, delay:dl, arc:.7}); Sfx.mv(dl, 900); }
     IMM.prac.push(c);
     const pe = document.querySelectorAll('#immPr .prc.p')[j]; if (pe) pe.classList.remove('wait');
   });
