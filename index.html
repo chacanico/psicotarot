@@ -1794,7 +1794,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·4</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·5</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -5870,7 +5870,7 @@ function renderScene(dt){
 
 
 /* ---------- explorar el mazo: todas las cartas como un mapa que se revela de a poco ---------- */
-// v2026.12.05·4 (pedido del usuario): vista cenital, mirando derecho hacia abajo y casi sin perspectiva. En vez de una cámara
+// v2026.12.05·5 (pedido del usuario): vista cenital, mirando derecho hacia abajo y casi sin perspectiva. En vez de una cámara
 // ortográfica (todo el resto usa la de perspectiva) se cierra el ángulo a EXP_FOV y la cámara se aleja en la misma proporción
 // (EXP_K): las distancias de siempre se multiplican por EXP_K y la cuenta con camera.fov sigue igual.
 const EXP_FOV = 2, EXP_K = Math.tan(THREE.MathUtils.degToRad(18))/Math.tan(THREE.MathUtils.degToRad(EXP_FOV/2));
@@ -6220,7 +6220,7 @@ function expEnter(o = {}){
     c.mapOn = keep.has(c.data.uid);
     if (c.mapOn){
       c.expTmp = !!c.data.lazy; ensureFront(c); c.faceUp = true; c.g.scale.set(1, 1, 1); c.g.visible = true;
-      // v2026.12.05·4 (pedido del usuario): ya ubicadas en su lugar, sin vuelo de entrada
+      // v2026.12.05·5 (pedido del usuario): ya ubicadas en su lugar, sin vuelo de entrada
       c.anim = null; c.g.position.set(c.mp.x, T/2, c.mp.z); c.g.rotation.set(Math.PI, 0, 0);
     } else { c.anim = null; c.faceUp = false; c.g.visible = false; c.g.position.set(c.mp.x, -60, c.mp.z); }
   });
