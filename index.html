@@ -915,7 +915,7 @@ body.rd-listening .wave i{background:#C9C5F2}
 .imm.imm-top .imm-nav > *{pointer-events:auto}
 body:not(.imm-on) #immRestart, body:not(.imm-on) #immRestartQ, body:not(.imm-on) #immVoice{display:none !important}
 /* v·33 (pedido del usuario): sin íconos de inicio ni de comenzar de nuevo en la barra (la marca «Psicotarot» vuelve al inicio) */
-#immHome, #immRestart, #immRestartQ{display:none !important}
+#immRestart, #immRestartQ{display:none !important}
 body.imm-on .mm-free, body.exploring .mm-free, body:not(.exploring) .mm-exp, body.exploring #immExplore, body:not(.imm-on):not(.exploring) #immExit{display:none !important}
 body.imm-on .bar, body.imm-on #reading, body.imm-on .rd-overlay, body.imm-on .rd-related{opacity:0 !important; visibility:hidden !important; pointer-events:none !important}
 .imm{--w:min(92vw, max(44vw, 560px)); --ease:cubic-bezier(.65,0,.25,1);
@@ -1795,7 +1795,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·15</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·16</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -5909,8 +5909,11 @@ function frame(now){
     if (c.hideAt && performance.now() > c.hideAt){ c.g.visible = false; sh.visible = false; continue; }
     if (frSet && frSet.size && frSet.has(c) && c.g.visible){
       const p = c.g.position, s = c.g.scale.x;
+      // la sombra queda a la altura de base (sin la elevación del hover o de la carta abierta): si siguiera a la carta levantada,
+      // al inclinarse la mitad de la carta quedaba debajo de su sombra y se veía oscura
+      const ly = c.zf && c.zf.ap ? c.zf.ap.y : 0;
       sh.visible = true; sh.material.opacity = .85; sh.scale.set(s*1.12, s*1.1, 1);
-      sh.position.set(p.x + .07*s, p.y - .03, p.z + .16*s);
+      sh.position.set(p.x + .07*s, p.y - ly - .03, p.z + .16*s);
       _dv.set(1,0,0).applyQuaternion(c.g.quaternion); sh.rotation.z = Math.atan2(-_dv.z, _dv.x);
       continue;
     }

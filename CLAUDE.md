@@ -456,6 +456,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - v2026.12.05·12 (pedido del usuario): «Tocá una carta para ver más» (`.prh`) más chico y con interletrado más ajustado; en compu,
   durante la lectura (capa `s` con texto) el oráculo va un poco más abajo, más cerca del texto y más grande (`[.31, .235, .136]`); el
   título de cada vista del carrusel final (`.imm-fint`) es más grande y va pegado al oráculo (`immFinTitle`: `ob + 10`).
+- Cartas del final (v2026.12.05·16): la sombra marcada de `immFront` queda a la altura de base (resta `c.zf.ap.y`); si sigue a la carta levantada por el hover, la mitad inclinada queda debajo de la sombra y se ve oscura.
 - Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con
@@ -622,7 +623,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - v2026.12.02·33 (pedidos del usuario):
   - Celular: el oráculo centrado (capa `c1`) va más arriba (.43) para separarse del saludo. Tocar el oráculo no muestra el recuadro
     de toque del navegador (`-webkit-tap-highlight-color`, sin selección ni contorno de foco).
-  - Barra: sin los íconos de inicio ni de comenzar de nuevo (`#immHome`, `#immRestart` ocultos por CSS; la marca vuelve al inicio).
+  - Barra: sin el ícono de comenzar de nuevo (`#immRestart` oculto por CSS). El de inicio (`#immHome`) volvió en v2026.12.05·16 (pedido del usuario).
   - «No soy X» va en el inicio, debajo de las cartas (`immHomeHTML`, `.home-notme`, `data-a="notme"`); ya no está en el menú ☰.
   - Tirada normal: después de la primera pregunta, una repregunta antes de la primera carta (`RD.noaPre = {k, max:1, normal:true}`,
     `rdPreQ` con Haiku, respaldo `RD_PRE_FB`): más contexto o dónde poner el foco. El comentario del oráculo (`rdQuipFor`) va delante
