@@ -418,6 +418,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Globos: pensando o procesando (frases de `OR_THINK` y avisos de espera) usan el globo de pensamiento (`k-think`: nube oscura, letra
   itálica clara, cola de burbujitas). Rotan cada ~8 s; las de espera empiezan a los 7 s y cambian cada 9 s. «¿Seguimos?» no va en el globo:
   aparece debajo de la lectura (`.seg-q` en `#immLead`, desde `immContinue`).
+- Globos con aire (v2026.12.05·2, pedido del usuario): mientras el oráculo habla (`RD.speaking`/`RD.speakPending`) no hay globo. Las
+  frases rotativas (pensando y espera) se ven 5 s (`OR_BUB_ON`) y después queda un hueco sin globo hasta completar 14 s (`OR_BUB_P`); las
+  de espera empiezan a los 12 s. Entre dos globos distintos siempre pasan al menos 1,5 s sin globo (`OR_BUB_GAP`).
+- Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con
   chispas (`.or4.morph`, `.or-burst`, `Sfx.magic`) y vuelve con rebote; en el destello (620 ms) corre `janetSet`, y una foto del cielo

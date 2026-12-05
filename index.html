@@ -1225,6 +1225,9 @@ body.imm-on .oracle .rd-badge::after{scale:calc(1 + var(--vx, 0)*.22)}
 .or-zzz{position:absolute; left:66%; bottom:78%; width:2.4em; height:2.4em; pointer-events:none; opacity:0; transition:opacity .8s ease;
   font-size:max(38px, calc(19px / var(--os, 1)))}   /* compensa la escala del oráculo: chico en el inicio, igual se leen */
 #oracle[data-mood="sleep"] .or-zzz{opacity:1}
+/* dormido: se le apagan la corona, la órbita y la estrella de cristal (v2026.12.05·2, pedido del usuario) */
+.or4-corona, .or4-orbit, .or4-star{transition:opacity .9s ease}
+#oracle[data-mood="sleep"] .or4-corona, #oracle[data-mood="sleep"] .or4-orbit, #oracle[data-mood="sleep"] .or4-star{opacity:0; pointer-events:none}
 .or-zzz i{position:absolute; left:0; bottom:0; font:italic 400 1em/1 "IM Fell DW Pica", Georgia, serif; color:#F6E6C8; opacity:0;
   text-shadow:0 0 .3em rgba(255,210,140,.55); animation:zzz 3.6s ease-out infinite}
 .or-zzz i:nth-child(2){animation-delay:1.2s; font-size:.8em} .or-zzz i:nth-child(3){animation-delay:2.4s; font-size:.64em}
@@ -1791,7 +1794,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·1</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·2</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -10676,16 +10679,20 @@ const OR_INSISTE_NOA = {seguir:['¿Seguimos o me voy a Salta a pasear?', '¿Y? �
   rdA:['Contame, contame', '¿Y? ¿Qué pasó?', 'Te escucho, eh', 'Soltalo nomás', 'Entre nos, contame', 'Dale, que me duermo', 'No te hagás rogar', 'Largalo, {ape}', 'Me cebo otro mientras pensás'],
   rdQ:['¿Qué querés saber, {ape}?', 'Preguntame nomás', 'Contame qué te tiene así'],
   rdName:['¿Cómo era tu nombre?', 'Decime tu nombre, corazón']};
+const OR_BUB_ON = 5000, OR_BUB_P = 14000, OR_BUB_GAP = 1500;   // globos: cada frase 5 s, una cada 14 s, y 1,5 s mínimo sin globo entre dos
 function orBubble(listen, m){
   const now = performance.now(), b = document.querySelector('#oracle .oracle-bubble'); if (!b) return;
   if (m === 'think'){ if (!OR.thinkAt) OR.thinkAt = now; } else OR.thinkAt = 0;
   const tk = OR.thinkAt ? now - OR.thinkAt : 0;
   let think = '';
-  if (IMM.on && tk > 700){ const lead = OR.waitText ? 2600 : 0, k = Math.floor(Math.max(0, tk - lead)/8000);   // cada ~8 s (antes 4,8)
-    if (tk >= lead){ if (OR.thinkK0 === undefined || OR.thinkSeq !== OR.thinkAt){ OR.thinkSeq = OR.thinkAt; OR.thinkK0 = Math.floor(Math.random()*20); } let TL = document.body.classList.contains('janet') ? OR_THINK_NOA : OR_THINK;
+  // pensando (v2026.12.05·2, pedido del usuario): cada frase se ve OR_BUB_ON y después queda un hueco sin globo hasta completar
+  // OR_BUB_P; nunca salta de un globo a otro. El primer turno es el aviso de espera, si hay
+  if (IMM.on && tk > 700){ const t = tk - 700, k = Math.floor(t/OR_BUB_P);
+    if (t % OR_BUB_P < OR_BUB_ON){ if (OR.thinkK0 === undefined || OR.thinkSeq !== OR.thinkAt){ OR.thinkSeq = OR.thinkAt; OR.thinkK0 = Math.floor(Math.random()*20); } let TL = document.body.classList.contains('janet') ? OR_THINK_NOA : OR_THINK;
       // sin cartas en juego (ni en la mesa ni en el abanico), nada de frases que hablen de cartas o del mazo (v·29)
       if (!(RD.cards || []).length && !(IMM.fan || []).length) TL = TL.filter(t => !/cart|mazo|baraj/i.test(t));
-      think = TL[(OR.thinkK0 + k) % TL.length]; } }
+      think = k === 0 && OR.waitText ? OR.waitText : TL[(OR.thinkK0 + k - (OR.waitText ? 1 : 0)) % TL.length]; }
+    else think = '-'; }   // hueco: sin globo
   const say = OR.say && OR.sayUntil > now ? OR.say : '';
   // mientras espera tu respuesta, cada par de segundos cambia la frase del globo («¿Continúo?», «¿Sigo?», «Podés responderme»…)
   // con opciones abajo (se espera un clic) no hay globo de espera ni «Te escucho» (v·29)
@@ -10693,11 +10700,15 @@ function orBubble(listen, m){
   const espera = IMM.on && !ops && !RD.speaking && !RD.speakPending && !RD.busy && !IMM.focus && (IMM.yn || IMM.input) && IMM.l !== 'h' ? (IMM.yn || IMM.input) : '';
   if (espera !== OR.espK){ OR.espK = espera; OR.espT = now; OR.espI = Math.floor(Math.random()*6); }
   const TBL = document.body.classList.contains('janet') ? OR_INSISTE_NOA : OR_INSISTE, lst = espera && espera !== 'seguir' ? (TBL[espera] || TBL.rdA) : null, dt0 = now - (OR.espT || now);   // «¿Seguimos?» va debajo de la lectura, no en el globo
-  const segI = lst && dt0 > 7000 ? (OR.espI + Math.floor((dt0 - 7000)/9000)) % lst.length : -1;   // empieza a los 7 s y cambia cada 9 s
+  // empieza a los 12 s: primero un hueco sin globo, después la frase (OR_BUB_ON), y así cada OR_BUB_P (antes, a los 7 s y una tras otra cada 9 s)
+  const et = lst && dt0 > 12000 ? dt0 - 12000 : -1, eGap = OR_BUB_P - OR_BUB_ON, eOn = et >= 0 && et % OR_BUB_P >= eGap;
+  const segI = eOn ? (OR.espI + Math.floor(et/OR_BUB_P)) % lst.length : -1;
   if (segI !== OR.segI){ OR.segI = segI; OR.segT = segI < 0 ? '' : noaApe(lst[segI]); }   // el apelativo se elige una vez por frase
-  const seg = segI < 0 ? '' : OR.segT;
+  const seg = segI < 0 ? (et >= 0 ? '-' : '') : OR.segT;   // '-': hueco (tampoco «Te escucho»)
   let want = IMM.on && IMM.mode === 'boot' && !document.querySelector('#immEnd .home') ? '' : say ? 't:' + say : think ? 'p:' + think : OR.waitText && IMM.on ? 'p:' + OR.waitText : seg ? 't:' + seg : listen && IMM.on ? 't:Te escucho' : '';   // p: globo de pensamiento
+  if (want === 'p:-' || want === 't:-') want = '';   // hueco entre frases
   if (m === 'sleep') want = '';   // dormido: sin globo (las «z» lo dicen)
+  if (IMM.on && (RD.speaking || RD.speakPending)) want = '';   // mientras habla, sin globos (v2026.12.05·2, pedido del usuario)
   b.classList.toggle('alt', !!(IMM.on && ($('#immLead').dataset.v || '').trim()));
   // el globo nunca dice lo mismo que el texto de abajo (título, lectura o pregunta grande)
   if (want.startsWith('t:') || want.startsWith('p:')){
@@ -10710,7 +10721,10 @@ function orBubble(listen, m){
     b.classList.toggle('k-ear', OR.bubWant === 'ear'); b.classList.toggle('k-think', OR.bubWant.startsWith('p:')); b.querySelector('.ob-t').textContent = /^[tp]:/.test(OR.bubWant) ? OR.bubWant.slice(2) : '';
     requestAnimationFrame(() => b.classList.add('show')); };
   OR.bub = want; OR.bubWant = want; clearTimeout(OR.bubT);
-  if (b.classList.contains('show')){ b.classList.remove('show'); OR.bubT = setTimeout(put, 240); } else put();
+  // de un globo a otro nunca directo: se va el que está y el siguiente entra después de un respiro (OR_BUB_GAP)
+  if (b.classList.contains('show')){ b.classList.remove('show'); OR.bubT = setTimeout(put, want ? OR_BUB_GAP : 240); OR.bubOff = now; }
+  else if (want && now - (OR.bubOff || 0) < OR_BUB_GAP) OR.bubT = setTimeout(put, OR_BUB_GAP - (now - OR.bubOff));
+  else put();
 }
 // si pasa mucho tiempo sin respuesta, el oráculo se duerme (v2026.12.03·1, pedido del usuario): cierra el ojo, respira lento,
 // se inclina y le salen «z». Un toque, una tecla o tu voz lo despiertan (se sobresalta y se alegra)
