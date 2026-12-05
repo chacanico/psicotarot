@@ -669,6 +669,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
     `immRingPos` dan el ángulo y el lugar de cada carta (la que sale por un costado vuelve, sin verse, por el otro) e `immIntroRing` (desde
     `immFanHover`) las mueve cada cuadro, recién cuando todas llegaron. Al elegir carta sigue el abanico de siempre (v·9 lo había puesto
     ahí por error y se volvió atrás).
+    v2026.12.05·13 (pedido del usuario): un poco más cerca (74 % en compu, 112 % en celular) y centrado: la cámara se acomoda después de
+    armar el anillo, así que `immRingAim` calcula cada cuadro (con la cámara destino) dónde va el centro para que la cresta caiga en el
+    medio de la pantalla, y `immIntroRing` lo acerca de a poco. Las cartas que entran y salen quedan a la misma altura.
   - Texto de la intro: en compu más angosto (620 px, más saltos de línea); en celular, todo el ancho menos 12 px por lado.
 
 - v2026.12.03·1 (pedidos del usuario):
