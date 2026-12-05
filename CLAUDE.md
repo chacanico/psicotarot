@@ -427,6 +427,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Globos con aire (v2026.12.05·2, pedido del usuario): mientras el oráculo habla (`RD.speaking`/`RD.speakPending`) no hay globo. Las
   frases rotativas (pensando y espera) se ven 5 s (`OR_BUB_ON`) y después queda un hueco sin globo hasta completar 14 s (`OR_BUB_P`); las
   de espera empiezan a los 12 s. Entre dos globos distintos siempre pasan al menos 1,5 s sin globo (`OR_BUB_GAP`).
+- Lectura final al volver en el carrusel (v2026.12.05·6, pedido del usuario): se escribe rápido (`.fast`, `immSet({fast:true})`) y queda
+  quieta: `--flc`/`--flh` se calculan con el destino del oráculo (`OR.ty`, `orExt`) y solo cambian si se corren más de 4 px; en `fin2`
+  la lectura no desliza `top`. `immEndSet` anota `dataset.v` aunque no redibuje y `rdNewTirada` sube `IMM.seq` y cierra `#fbSheet`:
+  así «Nueva tirada» siempre borra «¿Cómo te resultó esta lectura?».
 - Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con
