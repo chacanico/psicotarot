@@ -6,7 +6,7 @@
 // identificador, anonimizadas y con tema, emoción y apertura (desde v2026.12.02·22). Si la base no está configurada, no guarda nada.
 import { db, dbListo, uso } from './_datos.js';
 
-const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'carta', 'dos_cartas', 'sumar_carta', 'expandir',
+const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'aclarar', 'carta', 'dos_cartas', 'sumar_carta', 'expandir',
   'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono', 'espera']);
 const TMODOS = ['normal', 'especial', 'profunda', 'noa'];
 const SAT_FB = ['descubri', 'parcial', 'sabia', 'no'];

@@ -458,6 +458,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   durante la lectura (capa `s` con texto) el oráculo va un poco más abajo, más cerca del texto y más grande (`[.31, .235, .136]`); el
   título de cada vista del carrusel final (`.imm-fint`) es más grande y va pegado al oráculo (`immFinTitle`: `ob + 10`).
 - Cartas del final (v2026.12.05·16): la sombra marcada de `immFront` queda a la altura de base (resta `c.zf.ap.y`); si sigue a la carta levantada por el hover, la mitad inclinada queda debajo de la sombra y se ve oscura.
+- Respuestas confusas (v2026.12.05·19, pedido del usuario): mientras tu respuesta se ve grande (`immShowAnswer`, tirada normal y su
+  repregunta inicial), Haiku revisa si se entiende (`rdClarify`, 4,5 s máx., en paralelo con la carta precalculada). Si es ambigua de
+  verdad, contradice algo anterior o tiene una palabra que no encaja (error probable del dictado), el oráculo pregunta para aclararla
+  (`RD.pendingFn` «aclarar una respuesta confusa», `immAskNext`), descarta `RD.pre` y marca la respuesta `conf` (el prompt de la carta lo
+  sabe). La aclaración no se vuelve a revisar; «sí», «no sé» y parecidas (`RD_CLARO`) no se revisan; la beta no. En NOA lo hace la
+  repregunta de `noaPreQ`, y en la primera pregunta, `rdQuipFor` (`incompleta`). Evento `aclarar`.
 - Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con

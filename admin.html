@@ -295,7 +295,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
 const $ = s => document.querySelector(s), K = 'mesa-admin';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha = ts => ts ? new Date(+ts).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
-const NOM = {espera:'Esperó una lectura', resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
+const NOM = {espera:'Esperó una lectura', resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', aclarar:'La mesa le pidió aclarar una respuesta', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
 // íconos de línea (SVG en el HTML, trazo con currentColor): pestañas, categorías, apertura, devoluciones e insights
 const IP = {
   barras:'<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>',
@@ -344,7 +344,7 @@ const PROV_AR = {A:'Salta', B:'Buenos Aires', C:'CABA', D:'San Luis', E:'Entre R
   M:'Mendoza', N:'Misiones', P:'Formosa', Q:'Neuquén', R:'Río Negro', S:'Santa Fe', T:'Tucumán', U:'Chubut', V:'Tierra del Fuego', W:'Corrientes', X:'Córdoba', Y:'Jujuy', Z:'Santa Cruz'};
 const prov = (p, r) => !r ? '' : p === 'AR' ? (PROV_AR[r] || r) : `${r} (${pais(p)})`;
 // íconos de los eventos (registro de personas y eventos)
-const EV_IC = {visita:'casa', tirada:'cartas', nueva_tirada:'recargar', pregunta:'charla', respuesta:'charla', carta:'cartas', dos_cartas:'cartas', sumar_carta:'cartas', abrir_carta:'foco',
+const EV_IC = {visita:'casa', tirada:'cartas', nueva_tirada:'recargar', pregunta:'charla', respuesta:'charla', aclarar:'charla', carta:'cartas', dos_cartas:'cartas', sumar_carta:'cartas', abrir_carta:'foco',
   ampliar:'hondo', profundizar:'hondo', expandir:'hondo', lectura_final:'estrella', practicas:'hoja', compartir:'sube', satisfaccion:'estrella', revision:'lista', resono:'pulso',
   explorar:'brujula', mesa_libre:'cartas', noa_on:'cerros', noa_off:'cerros'};
 const icEv = e => ic(EV_IC[e] || 'pulso');
