@@ -461,6 +461,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   con las 3 más salidas en todas las tiradas (miniatura + nombre; `homeTopHTML`, `homeTopLoad`, `HOME_TOP`). Salen de `pt:cartas` (el
   evento `carta`, todas las personas salvo admin y «Soy yo») vía GET `api/evento?top=1` (caché 10 min). Solo exportada; sin datos o sin
   api/ no se muestra. En compu `immEye` achica las cartas del menú (`--hcd`, mínimo 190 px) para que entre la fila.
+  Una sola línea, sin saltos (v2026.12.05·23, pedido del usuario): en celular es finita (miniaturas de 16 px, «Las que más salieron:» al
+  principio) y, si no entra con aire, `homeTopFit` (desde `immEye`) duplica el contenido y corre como marquesina continua (`.ht-row.mq`,
+  `htMq`, ~22 px/s) con los bordes desvanecidos; con `prefers-reduced-motion`, quieta y con scroll.
 - Cartas del final (v2026.12.05·16): la sombra marcada de `immFront` queda a la altura de base (resta `c.zf.ap.y`); si sigue a la carta levantada por el hover, la mitad inclinada queda debajo de la sombra y se ve oscura.
 - Respuestas confusas (v2026.12.05·19, pedido del usuario): mientras tu respuesta se ve grande (`immShowAnswer`, tirada normal y su
   repregunta inicial), Haiku revisa si se entiende (`rdClarify`, 4,5 s máx., en paralelo con la carta precalculada). Si es ambigua de
