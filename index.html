@@ -1795,7 +1795,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·9</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·10</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9195,25 +9195,40 @@ function immIntro(){
 // En celular es más ancho que la pantalla: se ven 3 a 5 enteras y las de las puntas salen de cuadro
 function immIntroFan(){
   const pool = allDecks().flatMap(d => d.cards); if (!pool.length) return;
-  const narrow = innerWidth < 760, K = Math.min(pool.length, narrow ? 11 : 9), sh = pool.slice();
+  // v2026.12.05·10 (pedido del usuario): las cartas de la intro son un anillo grande, del mismo tamaño que antes, que sale de cuadro
+  // por los dos costados y gira despacio alrededor de un centro que queda debajo de la pantalla (immIntroRing en immFanHover)
+  IMM.stack = true; defaultCam();
+  const narrow = innerWidth < 760, S = narrow ? 1 : .6, sp0 = immFanSpots(1)[0], visW = sp0.visW, R = visW*(narrow ? 1.3 : 1.05), dt = CW*S*(narrow ? .74 : .78)/R;
+  const edge = Math.asin(Math.min(.98, (visW/2 + CW*S*1.2)/R)), K = Math.min(pool.length, 2*Math.ceil(edge/dt) + 2), sh = pool.slice();
   for (let j = sh.length - 1; j > 0; j--){ const q = Math.floor(Math.random()*(j + 1)); [sh[j], sh[q]] = [sh[q], sh[j]]; }
   const out = [], cat = c => (c.data && c.data.cat) || '';
   sh.forEach(c => { if (out.length < K && !(out.length && cat(out[out.length - 1]) === cat(c))) out.push(c); });
   sh.forEach(c => { if (out.length < K && !out.includes(c)) out.push(c); });
   IMM.fanTok = (IMM.fanTok || 0) + 1; IMM.stack = true; IMM.hov = null; defaultCam();
-  const sp = immFanSpots(K), half = (K - 1)/2 || 1, mid = sp[Math.floor(K/2)].p;
   if (IMM.fan && IMM.fan.length) immFanSwap([]);
   IMM.fan = out;
+  const rg = IMM.ring = {C:sp0.p.clone().add(V(0, 0, R)), R, dt, n:out.length, span:out.length*dt, a:0, v:0};
   out.forEach((c, k) => {
-    // en compu, más chicas (60 %) para que el abanico entre debajo del texto y encima de «Continuar»
-    const S = narrow ? 1 : .6, t = (k - half)/half, p = V(mid.x + (k - half)*CW*S*(narrow ? .74 : .78), IMM_FAN_Y + k*.012, mid.z + t*t*CH*S*(narrow ? .5 : .35));
+    // en compu, más chicas (60 %) para que el anillo entre debajo del texto y encima de «Continuar»
+    const th = immRingAng(rg, k), d = Math.abs(k - (out.length - 1)/2);
     ensureFront(c); c.faceUp = true; c.anim = null; c.fl = null; c.sel = false; c.sTo = 0; c.g.scale.setScalar(S);
-    moveTo(c, p, fanRot(t*(narrow ? 2.2 : 1.6), true), {dur:800, delay:k*55, arc:.6});
+    moveTo(c, immRingPos(rg, th), V(Math.PI, th, 0), {dur:800, delay:d*55, arc:.6});
   });
-  Sfx.group(out.length, 55, 800);
+  Sfx.group(Math.ceil(out.length/2), 55, 800);
+}
+// anillo de la intro: ángulo de la carta k (entre -span/2 y span/2; la que sale por un costado vuelve, sin verse, por el otro) y su lugar
+function immRingAng(rg, k){ const x = (k - (rg.n - 1)/2)*rg.dt + rg.a + rg.span/2; return ((x % rg.span) + rg.span) % rg.span - rg.span/2; }
+function immRingPos(rg, th){ return V(rg.C.x + rg.R*Math.sin(th), IMM_FAN_Y + (th + rg.span/2)/rg.dt*.012, rg.C.z - rg.R*Math.cos(th)); }
+const IMM_RING_V = .06;   // velocidad de giro del anillo (rad/s)
+// gira solo cuando todas las cartas llegaron a su lugar; cuando caen (immFanDrop) ya no las toca
+function immIntroRing(dt){
+  const rg = IMM.ring, fan = IMM.fan || [];
+  if (!rg || !IMM.intro || fan.length !== rg.n || fan.some(c => c.anim)) return;
+  rg.v += (IMM_RING_V - rg.v)*Math.min(1, dt*1.2); rg.a += rg.v*dt;
+  fan.forEach((c, k) => { const th = immRingAng(rg, k); c.g.position.copy(immRingPos(rg, th)); c.g.rotation.set(Math.PI, th, 0); });
 }
 function immIntroDone(skip){
-  if (!IMM.intro) return; IMM.intro = false;
+  if (!IMM.intro) return; IMM.intro = false; IMM.ring = null;
   if (!IMM.on || IMM.mode !== 'ask') return;
   if (skip){ IMM.seq++; rdStopVoice(); }
   immSet({lead:'', end:false});
@@ -9286,21 +9301,6 @@ function immFanSpots(K){
     return {p:V(c.x + t*half*step, IMM_FAN_Y + k*.012, c.z - ch*.06 + t*t*ch*.14), r:t, s:S, visW}; });
 }
 const fanRot = (t, up) => up ? V(Math.PI, t*.18, 0) : V(0, -t*.18, 0);
-// v2026.12.05·9 (pedido del usuario): en compu el abanico es un anillo grande de cartas al azar, del mismo tamaño que antes,
-// que sale de cuadro por los dos lados y gira despacio alrededor de un centro que queda debajo de la pantalla.
-// Cada carta apunta hacia afuera del anillo; la que sale por un costado vuelve a entrar, sin verse, por el otro.
-const IMM_RING_V = .07;   // velocidad de giro (rad/s); al pasar el mouse por una carta va más lento
-function immRingGeo(){
-  const sp = immFanSpots(1)[0], visW = sp.visW, R = visW*.95, dt = CW*.64/R;
-  const edge = Math.asin(Math.min(.98, (visW/2 + CW*1.1)/R)), n = 2*Math.ceil(edge/dt) + 2;
-  return {C:sp.p.clone().add(V(0, 0, R)), R, dt, n, span:n*dt, a:0, v:0, vis:Math.asin(Math.min(.98, (visW/2 - CW*.3)/R))};
-}
-// ángulo de la carta k (entre -span/2 y span/2) y su lugar en el anillo
-function immRingAng(rg, k){ const x = (k - (rg.n - 1)/2)*rg.dt + rg.a + rg.span/2; return ((x % rg.span) + rg.span) % rg.span - rg.span/2; }
-function immRingPos(rg, th){ return V(rg.C.x + rg.R*Math.sin(th), IMM_FAN_Y + (th + rg.span/2)/rg.dt*.012, rg.C.z - rg.R*Math.cos(th)); }
-const immRingOn = () => IMM.ring && !IMM.deck && !IMM.stack && IMM.mode === 'pick' && (IMM.fan || []).length === IMM.ring.n;
-// cartas del anillo que se ven enteras (para que el oráculo no elija una fuera de cuadro)
-const immRingVis = fan => { const rg = IMM.ring; if (!rg || IMM.deck) return fan; const v = fan.filter(c => Math.abs(immRingAng(rg, IMM.fan.indexOf(c))) < rg.vis); return v.length ? v : fan; };
 function immFanCount(pool){ return Math.min(pool.length, innerWidth < 760 ? 9 : 13); }
 function immRandomCards(pool, K, keep = []){
   const out = keep.slice(0, K);
@@ -9321,16 +9321,14 @@ function immFanSwap(next){
 }
 // mezcla: las cartas se juntan al centro, se cambian por las nuevas y vuelven a abrirse, boca abajo
 function immFanShuffle(next, done){
-  const seq = IMM.seq, tok = IMM.fanTok, rg = IMM.ring, spots = rg ? next.map((_, k) => { const th = immRingAng(rg, k); return {p:immRingPos(rg, th), th, s:1}; }) : immFanSpots(next.length), mid = rg ? immRingPos(rg, 0) : spots[Math.floor(spots.length/2)].p;
+  const seq = IMM.seq, tok = IMM.fanTok, spots = immFanSpots(next.length), mid = spots[Math.floor(spots.length/2)].p;
   (IMM.fan || []).forEach((c, k) => { c.sTo = spots[0].s; moveTo(c, mid.clone().add(V(0, k*.01, 0)), V(0, 0, 0), {dur:300, delay:k*22, arc:.15}); });
   Sfx.group((IMM.fan || []).length, 22, 300);
   setTimeout(() => {
     if (seq !== IMM.seq || tok !== IMM.fanTok) return;
-    const nOld = (IMM.fan || []).length; immFanSwap(next);
-    // las que se suman (el anillo tiene más cartas que el mazo) salen del mismo montón
-    next.forEach((c, k) => { if (k >= nOld){ c.anim = null; c.faceUp = false; c.fl = null; c.g.position.copy(mid).add(V(0, k*.01, 0)); c.g.rotation.set(0, 0, 0); c.g.scale.setScalar(spots[k].s); } });
-    next.forEach((c, k) => { if (Math.abs(c.g.scale.x - spots[k].s) > .002) c.sTo = spots[k].s; moveTo(c, spots[k].p, rg ? V(0, -spots[k].th, 0) : fanRot(spots[k].r, false), {dur:rg ? 620 : 480, delay:(rg ? Math.abs(k - (next.length - 1)/2)*26 : k*32), arc:.25}); });
-    if (rg) Sfx.group(Math.ceil(next.length/2), 26, 620); else Sfx.group(next.length, 32, 480);
+    immFanSwap(next);
+    next.forEach((c, k) => { if (Math.abs(c.g.scale.x - spots[k].s) > .002) c.sTo = spots[k].s; moveTo(c, spots[k].p, fanRot(spots[k].r, false), {dur:480, delay:k*32, arc:.25}); });
+    Sfx.group(next.length, 32, 480);
     if (done) setTimeout(() => { if (seq === IMM.seq && tok === IMM.fanTok) done(); }, 480 + next.length*32);
   }, 300 + next.length*22 + 60);
 }
@@ -9416,8 +9414,8 @@ function immFan(){
   const pool = allDecks().flatMap(d => d.cards);
   if (!pool.length){ immInput(null); immSet({lead:'No quedan cartas en los mazos.', end:true}); return; }
   // el abanico es simbólico: cartas al azar; la que se lee la elige la mesa (con IA) entre todo el mazo al tocar una
-  let K = immFanCount(pool), next = immRandomCards(pool, K);
-  IMM.cnt = RD.cards.length + 1; immRelayout(); IMM.stack = false; immCardClose(); IMM.ring = null;
+  const K = immFanCount(pool), next = immRandomCards(pool, K);
+  IMM.cnt = RD.cards.length + 1; immRelayout(); IMM.stack = false; immCardClose();
   IMM.mode = 'pick'; IMM.panX = 0; IMM.hov = null; IMM.fanTok = (IMM.fanTok || 0) + 1;
   immLayout('t'); immInput(null); defaultCam();
   immBlur(RD.cards.length > 0);
@@ -9438,18 +9436,11 @@ function immFan(){
       moveTo(c, ctr.clone().add(V((Math.random() - .5)*.04, k*.016, (Math.random() - .5)*.04)), V(0, (Math.random() - .5)*.07, 0), {dur:keep ? 520 : 750, delay:k*35, arc:keep ? .2 : .6}); });
     Sfx.group(IMM.fan.length, 35, keep ? 520 : 750);
   }
+  else if (cur.length === K) immFanShuffle(next);   // el abanico ya está en la mesa (después de la pregunta): se vuelve a mezclar
   else {
-    // compu: anillo que gira (v2026.12.05·9)
-    const rg = IMM.ring = immRingGeo(); K = Math.min(pool.length, rg.n);
-    if (K < rg.n){ IMM.ring = null; K = immFanCount(pool); }
-    next = immRandomCards(pool, K);
-    if (cur.length) immFanShuffle(next);   // el mazo o el anillo ya están en la mesa: se juntan y se vuelven a abrir
-    else {
-      immFanSwap([]); IMM.fan = next;
-      const spots = IMM.ring ? next.map((_, k) => { const th = immRingAng(rg, k); return {p:immRingPos(rg, th), rot:V(0, -th, 0), k:Math.abs(k - (K - 1)/2)}; }) : immFanSpots(K).map((s, k) => ({p:s.p, rot:fanRot(s.r, false), k}));
-      next.forEach((c, k) => { c.faceUp = false; c.g.scale.setScalar(1); moveTo(c, spots[k].p, spots[k].rot, {dur:750, delay:spots[k].k*40, arc:.5}); });
-      Sfx.group(IMM.ring ? Math.ceil(K/2) : K, 40, 750);
-    }
+    immFanSwap([]); IMM.fan = next; const spots = immFanSpots(K);
+    next.forEach((c, k) => { c.faceUp = false; c.g.scale.setScalar(spots[k].s); moveTo(c, spots[k].p, fanRot(spots[k].r, false), {dur:750, delay:k*45, arc:.5}); });
+    Sfx.group(K, 45, 750);
   }
   // si tu última respuesta dio bastante contexto, podés elegir dos cartas (la tirada suma un lugar)
   const lastA = RD.cards.length ? ((RD.answers || []).slice(-1)[0] || {}).a || '' : '';
@@ -9474,8 +9465,7 @@ const immDeckTop = () => [...(IMM.fan || [])].reverse().find(x => !x.sel && !x.f
 function immAutoPick(tok){
   const ok = () => IMM.on && IMM.auto && IMM.mode === 'pick' && IMM.fanTok === tok && !RD.busy;
   if (!ok()) return;
-  const fan0 = (IMM.fan || []).filter(x => !x.faceUp); if (!fan0.length) return;
-  const fan = immRingVis(fan0);
+  const fan = (IMM.fan || []).filter(x => !x.faceUp); if (!fan.length) return;
   const steps = 3 + Math.floor(Math.random()*3), pick = fan[Math.floor(Math.random()*fan.length)];
   let i = 0; oracleMood('glad', 1800); const t0 = performance.now();
   // mientras la IA piensa la carta (RD.pre), el oráculo sigue recorriendo el abanico (hasta 14 s): al tocarla, ya está lista
@@ -9686,19 +9676,10 @@ function immVeilUpdate(dt){
 }
 // al pasar el mouse por el abanico, la carta se levanta un poco respecto del resto
 function immFanHover(dt){
-  // anillo: gira solo cuando todas las cartas llegaron a su lugar; con una carta señalada, va más lento
-  const rg = immRingOn() ? IMM.ring : null;
-  if (rg && !IMM.fan.some(c => c.anim)){ const tv = IMM.hov || (IMM.sel || []).length ? IMM_RING_V*.2 : IMM_RING_V; rg.v += (tv - rg.v)*Math.min(1, dt*1.5); rg.a += rg.v*dt; }
+  if (IMM.intro && IMM.ring) return immIntroRing(dt);
   for (const c of IMM.fan || []){
     const f = c.fl || (c.fl = {v:0, a:0});
     if (c.anim){ f.a = 0; continue; }
-    if (rg){
-      const th = immRingAng(rg, IMM.fan.indexOf(c)), dx = Math.sin(th)*.26, dz = -Math.cos(th)*.26;
-      f.v += ((IMM.hov === c || c.sel ? 1 : 0) - f.v)*Math.min(1, dt*12); if (f.v < .002) f.v = 0;
-      f.a = f.v; f.dx = dx; f.dz = dz; f.far = false;
-      c.g.position.copy(immRingPos(rg, th)); c.g.position.x += f.a*dx; c.g.position.z += f.a*dz; c.g.rotation.set(0, -th, 0);
-      continue;
-    }
     // hacia afuera del abanico (su «arriba» en pantalla), a la misma altura: no pasa por encima de la vecina
     const ry = c.g.rotation.y;
     // celular (mazo, v·34): la primera de dos cartas se aparta bien a la izquierda y arriba, así queda mazo a la vista para tocar la segunda
