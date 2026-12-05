@@ -5764,7 +5764,7 @@ function frame(now){
   cam.pos.lerp(cam.gpos, ck); cam.look.lerp(cam.glook, ck);
   camera.position.copy(cam.pos);
   // parallax: en la tirada, la cámara se corre un poco según el cursor; lo cercano se mueve más que el cielo
-  const pk = IMM.on && !reduce && !detailCard ? 1 : 0;
+  const pk = IMM.on && !reduce && !detailCard && !EXP.on ? 1 : 0;
   PAR.x += (PAR.tx*pk - PAR.x)*Math.min(1, dt*1.6); PAR.y += (PAR.ty*pk - PAR.y)*Math.min(1, dt*1.6);
   // la cámara se traslada (y su punto de mira con ella): no gira, así no marea
   _pl.copy(cam.look);
@@ -5870,7 +5870,18 @@ function renderScene(dt){
 
 
 /* ---------- explorar el mazo: todas las cartas como un mapa que se revela de a poco ---------- */
-const EXP_DIR = V(0, 1, .34).normalize(), EXP_MIN = 5, EXP_MAX = 260;
+// v2026.12.05·4 (pedido del usuario): vista cenital, mirando derecho hacia abajo y casi sin perspectiva. En vez de una cámara
+// ortográfica (todo el resto usa la de perspectiva) se cierra el ángulo a EXP_FOV y la cámara se aleja en la misma proporción
+// (EXP_K): las distancias de siempre se multiplican por EXP_K y la cuenta con camera.fov sigue igual.
+const EXP_FOV = 2, EXP_K = Math.tan(THREE.MathUtils.degToRad(18))/Math.tan(THREE.MathUtils.degToRad(EXP_FOV/2));
+const EXP_DIR = V(0, 1, 0), EXP_MIN = 5*EXP_K, EXP_MAX = 260*EXP_K;
+function expLens(on){
+  camera.fov = on ? EXP_FOV : 36; camera.up.set(0, on ? 0 : 1, on ? -1 : 0);
+  if (!on){ camera.near = 1; camera.far = 160; }
+  camera.updateProjectionMatrix();
+  fxScale.value = (stage.clientHeight*renderer.getPixelRatio()) / (2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
+  spaceScale.value = fxScale.value;
+}
 const expKey = () => 'mesa-mapa-' + (baseMode ? 'base' : 'propio');
 // el circuito en el centro, cada categoría en su territorio alrededor, y fuerzas que acercan lo que está vinculado
 function expSolve(N, nbr, cat, ring, center, rnd, CW, CH){
@@ -6032,7 +6043,7 @@ function expFit(cards, minDist = 8){
   cards.forEach(c => { x0 = Math.min(x0, c.mp.x); x1 = Math.max(x1, c.mp.x); z0 = Math.min(z0, c.mp.z); z1 = Math.max(z1, c.mp.z); });
   const w = x1 - x0 + CW + 1.2, d = z1 - z0 + CH + 1.2, tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   const f = expFree(), fh = Math.max(110, f.bottom - f.top), fw = Math.max(160, f.right - f.left);
-  EXP.dist = Math.max(minDist, (w/2)*innerWidth/(fw*tf*camera.aspect), (d/2)*EXP_DIR.y*innerHeight/(fh*tf));
+  EXP.dist = Math.max(minDist*EXP_K, (w/2)*innerWidth/(fw*tf*camera.aspect), (d/2)*EXP_DIR.y*innerHeight/(fh*tf));
   expAim((x0 + x1)/2, (z0 + z1)/2, f);
   expClamp(); expCam();
   if (reduce){ cam.pos.copy(cam.gpos); cam.look.copy(cam.glook); }
@@ -6193,7 +6204,7 @@ function expEnter(o = {}){
   if (!allCards.length) return toast('Todavía no hay cartas para explorar.');
   closeDetail(); $('#tip').hidden = true;
   if (EXP.sig !== expSig()) expBuild();
-  EXP.on = true; EXP.done = false; document.body.classList.add('exploring');
+  EXP.on = true; EXP.done = false; document.body.classList.add('exploring'); expLens(true);
   table = []; hand = []; hoverHand = null; drag = null; layer = 0; hoverAny = hoverFx = null;
   subDecks.forEach(disposeDeckDeco); subDecks = [];
   if (mainLabel){ disposeDeckDeco(mainLabel); mainLabel = null; }
@@ -6203,16 +6214,14 @@ function expEnter(o = {}){
   const keep = new Set(allCards.map(c => c.data.uid)), slow = !!o.slow;
   const fc = o.focus ? allCards.find(c => c.data.uid === o.focus) : null, fb = fc && EXP.blocks ? EXP.blocks.find(b => b.cards.includes(fc)) : null;
   const first = new Set(fb ? fb.cards : fc ? [fc] : []);
-  let k = 0;
   allCards.forEach(c => {
     const was = c.state;
     c.state = 'map'; c.dk = null; c.rev = 0; c.yaw = 0; c.jit = 0;
     c.mapOn = keep.has(c.data.uid);
     if (c.mapOn){
       c.expTmp = !!c.data.lazy; ensureFront(c); c.faceUp = true; c.g.scale.set(1, 1, 1); c.g.visible = true;
-      if (was === 'aside') c.g.position.set(c.mp.x, -1.2, c.mp.z);
-      const core = first.size ? first.has(c) : EXP.core.includes(c), sl = slow ? 1.7 : 1;
-      moveTo(c, V(c.mp.x, T/2, c.mp.z), V(Math.PI, 0, 0), {dur:(core ? 1000 : 900)*sl, arc:core ? 1.6 : 1, delay:core ? (120 + (k++)*90)*sl : (first.size ? 1600 : 500) + Math.random()*(first.size ? 2600 : 700)*sl});
+      // v2026.12.05·4 (pedido del usuario): ya ubicadas en su lugar, sin vuelo de entrada
+      c.anim = null; c.g.position.set(c.mp.x, T/2, c.mp.z); c.g.rotation.set(Math.PI, 0, 0);
     } else { c.anim = null; c.faceUp = false; c.g.visible = false; c.g.position.set(c.mp.x, -60, c.mp.z); }
   });
   if (!EXP.glow){
@@ -6226,16 +6235,19 @@ function expEnter(o = {}){
   if (slow) EXP.slowUntil = performance.now() + 4500;
   if (first.size){
     // arranca ya encima de su grupo (sin recorrer el mapa) y se acerca despacio
-    expFit([...first], 6); cam.look.copy(cam.glook); cam.pos.copy(cam.glook).addScaledVector(EXP_DIR, EXP.dist*1.45);
-    camera.position.copy(cam.pos); camera.lookAt(cam.look);
+    expFit([...first], 6);
   } else {
     // v·30: arranca en el centro del esquema, a una distancia en la que las cartas se leen (no el mapa entero, que de lejos no se lee)
     expFit(EXP.core, 6);
     const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), px = innerWidth <= 760 ? innerWidth*.2 : 72, dl = CW*innerWidth/(2*tf*camera.aspect*px);
     if (EXP.dist > dl){ const cs = EXP.core.filter(c => c.mp), cx = cs.reduce((n, c) => n + c.mp.x, 0)/cs.length, cz = cs.reduce((n, c) => n + c.mp.z, 0)/cs.length; EXP.dist = dl; expAim(cx, cz, expFree()); expClamp(); expCam(); }
   }
+  // la cámara ya está en su lugar (sin acercarse ni recorrer) y nombres, zonas y flechas se ven de entrada
+  cam.pos.copy(cam.gpos); cam.look.copy(cam.glook); camera.position.copy(cam.pos); camera.lookAt(cam.look);
+  EXP.glow.material.opacity = .32;
+  EXP.labels.forEach(L => { L.m.material.opacity = L.op || .9; L.m.visible = true; if (L.area){ L.area.material.opacity = EXP.blocks ? .07 : .1; L.area.visible = true; } });
+  (EXP.arrows || []).forEach(a => { a.mat.opacity = .42; });
   canvasEl.style.cursor = 'grab';
-  Sfx.slide(); Sfx.riffle(24, .6*SPEED, .1);
 }
 function expExit(){
   if (!EXP.on) return;
@@ -6252,7 +6264,7 @@ function expExit(){
     c.expTmp = false;
   });
   expLabelsDispose(); if (EXP.glow) EXP.glow.material.opacity = 0; immCardClose(); EXP.sel = null; expUiOn(false);
-  $('#expHud').hidden = true; setTableVis(true);
+  $('#expHud').hidden = true; setTableVis(true); expLens(false);
   defaultCam(); applyGroups(true); syncExpBtn(); updateStatus();
 }
 // si las cartas se recargan mientras se explora, se sale del mapa sin animar
@@ -6261,7 +6273,7 @@ function expAbort(){
   EXP.on = false; EXP.press = null; EXP.sig = ''; document.body.classList.remove('exploring');
   disposeLinks(linkSel); linkSel.key = ''; linkSel.src = null;
   allCards.forEach(c => { if (!c.bendF) c.body.visible = true; });
-  expLabelsDispose(); $('#expHud').hidden = true; setTableVis(true); syncExpBtn(); EXP.sel = null; expUiOn(false);
+  expLabelsDispose(); $('#expHud').hidden = true; setTableVis(true); expLens(false); syncExpBtn(); EXP.sel = null; expUiOn(false);
 }
 // revela cartas: salen volando desde la carta elegida (o desde su vecina ya visible) hasta su lugar en el mapa
 function expReveal(src, list, o = {}){
@@ -6289,7 +6301,7 @@ function expReveal(src, list, o = {}){
   // si alguna de las nuevas queda fuera de cuadro, la cámara se abre para mostrarlas
   camera.updateMatrixWorld();
   const out = list.some(c => { _dv.set(c.mp.x, 0, c.mp.z).project(camera); return Math.abs(_dv.x) > .9 || _dv.y > .74 || _dv.y < -.62; });
-  if (out) expFit(src ? [src, ...list] : list, EXP.dist*.85);
+  if (out) expFit(src ? [src, ...list] : list, EXP.dist*.85/EXP_K);
   return n;
 }
 function expRevealFrom(c){
@@ -6410,8 +6422,9 @@ function expWheel(e){
 function expUpdate(dt, now){
   if (EXP.glow) EXP.glow.material.opacity += ((EXP.on ? .32 : 0) - EXP.glow.material.opacity)*Math.min(1, dt*2);
   // con «Ver todo el mapa» en celular la cámara se aleja más que el plano lejano de siempre (160)
-  const far = EXP.on ? Math.max(160, Math.round(camera.position.distanceTo(cam.look)*1.4 + 20)) : 160;
-  if (Math.abs(camera.far - far) > 4){ camera.far = far; camera.updateProjectionMatrix(); }
+  // en la vista cenital la cámara está lejos: el plano cercano también se aleja, si no la profundidad pierde precisión
+  const cd = camera.position.distanceTo(cam.look), far = EXP.on ? Math.max(160, Math.round(cd*1.4 + 20)) : 160, nr = EXP.on ? Math.max(1, Math.round(cd*.5)) : 1;
+  if (Math.abs(camera.far - far) > 4 || camera.near !== nr){ camera.far = far; camera.near = nr; camera.updateProjectionMatrix(); }
   if (!EXP.on) return;
   felt.visible = slab.visible = tableRim.visible = underGlow.visible = ring.visible = handLine.visible = false;
   // la carta bajo el cursor (o, si no hay, la elegida) deja a pleno solo a sus vinculadas; el resto baja a la mitad
