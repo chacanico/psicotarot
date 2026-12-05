@@ -126,7 +126,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `bootUnveil` (= `bootProg(1)`) a los 14 s.
   Logo (v2026.12.02·22, pedido del usuario): mientras carga se ve «Psicotarot» grande al centro (`#bootLogo`, IM Fell DW Pica; en Figma
   no hay logo gráfico, la marca es esa palabra). Entra cuando está la tipografía y, con todo cargado, `immBorn` lo desvanece (750 ms) y
-  recién entonces nace el oráculo. Fuera del inicio (otro modo, chat), `bootUnveil` lo saca igual. Después del saludo (`IMM_HELLO`, `immHelloThenMenu`) aparecen las tres cartas; volviendo
+  recién entonces nace el oráculo. Desde v2026.12.05·18 (pedido del usuario) es más grande (`clamp(52px, 18vw, 190px)`) y, mientras carga, crece y se
+  inclina apenas (`blTilt` en `.bl-t`: escala 1,12 y -4°) y después se mece despacio (`blSway`). Fuera del inicio (otro modo, chat), `bootUnveil` lo saca igual. Después del saludo (`IMM_HELLO`, `immHelloThenMenu`) aparecen las tres cartas; volviendo
   al inicio, enseguida. Mesa clásica y exploración están en el menú.
 - Primera pregunta (en celular el mazo ocupa ~44 % del ancho, `IMM.deckS` en `immDeckIntro`, y al abrirse en abanico vuelve a su escala;
   el halo del mazo es un degradado propio, muy suave, sin borde visible): un mazo fino (las cartas del abanico apiladas, `immDeckIntro`) con halo y chispas

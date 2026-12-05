@@ -174,7 +174,7 @@ body.janet .imm-card, body.janet .imc-ask-box, body.janet .ia-caida{background-c
 body.booting #immTop, body.booting .llama{opacity:0; pointer-events:none; transition:none}
 /* arranque: el logo grande al centro mientras carga; cuando todo está listo se va y nace el oráculo */
 #bootLogo{position:fixed; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; pointer-events:none;
-  font:400 clamp(52px, 15vw, 150px)/1 "IM Fell DW Pica", Georgia, serif; letter-spacing:-.01em; color:rgba(255,255,255,.92);
+  font:400 clamp(52px, 18vw, 190px)/1 "IM Fell DW Pica", Georgia, serif; letter-spacing:-.01em; color:rgba(255,255,255,.92);
   text-shadow:0 0 40px rgba(190,160,255,.35); opacity:0; filter:blur(10px); transform:scale(.97);
   transition:opacity 1.3s ease, filter 1.3s ease, transform 1.6s cubic-bezier(.2,.8,.25,1)}
 #bootLogo.in{opacity:1; filter:blur(0); transform:none}
@@ -194,7 +194,12 @@ body.booting #immTop, body.booting .llama{opacity:0; pointer-events:none; transi
   background-position:calc(var(--sx) - var(--o, 0px)) 0, calc(0px - var(--o, 0px)) 0, 0 0;
   -webkit-background-clip:text; background-clip:text; opacity:0}
 #bootLogo.in .bl-l{animation:blJelly 1.25s calc(.15s + var(--i)*60ms) cubic-bezier(.3,.7,.3,1) both, blWob 3.4s calc(1.9s + var(--i)*90ms) ease-in-out infinite}
-#bootLogo.in .bl-t{animation:blShine 3.6s 1s cubic-bezier(.35,.55,.35,1) infinite}
+/* v2026.12.05·18 (pedido del usuario): el logo crece y se inclina apenas mientras carga, y después se mece despacio */
+#bootLogo .bl-t{transform-origin:50% 60%}
+#bootLogo.in .bl-t{animation:blShine 3.6s 1s cubic-bezier(.35,.55,.35,1) infinite, blTilt 3s .2s cubic-bezier(.22,.8,.3,1) both,
+  blSway 5.5s 3.2s ease-in-out infinite alternate}
+@keyframes blTilt{0%{transform:scale(.94) rotate(0deg)} 100%{transform:scale(1.12) rotate(-4deg)}}
+@keyframes blSway{0%{transform:scale(1.12) rotate(-4deg)} 100%{transform:scale(1.15) rotate(-2deg)}}
 @keyframes blShine{0%{--sx:calc(var(--W, 6em) * -1)} 55%, 100%{--sx:calc(var(--W, 6em) * .7)}}
 @keyframes blJelly{0%{opacity:0; transform:translateY(.32em) scale(.55, 1.35)} 32%{opacity:1; transform:translateY(-.04em) scale(1.2, .8)}
   50%{transform:translateY(0) scale(.9, 1.1)} 66%{transform:scale(1.06, .95)} 80%{transform:scale(.98, 1.02)} 100%{opacity:1; transform:none}}
@@ -209,7 +214,7 @@ body.booting #immTop, body.booting .llama{opacity:0; pointer-events:none; transi
 #bootLogo:not(.in) .bl-fx i{animation-play-state:paused}
 @keyframes blTw{0%,100%{opacity:0; transform:scale(.2) rotate(0)} 45%{opacity:1; transform:scale(1) rotate(25deg)} 60%{opacity:.85; transform:scale(.8) rotate(35deg)}}
 @keyframes blUp{0%{opacity:0; transform:translate(0, 0) scale(.6)} 20%{opacity:.9} 100%{opacity:0; transform:translate(var(--dx), -46px) scale(.2)}}
-@media (prefers-reduced-motion: reduce){ #bootLogo .bl-fx{display:none} #bootLogo.in .bl-t, #bootLogo.in .bl-l{animation:none} #bootLogo.in .bl-l{opacity:1} }
+@media (prefers-reduced-motion: reduce){ #bootLogo .bl-fx{display:none} #bootLogo.in .bl-t, #bootLogo.in .bl-l{animation:none} #bootLogo.in .bl-t{transform:scale(1.12) rotate(-4deg)} #bootLogo.in .bl-l{opacity:1} }
 body.imm-on .oracle.or-pre{opacity:0; visibility:hidden}
 body.imm-on .oracle.or-in{transition:opacity 1.8s ease}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none;outline:none;position:relative}
@@ -1795,7 +1800,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·17</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·18</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
