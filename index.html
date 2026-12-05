@@ -1795,7 +1795,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·13</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·14</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -5761,6 +5761,36 @@ let lastFrame = 0, fpsN = 0, fpsT = 0;
 const PAR = {x:0, y:0, tx:0, ty:0}, _pr = new THREE.Vector3(), _pu = new THREE.Vector3(), _po = new THREE.Vector3(), _pl = new THREE.Vector3();
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; PAR.tx = e.clientX/innerWidth*2 - 1; PAR.ty = e.clientY/innerHeight*2 - 1; }, {passive:true});
 document.addEventListener('pointerleave', () => { PAR.tx = PAR.ty = 0; });
+// acelerómetro (celular/tablet): inclinar el aparato mueve el parallax (fondo y cartas) igual que el mouse en compu.
+// Se mide respecto de una posición de reposo que se va acomodando sola (~4 s), así sirve en cualquier postura.
+// En iPhone hay que pedir permiso desde un toque (DeviceOrientationEvent.requestPermission); si no lo dan, queda sin parallax.
+const INCL = {on:false, b:null, g:null, t:0, asked:false, R:18};
+function tiltOrient(e){
+  if (e.beta == null || e.gamma == null) return;
+  let x = e.gamma, y = e.beta;   // gamma: izquierda/derecha; beta: adelante/atrás (en vertical)
+  const a = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  if (a === 90){ x = e.beta; y = -e.gamma; } else if (a === -90 || a === 270){ x = -e.beta; y = e.gamma; } else if (a === 180){ x = -x; y = -y; }
+  const now = performance.now(), dt = INCL.t ? Math.min(.5, (now - INCL.t)/1000) : 0; INCL.t = now;
+  if (INCL.b == null || dt === 0 && !INCL.on){ INCL.b = y; INCL.g = x; }
+  const k = Math.min(1, dt/4); INCL.b += (y - INCL.b)*k; INCL.g += (x - INCL.g)*k;
+  const cl = v => Math.max(-1, Math.min(1, v));
+  INCL.on = true;
+  PAR.tx = cl((x - INCL.g)/INCL.R); PAR.ty = cl((y - INCL.b)/INCL.R);
+  if (typeof IMM !== 'undefined'){ IMM.px = PAR.tx*.5; IMM.py = PAR.ty*.5; }
+}
+function tiltStart(){
+  if (INCL.asked || !window.DeviceOrientationEvent) return; INCL.asked = true;
+  const go = () => addEventListener('deviceorientation', tiltOrient, {passive:true});
+  if (typeof DeviceOrientationEvent.requestPermission === 'function'){
+    DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') go(); }).catch(() => {});
+  } else go();
+}
+if (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches){
+  if (typeof DeviceOrientationEvent.requestPermission === 'function'){
+    const ask = () => { removeEventListener('touchend', ask, true); removeEventListener('click', ask, true); tiltStart(); };
+    addEventListener('touchend', ask, true); addEventListener('click', ask, true);
+  } else tiltStart();
+}
 function frame(now){
   requestAnimationFrame(frame);
   const dt = lastFrame ? Math.min(.05, (now - lastFrame)/1000) : 0; lastFrame = now;
