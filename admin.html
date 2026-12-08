@@ -97,6 +97,31 @@ button.yo{padding:3px 9px; font-size:12px; white-space:nowrap}
 .tag{display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
 .tag.grave{border-color:#e7a597; color:#b4422c; background:#fdf0ed}
 .nota{color:var(--muted); font-size:12px; margin:6px 0 0}
+/* listas con filtros (v2026.12.08·11, pedido del usuario: nada de listas plegadas por fecha): filtros arriba, una sola tabla o una línea de tiempo */
+.vl-f{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:6px 0 10px; font-size:12.5px}
+.vl-f .grp2{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.vl-f input[type=date], .vl-f input[type=search]{font:inherit; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--ink)}
+.vl-f input[type=date]{width:auto} .vl-f input[type=search]{width:auto; min-width:220px}
+.vl-f .chip .ic{width:13px; height:13px; margin-right:4px; vertical-align:-2px}
+.vl-f .chip small{color:var(--muted); margin-left:4px}
+.vl-f .seg{display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; margin-left:auto}
+.vl-f .seg button{border:0; border-radius:0; padding:5px 12px; font-size:12px; background:var(--panel)} .vl-f .seg button.on{background:var(--violet); color:#fff}
+.vl-n{color:var(--muted); font-size:12px; margin:0 0 6px}
+.vl-b .tw{max-height:70vh}
+.mini{display:inline-flex; gap:3px; align-items:center; vertical-align:middle; margin-right:6px} .mini img{width:16px; height:28px; object-fit:cover; border-radius:2px; box-shadow:0 0 0 1px var(--line)}
+.tl{overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:12px; background:var(--panel)}
+.tl-in{position:relative}
+.tl-ax{position:sticky; top:0; z-index:3; height:28px; background:var(--panel); border-bottom:1px solid var(--line)}
+.tl-ax span{position:absolute; top:7px; font-size:11px; color:var(--muted); white-space:nowrap; padding-left:4px; border-left:1px solid var(--line)}
+.tl-r{position:relative; height:34px; border-bottom:1px solid var(--soft)}
+.tl-r .lb{position:sticky; left:0; z-index:2; display:inline-flex; align-items:center; gap:4px; height:100%; padding:0 10px; width:150px; box-sizing:border-box; background:var(--panel); border-right:1px solid var(--line); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tl-d{position:absolute; top:0; bottom:0; border-left:1px dashed var(--line)}
+.tl-m{position:absolute; top:6px; width:22px; height:22px; margin-left:-11px; border-radius:50%; display:grid; place-items:center; color:#fff; background:var(--c, var(--violet)); box-shadow:0 0 0 2px var(--panel); cursor:default}
+.tl-m .ic{width:13px; height:13px}
+.tl-m.img{width:14px; height:24px; top:5px; margin-left:-7px; border-radius:2px; background:var(--c) center/cover; box-shadow:0 0 0 2px var(--c)}
+.tl-m:hover{z-index:4; transform:scale(1.6)}
+.tl-ley{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:var(--muted); margin:8px 0 0} .tl-ley i{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px}
+
 /* insights de las respuestas (IA) */
 .ai-h{display:flex; align-items:center; gap:12px; flex-wrap:wrap} .ai-h h3{margin:0; flex:1}
 .ai-h button{font-size:13px} .ai-h button:disabled{opacity:.6; cursor:wait}
@@ -252,15 +277,14 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
     <div class="tw"><table id="cqFr"></table></div>
     <p class="nota">Las más recientes donde la persona esquivó, dijo «No sé» o respondió con una o dos palabras, con la pregunta de la mesa que la provocó. Sirve para revisar los prompts.</p>
     <h2>Tiradas de punta a punta <small class="muted" id="cqTN"></small></h2>
-    <div class="chips" id="cqF"></div>
-    <div id="cqT" class="lista-alta"></div>
+    <div id="cqT"></div>
     </section>
     <section class="tab" data-tab="devol">
     <h2>Qué tan previsible es la mesa</h2>
     <div class="ins" id="prev"></div>
     <p class="nota">Señales de que una tirada se vuelve previsible: «Es algo que ya sabía» al final, cartas que no resuenan (lo juzga la IA con la respuesta siguiente), «No sé» / «No me representa» durante la tirada (opciones de las tiradas especial y profunda, o dichas así) y respuestas que dicen «ya lo sé» u «obvio». La mesa se retroalimenta con esto: las cartas gastadas (las que salen más de 2,5 veces el promedio) se le avisan a la IA en cada carta para que no las elija por costumbre, y si alguien dice que algo ya lo sabe o no le resonó, la próxima carta busca otro ángulo. Contado desde v2026.12.02·30, salvo las devoluciones del final.</p>
     <h2>Devoluciones del final <small class="muted" id="rvN"></small></h2>
-    <div id="rvT" class="lista-alta"></div>
+    <div id="rvT"></div>
     <p class="nota">«¿Cómo te resultó esta lectura?» al final de cada tirada (desde v2026.12.02·13), agrupadas por día. En las tiradas especial y profunda, si la lectura no encajó, la persona cuenta qué no encajó y la mesa la revisa: ese texto aparece debajo. Se guardan sin el identificador de la persona.</p>
     </section>
     <section class="tab" data-tab="lugares">
@@ -309,7 +333,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
     <h2>Personas (navegadores) · las que volvieron tienen marca dorada</h2>
     <div class="tw"><table id="vis"></table></div>
     <h2>Últimos eventos <small class="muted" id="evN"></small></h2>
-    <div id="ev" class="lista-alta"></div>
+    <div id="ev"></div>
     <p class="muted">Cada «persona» es un navegador: el mismo usuario en otro dispositivo, otro navegador o en modo incógnito cuenta como otra. No se guardan nombres; las preguntas y las respuestas se guardan aparte, anonimizadas y sin ligarlas a la persona.</p>
     </section>
   </main>
@@ -420,21 +444,70 @@ async function cargar(){
   // últimos eventos: agrupados por día (el más reciente abierto), con cuántos hubo de cada tipo y cuántas personas
   const EV = j.eventos || [];
   $('#evN').textContent = EV.length ? `· ${EV.length}` : '';
-  $('#ev').innerHTML = grupos(EV, e => diaKey(e.t), {
-    vacio:'Todavía no hay eventos.',
-    sum:(k, L) => `<b>${esc(diaNom(L[0].t))}</b><span>${L.length} ${L.length === 1 ? 'evento' : 'eventos'} · ${new Set(L.map(e => e.v)).size} ${new Set(L.map(e => e.v)).size === 1 ? 'persona' : 'personas'}</span><span class="muted">${esc(cuenta(L, e => NOM[e.e] || e.e))}</span>`,
-    head:'<tr><th>Hora</th><th>Persona</th><th>Qué</th><th>Detalle</th><th>Versión</th></tr>',
-    row:e => `<tr><td>${hora(e.t)}</td><td class="lgs">${ic('persona')}${esc(String(e.v).slice(0, 8))}</td><td class="lgs">${icEv(e.e)}${esc(NOM[e.e] || e.e)}</td><td class="muted">${esc(Object.entries(e.d || {}).map(([k, x]) => k + ': ' + x).join(', '))}</td><td class="muted">${esc(e.ver || '')}</td></tr>`});
+  const detEv = e => Object.entries(e.d || {}).filter(([k]) => k !== 'tid').map(([k, x]) => k + ': ' + x).join(', ');
+  vistaLista('#ev', {items:EV, tipo:e => e.e, tipoNom:k => NOM[k] || k, tipoIc:icEv, buscar:'Buscar persona, carta o detalle', vacio:'Todavía no hay eventos con estos filtros.',
+    carril:e => e.v, carrilPl:'personas', carrilNom:(k, xs) => `${ic('persona')}${esc(String(k).slice(0, 8))} <small class="muted">${xs.length}</small>`,
+    texto:e => [e.v, NOM[e.e] || e.e, detEv(e), e.ciudad, e.pais, e.ver].join(' '), cartas:e => e.d && e.d.carta ? [e.d.carta] : [],
+    titulo:e => `${fecha(e.t)} · ${String(e.v).slice(0, 8)} · ${NOM[e.e] || e.e}${detEv(e) ? ' · ' + detEv(e) : ''}`,
+    head:'<tr><th>Cuándo</th><th>Persona</th><th>Qué</th><th>Detalle</th><th>Lugar</th><th>Versión</th></tr>',
+    row:e => `<tr><td>${fecha(e.t)}</td><td class="lgs">${ic('persona')}${esc(String(e.v).slice(0, 8))}</td><td class="lgs">${icEv(e.e)}${esc(NOM[e.e] || e.e)}</td><td class="muted">${e.d && e.d.carta ? mini([e.d.carta]) : ''}${esc(detEv(e))}</td><td>${flag(e.pais)}${esc(lugar(e.pais, e.ciudad))}${e.dev ? ' · ' + esc(e.dev) : ''}</td><td class="muted">${esc(e.ver || '')}</td></tr>`});
   mostrarTab();
   ceros();
 }
-// grupos desplegables: arma un <details> por clave (en el orden en que aparecen; las listas vienen de la más nueva a la más vieja),
-// con un resumen y la tabla de sus filas. Solo el primero (el más reciente) queda abierto.
-function grupos(items, key, o){
-  if (!items.length) return `<div class="tw"><table><tr><td class="muted">${esc(o.vacio || 'Todavía sin datos.')}</td></tr></table></div>`;
-  const G = new Map(); items.forEach(x => { const k = key(x); if (!G.has(k)) G.set(k, []); G.get(k).push(x); });
-  return [...G].map(([k, L], i) => `<details class="grp"${i === 0 ? ' open' : ''}><summary>${o.sum(k, L)}</summary><div class="tw"><table>${o.head}${L.map(o.row).join('')}</table></div></details>`).join('');
+// ---------- listas con filtros y línea de tiempo (v2026.12.08·11, pedido del usuario) ----------
+// En vez de plegar por fecha: filtros arriba (fechas, tipo, búsqueda), una sola tabla y una vista de línea de tiempo con íconos y
+// miniaturas de cartas. cfg: {items, tipo(x), tipoNom(k), tipoIc(k), carril(x) y carrilNom(k) para las filas de la línea de tiempo,
+// head, row(x), texto(x) para buscar, cartas(x) → nombres de cartas, titulo(x) para el globito}.
+const VL = {};
+const VL_COL = ['#6d5bd0', '#a5741f', '#2f8f6b', '#c0513c', '#3b7dd8', '#8e4fb0', '#d08a2e', '#4b8d9a', '#b0407a', '#6b7a2f', '#59607a', '#c9a227'];
+const diaIso = t => diaKey(t);
+function vistaLista(id, cfg){
+  const el = $(id), st = VL[id] = VL[id] || {desde:'', hasta:'', tipos:new Set(), q:'', vista:'tabla'};
+  st.cfg = cfg;
+  const tipos = {}; cfg.items.forEach(x => { const k = cfg.tipo(x); tipos[k] = (tipos[k] || 0) + 1; });
+  const orden = Object.keys(tipos).sort((a, b) => tipos[b] - tipos[a]); st.col = {}; orden.forEach((k, i) => st.col[k] = VL_COL[i % VL_COL.length]);
+  const hoy = diaIso(Date.now()), hace = n => diaIso(Date.now() - n * 864e5);
+  el.innerHTML = `<div class="vl-f">
+    <span class="grp2"><input type="date" data-f="desde" value="${st.desde}" aria-label="Desde"> a <input type="date" data-f="hasta" value="${st.hasta}" aria-label="Hasta">
+      ${[['Hoy', hoy, hoy], ['Ayer', hace(1), hace(1)], ['7 días', hace(6), ''], ['30 días', hace(29), ''], ['Todo', '', '']].map(([t, a, b]) => `<button class="chip" data-r="${a}|${b}">${t}</button>`).join('')}</span>
+    <input type="search" data-f="q" placeholder="${esc(cfg.buscar || 'Buscar')}" value="${esc(st.q)}">
+    <span class="seg" role="group" aria-label="Vista"><button data-v="tabla">Tabla</button><button data-v="linea">Línea de tiempo</button></span>
+  </div><div class="vl-f grp2 vl-tipos">${orden.map(k => `<button class="chip" data-t="${esc(k)}">${cfg.tipoIc ? cfg.tipoIc(k) : ''}${esc(cfg.tipoNom(k))}<small>${tipos[k]}</small></button>`).join('')}</div>
+  <p class="vl-n"></p><div class="vl-b"></div>`;
+  el.querySelectorAll('input[data-f]').forEach(i => i.addEventListener('input', () => { st[i.dataset.f] = i.value; vlPintar(id); }));
+  el.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { [st.desde, st.hasta] = b.dataset.r.split('|');
+    el.querySelector('[data-f=desde]').value = st.desde; el.querySelector('[data-f=hasta]').value = st.hasta; vlPintar(id); }));
+  el.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.t; st.tipos.has(k) ? st.tipos.delete(k) : st.tipos.add(k); vlPintar(id); }));
+  el.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { st.vista = b.dataset.v; vlPintar(id); }));
+  vlPintar(id);
+  if (cfg.cartas && !MAZO) mazoImgs().then(() => vlPintar(id));
 }
+function vlPintar(id){
+  const el = $(id), st = VL[id], cfg = st.cfg, q = rdNormA(st.q);
+  el.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', st.tipos.has(b.dataset.t)));
+  el.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === st.vista));
+  el.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === st.desde + '|' + st.hasta));
+  const L = cfg.items.filter(x => { const d = diaIso(x.t); return (!st.desde || d >= st.desde) && (!st.hasta || d <= st.hasta)
+    && (!st.tipos.size || st.tipos.has(cfg.tipo(x))) && (!q || rdNormA(cfg.texto(x)).includes(q)); });
+  el.querySelector('.vl-n').textContent = `${L.length} de ${cfg.items.length}` + (cfg.carril ? ` · ${new Set(L.map(cfg.carril)).size} ${cfg.carrilPl || 'filas'}` : '');
+  const b = el.querySelector('.vl-b');
+  if (!L.length){ b.innerHTML = `<div class="tw"><table><tr><td class="muted">${esc(cfg.vacio || 'Nada con estos filtros.')}</td></tr></table></div>`; return; }
+  if (st.vista === 'tabla'){ b.innerHTML = `<div class="tw"><table>${cfg.head}${L.map(cfg.row).join('')}</table></div>`; return; }
+  // línea de tiempo: una fila por carril (persona o tipo), el tiempo de izquierda a derecha, una marca por evento
+  const t0 = Math.min(...L.map(x => +x.t)), t1 = Math.max(...L.map(x => +x.t)), d0 = new Date(t0); d0.setHours(0, 0, 0, 0);
+  const d1 = new Date(t1); d1.setHours(24, 0, 0, 0); const dias = Math.max(1, Math.round((d1 - d0) / 864e5));
+  const LB = 150, W = Math.max(b.clientWidth - LB - 20 || 800, dias * (dias <= 2 ? 520 : dias <= 7 ? 220 : 90)), X = t => LB + 10 + (t - d0) / (d1 - d0) * W;
+  const carril = cfg.carril || cfg.tipo, C = new Map(); L.forEach(x => { const k = carril(x); if (!C.has(k)) C.set(k, []); C.get(k).push(x); });
+  const ticks = []; for (let i = 0; i <= dias; i++){ const t = +d0 + i * 864e5; ticks.push(t); }
+  const marca = x => { const k = cfg.tipo(x), col = st.col[k], cs = cfg.cartas ? cfg.cartas(x) : [], im = cs.length && MAZO && MAZO[cs[0]];
+    return im ? `<span class="tl-m img" style="left:${X(+x.t)}px; --c:${col}; background-image:url('${esc(im)}')" title="${esc(cfg.titulo(x))}"></span>`
+      : `<span class="tl-m" style="left:${X(+x.t)}px; --c:${col}" title="${esc(cfg.titulo(x))}">${cfg.tipoIc ? cfg.tipoIc(k) : ''}</span>`; };
+  b.innerHTML = `<div class="tl"><div class="tl-in" style="width:${LB + W + 20}px"><div class="tl-ax">${ticks.slice(0, -1).map(t => `<span style="left:${X(t)}px">${esc(diaNom(t))}</span>`).join('')}</div>`
+    + [...C].map(([k, xs]) => `<div class="tl-r">${ticks.map(t => `<span class="tl-d" style="left:${X(t)}px"></span>`).join('')}<span class="lb" title="${esc(cfg.carrilNom ? cfg.carrilNom(k, xs) : k)}">${cfg.carrilNom ? cfg.carrilNom(k, xs) : esc(cfg.tipoNom(k))}</span>${xs.map(marca).join('')}</div>`).join('')
+    + `</div></div><div class="tl-ley">${Object.keys(st.col).map(k => `<span><i style="background:${st.col[k]}"></i>${esc(cfg.tipoNom(k))}</span>`).join('')}${cfg.cartas ? '<span>· las cartas se ven con su frente</span>' : ''}</div>`;
+}
+const rdNormA = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const mini = (nombres, max = 5) => MAZO && nombres.length ? `<span class="mini">${nombres.slice(0, max).filter(n => MAZO[n]).map(n => `<img src="${esc(MAZO[n])}" alt="${esc(n)}" title="${esc(n)}" loading="lazy">`).join('')}</span>` : '';
 // cuántos de cada tipo, de mayor a menor: «3 Salió una carta · 2 Entró»
 const cuenta = (L, f, max = 5) => { const c = {}; L.forEach(x => { const k = f(x); if (k) c[k] = (c[k] || 0) + 1; }); const e = Object.entries(c).sort((a, b) => b[1] - a[1]); return e.slice(0, max).map(([k, n]) => n + ' ' + k).join(' · ') + (e.length > max ? ' · …' : ''); };
 const diaKey = t => { const d = new Date(+t || 0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -608,14 +681,14 @@ function extras(j){
   const RV = j.reviews || [], RVN = {descubri:'Me hizo descubrir algo', parcial:'Tiene sentido parcialmente', sabia:'Es algo que ya sabía', no:'No me representa'};
   $('#rvN').textContent = RV.length ? `· ${RV.filter(x => x.e === 'satisfaccion').length} respuestas` : '';
   // agrupadas por día (el más reciente abierto), con cuántas hubo de cada respuesta y cuántas contaron qué no encajó
-  $('#rvT').innerHTML = grupos(RV, x => diaKey(x.t), {
-    vacio:'Todavía no hay devoluciones.',
-    sum:(k, L) => { const S = L.filter(x => x.e !== 'revision'), n = L.length - S.length;
-      return `<b>${esc(diaNom(L[0].t))}</b><span>${S.length} ${S.length === 1 ? 'devolución' : 'devoluciones'}${n ? ` · ${n} con texto` : ''}</span><span class="muted">${esc(cuenta(S, x => RVN[x.fb] || x.fb))}</span>`; },
-    head:'<tr><th>Hora</th><th>Modo</th><th>Respuesta</th><th>Cartas</th><th>Lugar</th></tr>',
+  const RVK = {...RVN, revision:'Contó qué no encajó'}, lista = x => String(x.cartas || '').split(/,\s*/).filter(Boolean);
+  vistaLista('#rvT', {items:RV, tipo:x => x.e === 'revision' ? 'revision' : x.fb, tipoNom:k => RVK[k] || k, tipoIc:k => ic(k === 'revision' ? 'lista' : FB_IC[k]), buscar:'Buscar carta, modo o texto',
+    vacio:'Todavía no hay devoluciones con estos filtros.', texto:x => [RVK[x.fb], x.modo, x.cartas, x.texto, x.pais].join(' '), cartas:lista,
+    titulo:x => `${fecha(x.t)} · ${x.e === 'revision' ? 'Lo que no encajó: ' + (x.texto || '') : (RVN[x.fb] || x.fb) + (x.cartas ? ' · ' + x.cartas : '')}`,
+    head:'<tr><th>Cuándo</th><th>Modo</th><th>Respuesta</th><th>Cartas</th><th>Lugar</th></tr>',
     row:x => x.e === 'revision'
-      ? `<tr><td>${hora(x.t)}</td><td colspan="4" style="white-space:normal"><span class="muted">Lo que no encajó (${esc(RVN[x.fb] || x.fb)}):</span> «${esc(x.texto || '')}»</td></tr>`
-      : `<tr><td>${hora(x.t)}</td><td>${esc(x.modo)}${x.noa ? ' · NOA' : ''}</td><td class="lgs"><b>${ic(FB_IC[x.fb])}${esc(RVN[x.fb] || x.fb)}</b></td><td>${esc(x.cartas || (x.n ? x.n + ' cartas' : ''))}</td><td>${flag(x.pais)}${esc(x.pais || '')} · ${esc(x.dev || '')}</td></tr>`});
+      ? `<tr><td>${fecha(x.t)}</td><td>${esc(x.modo)}</td><td colspan="3" style="white-space:normal">${ic('lista')}<span class="muted">Lo que no encajó (${esc(RVN[x.fb] || x.fb)}):</span> «${esc(x.texto || '')}»</td></tr>`
+      : `<tr><td>${fecha(x.t)}</td><td>${esc(x.modo)}${x.noa ? ' · NOA' : ''}</td><td class="lgs"><b>${ic(FB_IC[x.fb])}${esc(RVN[x.fb] || x.fb)}</b></td><td>${mini(lista(x))}${esc(x.cartas || (x.n ? x.n + ' cartas' : ''))}</td><td>${flag(x.pais)}${esc(x.pais || '')} · ${esc(x.dev || '')}</td></tr>`});
   // v2026.12.03·2: una sola fuente para «quién prendió el modo NOA»: las personas con noa_on (lo mismo que cuenta el resumen),
   // con el detalle de pt:noa cuando existe (antes solo se guardaba si la persona había escrito su nombre)
   const NL = j.noa || [], VN = (j.visitantes || []).filter(v => v.noa > 0), PV = new Map(VN.map(v => [v.id, v]));
@@ -675,7 +748,7 @@ const PASO_NOM = {intro:'En la intro', nombre:'Al pedirle el nombre', pregunta:'
 const FB_NOM = {descubri:'Descubrió algo', parcial:'Tiene sentido en parte', sabia:'Ya lo sabía', no:'No me representa'};
 const verKey = v => { const m = /v(\d{4})\.(\d\d)\.(\d\d)·(\d+)/.exec(v || ''); return m ? +(m[1] + m[2] + m[3]) * 1000 + +m[4] : 0; };
 const seFue = t => !t.fin && !!t.ab && t.ult === 'abandono';
-let CQ_VER = 0, CQ_F = '';
+let CQ_VER = 0;
 function pintarCalidad(){
   if (!DATA) return;
   const j = DATA, pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
@@ -721,24 +794,27 @@ function pintarCalidad(){
   $('#cqFrN').textContent = FR.length ? `· ${FR.length}` : '';
   $('#cqFr').innerHTML = FR.length ? `<tr><th>Cuándo</th><th>Tipo</th><th>Pregunta de la mesa</th><th>Respuesta</th><th>Carta</th></tr>` + FR.map(x => `<tr><td>${fecha(x.t)}</td><td>${esc(QK_NOM[x.qk] || '—')}${x.qp ? `<br><small class="muted">${esc(x.qp)}</small>` : ''}</td><td class="q"><span class="txt">${esc(x.pq)}</span></td><td class="q"><span class="txt">${esc(x.r)}</span></td><td class="n">${x.n || '—'}</td></tr>`).join('')
     : '<tr><td class="muted">Todavía ninguna.</td></tr>';
-  // tiradas de punta a punta, con filtros
-  const FIL = [['', 'Todas'], ['descubri', 'Descubrió algo'], ['parcial', 'En parte'], ['sabia', 'Ya lo sabía'], ['no', 'No me representa'], ['fue', 'Se fueron']];
-  $('#cqF').innerHTML = FIL.map(([k, t]) => `<button class="chip${CQ_F === k ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
-  const L = T.filter(t => !CQ_F || (CQ_F === 'fue' ? seFue(t) : t.fb === CQ_F)).slice(0, 120), RT = {}; R.slice().reverse().forEach(x => (RT[x.tid] = RT[x.tid] || []).push(x)); Object.values(RT).forEach(l => l.sort((a, b) => (+a.n || 0) - (+b.n || 0)));
-  $('#cqTN').textContent = `· ${L.length}${L.length === 120 ? ' (las más recientes)' : ''}`;
-  $('#cqT').innerHTML = L.length ? L.map(t => { const q = Q.get(t.tid), rs = RT[t.tid] || [], rv = RV.filter(x => x.tid === t.tid);
-    const fin = t.fb ? FB_NOM[t.fb] || t.fb : seFue(t) ? 'Se fue · ' + (PASO_NOM[t.ab] || t.ab).toLowerCase() : t.fin ? 'Lectura final, sin devolución' : 'Sin final registrado';
-    const items = [q ? `<li><b>Pregunta</b> <small>· ${esc(q.cat || '')}${q.tono ? ' · ' + esc(q.tono) : ''}</small><br><span class="qx"><span class="txt">${esc(q.q)}</span></span></li>` : (t.cat ? `<li><b>Pregunta</b> <small>· ${esc(t.cat)}</small></li>` : '')]
+  // tiradas de punta a punta: una fila por tirada con todo su recorrido, filtros y línea de tiempo (sin listas plegadas)
+  const RT = {}; R.slice().reverse().forEach(x => (RT[x.tid] = RT[x.tid] || []).push(x)); Object.values(RT).forEach(l => l.sort((a, b) => (+a.n || 0) - (+b.n || 0)));
+  const FIN_K = t => t.fb ? t.fb : seFue(t) ? 'fue' : t.fin ? 'fin' : 'abierta', FIN_N = {...FB_NOM, fue:'Se fue', fin:'Lectura final, sin devolución', abierta:'Sin final registrado'};
+  const FIN_I = {descubri:'foco', parcial:'medio', sabia:'tilde', no:'cruz', fue:'salir', fin:'estrella', abierta:'pulso'};
+  const recorrido = t => { const q = Q.get(t.tid), rs = RT[t.tid] || [], rv = RV.filter(x => x.tid === t.tid);
+    const items = [q ? `<li><b>Pregunta</b> <small>· ${esc(q.cat || '')}${q.tono ? ' · ' + esc(q.tono) : ''}</small><br><span class="qx"><span class="txt">${esc(q.q)}</span></span></li>` : '']
       .concat(+t.f_fuera || +t.f_incompleta ? [`<li><small>La mesa pidió otra pregunta (${+t.f_fuera ? 'fuera de tema' : 'incompleta'}).</small></li>`] : [])
       .concat(+t.f_futuro ? ['<li><small>Pregunta sobre el futuro: la mesa aclaró que no predice.</small></li>'] : [])
       .concat(rs.map(x => { const r = t['r' + x.n]; return `<li><b>${esc(QK_NOM[x.qk] || 'La mesa preguntó')}</b> <small>· ${x.n ? 'después de la carta ' + x.n : 'antes de las cartas'}${x.qp ? ' · apunta a ' + esc(x.qp) : ''}${x.apertura ? ' · ' + esc(x.apertura) : ''}${r ? ' · la carta le resonó: ' + (r === 'si' ? 'sí' : esc(r)) : ''}</small><br><span class="qx"><span class="txt">${esc(x.pq)} → ${esc(x.r)}</span></span></li>`; }))
-      .concat([`<li><b>${esc(fin)}</b> <small>· ${+t.n || 0} ${+t.n === 1 ? 'carta' : 'cartas'}${t.pr ? ' · vio prácticas' : ''}${t.sh ? ' · compartió' : ''}</small></li>`])
+      .concat(seFue(t) ? [`<li><small>Se fue ${esc((PASO_NOM[t.ab] || t.ab).toLowerCase())}${t.abk ? ' (' + esc(QK_NOM[t.abk] || t.abk) + ')' : ''}.</small></li>`] : [])
       .concat(rv.map(x => `<li><small>Lo que no encajó:</small> <span class="qx"><span class="txt">${esc(x.texto)}</span></span></li>`));
-    return `<details class="grp"><summary><b>${esc(fecha(t.t))}</b><span>${esc(t.cat || 'Sin categoría')} · ${+t.n || 0} ${+t.n === 1 ? 'carta' : 'cartas'}${t.noa ? ' · NOA' : ''}</span><span class="muted">${esc(fin)} · ${esc(t.ver || '')}</span></summary><ol class="cq-tl">${items.join('')}</ol></details>`; }).join('')
-    : '<div class="tw"><table><tr><td class="muted">Todavía no hay tiradas con id para mostrar.</td></tr></table></div>';
+    return `<ol class="cq-tl">${items.join('')}</ol>`; };
+  $('#cqTN').textContent = '';
+  vistaLista('#cqT', {items:T, tipo:FIN_K, tipoNom:k => FIN_N[k] || k, tipoIc:k => ic(FIN_I[k]), buscar:'Buscar categoría, pregunta o respuesta', vacio:'Todavía no hay tiradas con id para mostrar.',
+    carril:t => t.cat || 'Sin categoría', carrilPl:'categorías', carrilNom:(k, xs) => `${icCat(k)}${esc(k)} <small class="muted">${xs.length}</small>`,
+    texto:t => [t.cat, (Q.get(t.tid) || {}).q, ...(RT[t.tid] || []).map(x => x.pq + ' ' + x.r), FIN_N[FIN_K(t)], t.ver].join(' '),
+    titulo:t => `${fecha(t.t)} · ${t.cat || 'Sin categoría'} · ${+t.n || 0} cartas · ${FIN_N[FIN_K(t)]}`,
+    head:'<tr><th>Cuándo</th><th>Categoría</th><th>Recorrido</th><th>Cartas</th><th>Cómo terminó</th><th>Versión</th></tr>',
+    row:t => `<tr><td>${fecha(t.t)}</td><td class="lgs">${icCat(t.cat || '')}${esc(t.cat || '—')}${t.noa ? ' · NOA' : ''}</td><td style="white-space:normal; min-width:340px">${recorrido(t)}</td><td class="n">${+t.n || 0}</td><td class="lgs">${ic(FIN_I[FIN_K(t)])}${esc(FIN_N[FIN_K(t)])}${t.pr ? '<br><small class="muted">vio prácticas</small>' : ''}${t.sh ? '<br><small class="muted">compartió</small>' : ''}</td><td class="muted">${esc(t.ver || '')}</td></tr>`});
 }
 $('#cqVer').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; CQ_VER = b.dataset.v ? verKey(b.dataset.v) : 0; pintarCalidad(); });
-$('#cqF').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; CQ_F = b.dataset.f; pintarCalidad(); });
 // qué responden: indicadores, emoción, apertura, temas, la tabla (desenfocada) y los insights de la IA
 const AP_NOM = {evita:'Evita o esquiva', breve:'Breve', concreta:'Concreta', profunda:'Profunda'};
 // v·30: señales de previsibilidad (ver la nota de la pestaña Devoluciones)

@@ -927,8 +927,11 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   quedaron contadas, sin texto. GET también devuelve `guardadas` (cuántas preguntas, respuestas y devoluciones hay guardadas).
 - Panel en pestañas (v·29, pedido del usuario): barra fija arriba (Resumen, Preguntas y respuestas, Devoluciones, Lugares y origen,
   Cartas, Consumo de APIs, Modo NOA, Personas y eventos; la elegida en `mesa-admin-tab`). El mapa se dibuja recién cuando su pestaña se
-  ve; las burbujas y el gráfico de ElevenLabs se redibujan al abrir la suya. Modo NOA agrupado por persona; devoluciones y últimos eventos
-  por día, en grupos plegables (`<details>`, abierto solo el más reciente) con un resumen en el encabezado.
+  ve; las burbujas y el gráfico de ElevenLabs se redibujan al abrir la suya. Modo NOA agrupado por persona. Listas sin plegar por fecha (v2026.12.08·11, pedido
+  del usuario): últimos eventos, devoluciones y tiradas de punta a punta usan `vistaLista(id, cfg)`: filtros arriba (desde/hasta, atajos
+  Hoy/Ayer/7/30 días/Todo, chips por tipo con ícono y cantidad, búsqueda sin tildes), una sola tabla o una «Línea de tiempo» (una fila por
+  persona o categoría, el tiempo de izquierda a derecha, una marca con ícono por evento; las cartas, con su frente en miniatura, `MAZO`).
+  Las miniaturas de cartas también van en las tablas (`mini`).
 - Consumo de las APIs: `uso(api, modelo, {in, out, car, seg})` en `api/_datos.js` suma llamadas, tokens, caracteres y
   segundos en `pt:uso` y `pt:usodia:<día>` (campos «api|modelo|dato»). Lo llaman `api/lectura` (tokens de Claude, también la
   corrección), `api/evento` (clasificar), `api/voz` (caracteres; tokens en Gemini) y `api/transcribir` (tokens o segundos).
