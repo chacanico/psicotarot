@@ -233,6 +233,14 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `data-k` aprietan los botones de la barra clásica. «Comenzar de nuevo» y la voz solo se ven en la tirada.
 - Exploración: todas las cartas a la vista desde el principio (`#expHud` oculto; revelar y doble toque ya no se usan). Sin hilos ni
   resaltado al pasar el mouse: solo la carta elegida muestra sus vínculos.
+- Explorar simple (v2026.12.08·17, pedido del usuario; Figma «Psicotarot» › «Explore mode», nodo 264:8494): reemplaza al mapa 3D. Es una capa
+  DOM (`#ex2`, sección `explorar simple`, estado `EX2`) sobre el cielo cósmico; `body.ex2-on` oculta el 3D y el oráculo. `immBootTo('explore')`
+  e `immGoExplore(uid)` llaman a `ex2Open({uid})`; `immHome` la cierra (`ex2Close`). Pestañas «Categorías» (carrusel de dorsos de cada
+  categoría con su descripción; tocar la del medio abre sus cartas) y «Cartas» (barra de categoría con flechas, carrusel de frentes, descripción
+  y «Ver detalles»). Carrusel `ex2Stage`: flechas, teclado y deslizar. Detalle (`ex2Detail`): nombre con flechas (cartas de la categoría),
+  etiqueta de la categoría (vuelve a sus cartas), chips con las secciones de la carta tal cual (`secciones`), «Para preguntarte» (`pregunta`) y
+  «Relacionadas (N)» (`ex2Rel`: vínculos salientes, entrantes y a mano), con la carta desenfocada detrás. Buscador (lupa): por nombre sin
+  tildes, lo escrito claro y el resto tenue; Enter abre la primera. El mapa 3D (`expEnter` y lo de abajo) queda en el código sin uso.
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
   - Vista cenital (v2026.12.05·5, pedido del usuario): las cartas aparecen ya ubicadas, sin vuelo de entrada ni sonido, y la cámara
     mira derecho hacia abajo casi sin perspectiva: `expLens(on)` cierra el ángulo a `EXP_FOV` (2°) y todas las distancias de
