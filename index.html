@@ -308,7 +308,7 @@ button.icon{padding:9px 10px}
 .hint.hidden{display:none}
 
 .toast{
-  position:fixed; left:50%; z-index:6; transform:translate(-50%, 8px);
+  position:fixed; left:50%; z-index:90; transform:translate(-50%, 8px);
   top:calc(env(safe-area-inset-top,0px) + 92px);
   background:var(--ink); color:var(--bg); border-radius:12px; padding:10px 14px;
   font-size:14px; max-width:min(460px, calc(100% - 24px)); text-align:center;
@@ -557,7 +557,7 @@ body.exp-grp .exp-sheet{transform:translateY(105%)}
 }
 
 /* editor de cartas */
-.editor{position:fixed; inset:0; z-index:11; background:var(--bg); color:var(--ink); display:flex; flex-direction:column;
+.editor{position:fixed; inset:0; z-index:13; background:var(--bg); color:var(--ink); display:flex; flex-direction:column;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
 .editor[hidden]{display:none}
 .ed-head{display:flex; gap:10px; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap}
@@ -890,7 +890,7 @@ body.rd-listening .wave i{background:#C9C5F2}
 .chips .tagin{flex:1; min-width:150px; border-style:dashed}
 .ed-empty{color:var(--muted); padding:30px 0; max-width:60ch}
 
-.picker{position:fixed; inset:0; z-index:12; background:rgba(10,8,25,.45); display:grid; place-items:center; padding:20px}
+.picker{position:fixed; inset:0; z-index:14; background:rgba(10,8,25,.45); display:grid; place-items:center; padding:20px}
 .picker[hidden]{display:none}
 .pk-box{width:min(560px, 100%); max-height:min(80vh, 720px); display:flex; flex-direction:column; gap:10px; background:var(--bg); color:var(--ink);
   border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:0 24px 60px rgba(10,8,25,.35)}
@@ -1774,6 +1774,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
     <div class="seg" role="group" aria-label="Vista"><button data-view="fichas" aria-pressed="true">Fichas</button><button data-view="galeria" aria-pressed="false">Galería</button><button data-view="tabla" aria-pressed="false">Tabla</button></div>
     <div class="seg miss" role="group" aria-label="Mostrar solo cartas incompletas"><button data-miss="desc" aria-pressed="false">Sin descripción</button><button data-miss="img" aria-pressed="false">Sin imagen</button></div>
     <button type="button" class="quiet ed-load" data-in="inFronts">Cargar frentes</button><button type="button" class="quiet ed-load" data-in="inBacks">Cargar dorso</button>
+    <button id="edPub" class="primary" hidden disabled>Todo publicado</button>
     <button id="edClose" class="primary">Listo</button>
   </header>
   <div class="ed-body">
@@ -1834,7 +1835,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·15</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·16</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -3006,7 +3007,8 @@ let allCards = [], deck = [], hand = [], table = [];
 // versión exportada: fuera del visor de Claude no existe window.claude; los datos y modelos se leen de carpetas junto al HTML
 const STANDALONE = !window.claude;
 let ASSET_MAP = {}, DATA_BASE = 'data/';
-const blobURL = id => STANDALONE ? DATA_BASE + (ASSET_MAP[id] || ('assets/' + id + '.jpg')) : '/_blob/' + id;
+const MZ_URL = {}; // imágenes cargadas en el editor que todavía no están publicadas (id → blob:)
+const blobURL = id => MZ_URL[id] || (STANDALONE ? DATA_BASE + (ASSET_MAP[id] || ('assets/' + id + '.jpg')) : '/_blob/' + id);
 
 /* ---------- mazo conectado a la base «Mazo · fuente de verdad» ---------- */
 let baseMode = false;
@@ -3214,6 +3216,7 @@ async function loadBase(){
 const pendWrites = new Map();
 function queueCardWrite(id, fields){
   if (!dbx) return;
+  if (MZ.on){ dbx.doc('cards/' + id).update(fields); return; } // en la web el borrador es local: se guarda enseguida
   let pw = pendWrites.get(id); if (!pw){ pw = {f:{}, t:0}; pendWrites.set(id, pw); }
   Object.assign(pw.f, fields); clearTimeout(pw.t);
   pw.t = setTimeout(() => { const f = pw.f; pendWrites.delete(id); dbx.doc('cards/' + id).update(f).catch(e => toast(dbErrMsg(e))); }, 600);
@@ -3221,6 +3224,7 @@ function queueCardWrite(id, fields){
 let catsTimer = 0;
 function saveCatsDb(){
   if (!dbx) return; clearTimeout(catsTimer);
+  if (MZ.on){ dbx.doc('meta/categorias').set({lista:listFromCats()}); return; }
   catsTimer = setTimeout(() => dbx.doc('meta/categorias').set({lista:listFromCats()}).catch(e => toast(dbErrMsg(e))), 500);
 }
 function placeNew(c){
@@ -3297,6 +3301,102 @@ async function connectDb(){
     afterSync(added);
   }, () => {});
 }
+/* ---------- editor de cartas en la web (exportada, solo admin) ---------- */
+// v2026.12.08·12 (pedido del usuario): fuera de Claude el editor guarda cada cambio como borrador en este navegador (IndexedDB
+// «mazo-borrador», con las imágenes) y «Publicar» lo manda a api/mazo, que hace un commit en GitHub (data/mazo.json y
+// data/assets/<id>.jpg); Vercel publica solo en ~1 minuto. Imita la interfaz de la base de Claude (dbx/assetsx) para que el editor
+// de siempre funcione igual. Los ids de las cartas nunca cambian (renombrar no rompe vínculos ni hilos).
+const MZ = {on:false, d:{cartas:{}, categorias:null, imgs:{}}, cfg:null, busy:false, t:0};
+const mzN = () => Object.keys(MZ.d.cartas).length + (MZ.d.categorias ? 1 : 0) + Object.keys(MZ.d.imgs).length;
+function mzSave(){ clearTimeout(MZ.t); MZ.t = setTimeout(() => dbSet('mazo-borrador', MZ.d).catch(() => {}), 150); mzSync(); }
+function mzSync(){
+  const b = $('#edPub'); if (!b) return;
+  b.hidden = !MZ.on; const n = mzN();
+  b.disabled = !n || MZ.busy;
+  b.textContent = MZ.busy ? 'Publicando…' : n ? `Publicar ${n === 1 ? '1 cambio' : n + ' cambios'}` : 'Todo publicado';
+  b.title = n ? 'Los cambios están guardados en este navegador hasta que los publiques' : '';
+}
+function mzCard(id){ return MZ.d.cartas[id] || (MZ.d.cartas[id] = {}); }
+const mzDb = {
+  doc(path){
+    const [col, id] = path.split('/');
+    return {
+      update(f){ if (col === 'cards'){ const d = mzCard(id); if (d.__del) return Promise.resolve(); Object.assign(d, JSON.parse(JSON.stringify(f))); const k = baseById.get(id); if (k) Object.assign(k, f); mzSave(); } return Promise.resolve(); },
+      set(doc){
+        if (col === 'meta' && id === 'categorias'){ MZ.d.categorias = JSON.parse(JSON.stringify(doc.lista || [])); mzSave(); return Promise.resolve(); }
+        if (col === 'cards'){ MZ.d.cartas[id] = {...JSON.parse(JSON.stringify(doc)), __new:true}; mzSave(); const added = upsertDoc({...doc, id}); afterSync(added); }
+        return Promise.resolve();
+      },
+      delete(){ if (col === 'cards'){ if (MZ.d.cartas[id] && MZ.d.cartas[id].__new) delete MZ.d.cartas[id]; else MZ.d.cartas[id] = {__del:true}; mzSave(); removeDoc(id); afterSync(false); } return Promise.resolve(); },
+      onSnapshot(){ return () => {}; }
+    };
+  },
+  collection(){ return {onSnapshot(){ return () => {}; }}; }
+};
+// cada imagen se pasa a JPG de 540 × 960 (recorte centrado), como las de data/assets
+async function mzJpg(file){
+  const {img, url} = await loadImage(file);
+  const cv = document.createElement('canvas'); cv.width = 540; cv.height = 960;
+  const g = cv.getContext('2d'), sc = Math.max(540/img.naturalWidth, 960/img.naturalHeight), w = img.naturalWidth*sc, h = img.naturalHeight*sc;
+  g.fillStyle = '#000'; g.fillRect(0, 0, 540, 960); g.drawImage(img, (540-w)/2, (960-h)/2, w, h); URL.revokeObjectURL(url);
+  return await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('jpg')), 'image/jpeg', .9));
+}
+const mzId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+const mzAssets = {
+  async upload(file){
+    if (!file || !/^image\//.test(file.type || 'image/')) throw {code:'bad'};
+    const blob = await mzJpg(file), id = mzId();
+    MZ.d.imgs[id] = blob; MZ_URL[id] = URL.createObjectURL(blob); mzSave();
+    return {id};
+  }
+};
+async function mzActivate(){
+  if (MZ.on || dbx || !STANDALONE || !ADMIN.on || !baseMode) return;
+  try { const r = await fetch('api/mazo', {headers:adminHeaders(), cache:'no-store'}); MZ.cfg = r.ok ? await r.json() : null; } catch(e){ MZ.cfg = null; }
+  let d = null; try { d = await dbGet('mazo-borrador'); } catch(e){}
+  if (d && d.cartas){ MZ.d = {cartas:d.cartas || {}, categorias:d.categorias || null, imgs:d.imgs || {}}; Object.entries(MZ.d.imgs).forEach(([id, b]) => { MZ_URL[id] = URL.createObjectURL(b); }); }
+  dbx = mzDb; assetsx = mzAssets; dbLive = true; MZ.on = true;
+  // el borrador se vuelve a aplicar sobre el mazo publicado
+  let added = false;
+  Object.entries(MZ.d.cartas).forEach(([id, f]) => {
+    if (f.__del) return removeDoc(id);
+    const k = baseById.get(id); if (!k && !f.__new) return;
+    const o = {...(k || {}), ...f, id}; delete o.__new; if (upsertDoc(o)) added = true;
+  });
+  if (MZ.d.categorias) applyCatList(MZ.d.categorias);
+  afterSync(added); syncSource(); mzSync();
+  if (!editorEl.hidden) renderEditor();
+}
+async function mzPublish(){
+  if (MZ.busy || !mzN()) return;
+  if (MZ.cfg && !MZ.cfg.configured) return toast('Para publicar falta configurar GITHUB_TOKEN en Vercel. Los cambios siguen guardados en este navegador.');
+  MZ.busy = true; mzSync();
+  const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+  const post = async body => {
+    const r = await fetch('api/mazo', {method:'POST', headers:adminHeaders({'Content-Type':'application/json'}), body:JSON.stringify(body)});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.message || ('error ' + r.status));
+    return j;
+  };
+  try {
+    // imágenes de a tandas (Vercel acepta hasta ~4,5 MB por pedido); los cambios de texto van con la última
+    const ids = Object.keys(MZ.d.imgs), tandas = [[]]; let tam = 0;
+    for (const id of ids){ const s = MZ.d.imgs[id].size * 1.37; if (tam + s > 3e6 && tandas[tandas.length-1].length){ tandas.push([]); tam = 0; } tandas[tandas.length-1].push(id); tam += s; }
+    for (let i = 0; i < tandas.length; i++){
+      const imagenes = {}; for (const id of tandas[i]) imagenes[id] = await b64(MZ.d.imgs[id]);
+      const last = i === tandas.length - 1;
+      await post(last ? {imagenes, cambios:{cartas:MZ.d.cartas, categorias:MZ.d.categorias}} : {imagenes});
+      tandas[i].forEach(id => { ASSET_MAP[id] = 'assets/' + id + '.jpg'; delete MZ.d.imgs[id]; });
+      if (!last) mzSave();
+    }
+    MZ.d = {cartas:{}, categorias:null, imgs:{}}; await dbSet('mazo-borrador', MZ.d).catch(() => {});
+    toast('Publicado. En un minuto se ve en la web (recargá la página para verlo).');
+  } catch(e){
+    toast('No se pudo publicar: ' + (e.message || 'error') + '. Los cambios siguen guardados en este navegador.');
+  } finally { MZ.busy = false; mzSync(); }
+}
+setTimeout(async () => { if (!STANDALONE) return; while (!ADMIN.checked || !baseMode || !allCards.length) await sleep(300); if (ADMIN.on) await mzActivate();
+  if (location.hash === '#cartas' && ADMIN.on){ await BOOT.ready; setTimeout(() => openEditor(), 400); } }, 0);
 async function attachBaseFronts(files){
   const norm = n => slug(n.replace(/\.[^.]+$/, ''));
   const map = new Map(); allCards.forEach(c => { map.set(slug(c.data.uid), c); map.set(slug(c.data.title), c); });
@@ -4781,10 +4881,12 @@ function closeEditor(){
   closePicker();
   editorEl.hidden = true; btnCards.setAttribute('aria-expanded', 'false');
   clearTimeout(persistTimer); persist();
+  if (MZ.on && mzN() && !MZ.busy) toast(`Tenés ${mzN() === 1 ? '1 cambio' : mzN() + ' cambios'} sin publicar: quedan guardados en este navegador hasta que toques «Publicar».`);
 }
 function toggleCards(open){ if (open) openEditor(); else closeEditor(); }
 btnCards.addEventListener('click', () => openEditor());
 $('#edClose').addEventListener('click', closeEditor);
+$('#edPub').addEventListener('click', () => mzPublish());
 let edView = 'fichas';
 try { const v = localStorage.getItem('mesa-edview'); edView = v === 'galeria' || v === 'tabla' ? v : 'fichas'; } catch(e){}
 function syncViewBtns(){ document.querySelectorAll('.seg [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === edView))); }

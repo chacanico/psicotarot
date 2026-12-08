@@ -31,6 +31,7 @@ api/transcribir.js    función Vercel: voz a texto con OpenAI gpt-4o-mini-transc
 api/evento.js         función Vercel: registro de uso anónimo (Upstash Redis; KV_REST_API_URL/_TOKEN)
 api/clima.js          función Vercel: temperatura actual aproximada (Open-Meteo) para el modo NOA
 api/admin.js          función Vercel: datos del panel, solo con ADMIN_TOKEN («Authorization: Bearer …»)
+api/mazo.js           función Vercel: publica lo editado en «Configurar cartas» con un commit en GitHub (GITHUB_TOKEN)
 api/_datos.js         acceso a Redis (`db`) y chequeo de la clave (`esAdmin`); el «_» hace que no sea una ruta
 admin.html            panel privado de uso (noindex): pide la clave y la guarda en `mesa-admin`
 vercel.json, _headers encabezados COOP/COEP (para que la voz local use varios hilos)
@@ -837,6 +838,20 @@ Para probar las respuestas de la tirada rápido: menú ☰ → «Admin» → «C
   fallar el JSON) y `pensamiento` en `betaIntent` y `betaFinal`. Si con esos campos la IA falla, la carta se vuelve a pedir sin ellos.
 - «Cerrar» (o Escape) limpia `RD` y saca `#chat` de la dirección.
 
+### Editor de cartas en la web — solo admin
+
+v2026.12.08·16 (pedido del usuario: editar nombres, descripciones, categorías e imágenes sin pasar por Claude). Menú ☰ → «Admin» →
+«Configurar cartas», o `/#cartas` (enlace «Editar cartas» en el panel). Fuera de Claude, `mzActivate` le da al editor de siempre una
+base local que imita a la de Claude (`mzDb` como `dbx`, `mzAssets` como `assetsx`, `dbLive` = true): cada cambio queda como borrador en
+IndexedDB (`mazo-borrador`: `cartas` por id con solo los campos tocados, `__new`/`__del`; `categorias`; `imgs` id → Blob) y se vuelve a
+aplicar al recargar. Las imágenes se pasan a JPG 540 × 960 (`mzJpg`, id de 32 hex) y se ven desde `MZ_URL` hasta publicarse. «Publicar»
+(`#edPub`, `mzPublish`) manda a `api/mazo` las imágenes en tandas de ≤ 3 MB y, con la última, los cambios. `api/mazo` lee el `mazo.json`
+de GitHub en ese momento, aplica solo los campos tocados (efecto, acabado, efectoColor, dorso.modo y lo demás quedan), suma la imagen a
+`assets` y hace un commit en `main` (`data/mazo.json` + `data/assets/<id>.jpg`, `JSON.stringify(mazo, null, 1)`, el mismo formato);
+Vercel publica en ~1 minuto. Necesita `GITHUB_TOKEN` en Vercel (token fine-grained solo de este repo, «Contents: Read and write»).
+Los ids de las cartas nunca cambian: renombrar no rompe vínculos ni hilos. El editor queda por encima de la barra (z-index 13) y los
+avisos (`.toast`, 90) por encima del editor.
+
 ### Lectura (IA) — orden de preferencia
 
 1. `claude.use('sample')` si existe `window.claude`.
@@ -984,7 +999,7 @@ vercel dev                              # con api/; necesita las claves en el en
 
 No abrir `index.html` con doble clic (`file://`): fallan fetch, wasm y encabezados.
 
-Variables en Vercel: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `ADMIN_TOKEN` (panel y modo admin), las de Upstash Redis
+Variables en Vercel: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `ADMIN_TOKEN` (panel y modo admin), `GITHUB_TOKEN` (publicar el mazo desde el editor), las de Upstash Redis
 (`KV_REST_API_URL`/`KV_REST_API_TOKEN`, las agrega Vercel → Storage), opcionales `MODELO_IA`, `VOZ_TONO`, `GEMINI_API_KEY`,
 `GEMINI_TTS_MODEL`, `ELEVENLABS_API_KEY` y `ELEVENLABS_MODEL`.
 Nunca escribir claves en el repo ni en `index.html`.
