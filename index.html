@@ -1102,7 +1102,7 @@ html, body, #oracle, #oracle *{-webkit-tap-highlight-color:transparent}
 .ht-row.mq .ht-tr{animation:htMq var(--mqd, 30s) linear infinite}
 @keyframes htMq{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){ .ht-row.mq .ht-tr{animation:none} .ht-row.mq{overflow-x:auto} }
-.ht-c{margin:0; display:flex; align-items:center; gap:9px; flex:none}
+.ht-c{margin:0 clamp(14px, 1.8vw, 26px) 0 0; display:flex; align-items:center; gap:9px; flex:none}
 .ht-im{flex:none; display:block; width:clamp(30px, 4.6dvh, 40px); aspect-ratio:9 / 16; border-radius:5px; overflow:hidden; background:rgba(255,255,255,.06); border:1px solid rgba(242,206,126,.35); box-shadow:0 3px 10px rgba(0,0,0,.45)}
 .ht-im img{width:100%; height:100%; object-fit:cover; display:block}
 .ht-c figcaption{font-size:clamp(15px, 1.8dvh, 19px); line-height:1.15; opacity:.85; text-align:left; white-space:nowrap}
@@ -1111,8 +1111,8 @@ html, body, #oracle, #oracle *{-webkit-tap-highlight-color:transparent}
   .ht-tr > *{margin-right:14px} .ht-row.mq .ht-tr > :last-child{margin-right:14px}
   .ht-c{gap:5px} .ht-im{width:16px; border-radius:3px; box-shadow:0 2px 6px rgba(0,0,0,.4)} .ht-c figcaption{font-size:12px; opacity:.75}
 }
-.imm-end .home-notme{display:block; margin:1.4em auto 0; pointer-events:auto; opacity:.55; font-size:.92em; background:none; border:0; color:#fff; cursor:pointer}
-.imm-end .home-notme:hover, .imm-end .home-notme:focus-visible{opacity:.9; outline:none}
+.imm-end .home-notme{display:block; margin:1.4em auto 0; pointer-events:auto; opacity:.82; font-size:.95em; text-decoration:underline; text-decoration-color:rgba(255,255,255,.35); text-underline-offset:4px; background:none; border:0; color:#fff; cursor:pointer}
+.imm-end .home-notme:hover, .imm-end .home-notme:focus-visible{opacity:1; outline:none}
 .hc{position:relative; flex:none; width:var(--hcd, min(330px, 23vw, 39dvh)); padding:0; white-space:normal; min-width:0; display:flex; flex-direction:column; align-items:stretch; border-radius:24px; overflow:hidden; cursor:pointer; font:inherit; color:#2a1f3d; text-align:center;
   border:1.5px solid rgba(242,206,126,.6); background:linear-gradient(180deg, #2c1f63, #1d1546);
   box-shadow:inset 0 0 0 5px rgba(18,12,42,.55), inset 0 0 0 6.5px rgba(242,206,126,.28), 0 18px 44px rgba(0,0,0,.45);
@@ -1828,7 +1828,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.05·23</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·1</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9220,6 +9220,7 @@ function immWords(el){
 // Solo exportada (dentro de Claude no hay api/); si llega tarde, se suma a la pantalla principal que ya está a la vista.
 let HOME_TOP = [];
 function homeTopHTML(){
+  if (innerWidth < 760) return '';   // v2026.12.08·1 (pedido del usuario): en celular no va
   const l = HOME_TOP.map(n => allCards.find(c => cardName(c) === n)).filter(Boolean);
   if (l.length < 3) return '';
   return '<div class="home-top"><div class="ht-t">Las cartas que más salieron</div><div class="ht-row"><div class="ht-tr"><span class="ht-tl">Las que más salieron:</span>' + l.map(c => {

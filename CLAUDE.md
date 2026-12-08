@@ -464,6 +464,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Una sola línea, sin saltos (v2026.12.05·23, pedido del usuario): en celular es finita (miniaturas de 16 px, «Las que más salieron:» al
   principio) y, si no entra con aire, `homeTopFit` (desde `immEye`) duplica el contenido y corre como marquesina continua (`.ht-row.mq`,
   `htMq`, ~22 px/s) con los bordes desvanecidos; con `prefers-reduced-motion`, quieta y con scroll.
+  Desde v2026.12.08·1 (pedido del usuario) la fila no va en celular (`homeTopHTML` devuelve vacío con menos de 760 px). «No soy X»
+  (`.home-notme`) se ve más (opacidad .82, subrayado tenue).
 - Cartas del final (v2026.12.05·16): la sombra marcada de `immFront` queda a la altura de base (resta `c.zf.ap.y`); si sigue a la carta levantada por el hover, la mitad inclinada queda debajo de la sombra y se ve oscura.
 - Respuestas confusas (v2026.12.05·19, pedido del usuario): mientras tu respuesta se ve grande (`immShowAnswer`, tirada normal y su
   repregunta inicial), Haiku revisa si se entiende (`rdClarify`, 4,5 s máx., en paralelo con la carta precalculada). Si es ambigua de
