@@ -936,6 +936,16 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   que la lectura se ve, `ia`, `voz` (texto retenido esperando la voz), `pre` (listo, esperando, descartado, nuevo), `dos`, `ult`, `reask`.
   `api/evento` lo guarda aparte en `pt:esperas` (últimas 3000, sin el id ni en `pt:eventos`); también el admin y los dispositivos `mesa-notrack`
   (marcados `adm`), no los navegadores automáticos. Panel, pestaña Consumo de APIs: «Cuánto tardan las lecturas».
+- Calidad de las preguntas (v2026.12.08·7, pedido del usuario; auditoría del panel del 08/12): `track` le pone a cada evento de la tirada
+  (`TRK_TID`) un id al azar por tirada (`TRK.tid`, nuevo en `tirada`/`nueva_tirada`). `api/evento` lo saca de lo ligado a la persona (`d`
+  sin `tid`) y arma `pt:t:<tid>` (hora redondeada, versión, categoría, preguntas, filtros `f_*`, respuestas, `n` cartas, `r<n>` si resonó,
+  `fin`, `fb`, abandono `ab/abn/abk/abp/abc/abs`, `ult`) más el índice `pt:tiradas` (últimas 5000); `pt:preguntas`, `pt:respuestas` y
+  `pt:reviews` llevan `tid` y `ver`. Cada respuesta lleva `qk` (tipo de pregunta de la mesa: `rdQK` → previa, seguir, aclarar, noa_previa,
+  noa_entre, beta) y `qp` (a qué punta apunta: `punta_pregunta` del prompt normal, `RD.pendingP`, `rdPuntaT`). Eventos nuevos: `filtro`
+  (`{tipo: fuera|incompleta|futuro}`, desde `rdStart`) y `abandono` (`trkAbandono`: al ocultarse la pestaña o con `immHome`, antes de la
+  lectura final; paso, cartas y tipo de pregunta pendiente). `api/admin` devuelve `tiradas` (las últimas 800) y hasta 1500 respuestas.
+  Panel: pestaña «Calidad de las preguntas» (`pintarCalidad`: filtro por versión, embudo por tirada, dónde se fueron, tablas por tipo y
+  por punta, respuestas que frenan y tiradas de punta a punta).
 - Dispositivo: `api/evento` saca el sistema del User-Agent (iPhone, iPad, Android, Mac, Windows…; no guarda el UA) en
   `pt:v:<id>.so` y cuenta personas por `dev|so` en `pt:disp`.
 - Panel: `/admin.html` (claro, en Inter; temas más repetidos en burbujas, un grupo por categoría (d3-hierarchy 3.1.2 por jsDelivr,

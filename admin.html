@@ -90,6 +90,8 @@ td.q{white-space:normal; min-width:280px; max-width:520px}
 /* preguntas de las personas: desenfocadas; tocando una se ve (o «Mostrar preguntas» las muestra todas) */
 td.q .txt{filter:blur(5px); transition:filter .25s ease; cursor:pointer; user-select:none}
 td.q.ver .txt, body.ver-q td.q .txt{filter:none; user-select:text}
+.qx .txt{filter:blur(5px); transition:filter .25s ease; cursor:pointer; user-select:none} .qx.ver .txt, body.ver-q .qx .txt{filter:none; user-select:text}
+tr.poco td{color:var(--muted)} .cq-tl{margin:0; padding:4px 0 8px 18px; font-size:13px; line-height:1.5} .cq-tl li{margin:0 0 6px} .cq-tl small{color:var(--muted)}
 .ojo{font-size:12px; padding:4px 10px; margin-left:10px; vertical-align:2px}
 button.yo{padding:3px 9px; font-size:12px; white-space:nowrap}
 .tag{display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
@@ -142,7 +144,7 @@ header button .ic{width:14px; height:14px; vertical-align:-2px}
 .fun .s{height:40px; margin:1.5px 0; display:grid; place-items:center; color:#fff; font-weight:600; font-size:13px; font-variant-numeric:tabular-nums}
 .fun .r{font-size:12px; color:var(--muted); line-height:1.3; font-variant-numeric:tabular-nums}
 .fun .r b{color:var(--ink); font-weight:600}
-.fun .r .baja{color:#b4422c}
+.fun .r .baja{color:#b4422c} .hb .baja{color:#b4422c; font-size:11px}
 @media (max-width:640px){ .fun{grid-template-columns:96px 1fr 78px; gap:0 8px} .fun .l{font-size:12px} }
 td.n small{color:var(--muted)}
 /* pestañas: una barra fija arriba que cambia de sección */
@@ -190,7 +192,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
     <div class="row"><a href="./" target="_blank">Abrir la mesa (modo admin)</a><button id="ref">Actualizar</button><button id="out">Salir</button></div>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones del panel">
-    <button role="tab" data-tab="resumen">Resumen</button><button role="tab" data-tab="pyr">Preguntas y respuestas</button><button role="tab" data-tab="devol">Devoluciones</button><button role="tab" data-tab="lugares">Lugares y origen</button><button role="tab" data-tab="cartas">Cartas</button><button role="tab" data-tab="apis">Consumo de APIs</button><button role="tab" data-tab="noa">Modo NOA</button><button role="tab" data-tab="personas">Personas y eventos</button>
+    <button role="tab" data-tab="resumen">Resumen</button><button role="tab" data-tab="pyr">Preguntas y respuestas</button><button role="tab" data-tab="calidad">Calidad de las preguntas</button><button role="tab" data-tab="devol">Devoluciones</button><button role="tab" data-tab="lugares">Lugares y origen</button><button role="tab" data-tab="cartas">Cartas</button><button role="tab" data-tab="apis">Consumo de APIs</button><button role="tab" data-tab="noa">Modo NOA</button><button role="tab" data-tab="personas">Personas y eventos</button>
   </nav>
   <main>
     <div id="aviso" class="msg hidden"></div>
@@ -231,6 +233,27 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
     <div class="card" style="margin-top:16px"><h3>Temas de las respuestas</h3><div class="hb" id="rpTemas"></div></div>
     <div class="tw" style="margin-top:16px"><table id="rpT"></table></div>
     <p class="nota">Desde v2026.12.02·22. Igual que las preguntas: cada respuesta se guarda sin el identificador de la persona, con la hora redondeada, y la IA le quita nombres, lugares, mails y teléfonos (también a la pregunta de la mesa que la provocó). Se ven desenfocadas como las preguntas.</p>
+    </section>
+    <section class="tab" data-tab="calidad">
+    <h2>Calidad de las preguntas <small class="muted" id="cqN"></small><button class="ojo" id="verQ2" aria-pressed="false">Mostrar textos</button></h2>
+    <p class="nota">Cada tirada tiene un id al azar (desde v2026.12.08·7) que une sus pasos: la pregunta, las preguntas de la mesa y lo que respondió, las cartas, si le resonaron, el final y la devolución. No se guarda junto al id de la persona. Las tiradas anteriores no tienen id y no aparecen acá.</p>
+    <div class="chips" id="cqVer"></div>
+    <div class="kpis" id="cqK"></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><h3>Hasta dónde llegan · por tirada</h3><div class="hb" id="cqFun"></div><p class="nota">Porcentaje sobre las tiradas empezadas. Cada tirada cuenta una vez.</p></div>
+      <div class="card"><h3>Dónde se fueron · las que no llegaron a la lectura final</h3><div class="hb" id="cqAb"></div><p class="nota">Se registra cuando la persona cambia de pestaña, cierra o vuelve al inicio. Si después volvió y siguió, no cuenta como ida.</p></div>
+    </div>
+    <h2>Por tipo de pregunta de la mesa</h2>
+    <div class="tw"><table id="cqTipo"></table></div>
+    <h2>Por punta · a qué apunta la pregunta</h2>
+    <div class="tw"><table id="cqPunta"></table></div>
+    <p class="nota">«Se abre»: respuestas concretas (hechos, ejemplos) o profundas (se mira a sí misma). «Esquiva»: evita el tema o dice «No sé». «Le resonó»: lo que dijo sobre la carta anterior, según la IA. «Se fue sin responder»: tiradas que terminaron mientras la mesa esperaba una respuesta a ese tipo de pregunta. «Descubrió algo»: de las tiradas con devolución que tuvieron ese tipo de pregunta. En gris, menos de 20 respuestas: todavía no alcanza para sacar conclusiones.</p>
+    <h2>Respuestas que frenan <small class="muted" id="cqFrN"></small></h2>
+    <div class="tw"><table id="cqFr"></table></div>
+    <p class="nota">Las más recientes donde la persona esquivó, dijo «No sé» o respondió con una o dos palabras, con la pregunta de la mesa que la provocó. Sirve para revisar los prompts.</p>
+    <h2>Tiradas de punta a punta <small class="muted" id="cqTN"></small></h2>
+    <div class="chips" id="cqF"></div>
+    <div id="cqT" class="lista-alta"></div>
     </section>
     <section class="tab" data-tab="devol">
     <h2>Qué tan previsible es la mesa</h2>
@@ -295,7 +318,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
 const $ = s => document.querySelector(s), K = 'mesa-admin';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha = ts => ts ? new Date(+ts).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
-const NOM = {espera:'Esperó una lectura', resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', aclarar:'La mesa le pidió aclarar una respuesta', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
+const NOM = {filtro:'La mesa filtró su pregunta', abandono:'Dejó la tirada', espera:'Esperó una lectura', resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', aclarar:'La mesa le pidió aclarar una respuesta', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
 // íconos de línea (SVG en el HTML, trazo con currentColor): pestañas, categorías, apertura, devoluciones e insights
 const IP = {
   barras:'<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>',
@@ -344,7 +367,7 @@ const PROV_AR = {A:'Salta', B:'Buenos Aires', C:'CABA', D:'San Luis', E:'Entre R
   M:'Mendoza', N:'Misiones', P:'Formosa', Q:'Neuquén', R:'Río Negro', S:'Santa Fe', T:'Tucumán', U:'Chubut', V:'Tierra del Fuego', W:'Corrientes', X:'Córdoba', Y:'Jujuy', Z:'Santa Cruz'};
 const prov = (p, r) => !r ? '' : p === 'AR' ? (PROV_AR[r] || r) : `${r} (${pais(p)})`;
 // íconos de los eventos (registro de personas y eventos)
-const EV_IC = {visita:'casa', tirada:'cartas', nueva_tirada:'recargar', pregunta:'charla', respuesta:'charla', aclarar:'charla', carta:'cartas', dos_cartas:'cartas', sumar_carta:'cartas', abrir_carta:'foco',
+const EV_IC = {filtro:'cruz', abandono:'salir', visita:'casa', tirada:'cartas', nueva_tirada:'recargar', pregunta:'charla', respuesta:'charla', aclarar:'charla', carta:'cartas', dos_cartas:'cartas', sumar_carta:'cartas', abrir_carta:'foco',
   ampliar:'hondo', profundizar:'hondo', expandir:'hondo', lectura_final:'estrella', practicas:'hoja', compartir:'sube', satisfaccion:'estrella', revision:'lista', resono:'pulso',
   explorar:'brujula', mesa_libre:'cartas', noa_on:'cerros', noa_off:'cerros'};
 const icEv = e => ic(EV_IC[e] || 'pulso');
@@ -641,8 +664,81 @@ function extras(j){
   hbars('#ciudades', j.ciudades, {flag:k => k.split('|')[0], label:k => { const [p, c] = k.split('|'); return lugar(p === '??' ? '' : p, c === 'sin dato' ? '' : c) || 'Sin dato'; }});
   hbars('#origen', j.ref, {});
   hbars('#cartasTop', j.cartas, {}); hbars('#ampTop', j.ampliadas, {}); top10(j.cartas);
-  pintarPQ(); pintarResp(j); pintarPrev(j);
+  pintarPQ(); pintarResp(j); pintarPrev(j); pintarCalidad();
 }
+// ---------- calidad de las preguntas (v2026.12.08·7, pedido del usuario) ----------
+// Une por tirada (id al azar, sin la persona) lo que antes estaba suelto: qué preguntó la mesa, cómo respondió la persona, si la
+// carta le resonó, hasta dónde llegó y cómo terminó. Todo se calcula acá con las últimas 800 tiradas y 1500 respuestas.
+const QK_NOM = {previa:'Antes de la 1.ª carta', seguir:'Después de una carta («Seguir»)', aclarar:'Aclarar una respuesta confusa', noa_previa:'NOA: antes de la 1.ª carta', noa_entre:'NOA: entre cartas', beta:'Especial o profunda'};
+const PASO_NOM = {intro:'En la intro', nombre:'Al pedirle el nombre', pregunta:'Antes de hacer su pregunta', respuesta:'Por responder una pregunta de la mesa', elegir:'Eligiendo carta',
+  esperando_mesa:'Esperando que la mesa piense', leyendo:'Leyendo una carta', seguir:'En «Seguir», entre cartas', resumen:'Antes de pedir la lectura final', practicas:'Al ofrecerle prácticas'};
+const FB_NOM = {descubri:'Descubrió algo', parcial:'Tiene sentido en parte', sabia:'Ya lo sabía', no:'No me representa'};
+const verKey = v => { const m = /v(\d{4})\.(\d\d)\.(\d\d)·(\d+)/.exec(v || ''); return m ? +(m[1] + m[2] + m[3]) * 1000 + +m[4] : 0; };
+const seFue = t => !t.fin && !!t.ab && t.ult === 'abandono';
+let CQ_VER = 0, CQ_F = '';
+function pintarCalidad(){
+  if (!DATA) return;
+  const j = DATA, pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
+  const TA = j.tiradas || [], vers = [...new Set(TA.map(t => t.ver).filter(Boolean))].sort((a, b) => verKey(b) - verKey(a)).slice(0, 10);
+  $('#cqVer').innerHTML = ['', ...vers].map(v => `<button class="chip${(v ? verKey(v) : 0) === CQ_VER ? ' on' : ''}" data-v="${esc(v)}">${v ? 'Desde ' + esc(v) : 'Todas las versiones'}</button>`).join('');
+  const T = TA.filter(t => verKey(t.ver) >= CQ_VER), TM = new Map(T.map(t => [t.tid, t])), N = T.length;
+  const R = (j.respuestas || []).filter(x => x.tid && TM.has(x.tid)), Q = new Map((j.preguntas || []).filter(x => x.tid).map(x => [x.tid, x]));
+  const RV = (j.reviews || []).filter(x => x.tid && x.e === 'revision' && x.texto);
+  $('#cqN').textContent = `· ${N} ${N === 1 ? 'tirada' : 'tiradas'} y ${R.length} respuestas`;
+  const n = f => T.filter(f).length, fue = T.filter(seFue), fil = T.filter(t => +t.f_fuera || +t.f_incompleta);
+  const conFb = n(t => t.fb), ab = fue.filter(t => t.ab === 'respuesta').length;
+  $('#cqK').innerHTML = [[String(N), 'tiradas con id'], [pc(n(t => t.fin), N), 'llegan a la lectura final'],
+    [pc(n(t => t.fb === 'descubri'), N), `de las tiradas empezadas terminan en «Descubrí algo» (${pc(n(t => t.fb === 'descubri'), conFb)} de las que dejaron devolución)`],
+    [pc(fue.length, N), `se fueron antes del final (${fue.length})`], [pc(ab, fue.length), 'de las que se fueron estaban por responder una pregunta de la mesa'],
+    [String(fil.length), `tiradas con la pregunta filtrada (${n(t => +t.f_fuera)} fuera de tema · ${n(t => +t.f_incompleta)} incompleta); ${pc(fil.filter(t => +t.n >= 1).length, fil.length)} reintentó y sacó carta`],
+    [String(n(t => +t.f_futuro)), 'preguntas sobre el futuro (la mesa aclara que no predice)'], [String(n(t => +t.acl)), 'tiradas donde la mesa pidió aclarar una respuesta']]
+    .map(([b, t]) => `<div class="kpi"><b>${b}</b><span>${t}</span></div>`).join('');
+  // embudo por tirada: cada paso, sobre las empezadas, y la caída desde el anterior
+  const pasos = [['Empezaron', N], ['Hicieron su pregunta', n(t => +t.preg)], ['Respondieron alguna pregunta de la mesa', n(t => +t.resp)], ['1.ª carta', n(t => +t.n >= 1)],
+    ['2.ª carta', n(t => +t.n >= 2)], ['3.ª carta', n(t => +t.n >= 3)], ['Lectura final', n(t => t.fin)], ['Devolución', conFb], ['Descubrió algo', n(t => t.fb === 'descubri')]];
+  $('#cqFun').innerHTML = N ? pasos.map(([l, v], i) => `<div class="row" title="${esc(l)}: ${v}"><span class="l">${esc(l)}</span><span class="t"><span class="f" style="width:${v / N * 100}%; display:block"></span></span><span class="n">${v} · ${pc(v, N)}${i > 1 && pasos[i - 1][1] && v < pasos[i - 1][1] ? ` <span class="baja">−${Math.round((1 - v / pasos[i - 1][1]) * 100)} %</span>` : ''}</span></div>`).join('')
+    : '<span class="muted">Todavía sin tiradas con id</span>';
+  const abC = {}; fue.forEach(t => { const k = PASO_NOM[t.ab] || t.ab; abC[k] = (abC[k] || 0) + 1; });
+  hbars('#cqAb', abC, {});
+  // tabla por tipo de pregunta y por punta
+  const fila = (nom, L, esperaFue) => {
+    const ap = L.filter(x => x.apertura), abre = ap.filter(x => x.apertura === 'concreta' || x.apertura === 'profunda').length;
+    const esq = L.filter(x => x.apertura === 'evita' || x.op === 'nose').length, pal = L.length ? Math.round(L.reduce((m, x) => m + (+x.palabras || 0), 0) / L.length) : 0;
+    const rs = L.map(x => (TM.get(x.tid) || {})['r' + x.n]).filter(Boolean), tids = [...new Set(L.map(x => x.tid))].map(t => TM.get(t)).filter(t => t && t.fb);
+    return `<tr class="${L.length < 20 ? 'poco' : ''}"><td>${esc(nom)}</td><td class="n">${L.length}</td><td class="n">${pc(abre, ap.length)}</td><td class="n">${pc(esq, L.length)}</td><td class="n">${pal || '—'}</td>`
+      + `<td class="n">${rs.length ? `${pc(rs.filter(r => r === 'si').length, rs.length)} <small class="muted">(${rs.length})</small>` : '—'}</td><td class="n">${esperaFue != null ? `${pc(esperaFue, L.length + esperaFue)} <small class="muted">(${esperaFue})</small>` : '—'}</td>`
+      + `<td class="n">${tids.length ? `${pc(tids.filter(t => t.fb === 'descubri').length, tids.length)} <small class="muted">(${tids.length})</small>` : '—'}</td></tr>`;
+  };
+  const head = c => `<tr><th>${c}</th><th>Respuestas</th><th>Se abre</th><th>Esquiva o «No sé»</th><th>Palabras</th><th>Le resonó la carta</th><th>Se fue sin responder</th><th>Descubrió algo</th></tr>`;
+  const grp = (key, nom, fueKey) => { const G = {}; R.forEach(x => { const k = x[key]; if (k) (G[k] = G[k] || []).push(x); });
+    fue.forEach(t => { const k = t[fueKey]; if (t.ab === 'respuesta' && k && !G[k]) G[k] = []; });
+    const ks = Object.keys(G).sort((a, b) => G[b].length - G[a].length);
+    return ks.length ? ks.map(k => fila(nom(k), G[k], fue.filter(t => t.ab === 'respuesta' && t[fueKey] === k).length)).join('') : '<tr><td class="muted" colspan="8">Todavía sin respuestas con este dato.</td></tr>'; };
+  $('#cqTipo').innerHTML = head('Pregunta de la mesa') + grp('qk', k => QK_NOM[k] || k, 'abk');
+  $('#cqPunta').innerHTML = head('Apunta a') + grp('qp', k => k[0].toUpperCase() + k.slice(1), 'abp');
+  // respuestas que frenan
+  const FR = R.filter(x => x.apertura === 'evita' || x.op === 'nose' || (+x.palabras || 9) <= 2).slice(0, 30);
+  $('#cqFrN').textContent = FR.length ? `· ${FR.length}` : '';
+  $('#cqFr').innerHTML = FR.length ? `<tr><th>Cuándo</th><th>Tipo</th><th>Pregunta de la mesa</th><th>Respuesta</th><th>Carta</th></tr>` + FR.map(x => `<tr><td>${fecha(x.t)}</td><td>${esc(QK_NOM[x.qk] || '—')}${x.qp ? `<br><small class="muted">${esc(x.qp)}</small>` : ''}</td><td class="q"><span class="txt">${esc(x.pq)}</span></td><td class="q"><span class="txt">${esc(x.r)}</span></td><td class="n">${x.n || '—'}</td></tr>`).join('')
+    : '<tr><td class="muted">Todavía ninguna.</td></tr>';
+  // tiradas de punta a punta, con filtros
+  const FIL = [['', 'Todas'], ['descubri', 'Descubrió algo'], ['parcial', 'En parte'], ['sabia', 'Ya lo sabía'], ['no', 'No me representa'], ['fue', 'Se fueron']];
+  $('#cqF').innerHTML = FIL.map(([k, t]) => `<button class="chip${CQ_F === k ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
+  const L = T.filter(t => !CQ_F || (CQ_F === 'fue' ? seFue(t) : t.fb === CQ_F)).slice(0, 120), RT = {}; R.slice().reverse().forEach(x => (RT[x.tid] = RT[x.tid] || []).push(x)); Object.values(RT).forEach(l => l.sort((a, b) => (+a.n || 0) - (+b.n || 0)));
+  $('#cqTN').textContent = `· ${L.length}${L.length === 120 ? ' (las más recientes)' : ''}`;
+  $('#cqT').innerHTML = L.length ? L.map(t => { const q = Q.get(t.tid), rs = RT[t.tid] || [], rv = RV.filter(x => x.tid === t.tid);
+    const fin = t.fb ? FB_NOM[t.fb] || t.fb : seFue(t) ? 'Se fue · ' + (PASO_NOM[t.ab] || t.ab).toLowerCase() : t.fin ? 'Lectura final, sin devolución' : 'Sin final registrado';
+    const items = [q ? `<li><b>Pregunta</b> <small>· ${esc(q.cat || '')}${q.tono ? ' · ' + esc(q.tono) : ''}</small><br><span class="qx"><span class="txt">${esc(q.q)}</span></span></li>` : (t.cat ? `<li><b>Pregunta</b> <small>· ${esc(t.cat)}</small></li>` : '')]
+      .concat(+t.f_fuera || +t.f_incompleta ? [`<li><small>La mesa pidió otra pregunta (${+t.f_fuera ? 'fuera de tema' : 'incompleta'}).</small></li>`] : [])
+      .concat(+t.f_futuro ? ['<li><small>Pregunta sobre el futuro: la mesa aclaró que no predice.</small></li>'] : [])
+      .concat(rs.map(x => { const r = t['r' + x.n]; return `<li><b>${esc(QK_NOM[x.qk] || 'La mesa preguntó')}</b> <small>· ${x.n ? 'después de la carta ' + x.n : 'antes de las cartas'}${x.qp ? ' · apunta a ' + esc(x.qp) : ''}${x.apertura ? ' · ' + esc(x.apertura) : ''}${r ? ' · la carta le resonó: ' + (r === 'si' ? 'sí' : esc(r)) : ''}</small><br><span class="qx"><span class="txt">${esc(x.pq)} → ${esc(x.r)}</span></span></li>`; }))
+      .concat([`<li><b>${esc(fin)}</b> <small>· ${+t.n || 0} ${+t.n === 1 ? 'carta' : 'cartas'}${t.pr ? ' · vio prácticas' : ''}${t.sh ? ' · compartió' : ''}</small></li>`])
+      .concat(rv.map(x => `<li><small>Lo que no encajó:</small> <span class="qx"><span class="txt">${esc(x.texto)}</span></span></li>`));
+    return `<details class="grp"><summary><b>${esc(fecha(t.t))}</b><span>${esc(t.cat || 'Sin categoría')} · ${+t.n || 0} ${+t.n === 1 ? 'carta' : 'cartas'}${t.noa ? ' · NOA' : ''}</span><span class="muted">${esc(fin)} · ${esc(t.ver || '')}</span></summary><ol class="cq-tl">${items.join('')}</ol></details>`; }).join('')
+    : '<div class="tw"><table><tr><td class="muted">Todavía no hay tiradas con id para mostrar.</td></tr></table></div>';
+}
+$('#cqVer').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; CQ_VER = b.dataset.v ? verKey(b.dataset.v) : 0; pintarCalidad(); });
+$('#cqF').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; CQ_F = b.dataset.f; pintarCalidad(); });
 // qué responden: indicadores, emoción, apertura, temas, la tabla (desenfocada) y los insights de la IA
 const AP_NOM = {evita:'Evita o esquiva', breve:'Breve', concreta:'Concreta', profunda:'Profunda'};
 // v·30: señales de previsibilidad (ver la nota de la pestaña Devoluciones)
@@ -683,7 +779,7 @@ function pintarResp(j){
   hbars('#rpEmo', E, {pre:emo});
   hbars('#rpAp', Object.fromEntries(['evita', 'breve', 'concreta', 'profunda'].filter(k => A[k]).map(k => [AP_NOM[k], A[k]])), {pre:l => ic(AP_IC[Object.keys(AP_NOM).find(k => AP_NOM[k] === l)])});
   hbars('#rpTemas', j.respTemas, {max:15});
-  $('#rpT').innerHTML = R.length ? `<tr><th>Cuándo</th><th>Pregunta de la mesa</th><th>Respuesta</th><th>Emoción</th><th>Apertura</th><th>Cartas</th><th>Lugar</th></tr>` + R.map(x =>
+  $('#rpT').innerHTML = R.length ? `<tr><th>Cuándo</th><th>Pregunta de la mesa</th><th>Respuesta</th><th>Emoción</th><th>Apertura</th><th>Cartas</th><th>Lugar</th></tr>` + R.slice(0, 500).map(x =>
       `<tr><td>${fecha(x.t)}</td><td class="q"><span class="txt">${esc(x.pq)}</span></td><td class="q"><span class="txt">${esc(x.r)}</span> ${x.grave ? '<span class="tag grave">delicada</span>' : ''}</td><td class="lgs">${emo(x.emocion)}${esc(x.emocion)}</td><td class="lgs">${ic(AP_IC[x.apertura])}${esc(x.apertura)}</td><td>${esc(x.cartas)}</td><td>${flag(x.pais)}${esc(pais(x.pais))} · ${esc(x.dev || '')}${x.modo === 'voz' ? ' · voz' : ''}${x.noa ? ' · NOA' : ''}</td></tr>`).join('')
     : '<tr><td class="muted">Todavía no hay respuestas guardadas (se guardan desde v2026.12.02·22).</td></tr>';
   pintarIns(j.insights);
@@ -747,7 +843,10 @@ $('#ref').addEventListener('click', cargar);
 // las preguntas se ven desenfocadas: una se descubre tocándola; el botón las muestra (o vuelve a ocultar) todas
 $('#pq').addEventListener('click', e => { const td = e.target.closest('td.q'); if (td) td.classList.toggle('ver'); });
 $('#rpT').addEventListener('click', e => { const td = e.target.closest('td.q'); if (td) td.classList.toggle('ver'); });
-$('#verQ').addEventListener('click', () => { const on = document.body.classList.toggle('ver-q'); $('#verQ').textContent = on ? 'Ocultar preguntas' : 'Mostrar preguntas'; $('#verQ').setAttribute('aria-pressed', String(on)); });
+const verQ = () => { const on = document.body.classList.toggle('ver-q'); $('#verQ').textContent = on ? 'Ocultar preguntas' : 'Mostrar preguntas'; $('#verQ2').textContent = on ? 'Ocultar textos' : 'Mostrar textos';
+  ['#verQ', '#verQ2'].forEach(b => $(b).setAttribute('aria-pressed', String(on))); };
+$('#verQ').addEventListener('click', verQ); $('#verQ2').addEventListener('click', verQ);
+['#cqFr', '#cqT'].forEach(id => $(id).addEventListener('click', e => { const td = e.target.closest('td.q, .qx'); if (td) td.classList.toggle('ver'); }));
 // «Soy yo»: saca a esa persona del registro (y descuenta lo que sumó); no se puede deshacer
 $('#vis').addEventListener('click', async e => {
   const b = e.target.closest('button.yo'); if (!b) return;

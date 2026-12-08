@@ -7,9 +7,14 @@
 import { db, dbListo, uso } from './_datos.js';
 
 const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'aclarar', 'carta', 'dos_cartas', 'sumar_carta', 'expandir',
-  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono', 'espera']);
+  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono', 'espera', 'filtro', 'abandono']);
 const TMODOS = ['normal', 'especial', 'profunda', 'noa'];
 const SAT_FB = ['descubri', 'parcial', 'sabia', 'no'];
+// v2026.12.08·7: tipo de la pregunta de la mesa (qk), a qué punta apuntaba (qp) y en qué paso dejó la tirada quien se fue
+const QK = ['previa', 'seguir', 'aclarar', 'noa_previa', 'noa_entre', 'beta'];
+const QP = ['desafío', 'sentimiento', 'sensación', 'vínculo', 'creencia', 'necesidad', 'recurso', 'situación'];
+const PASOS = ['intro', 'nombre', 'pregunta', 'respuesta', 'elegir', 'esperando_mesa', 'leyendo', 'seguir', 'resumen', 'practicas'];
+const FILTROS = ['fuera', 'incompleta', 'futuro'];
 const CATEGORIAS = ['Pareja y amor', 'Familia', 'Amistades y vínculos', 'Trabajo y vocación', 'Dinero', 'Autoestima e identidad',
   'Emociones y ansiedad', 'Duelo y pérdidas', 'Decisiones y cambios', 'Propósito y sentido', 'Cuerpo y salud', 'Espiritualidad', 'Otro'];
 const TONOS = ['curiosidad', 'búsqueda', 'confusión', 'inquietud', 'angustia', 'tristeza', 'enojo', 'esperanza'];
@@ -155,8 +160,12 @@ export default async function handler(req, res) {
   const texto = e === 'pregunta' ? String(raw.texto || '').trim().slice(0, 600) : '';
   const rtexto = e === 'respuesta' ? String(raw.texto || '').trim().slice(0, 800) : '';
   // lo que queda en el registro de eventos (ligado a la persona) nunca lleva el texto de la pregunta ni de la respuesta
-  const d = {}; for (const [k, x] of Object.entries(raw)) if (k !== 'texto' && k !== 'lista' && k !== 'pq' && (typeof x === 'number' || typeof x === 'boolean' || typeof x === 'string')) d[k] = typeof x === 'string' ? x.slice(0, 60) : x;
+  const d = {}; for (const [k, x] of Object.entries(raw)) if (k !== 'texto' && k !== 'lista' && k !== 'pq' && k !== 'tid' && (typeof x === 'number' || typeof x === 'boolean' || typeof x === 'string')) d[k] = typeof x === 'string' ? x.slice(0, 60) : x;
   const ver = String(b.ver || '').slice(0, 24);
+  // v2026.12.08·7: id de la tirada (al azar, uno por tirada). Une los pasos de una misma tirada en pt:t:<tid> y en las listas de
+  // preguntas, respuestas y devoluciones, que ya se guardan sin el id de la persona. Nunca va junto al id del navegador.
+  const tid = /^[a-z0-9]{6,16}$/.test(String(raw.tid || '')) ? String(raw.tid) : '';
+  const qk = QK.includes(raw.qk) ? raw.qk : '', qp = QP.includes(raw.qp) ? raw.qp : '';
   try {
     const cmds = [
       ['HSETNX', `pt:v:${v}`, 'first', ts],
@@ -189,22 +198,43 @@ export default async function handler(req, res) {
     // modo, con qué cartas y, si la lectura se revisó, lo que contó que no encajaba (sin mails ni teléfonos)
     const rfb = e === 'revision' && SAT_FB.includes(d.fb) ? d.fb : fb;
     if (rfb) cmds.push(['LPUSH', 'pt:reviews', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, e, fb: rfb, modo, n: +d.cartas || 0,
-      cartas: String(raw.lista || '').slice(0, 300), texto: e === 'revision' ? limpiar(String(raw.texto || '').trim().slice(0, 600)) : '', noa: !!d.noa, pais, dev })], ['LTRIM', 'pt:reviews', 0, 1999]);
+      cartas: String(raw.lista || '').slice(0, 300), texto: e === 'revision' ? limpiar(String(raw.texto || '').trim().slice(0, 600)) : '', noa: !!d.noa, pais, dev, tid, ver })], ['LTRIM', 'pt:reviews', 0, 1999]);
     // modo NOA: el nombre que escribió la persona (solo viene en estos eventos) queda en su ficha y en una lista aparte
     // v2026.12.03·2: queda registrado siempre (antes, solo con nombre: la pestaña NOA del panel mostraba menos personas que el resumen)
     if (e === 'noa_on' || e === 'noa_off'){ if (d.nombre) cmds.push(['HSET', `pt:v:${v}`, 'nombre', d.nombre]); cmds.push(['LPUSH', 'pt:noa', JSON.stringify({ t: ts, v, e, nombre: d.nombre || '', pais, ciudad, dev, so, nav })], ['LTRIM', 'pt:noa', 0, 999]); }
     if ((e === 'tirada' || e === 'nueva_tirada') && d.noa) cmds.push(['HINCRBY', 'pt:tot', 'tirada_noa', 1]);   // tiradas en modo NOA
+    // la tirada de punta a punta (sin la persona): cuándo (hora redondeada), versión, modo, preguntas, filtros, respuestas, cartas,
+    // si resonó cada una, final, devolución y, si se fue antes, en qué paso. «ult» es el último paso registrado.
+    const T = tid ? `pt:t:${tid}` : '';
+    if (T) {
+      const th = Math.floor(ts / 3600e3) * 3600e3;
+      cmds.push(['HSETNX', T, 't', th], ['HSETNX', T, 'dia', dia], ['HSETNX', T, 'ver', ver], ['HSETNX', T, 'dev', dev], ['HSET', T, 'ult', e], ['EXPIRE', T, 60 * 60 * 24 * 200]);
+      if (e === 'tirada' || e === 'nueva_tirada') cmds.push(['ZADD', 'pt:tiradas', th, tid], ['ZREMRANGEBYRANK', 'pt:tiradas', 0, -5001], ...(d.noa ? [['HSET', T, 'noa', 1]] : []));
+      if (e === 'pregunta') cmds.push(['HINCRBY', T, 'preg', 1]);
+      if (e === 'filtro' && FILTROS.includes(d.tipo)) cmds.push(['HINCRBY', T, 'f_' + d.tipo, 1]);
+      if (e === 'respuesta') cmds.push(['HINCRBY', T, 'resp', 1], ...(op ? [['HINCRBY', T, 'op_' + op, 1]] : []), ...(tmodo ? [['HSET', T, 'modo', tmodo]] : []));
+      if (e === 'aclarar') cmds.push(['HINCRBY', T, 'acl', 1]);
+      if (e === 'carta' && d.n) cmds.push(['HSET', T, 'n', Math.min(9, +d.n || 0)]);
+      if (e === 'resono' && ['si', 'parcial', 'no'].includes(d.r) && d.n) cmds.push(['HSET', T, 'r' + Math.min(9, +d.n || 0), d.r]);
+      if (e === 'lectura_final') cmds.push(['HSET', T, 'fin', 1]);
+      if (e === 'practicas') cmds.push(['HSET', T, 'pr', 1]);
+      if (e === 'compartir') cmds.push(['HSET', T, 'sh', 1]);
+      if (e === 'satisfaccion' && fb) cmds.push(['HSET', T, 'fb', fb]);
+      if (e === 'abandono' && PASOS.includes(d.paso)) cmds.push(['HSET', T, 'ab', d.paso, 'abn', Math.min(9, +d.n || 0), 'abk', qk || String(QK.includes(d.k) ? d.k : ''),
+        'abp', QP.includes(d.p) ? d.p : '', 'abc', d.como === 'inicio' ? 'inicio' : 'oculta', 'abs', Math.min(7200, Math.max(0, Math.round(+d.seg || 0)))]);
+    }
     if (texto) {
       const c = await clasificar(texto);
       cmds.push(
         // la hora va redondeada para que no se pueda cruzar con el evento de la persona
-        ['LPUSH', 'pt:preguntas', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, q: c.anonima, cat: c.categoria, tema: c.tema, tono: c.tono, grave: c.grave, ia: c.ia, palabras: d.palabras || 0, pais, region, dev, so, nav })],
+        ['LPUSH', 'pt:preguntas', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, q: c.anonima, cat: c.categoria, tema: c.tema, tono: c.tono, grave: c.grave, ia: c.ia, palabras: d.palabras || 0, pais, region, dev, so, nav, tid, ver })],
         ['LTRIM', 'pt:preguntas', 0, 1999],
         ['HINCRBY', 'pt:cat', c.categoria, 1],
         ['HINCRBY', `pt:catdia:${dia}`, c.categoria, 1],
         ['EXPIRE', `pt:catdia:${dia}`, 60 * 60 * 24 * 200],
       );
       if (c.tono) cmds.push(['HINCRBY', 'pt:tono', c.tono, 1]);
+      if (T) cmds.push(['HSET', T, 'cat', c.categoria], ...(c.tono ? [['HSET', T, 'tono', c.tono]] : []));
       if (c.tema) cmds.push(['HINCRBY', 'pt:temas', c.tema, 1]);
       if (c.grave) cmds.push(['HINCRBY', 'pt:tot', 'grave', 1]);
     }
@@ -213,7 +243,7 @@ export default async function handler(req, res) {
       // igual que las preguntas: sin el id de la persona y con la hora redondeada
       cmds.push(['LPUSH', 'pt:respuestas', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, r: c.anonima, pq: c.pq, tema: c.tema, emocion: c.emocion,
         apertura: c.apertura, grave: c.grave, ia: c.ia, cartas: String(raw.lista || '').slice(0, 200), n: +d.n || 0, palabras: d.palabras || 0,
-        modo: d.modo === 'voz' ? 'voz' : 'texto', noa: !!d.noa, tmodo, op, pais, dev })], ['LTRIM', 'pt:respuestas', 0, 1999]);
+        modo: d.modo === 'voz' ? 'voz' : 'texto', noa: !!d.noa, tmodo, op, pais, dev, tid, ver, qk, qp })], ['LTRIM', 'pt:respuestas', 0, 1999]);
       if (c.emocion) cmds.push(['HINCRBY', 'pt:resp_emo', c.emocion, 1]);
       if (c.apertura) cmds.push(['HINCRBY', 'pt:resp_ap', c.apertura, 1]);
       if (c.tema) cmds.push(['HINCRBY', 'pt:resp_temas', c.tema, 1]);

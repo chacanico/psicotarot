@@ -1828,7 +1828,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·6</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·7</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -3337,7 +3337,14 @@ try { TRK.v = localStorage.getItem('mesa-vid') || ''; if (!TRK.v){ TRK.v = (Math
 const TRK_OFF = (() => { try { if (new URL(location.href).searchParams.has('notrack')) localStorage.setItem('mesa-notrack', '1');
   return localStorage.getItem('mesa-notrack') === '1'; } catch(e){ return false; } })()
   || !!navigator.webdriver || /HeadlessChrome|Lighthouse|bot\b|crawl|spider|Prerender|facebookexternalhit|WhatsApp/i.test(navigator.userAgent || '');
+// v2026.12.08·7 (pedido del usuario): un id al azar por tirada (nuevo en cada una, sin relación con el id del navegador) une sus
+// pasos en el panel: pregunta, respuestas, cartas, si resonó, final y devolución. api/evento no lo guarda junto al id de la persona.
+const TRK_TID = new Set(['tirada', 'nueva_tirada', 'pregunta', 'filtro', 'respuesta', 'aclarar', 'carta', 'dos_cartas', 'sumar_carta', 'resono', 'abrir_carta',
+  'lectura_final', 'practicas', 'compartir', 'satisfaccion', 'revision', 'abandono']);
 function track(e, d){
+  if (e === 'tirada' || e === 'nueva_tirada'){ TRK.tid = Math.random().toString(36).slice(2, 14); TRK.fin = false; }
+  if (e === 'lectura_final') TRK.fin = true;
+  if (TRK.tid && TRK_TID.has(e)) d = Object.assign({}, d || {}, {tid:TRK.tid});
   if (!STANDALONE || ADMIN.on || TRK_OFF || location.protocol === 'file:') return;
   if (!ADMIN.checked){ TRK.q.push([e, d]); return; }
   try {
@@ -3355,6 +3362,21 @@ function adminHeaders(h){ return ADMIN.on ? Object.assign({Authorization:'Bearer
   if (ADMIN.on){ document.body.classList.add('is-admin'); TRK.q = []; try { localStorage.setItem('mesa-notrack', '1'); } catch(e){} try { or3Apply(); dgUpdate(); rdFillVoices(); bgLabel(); } catch(e){} }
   else { const q = TRK.q; TRK.q = []; q.forEach(([e, d]) => track(e, d)); }
 })();
+// v2026.12.08·7 (pedido del usuario): si la persona deja la tirada antes de la lectura final (cambia de pestaña, cierra o vuelve al
+// inicio), se anota en qué paso estaba, cuántas cartas había y, si la mesa esperaba su respuesta, qué tipo de pregunta era. Si
+// vuelve y sigue, sus pasos siguientes lo muestran en el panel. Una sola vez por salida.
+function trkAbandono(como){
+  try {
+    if (!TRK.tid || TRK.fin || TRK.ab || !IMM.on) return;
+    const paso = IMM.intro ? 'intro' : IMM.input === 'rdName' ? 'nombre' : !RD.q ? 'pregunta' : IMM.yn ? String(IMM.yn) : IMM.input === 'rdA' ? 'respuesta'
+      : IMM.mode === 'pick' ? 'elegir' : RD.busy ? 'esperando_mesa' : 'leyendo';
+    const n = (RD.cards || []).length, esp = paso === 'respuesta';
+    TRK.ab = como !== 'inicio';
+    track('abandono', {paso, como, n, k:esp ? rdQK(RD.pendingFn || '', n) : '', p:esp ? RD.pendingP || '' : '', seg:TRK.t0 ? Math.round((Date.now() - TRK.t0) / 1000) : 0,
+      tmodo:RD.beta === 'pro' ? 'profunda' : RD.beta ? 'especial' : document.body.classList.contains('janet') ? 'noa' : 'normal'});
+  } catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') trkAbandono('oculta'); else TRK.ab = false; });
 // de dónde llegó: ?utm_source=… o el sitio que lo mandó (sin la dirección completa)
 track('visita', {ref:(() => { try { const u = new URL(location.href).searchParams.get('utm_source'); if (u) return u.slice(0, 30);
   const r = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; return r && r !== location.hostname ? r : 'directo'; } catch(e){ return 'directo'; } })()});
@@ -8273,6 +8295,11 @@ function rdPrevLine(cands){
   if (gast.length) out.push(`Cartas que la mesa saca demasiado seguido en todas las tiradas (tienden a volver la lectura previsible): ${gast.join(', ')}. Elegilas solo si encajan claramente mejor que cualquier otra; si dudás, preferí una menos obvia que siga siendo pertinente.`);
   return out.join('\n');
 }
+// v2026.12.08·7: tipo de la pregunta de la mesa para el panel: previa (antes de la 1.ª carta), seguir (después de una carta),
+// aclarar (respuesta confusa), noa_previa / noa_entre (repreguntas del modo NOA) y beta (especial y profunda)
+const rdPuntaT = t => String(t || '').trim() ? rdPuntaTipo(String(t).trim()) : '';
+const rdQK = (fn, n) => RD.beta ? 'beta' : /respuesta confusa/.test(fn) ? 'aclarar' : /foco antes/.test(fn) ? 'previa' : /contexto antes/.test(fn) ? 'noa_previa'
+  : /contexto entre/.test(fn) ? 'noa_entre' : n > 0 ? 'seguir' : 'previa';
 function rdPuntasLine(){
   const P = RD.puntas || []; if (!P.length) return '';
   return 'Puntas que fue abriendo la persona (tipo: lo que dijo; «seguida» = ya la siguió una carta):\n' + P.map(p => `- ${p.t}: «${p.x}»${p.s ? ' (seguida)' : ''}`).join('\n');
@@ -8330,7 +8357,7 @@ ${cands ? `\n${full ? `Mazo completo: las ${cands.length} cartas que quedan (id:
 ${last ? (dec ? RD_DECIDE + '\n' : '') + (RD.n > 3 ? `La tirada se amplió a ${RD.n} cartas: el cierre puede ser un poco más rico e integrar todas. ` : '') + (dec ? 'Si es suficiente, escribí un cierre' : 'Es la última carta: además escribí un cierre') + ': un resumen final de toda la tirada, que integre las cartas y lo que la persona contó, y la deje con un panorama claro. Si mencionás a alguien que la persona nombró, decí quién es (tu jefe, tu madre, tu pareja) y no «él» o «ella». Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' + ((RD.puntas || []).length ? ' Integrá en el cierre las puntas que abrió la persona, con sus palabras; lo que dijo que no le resonó no lo afirmes.' : '') + (dec ? '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : RD_PREG_PROF}${last && full ? `\nAdemás, para cerrar, elegí del mazo cartas que la persona pueda llevar a la práctica (preferí las de ${RD_PRACT_CATS.join(', ')}), que no hayan salido y que respondan a lo que apareció en la tirada: entre 1 y 3. Lo normal es 1 o 2; 3 solo si cada una responde a algo distinto y relevante de toda la tirada.${dec ? ' Solo si es suficiente; si no, practicas va vacío.' : ''}` : ''}
 
 Respondé SOLO con JSON válido, sin texto antes ni después. Dentro de los textos no uses comillas dobles: si citás algo, usá «comillas latinas».
-{${cands ? (two ? '"id": "id exacto de la primera carta", "id2": "id exacto de la segunda carta", ' : '"id": "el id exacto de la carta elegida", ') + (RD.answers.length || (RD.puntas || []).length ? '"resono": "si, parcial, no o null", "puntas": [{"tipo": "uno de la lista", "texto": "hasta 8 palabras"}], "sigue": "el texto de la punta que sigue esta carta, o null", ' : '') : ''}"lectura": "${two ? '3 o 4 frases afirmativas, máximo 70 palabras, que lean las dos cartas juntas' : '2 o 3 frases afirmativas, máximo 45 palabras'}, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", ${dec ? '"suficiente": true o false, ' : ''}"pregunta": ${dec ? '"si suficiente es false, la pregunta para profundizar; si es true, null"' : last ? 'null' : '"una pregunta breve"'},${last && !dec ? '' : ' "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras: temas o situaciones posibles, no frases completas ni copias de la pregunta (ej. «en el trabajo», «miedo a decepcionar»)"],'} "cierre": ${last ? (dec ? '"si suficiente es false, null; si es true, ' : '"') + (RD.n > 3 ? '4 o 5 frases, máximo 95 palabras"' : '3 o 4 frases, máximo 70 palabras"') : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}${last && full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}}`;
+{${cands ? (two ? '"id": "id exacto de la primera carta", "id2": "id exacto de la segunda carta", ' : '"id": "el id exacto de la carta elegida", ') + (RD.answers.length || (RD.puntas || []).length ? '"resono": "si, parcial, no o null", "puntas": [{"tipo": "uno de la lista", "texto": "hasta 8 palabras"}], "sigue": "el texto de la punta que sigue esta carta, o null", ' : '') : ''}"lectura": "${two ? '3 o 4 frases afirmativas, máximo 70 palabras, que lean las dos cartas juntas' : '2 o 3 frases afirmativas, máximo 45 palabras'}, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", ${dec ? '"suficiente": true o false, ' : ''}"pregunta": ${dec ? '"si suficiente es false, la pregunta para profundizar; si es true, null"' : last ? 'null' : '"una pregunta breve"'},${last && !dec ? '' : ' "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras: temas o situaciones posibles, no frases completas ni copias de la pregunta (ej. «en el trabajo», «miedo a decepcionar»)"], "punta_pregunta": "a qué apunta tu pregunta, uno de: ' + RD_PUNTA_T.join(', ') + '",'} "cierre": ${last ? (dec ? '"si suficiente es false, null; si es true, ' : '"') + (RD.n > 3 ? '4 o 5 frases, máximo 95 palabras"' : '3 o 4 frases, máximo 70 palabras"') : 'null'}, "tipo_cierre": ${last ? '"abierto" o "cerrado"' : 'null'}${last && full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}}`;
 }
 // --- azar con criterio: candidatas según la pregunta, la posición y los vínculos ---
 const RD_STOP = new Set('a al algo alguien algun alguna ante antes asi como con contra cual cuando de del desde donde dos el ella ellos en entre era es esa ese eso esta este esto estoy fue hace hacer hay la las le les lo los mas me mi mis mucho muy nada ni no nos o otra otro para pero poco por porque que quien se ser si sin sobre solo son su sus tan tanto te tengo tener tiene todo tu tus un una uno unos y ya yo vos sos estas queres quiero puedo hago siento siempre nunca cosa cosas vez veces cuesta cuestan'.split(' '));
@@ -8664,7 +8691,7 @@ Respondé SOLO con JSON: {"fuera": false, "futuro": false, "comentario": "..."},
     if (!r.ok) return fallback;
     const j = (await r.json()) || {}, cl = x => String(x || '').replace(/\s+/g, ' ').trim().replace(/([^.!?…])$/, '$1.');
     // v·34: una pregunta incompleta o sin sentido se vuelve a pedir igual que una fuera de tema (immQuestion con el aviso)
-    if ((j.fuera === true || j.incompleta === true) && cl(j.respuesta).length > 8) return {fuera:true, resp:cl(j.respuesta).slice(0, 260)};
+    if ((j.fuera === true || j.incompleta === true) && cl(j.respuesta).length > 8) return {fuera:true, tipo:j.incompleta === true ? 'incompleta' : 'fuera', resp:cl(j.respuesta).slice(0, 260)};
     const t = cl(j.comentario), fut = j.futuro === true;
     // v2026.12.03·2: ante una pregunta sobre el futuro el comentario es la aclaración (más larga); si no vino, una fija
     if (fut) return {t:t && t.length <= 240 ? t : RD_FUTURO[Math.floor(Math.random()*RD_FUTURO.length)], futuro:true};
@@ -8735,7 +8762,7 @@ async function rdStart(){
       await shown; const it = await itP;
       if (!IMM.on || IMM.mode !== 'ask') return;
       if (it && it.riesgo) return betaSafety(it);
-      if (it && it.aclaracion){ RD.pending = it.aclaracion; RD.pendingFn = it.funcion_aclaracion || 'aclarar la consulta'; RD.pendingEx = Array.isArray(it.ejemplos) ? it.ejemplos.slice(0, 3) : []; return immAskNext(); }
+      if (it && it.aclaracion){ RD.pending = it.aclaracion; RD.pendingP = ''; RD.pendingFn = it.funcion_aclaracion || 'aclarar la consulta'; RD.pendingEx = Array.isArray(it.ejemplos) ? it.ejemplos.slice(0, 3) : []; return immAskNext(); }
       rdPrefetch(); immFan(); return;
     }
     // si la pregunta no es sobre la persona (cultura general, azar, tareas…), el oráculo lo dice y vuelve a pedir otra
@@ -8747,6 +8774,8 @@ async function rdStart(){
     qp.then(o => { RD.speakPending = false; if (IMM.on && IMM.mode === 'ask' && !o.fuera && !npre){ if (!rdGrave(q)) oracleMood('glad', 2600); rdSpeak(o.t + ' Barajo las cartas.'); } });
     if (!npre) rdPrefetch(); await shown; const o = await qp;
     if (!IMM.on || IMM.mode !== 'ask' || RD.gen !== gen) return;
+    // v2026.12.08·7: preguntas que la mesa filtra (fuera de tema, incompleta) o aclara (futuro), para el panel
+    if (o.fuera || o.futuro) track('filtro', {tipo:o.fuera ? o.tipo || 'fuera' : 'futuro'});
     if (o.fuera){ RD.noaPre = null; RD.pre = null; RD.q = ''; if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; return immQuestion(RD.name, o.resp); }
     // v·34 (pedido del usuario): a una pregunta sobre el futuro, primero una carta con una lectura breve y clara; la repregunta viene después
     if (npre && o.futuro){ RD.noaPre = null; RD.futuro = true; if (o.t){ orSay(o.t, 9000); if (!nnoa) rdSpeak(o.t + ' Barajo las cartas.'); } rdPrefetch(); immFan(); return; }   // la aclaración se dice y queda en el globo
@@ -8835,7 +8864,7 @@ async function rdNext(forced, slot){
       immAfterSpeech(() => { const s2 = IMM.queue.shift(); if (s2 && IMM.on) rdNext(null, s2); }, 1800, 90000);
       return rdEspera(esp);
     }
-    RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?'; RD.pendingFn = res.funcion || '';
+    RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?'; RD.pendingFn = res.funcion || ''; RD.pendingP = rdPuntaT(res.punta_pregunta);
     RD.pendingEx = Array.isArray(res.ejemplos) ? res.ejemplos.map(x => String(x).trim()).filter(Boolean).slice(0, 3) : [];
     // primero la lectura (se escucha y se lee); la pregunta viene después, sola y centrada, cuando confirmás
     rdSpeak([intro.text, res.lectura].filter(Boolean).join(' '));
@@ -8962,11 +8991,13 @@ function rdAnswer(skip){
   // si respondés con una pregunta, cuenta como tu respuesta: la IA la lee como lo que te preocupa y elige una carta acorde
   if (IMM.on && IMM.betaFb){ immInput(null); if (a){ immHeard(a); track('revision', {fb:IMM.betaFb.k || '', modo:RD.beta === 'pro' ? 'profunda' : 'especial', texto:a}); } return betaFinalThen(Object.assign({}, IMM.betaFb, {t:a})); }
   const fnNow = RD.pendingFn || '';
-  RD.answers.push({q:RD.pending, a, rel:rel.map(cardName).join(', '), preg:rdIsQuestion(a), n:RD.cards.length, fn:fnNow}); RD.pendingFn = '';
+  // v2026.12.08·7: qué tipo de pregunta hizo la mesa (qk) y a qué punta apuntaba (qp), para el panel («Calidad de las preguntas»)
+  const qk = rdQK(fnNow, RD.cards.length), qp = RD.pendingP || '';
+  RD.answers.push({q:RD.pending, a, rel:rel.map(cardName).join(', '), preg:rdIsQuestion(a), n:RD.cards.length, fn:fnNow, qk, qp}); RD.pendingFn = ''; RD.pendingP = '';
   // el texto de la respuesta y la pregunta de la mesa se guardan aparte, anonimizados y sin tu id (api/evento)
   // v·30: «No sé» / «No me representa» (opciones de las tiradas beta, o dichas así) y el modo de la tirada, para el panel
   const op = /^no s[eé][.!]?$/i.test(a) ? 'nose' : /^no me representa/i.test(a) ? 'norep' : '', tmodo = RD.beta === 'pro' ? 'profunda' : RD.beta ? 'especial' : document.body.classList.contains('janet') ? 'noa' : 'normal';
-  if (a) track('respuesta', {palabras:a.split(/\s+/).length, modo:$('#rdA').dataset.typed === '1' ? 'texto' : 'voz', texto:a, pq:String(RD.answers[RD.answers.length - 1].q || ''), lista:RD.cards.map(cardName).join(', '), n:RD.cards.length, noa:document.body.classList.contains('janet') ? 1 : 0, op, tmodo, pre:RD.noaPre ? 1 : 0});
+  if (a) track('respuesta', {palabras:a.split(/\s+/).length, modo:$('#rdA').dataset.typed === '1' ? 'texto' : 'voz', texto:a, pq:String(RD.answers[RD.answers.length - 1].q || ''), lista:RD.cards.map(cardName).join(', '), n:RD.cards.length, noa:document.body.classList.contains('janet') ? 1 : 0, op, tmodo, pre:RD.noaPre ? 1 : 0, qk, qp});
   $('#rdReply').hidden = true; RD.step++; rdStopVoice();
   // v·31 (pedido del usuario): en NOA también hay repreguntas entre carta y carta (la de la carta cuenta como la primera; 2 o 3 por carta)
   const noaN = IMM.on && !RD.beta && document.body.classList.contains('janet');
@@ -9002,7 +9033,7 @@ function immShowAnswer(a, fn){
     if (!c) return immFlyDown(a, immFan);
     RD.pre = null;   // la carta precalculada se pensó con la respuesta confusa
     const last = RD.answers[RD.answers.length - 1]; if (last) last.conf = true;
-    RD.pending = c.q; RD.pendingFn = 'aclarar una respuesta confusa'; RD.pendingEx = c.ex;
+    RD.pending = c.q; RD.pendingFn = 'aclarar una respuesta confusa'; RD.pendingP = ''; RD.pendingEx = c.ex;
     immFlyDown(a, () => { if (IMM.on && RD.gen === gen){ oracleMood('surprise', 1400); immAskNext(); } });
   }, Math.max(1900, immWriteMs(a)));
 }
@@ -9107,7 +9138,7 @@ function noaPreNext(o, gen){
     immSet({lead:'', sub:''}); return immFan();
   }
   RD.noaPre.k++;
-  RD.pending = noaApe((o.reaccion ? o.reaccion.replace(/([^.!?…])$/, '$1.') + ' ' : '') + o.pregunta); RD.pendingFn = RD.cards.length ? 'contexto entre cartas' : RD.noaPre.normal ? 'foco antes de la primera carta' : 'contexto antes de la primera carta'; RD.pendingEx = o.ejemplos || [];
+  RD.pending = noaApe((o.reaccion ? o.reaccion.replace(/([^.!?…])$/, '$1.') + ' ' : '') + o.pregunta); RD.pendingP = ''; RD.pendingFn = RD.cards.length ? 'contexto entre cartas' : RD.noaPre.normal ? 'foco antes de la primera carta' : 'contexto antes de la primera carta'; RD.pendingEx = o.ejemplos || [];
   oracleMood('glad', 2000); immAskNext();
 }
 function rdFinish(){ if (IMM.on) return; $('#rdReply').hidden = true; $('#rdEnd').hidden = false; }
@@ -9869,7 +9900,7 @@ async function rdNextTwo(s1, s2){
   const roles = rdRoles(); RD.reads.push({c:c1, role:roles[RD.cards.length - 2], lectura:res.lectura}, {c:c2, role:roles[RD.cards.length - 1], lectura:res.lectura});
   const n1 = cardName(c1), n2 = cardName(c2), intro = {text:`Salieron ${n1} y ${n2}.`, html:`Salieron <b>${esc(n1)}</b> y <b>${esc(n2)}</b>. `};
   if (last){ RD.final = res; IMM.yn = 'resumen'; RD.pending = rdFinalQ(); rdSpeak([intro.text, res.lectura, RD.pending].join(' ')); immCard(c2, res.lectura, RD.pending, '', true, intro); return rdEspera(esp); }
-  RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?';
+  RD.pending = res.pregunta || '¿Algo para agregar antes de la próxima carta?'; RD.pendingP = rdPuntaT(res.punta_pregunta);
   RD.pendingEx = Array.isArray(res.ejemplos) ? res.ejemplos.map(x => String(x).trim()).filter(Boolean).slice(0, 3) : [];
   rdSpeak([intro.text, res.lectura].join(' '));
   immCard(c2, res.lectura, null, '', false, intro, true);
@@ -10061,6 +10092,7 @@ function immHelloThenMenu(say){
 }
 // volver a la pantalla principal (Tirada · Explorar · Mesa libre) desde cualquier modo: deja la tirada en curso
 function immHome(){
+  trkAbandono('inicio'); TRK.tid = '';
   immMenu(false); closeDetail(); immCardClose(); AUTO.target = null; if (rdRec) rdRec.stop();
   const go = () => {
     rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.sum = false; IMM.pr = null; RD.beta = false; RD.map = null; proMapShow(false); IMM.betaFb = null; document.body.classList.remove('rd-beta', 'rd-pro');
