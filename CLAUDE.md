@@ -480,7 +480,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   detrás de las opciones: la franja de las opciones (`#imm.peek`, su `::before` con `--pt/--pl/--pr/--pb`) va de lado a lado hasta abajo,
   más oscura y desenfocada, y las tapa en parte; `body.peek-on` saca el desenfoque CSS del 3D (las prácticas quedan nítidas, el resto
   sigue con el suyo). «Ver las prácticas» → `immShowPractices`: si asomaban, suben todas juntas a su lugar (`immPlacePractices(..., soft)`)
-  y el oráculo las dice seguidas (sin el de a una de v·34). «Volver a mis cartas» o «no» las bajan (`immPeekAway`).
+  y el oráculo las dice de a una: desde v2026.12.08·14 (pedido del usuario) el texto de cada una (`.prc.p.wait`) aparece cuando la voz
+  llega a ella, como en v·34. «Volver a mis cartas» o «no» las bajan (`immPeekAway`).
 - Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - Modo NOA con memoria, más apelativos y anécdotas (v2026.12.08·4, pedido del usuario): la repregunta entre cartas (`noaPreQ` con carta)

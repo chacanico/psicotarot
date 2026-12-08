@@ -1834,7 +1834,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·13</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·14</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -10534,7 +10534,7 @@ function rdShortDesc(c){
   return f.length > 70 ? f.slice(0, 68).replace(/\s+\S*$/, '') + '…' : f;
 }
 // las prácticas que todavía no salieron (por ejemplo, si cambiaste de vista mientras salían de a una)
-function immPracAll(){ const pr = IMM.pr || []; for (let j = 0; j < pr.length; j++) if (!(IMM.prac || []).includes(pr[j].c)) immPlacePractices(pr, finY(), j); }
+function immPracAll(){ document.querySelectorAll('#immPr .prc.p.wait').forEach(e => e.classList.remove('wait')); const pr = IMM.pr || []; for (let j = 0; j < pr.length; j++) if (!(IMM.prac || []).includes(pr[j].c)) immPlacePractices(pr, finY(), j); }
 function immPracticeSay(pr){ return 'Para llevar a la práctica: ' + pr.map(x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '')).join('. ') + '.'; }
 function immShowPractices(){
   IMM.yn = null; immInput(null); immCardClose(); const pr = IMM.pr || []; IMM.fin = IMM.fin || {};
@@ -10547,15 +10547,16 @@ function immShowPractices(){
   // cada práctica lleva su texto debajo de la carta (immPrUpdate lo acomoda cuadro a cuadro)
   const box = immPrBox(); box.innerHTML = `<div class="prt"><span class="prt-t">Para llevar a la práctica</span></div><small class="prh">Tocá una carta para ver más</small>` + pr.map((x, j) => `<div class="prc p" style="transition-delay:${(1.1 + j*.25).toFixed(2)}s">${x.why ? `<span>${esc(x.why)}</span>` : ''}</div>`).join('')
     + RD.cards.map(c => `<div class="prc t"><span>${esc(rdShortDesc(c))}</span></div>`).join('');
-  IMM.pracView = 'prac'; if (!peek) box.querySelectorAll('.prc.p').forEach((e, j) => { if (j > 0) e.classList.add('wait'); });
+  // v2026.12.08·14 (pedido del usuario): el texto de cada práctica se escribe y se dice de a uno, también si las cartas ya asomaban
+  IMM.pracView = 'prac'; box.querySelectorAll('.prc.p').forEach((e, j) => { if (j > 0) e.classList.add('wait'); });
   requestAnimationFrame(() => box.classList.add('on'));
-  if (peek){ rdSpeak(immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:'pfin'}); return; }
-  const one = x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '') + '.';
+  const one = x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '') + '.', seq = IMM.seq;
+  const said = j => { const pe = document.querySelectorAll('#immPr .prc.p')[j]; if (pe) pe.classList.remove('wait'); };
   rdSpeak(pr.length ? 'Para llevar a la práctica: ' + one(pr[0]) : immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:'pfin'});
   const step = j => { if (j >= pr.length) return; immAfterSpeech(() => {
-    if (!IMM.on || !IMM.fin || IMM.prac.length >= pr.length) return;
+    if (!IMM.on || !IMM.fin || IMM.seq !== seq || !document.querySelector('#immPr .prc.p.wait')) return;
     if (IMM.fin.view !== 'practicas' || IMM.pracView !== 'prac'){ immPracAll(); return; }   // si cambiaste de vista, las que faltan salen sin voz
-    immPlacePractices(pr, finY(), j); rdSpeak(one(pr[j])); step(j + 1); }, 700, 40000); };
+    if (peek) said(j); else immPlacePractices(pr, finY(), j); rdSpeak(one(pr[j])); step(j + 1); }, 700, 40000); };
   step(1);
 }
 // cartas de la tirada que se pueden abrir: las apoyadas, sus ampliaciones y las prácticas (boca arriba)
