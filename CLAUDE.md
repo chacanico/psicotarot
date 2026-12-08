@@ -481,6 +481,14 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   y el oráculo las dice seguidas (sin el de a una de v·34). «Volver a mis cartas» o «no» las bajan (`immPeekAway`).
 - Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
+- Modo NOA con memoria, más apelativos y anécdotas (v2026.12.08·4, pedido del usuario): la repregunta entre cartas (`noaPreQ` con carta)
+  ve también todo lo preguntado antes en la tirada (`prevAll`: antes de la primera carta y con otras cartas) y tiene prohibido repetir
+  una pregunta o pedir algo ya contado; el respaldo `noaInsiste()` saltea las de `NOA_INSISTE` ya hechas. `NOA_STYLE` pide preguntas con
+  memoria (retomar algo que dijo antes), sin preguntas de calendario («¿desde cuándo?») y, cada tres o cuatro textos, una anécdota breve
+  de la vida del oráculo («Ay, me hace acordar a cuando yo…»; nunca en temas delicados ni nombrando lugares). `noa()` le suma
+  `noaAnecLine()`: el género y los apelativos (`NOA_APE_TXT`) y las anécdotas ya contadas en la tirada (`NOA_ANEC_RE` sobre preguntas y
+  lecturas), para no repetirlas ni contar dos seguidas. `APE` tiene más apelativos (m'hijita, changuita, amiga, loquita, reina…; m'hijito,
+  changuito, amigo, loquito, genio…) y `noaApe` no repite el último.
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con
   chispas (`.or4.morph`, `.or-burst`, `Sfx.magic`) y vuelve con rebote; en el destello (620 ms) corre `janetSet`, y una foto del cielo
   anterior (`canvas.cos-fade`) se desvanece en 1,8 s sobre el nuevo. El saludo y la voz nuevos (`janetHola`) van al final; el charango, al tocar.

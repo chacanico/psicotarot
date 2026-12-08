@@ -1828,7 +1828,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·3</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·4</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6887,8 +6887,9 @@ function nomGenero(n){
   if (NOM_F.has(w)) return 'f'; if (NOM_M.has(w)) return 'm';
   if (/a$/.test(w)) return 'f'; if (/(o|e|el|al|an|in|on|os|as|is|es|er|or|us|ar|ur|ix)$/.test(w)) return 'm'; return '';
 }
-const APE = {f:['mamita', 'changa', 'corazón'], m:['papito', 'mijito', 'chango'], '':['corazón', 'che', 'cielo']};
-function noaApe(t){ const L = APE[nomGenero(RD.name)]; return String(t).replace(/\{ape\}/g, () => L[Math.floor(Math.random()*L.length)]); }
+// v2026.12.08 (pedido del usuario): más apelativos cariñosos, según el género que sugiere el nombre
+const APE = {f:['mamita', 'changa', 'changuita', "m'hijita", 'amiga', 'loquita', 'corazón', 'reina', 'cielo'], m:['papito', 'mijito', "m'hijito", 'chango', 'changuito', 'amigo', 'loquito', 'corazón', 'genio'], '':['corazón', 'che', 'cielo', 'tesoro', 'alma mía']};
+function noaApe(t){ const L = APE[nomGenero(RD.name)]; return String(t).replace(/\{ape\}/g, () => { let k; do { k = Math.floor(Math.random()*L.length); } while (L.length > 1 && L[k] === noaApe.u); return noaApe.u = L[k]; }); }   // no repite el último
 const OR_CLICK = ['Noto que me estás tocando', 'Puedo observar que llamás mi atención', 'Acá estoy. Te veo', 'Percibo cierta curiosidad', 'Mmm, ¿me buscabas?', 'Siento tus toques, eh', 'Te estoy mirando también'];
 // al tocar el ojo del oráculo: una vibración corta, su sonido y una frase de observación
 // la estrella de cristal debajo del oráculo: tocarla la hace vibrar y suena como una campana
@@ -8427,12 +8428,23 @@ const NOA_STYLE = `MODO NOA: escribí como Janet, una vecina de tu mamá, chusma
 - CORTÍSIMO: cada texto, la mitad o menos de lo que se pide. Una o dos frases, de esas que se dicen en la vereda.
 - Directo y al pie: decí el mensaje de una, sin vueltas, sin metáforas ni poesía, sin palabras de psicología ni explicaciones.
 - Graciosa y descansadora: alguna exageración simpática, y canchera para convencer. Nada de muletillas ni frases hechas de chusma: no digas «entre nos», «no te vas a morir», «ay, no sabés» ni parecidas; si alguna vez usás un giro así, que sea excepcional (como mucho uno en toda la tirada) y nunca el mismo dos veces. Que la gracia salga de lo que la persona contó, no de fórmulas.
-- Informal y con voseo, con expresiones del NOA con naturalidad (ni ahí, de una, al toque, ¡ah, bueno!, qué lo tiró), sin burlarte de nadie ni de su tonada. Apelativos según el género que deducís del nombre o de cómo habla: a una mujer «mamita», «changa», «mija»; a un varón «papito», «mijito», «chango», «papá»; si no está claro, «corazón», «cielo», «che», sin adivinar.
-- Las preguntas también: cortitas y de chusma («¿y vos qué le dijiste?», «¿y eso desde cuándo, eh?»), con ejemplos de respuesta de una o dos palabras.
+- Informal y con voseo, con expresiones del NOA con naturalidad (ni ahí, de una, al toque, ¡ah, bueno!, qué lo tiró), sin burlarte de nadie ni de su tonada. Apelativos cariñosos según el género (más abajo te digo cuál), variados: no repitas el mismo dos veces seguidas ni lo pongas en todas las frases.
+- Las preguntas también: cortitas y de chusma («¿y vos qué le dijiste?», «¿y qué hiciste después?»), con ejemplos de respuesta de una o dos palabras. Nada de preguntas de calendario (desde cuándo, qué día, a qué hora).
+- Las preguntas tienen memoria: antes de preguntar, mirá todo lo que ya le preguntaste y lo que te contó en toda la tirada. Nunca vuelvas a preguntar algo que ya respondió, ni con otras palabras. Cuando sirva, retomá algo que dijo antes para ir más hondo («Vos me dijiste que tu jefa te corre; ¿y a ella le contestaste alguna vez?»).
+- Cada tanto, una anécdota tuya: una frase al pasar de tu propia vida que se parezca a lo que contó la persona («Ay, me hace acordar a cuando yo le esperaba la carta a mi novio de la colimba…»), cotidiana y graciosa, y enseguida volvés a la persona. Como mucho una cada tres o cuatro textos, nunca dos seguidas, nunca la misma, sin nombrar lugares, y nunca en temas delicados (ahí solo acompañás).
 - Cuando la persona te respondió algo, la lectura arranca reaccionando a lo que dijo, algo irreverente y divertido («¡Ah, no, el jefe otra vez!», «Mirá vos, ¿y te lo bancaste?»), con calidez y sin burlarte nunca de la persona ni de lo que siente.
 - Si la persona ya muestra cansancio o impaciencia (respuestas muy cortas, «no sé», «ya está», apuro), bajá el humor y la jerga: sin chistes ni apelativos, cortito, sobrio y al punto.
-Lo único que no cambia: no predecís el futuro, no diagnosticás, no inventás personas, y si el tema es delicado (dolor fuerte, violencia, crisis, ideas de hacerse daño) dejás la chusma y acompañás con cariño y en serio. Mantené exactamente el formato de respuesta pedido (las mismas claves del JSON).\n\n`;
-const noa = p => document.body.classList.contains('janet') ? NOA_STYLE + p : p;
+Lo único que no cambia: no predecís el futuro, no diagnosticás, no inventás personas ni hechos de la vida de la persona (tus anécdotas son tuyas y se notan como tuyas), y si el tema es delicado (dolor fuerte, violencia, crisis, ideas de hacerse daño) dejás la chusma y acompañás con cariño y en serio. Mantené exactamente el formato de respuesta pedido (las mismas claves del JSON).\n\n`;
+// v2026.12.08 (pedido del usuario): el estilo NOA suma qué apelativos usar según el nombre y las anécdotas que ya contó en la tirada
+const NOA_APE_TXT = {f:'es mujer: «mamita», «m\'hijita», «changuita», «amiga», «loquita», «reina», «corazón»', m:'es varón: «papito», «m\'hijito», «changuito», «amigo», «loquito», «genio», «corazón»', '':'no está claro su género: «corazón», «cielo», «tesoro», «che», sin adivinar'};
+const NOA_ANEC_RE = /(me hace acordar|me acuerdo (de )?cuando|cuando yo|a m[ií] me (pas[oó]|hac[ií]a)|yo tambi[eé]n (era|hac[ií]a|esperaba)|mi (comadre|vecina|t[ií]a|prima|hermana|marido|novio|suegra|abuela))/i;
+function noaAnecLine(){
+  const T = [...(RD.answers || []).map(a => a.q || ''), ...(RD.reads || []).map(r => r.lectura || '')].filter(Boolean);
+  const A = T.flatMap(t => t.match(/[^.!?…]+[.!?…]*/g) || []).filter(x => NOA_ANEC_RE.test(x)).map(x => x.trim());
+  const last = T.slice(-2).some(t => NOA_ANEC_RE.test(t));
+  return `\nLa persona${RD.name ? ` se llama ${RD.name} y` : ''} ${NOA_APE_TXT[nomGenero(RD.name)]}.` + (A.length ? `\nAnécdotas tuyas que ya contaste en esta tirada (no las repitas${last ? '; y como contaste una hace poco, ahora no cuentes otra' : ''}): ${A.slice(-4).map(x => `«${x}»`).join(' ')}` : '');
+}
+const noa = p => document.body.classList.contains('janet') ? NOA_STYLE.replace(/\n\n$/, '') + noaAnecLine() + '\n\n' + p : p;
 async function rdAsk(prompt){
   prompt = noa(prompt);
   IND.ai = 'busy'; OR.work = (OR.work || 0) + 1;   // el oráculo medita mientras la IA trabaja
@@ -9015,21 +9027,27 @@ Respondé SOLO con JSON: {"aclarar": false} o {"aclarar": true, "pregunta": "...
 // modo NOA (v·30): repreguntas antes de la primera carta. La IA decide si ya hay contexto (situación concreta, quién, qué siente) o
 // pide UNA cosa más, a veces un ejemplo concreto; reacciona a lo último que dijiste. Máximo 3; después saca la primera carta.
 const NOA_PRE_MAX = 3;
-const NOA_INSISTE = ['¿Me contás un ejemplo concreto, {ape}?', '¿Y eso con quién te pasa más?', '¿Qué sentiste en ese momento?', '¿Cuándo fue la última vez que te pasó?'];
+const NOA_INSISTE = ['¿Me contás un ejemplo concreto, {ape}?', '¿Y eso con quién te pasa más?', '¿Qué sentiste en ese momento?', '¿Y qué hiciste después, {ape}?', '¿Y qué te dijiste por dentro?', '¿Y qué te gustaría que pase, {ape}?'];
+// respaldo sin repetir: saltea las que ya se preguntaron en la tirada
+function noaInsiste(){ const ya = (RD.answers || []).map(a => rdNorm(a.q || '')).join(' | '), k = t => rdNorm(t.replace(/, \{ape\}/, '')).replace(/[¿?]/g, '').trim();
+  const L = NOA_INSISTE.filter(t => !ya.includes(k(t))); const P = L.length ? L : NOA_INSISTE; return P[Math.floor(Math.random()*P.length)]; }
 async function noaPreQ(last){
   const fb0 = {listo:true};
   // entre cartas, si la IA no responde, igual va una segunda pregunta
-  const fb = RD.noaPre && RD.noaPre.n && RD.noaPre.k < 2 ? {listo:false, reaccion:'', pregunta:NOA_INSISTE[Math.floor(Math.random()*NOA_INSISTE.length)], ejemplos:[]} : fb0;
+  const fb = RD.noaPre && RD.noaPre.n && RD.noaPre.k < 2 ? {listo:false, reaccion:'', pregunta:noaInsiste(), ejemplos:[]} : fb0;
   if (!RD.noaPre || RD.noaPre.k >= (RD.noaPre.max || NOA_PRE_MAX)) return fb0;
   if (RD.noaPre.normal) return rdPreQ();
   const n = RD.noaPre.n || 0, mid = n > 0, lc = mid ? RD.cards[n - 1] : null, lr = mid ? ((RD.reads || [])[n - 1] || {}).lectura || '' : '';
   const prev = (RD.answers || []).filter(a => (a.n || 0) === n).map(a => `La mesa preguntó: «${a.q}». Respondió: «${a.a || '(nada)'}»`).join('\n');
+  // v2026.12.08 (pedido del usuario): entre cartas también ve todo lo que se preguntó antes (antes de la primera carta y con otras cartas)
+  const prevAll = mid ? (RD.answers || []).filter(a => (a.n || 0) !== n && a.q).map(a => `${a.n ? `Con la carta ${a.n} («${RD.cards[a.n - 1] ? cardName(RD.cards[a.n - 1]) : ''}»)` : 'Antes de la primera carta'} preguntaste: «${a.q}». Respondió: «${a.a || '(nada)'}»`).join('\n') : '';
   const corta = String(last || '').trim().split(/\s+/).filter(Boolean).length < 5;
   const prompt = mid ? `Sos el oráculo de una mesa de cartas de reflexión personal (no adivinatoria), en su modo más charlatán y ágil. Ya salió la carta ${n} («${lc ? cardName(lc) : ''}»${lr ? `; le dijiste: «${lr.slice(0, 400)}»` : ''}) y estás charlando antes de sacar la próxima.
-Su pregunta inicial: «${RD.q}».${prev ? `\nLo que ya le preguntaste después de esta carta:\n${prev}` : ''}
+Su pregunta inicial: «${RD.q}».${prevAll ? `\nLo que ya le preguntaste antes en la tirada:\n${prevAll}` : ''}${prev ? `\nLo que ya le preguntaste después de esta carta:\n${prev}` : ''}
 Ya le preguntaste ${RD.noaPre.k} de ${NOA_PRE_MAX} veces como máximo después de esta carta.
 ${RD.noaPre.k < 2 ? 'Todavía tenés que hacerle al menos una pregunta más (listo: false).' : 'Decidí si ya hay material para sacar la próxima carta (listo: true) o si conviene una pregunta más.'}
-${last ? 'Si su última respuesta es ambigua de verdad, contradice algo que dijo antes o tiene una palabra que no encaja con nada de la charla (seguramente un error del dictado), tu pregunta pide aclarar eso puntualmente (nombrando la palabra rara o las dos lecturas posibles), sin regañar.\n' : ''}${corta ? 'Su última respuesta fue muy corta o vaga: insistí con una pregunta más específica, concreta y fácil de responder, que le pida contexto (un ejemplo, con quién, qué pasó, qué sintió).' : 'Profundizá en lo que dijo, sin repetir lo que ya preguntaste.'}
+${last ? 'Si su última respuesta es ambigua de verdad, contradice algo que dijo antes o tiene una palabra que no encaja con nada de la charla (seguramente un error del dictado), tu pregunta pide aclarar eso puntualmente (nombrando la palabra rara o las dos lecturas posibles), sin regañar.\n' : ''}${corta ? 'Su última respuesta fue muy corta o vaga: insistí con una pregunta más específica, concreta y fácil de responder, que le pida contexto (un ejemplo, con quién, qué pasó, qué sintió), pero solo lo que todavía no te contó en toda la tirada.' : 'Profundizá en lo que dijo, sin repetir lo que ya preguntaste.'}
+Nunca repitas una pregunta que ya le hiciste en la tirada (ni con otras palabras) ni le pidas algo que ya te contó: si ya te dijo qué sintió, con quién o un ejemplo, usalo. Preferí una pregunta que conecte lo de ahora con algo que dijo antes.
 Si preguntás, hacé UNA pregunta corta (hasta 16 palabras). Solo marcá listo: true antes de tiempo si respondió «no sé» dos veces seguidas o si el tema es delicado y preguntar más sería invasivo.
 En «reaccion», una reacción cortita (2 a 9 palabras) a lo último que dijo: algo irreverente y divertida, con calidez, nunca burlona; si es delicado, cariñosa y en serio; si ya muestra cansancio o impaciencia, sobria, sin chiste ni jerga (o vacía).`
   : `Sos el oráculo de una mesa de cartas de reflexión personal (no adivinatoria), en su modo más charlatán. Antes de sacar la primera carta querés entender bien qué le pasa a la persona.
@@ -9045,7 +9063,7 @@ Respondé SOLO con JSON: {"listo": true|false, "reaccion": "...", "pregunta": ".
     if (!r.ok) return fb;
     const j = (await r.json()) || {}, cl = x => String(x || '').replace(/\s+/g, ' ').trim();
     // entre cartas, siempre al menos dos preguntas por carta: si la IA no trae una, va una de respaldo
-    if (mid && RD.noaPre.k < 2 && !cl(j.pregunta)) j.pregunta = NOA_INSISTE[Math.floor(Math.random()*NOA_INSISTE.length)];
+    if (mid && RD.noaPre.k < 2 && !cl(j.pregunta)) j.pregunta = noaInsiste();
     if ((j.listo === true && !(mid && RD.noaPre.k < 2)) || !cl(j.pregunta)) return {listo:true, reaccion:cl(j.reaccion)};
     return {listo:false, reaccion:cl(j.reaccion).slice(0, 90), pregunta:cl(j.pregunta).slice(0, 160), ejemplos:Array.isArray(j.ejemplos) ? j.ejemplos.slice(0, 3).map(cl) : []};
   } catch(e){ return fb; }
