@@ -1828,7 +1828,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·8</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·9</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9067,16 +9067,18 @@ Respondé SOLO con JSON: {"aclarar": false} o {"aclarar": true, "pregunta": "...
   finally { clearTimeout(tm); }
 }
 // modo NOA (v·30): repreguntas antes de la primera carta. La IA decide si ya hay contexto (situación concreta, quién, qué siente) o
-// pide UNA cosa más, a veces un ejemplo concreto; reacciona a lo último que dijiste. Máximo 3; después saca la primera carta.
-const NOA_PRE_MAX = 3;
+// pide UNA cosa más, a veces un ejemplo concreto; reacciona a lo último que dijiste.
+// v2026.12.08·9 (pedido del usuario): una pregunta por carta; una segunda solo si la primera no dio datos suficientes o si con lo
+// que se sabe la carta obvia sería una de las más gastadas (RD_GASTADAS). Máximo 2.
+const NOA_PRE_MAX = 2;
 const NOA_INSISTE = ['¿Me contás un ejemplo concreto, {ape}?', '¿Y eso con quién te pasa más?', '¿Qué sentiste en ese momento?', '¿Y qué hiciste después, {ape}?', '¿Y qué te dijiste por dentro?', '¿Y qué te gustaría que pase, {ape}?'];
 // respaldo sin repetir: saltea las que ya se preguntaron en la tirada
 function noaInsiste(){ const ya = (RD.answers || []).map(a => rdNorm(a.q || '')).join(' | '), k = t => rdNorm(t.replace(/, \{ape\}/, '')).replace(/[¿?]/g, '').trim();
   const L = NOA_INSISTE.filter(t => !ya.includes(k(t))); const P = L.length ? L : NOA_INSISTE; return P[Math.floor(Math.random()*P.length)]; }
 async function noaPreQ(last){
   const fb0 = {listo:true};
-  // entre cartas, si la IA no responde, igual va una segunda pregunta
-  const fb = RD.noaPre && RD.noaPre.n && RD.noaPre.k < 2 ? {listo:false, reaccion:'', pregunta:noaInsiste(), ejemplos:[]} : fb0;
+  // si la IA no responde, no se insiste: sale la carta (antes de la primera, si todavía no preguntó nada, una de respaldo)
+  const fb = RD.noaPre && !RD.noaPre.n && !RD.noaPre.k ? {listo:false, reaccion:'', pregunta:noaInsiste(), ejemplos:[]} : fb0;
   if (!RD.noaPre || RD.noaPre.k >= (RD.noaPre.max || NOA_PRE_MAX)) return fb0;
   if (RD.noaPre.normal) return rdPreQ();
   const n = RD.noaPre.n || 0, mid = n > 0, lc = mid ? RD.cards[n - 1] : null, lr = mid ? ((RD.reads || [])[n - 1] || {}).lectura || '' : '';
@@ -9084,18 +9086,21 @@ async function noaPreQ(last){
   // v2026.12.08 (pedido del usuario): entre cartas también ve todo lo que se preguntó antes (antes de la primera carta y con otras cartas)
   const prevAll = mid ? (RD.answers || []).filter(a => (a.n || 0) !== n && a.q).map(a => `${a.n ? `Con la carta ${a.n} («${RD.cards[a.n - 1] ? cardName(RD.cards[a.n - 1]) : ''}»)` : 'Antes de la primera carta'} preguntaste: «${a.q}». Respondió: «${a.a || '(nada)'}»`).join('\n') : '';
   const corta = String(last || '').trim().split(/\s+/).filter(Boolean).length < 5;
+  const gast = RD_GASTADAS.filter(x => !RD.cards.some(c => cardName(c) === x)).slice(0, 12);
+  const dos = `Por defecto, con UNA pregunta alcanza: marcá listo: true. Hacé una segunda pregunta (listo: false) solo si pasa alguna de estas dos cosas:
+- la respuesta no dio datos suficientes para elegir una carta que le hable a su caso (respondió casi nada, algo vago o que no se entiende);
+- con lo que sabés, la carta obvia sería una de las que salen demasiado seguido en la mesa${gast.length ? ` (${gast.join(', ')})` : ''}: entonces preguntá algo que abra un ángulo menos previsible.
+Si respondió «no sé» o muestra cansancio, no insistas: listo: true.`;
   const prompt = mid ? `Sos el oráculo de una mesa de cartas de reflexión personal (no adivinatoria), en su modo más charlatán y ágil. Ya salió la carta ${n} («${lc ? cardName(lc) : ''}»${lr ? `; le dijiste: «${lr.slice(0, 400)}»` : ''}) y estás charlando antes de sacar la próxima.
 Su pregunta inicial: «${RD.q}».${prevAll ? `\nLo que ya le preguntaste antes en la tirada:\n${prevAll}` : ''}${prev ? `\nLo que ya le preguntaste después de esta carta:\n${prev}` : ''}
-Ya le preguntaste ${RD.noaPre.k} de ${NOA_PRE_MAX} veces como máximo después de esta carta.
-${RD.noaPre.k < 2 ? 'Todavía tenés que hacerle al menos una pregunta más (listo: false).' : 'Decidí si ya hay material para sacar la próxima carta (listo: true) o si conviene una pregunta más.'}
-${last ? 'Si su última respuesta es ambigua de verdad, contradice algo que dijo antes o tiene una palabra que no encaja con nada de la charla (seguramente un error del dictado), tu pregunta pide aclarar eso puntualmente (nombrando la palabra rara o las dos lecturas posibles), sin regañar.\n' : ''}${corta ? 'Su última respuesta fue muy corta o vaga: insistí con una pregunta más específica, concreta y fácil de responder, que le pida contexto (un ejemplo, con quién, qué pasó, qué sintió), pero solo lo que todavía no te contó en toda la tirada.' : 'Profundizá en lo que dijo, sin repetir lo que ya preguntaste.'}
+Ya le hiciste su pregunta después de esta carta. ${dos}
+${last ? 'Si su última respuesta es ambigua de verdad, contradice algo que dijo antes o tiene una palabra que no encaja con nada de la charla (seguramente un error del dictado), tu pregunta pide aclarar eso puntualmente (nombrando la palabra rara o las dos lecturas posibles), sin regañar.\n' : ''}${corta ? 'Su última respuesta fue muy corta o vaga: si eso no alcanza para elegir carta, insistí con una pregunta más específica, concreta y fácil de responder, que le pida contexto (un ejemplo, con quién, qué pasó, qué sintió), pero solo lo que todavía no te contó en toda la tirada.' : 'Profundizá en lo que dijo, sin repetir lo que ya preguntaste.'}
 Nunca repitas una pregunta que ya le hiciste en la tirada (ni con otras palabras) ni le pidas algo que ya te contó: si ya te dijo qué sintió, con quién o un ejemplo, usalo. Preferí una pregunta que conecte lo de ahora con algo que dijo antes.
-Si preguntás, hacé UNA pregunta corta (hasta 16 palabras). Solo marcá listo: true antes de tiempo si respondió «no sé» dos veces seguidas o si el tema es delicado y preguntar más sería invasivo.
+Si preguntás, hacé UNA pregunta corta (hasta 16 palabras). Si el tema es delicado y preguntar más sería invasivo, listo: true.
 En «reaccion», una reacción cortita (2 a 9 palabras) a lo último que dijo: algo irreverente y divertida, con calidez, nunca burlona; si es delicado, cariñosa y en serio; si ya muestra cansancio o impaciencia, sobria, sin chiste ni jerga (o vacía).`
   : `Sos el oráculo de una mesa de cartas de reflexión personal (no adivinatoria), en su modo más charlatán. Antes de sacar la primera carta querés entender bien qué le pasa a la persona.
 Su pregunta: «${RD.q}».${prev ? `\nLo que ya le preguntaste antes de la primera carta:\n${prev}` : ''}
-Ya le preguntaste ${RD.noaPre.k} de ${NOA_PRE_MAX} veces como máximo.
-Decidí si ya hay contexto suficiente para elegir una primera carta que le hable a su caso. Hace falta tener las tres cosas: con quién o dónde le pasa, un ejemplo concreto (una vez puntual en que le pasó, con lo que pasó) y algo de lo que siente o hace en ese momento. Mientras falte alguna, preguntá (listo: false). Solo marcá listo: true antes si la persona respondió casi nada o «no sé» dos veces seguidas, o si el tema es delicado y preguntar más sería invasivo.
+${RD.noaPre.k ? `Ya le hiciste una pregunta antes de la primera carta. ${dos}` : 'Todavía no le preguntaste nada: hacé UNA pregunta (listo: false) que pida lo que más falta para entender su caso (con quién o dónde le pasa, un ejemplo concreto o qué siente), salvo que el tema sea delicado y preguntar sería invasivo.'}
 ${last ? 'Si su última respuesta es ambigua de verdad, contradice algo que dijo antes o tiene una palabra que no encaja con nada de la charla (seguramente un error del dictado), preguntá primero por eso (nombrando la palabra rara o las dos lecturas posibles), sin regañar.\n' : ''}Si falta, hacé UNA pregunta corta (hasta 16 palabras) que pida lo que más falta, sin repetir lo que ya preguntaste. Cuando sea pertinente, pedí un ejemplo concreto («¿Me contás la última vez que te pasó?», «¿Un ejemplo, así lo veo?»).${prev && corta ? ' Su última respuesta fue muy corta: insistí con algo más específico y fácil de responder.' : ''}
 ${prev ? 'En «reaccion», una reacción cortita (2 a 9 palabras) a lo último que dijo: algo irreverente y divertida, con calidez, nunca burlona; si es delicado, cariñosa y en serio; si ya muestra cansancio o impaciencia, sobria, sin chiste ni jerga (o vacía).' : 'En «reaccion», poné "".'}
 Respondé SOLO con JSON: {"listo": true|false, "reaccion": "...", "pregunta": "...", "ejemplos": ["...", "..."]}`;
@@ -9104,9 +9109,7 @@ Respondé SOLO con JSON: {"listo": true|false, "reaccion": "...", "pregunta": ".
     const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:noa(mid ? prompt + '\nRespondé SOLO con JSON: {"listo": true|false, "reaccion": "...", "pregunta": "...", "ejemplos": ["...", "..."]} (2 o 3 ejemplos de respuesta de 1 a 4 palabras)' : prompt), model:'claude-haiku-5-5'}), signal:ctl.signal});
     if (!r.ok) return fb;
     const j = (await r.json()) || {}, cl = x => String(x || '').replace(/\s+/g, ' ').trim();
-    // entre cartas, siempre al menos dos preguntas por carta: si la IA no trae una, va una de respaldo
-    if (mid && RD.noaPre.k < 2 && !cl(j.pregunta)) j.pregunta = noaInsiste();
-    if ((j.listo === true && !(mid && RD.noaPre.k < 2)) || !cl(j.pregunta)) return {listo:true, reaccion:cl(j.reaccion)};
+    if (j.listo === true || !cl(j.pregunta)) return {listo:true, reaccion:cl(j.reaccion)};
     return {listo:false, reaccion:cl(j.reaccion).slice(0, 220), pregunta:cl(j.pregunta).slice(0, 160), ejemplos:Array.isArray(j.ejemplos) ? j.ejemplos.slice(0, 3).map(cl) : []};
   } catch(e){ return fb; }
   finally { clearTimeout(tm); }

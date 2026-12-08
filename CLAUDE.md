@@ -495,6 +495,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   ejemplos). `rdPuntaTipo` reconoce el tipo de punta aunque la IA escriba «una persona o vínculo» o «sensación en el cuerpo» (antes todo
   quedaba como «situación»). Informe de las tiradas: doc «Auditoría de las preguntas del oráculo».
   v2026.12.08·6: la «reaccion» de `noaPreQ` se corta a 220 caracteres (a 90 cortaba las anécdotas a la mitad).
+  v2026.12.08·9 (pedido del usuario): una pregunta por carta (`NOA_PRE_MAX` 2, antes 3, y ya no se fuerza una segunda entre cartas).
+  La segunda va solo si la respuesta no dio datos para elegir carta o si la carta obvia sería una de las gastadas (`RD_GASTADAS`, que
+  `noaPreQ` le pasa al prompt); con «no sé» o cansancio no insiste. Si la IA no responde, sale la carta (salvo antes de la primera
+  pregunta, que usa `noaInsiste()`).
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con
   chispas (`.or4.morph`, `.or-burst`, `Sfx.magic`) y vuelve con rebote; en el destello (620 ms) corre `janetSet`, y una foto del cielo
   anterior (`canvas.cos-fade`) se desvanece en 1,8 s sobre el nuevo. El saludo y la voz nuevos (`janetHola`) van al final; el charango, al tocar.
