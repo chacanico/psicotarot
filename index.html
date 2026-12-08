@@ -1231,6 +1231,12 @@ body.rd-mute .imm-end .seg-wave{opacity:0 !important; transform:translateY(14px)
 .imm-ans.nomic .imm-in ::placeholder, .imm-ans.typing .imm-in ::placeholder{color:rgba(255,255,255,.35); font-style:normal}
 .imm .imm-in #rdName{font-size:clamp(30px, min(4.2dvh, 3.1vw), 64px); line-height:1.6}
 .imm .imm-in #rdQ, .imm .imm-in #rdA{font-size:clamp(19px, min(2.6dvh, 2vw), 40px); line-height:1.35; color:rgba(255,255,255,.85)}
+/* escribiendo, un botón vuelve al micrófono (v2026.12.08·10, pedido del usuario: el micrófono es siempre lo primero) */
+.imm-micback{display:none; pointer-events:auto; align-items:center; gap:.45em; margin-top:.5em; padding:.45em 1.1em; border:1px solid rgba(255,255,255,.22); border-radius:999px;
+  background:rgba(255,255,255,.06); color:rgba(255,255,255,.7); font:inherit; font-size:clamp(13px, 1.6dvh, 20px); cursor:pointer; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:background .2s, color .2s, border-color .2s}
+.imm-micback:hover, .imm-micback:focus-visible{background:rgba(255,255,255,.14); color:#fff; border-color:rgba(255,255,255,.4); outline:none}
+.imm-micback svg{width:1.15em; height:1.15em; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round}
+.imm-ans.typing:not(.nomic) .imm-micback{display:inline-flex}
 .imm-status{order:-1; margin:0; min-height:1.4em; font-size:clamp(13px, 1.6dvh, 22px); color:rgba(255,255,255,.4)}
 .imm-end{top:82dvh; display:flex; justify-content:center; gap:2.2em; font-size:clamp(17px, min(2.1dvh, 1.6vw), 32px)}
 /* dónde flota cada cosa en cada paso */
@@ -1828,7 +1834,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·9</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·10</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -1923,6 +1929,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
     <p class="imm-status" id="immStatus" aria-live="polite"></p>
     <div class="imm-wave" id="immWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="imm-in" id="immIn"></div>
+    <button type="button" class="imm-micback" id="immMicBack"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Volver a hablar</span></button>
   </div>
   <div class="imm-x imm-end" id="immEnd"></div>
 </div>
@@ -7432,7 +7439,7 @@ const SR_ERR = {'no-speech':'No escuché nada. Tocá el micrófono y probá de n
   'network':'El dictado necesita internet y no pudo conectarse. Probá de nuevo o escribí.', 'language-not-supported':'Tu navegador no dicta en español de Argentina.',
   'service-not-allowed':'Tu navegador no permite dictar en esta página. Podés escribir.'};
 function rdStatus(target, msg){ if (IMM.on){ $('#immStatus').textContent = msg; return; } if (target && target.id === 'rdName') $('#rdMicState').textContent = msg; }
-['#rdName', '#rdQ', '#rdA'].forEach(sel => document.querySelector(sel).addEventListener('keydown', e => { if (e.key.length === 1 || e.key === 'Backspace'){ e.currentTarget.dataset.typed = '1'; if (rdRec) rdRec.stop(); } }));
+['#rdName', '#rdQ', '#rdA'].forEach(sel => document.querySelector(sel).addEventListener('keydown', e => { if (e.key.length === 1 || e.key === 'Backspace'){ e.currentTarget.dataset.typed = '1'; if (rdRec) rdRec.stop(); if (IMM.on && e.currentTarget.id === IMM.input) $('#immAns').classList.add('typing'); } }));
 // escucha siempre el campo activo (nombre, pregunta o respuesta). Se pausa mientras la mesa habla
 // y vuelve a escuchar sola. Decir «listo» al final envía el texto.
 const AUTO = {target:null};
@@ -9385,6 +9392,7 @@ function immInput(id){
   { const nm = document.getElementById('immNotMe'); if (nm && (id !== 'rdQ' || !RD.name)) nm.hidden = true; }
   ['rdName', 'rdQ', 'rdA'].forEach(k => $('#' + k).hidden = k !== id);
   $('#immAns').classList.toggle('off', !id); $('#immAns').classList.remove('typing'); immMicSync();
+  { const f = document.activeElement; if (f && /^(rdName|rdQ|rdA)$/.test(f.id)) f.blur(); }   // cada respuesta nueva arranca con el micrófono
   if (!id){ AUTO.target = null; if (rdRec) rdRec.stop(); return; }
   const t = $('#' + id); delete t.dataset.typed;
   const touch = matchMedia('(pointer: coarse)').matches;
@@ -10960,6 +10968,14 @@ addEventListener('keydown', e => {
   if (f === a || (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))) return;
   a.dataset.typed = '1'; if (rdRec) rdRec.stop(); $('#immAns').classList.add('typing'); a.placeholder = IMM_PH[IMM.input] || ''; a.focus({preventScroll:true});
 });
+// volver al micrófono desde el modo escritura: deja de contar como escrito y la mesa vuelve a escuchar
+function immMicBack(){
+  const id = IMM.input; if (!id) return; const t = $('#' + id);
+  delete t.dataset.typed; t.blur(); $('#immAns').classList.remove('typing'); $('#immStatus').textContent = ''; haptic('tap');
+  if (immMicSync()) return;
+  (MIC.stream ? Promise.resolve(true) : micEnable()).then(ok => { if (IMM.input === id && ok !== false) autoListen(t); else immMicSync(); });
+}
+$('#immMicBack').addEventListener('click', immMicBack);
 $('#immWave').addEventListener('click', () => {
   if (!IMM.input) return; const a = $('#' + IMM.input);
   a.dataset.typed = '1'; if (rdRec) rdRec.stop(); $('#immAns').classList.add('typing'); a.placeholder = IMM_PH[IMM.input] || ''; a.focus({preventScroll:true});

@@ -514,6 +514,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   (`env.sky`) gira 90° para no mostrar el polo de la esfera.
 - Con micrófono se ve solo la onda (el campo recibe el dictado pero no se muestra); sin micrófono,
   o si tocás una tecla, la onda se reemplaza por el campo de texto (`.nomic` / `.typing`).
+  El micrófono es siempre lo primero (v2026.12.08·10, pedido del usuario): escribir vale solo para esa respuesta; `immInput` saca
+  `.typing`, borra `dataset.typed` y desenfoca el campo anterior, así la próxima vuelve a escuchar. Escribiendo aparece «Volver a
+  hablar» (`#immMicBack`, `immMicBack`): saca `.typing` y vuelve a escuchar ese mismo campo.
 - Textos de preguntas y lecturas: aparecen palabra por palabra desde un desenfoque (`immWords`). Lo que
   dice la voz espera (`.hold`) a que empiece a sonar (`immRelease` en `rdDuck(true)`) y va a ~3 palabras/s.
 - Mientras el oráculo habla o está por hablar (`RD.speakPending`) no se escucha y la onda se oculta.
