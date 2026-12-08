@@ -737,7 +737,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   - Favicon (v2026.12.05·20, pedido del usuario): dormido, la pestaña muestra el ojo cerrado (`ui/favicon-dormido.svg`, `orFavicon` en
     `oracleTick`); al despertar vuelve `ui/favicon.svg`. Como con la pestaña de fondo el bucle se frena, un intervalo de 5 s lo duerme igual
     si estaba esperando quieto (`OR.quiet`).
-  - La llamita se mueve muy poquito cada 11 s (`llamaTic`, con `rotate`/`translate` sueltos para no pisar su `transform`; nada con
+  - La llamita se mueve muy poquito cada 6 s (v2026.12.08·8, pedido del usuario: antes cada 11 s y más lento; el gesto dura 0,8 s) (`llamaTic`, con `rotate`/`translate` sueltos para no pisar su `transform`; nada con
     `prefers-reduced-motion`).
 
 - v2026.12.03·2 (pedidos del usuario):

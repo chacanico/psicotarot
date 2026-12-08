@@ -123,8 +123,8 @@ body.janet .imm-end .fin-share{background:linear-gradient(180deg, #F0A65A, #D978
 .llama:hover img, .llama:focus-visible img{left:-15px; transform:rotate(8deg) translateX(32px) scaleX(-1); opacity:1}
 body.janet .llama{width:52px}
 /* cada tanto se mueve muy poquito, como si se acomodara (v2026.12.03·1, pedido del usuario); usa rotate/translate sueltos para no pisar el transform */
-.llama img{animation:llamaTic 11s ease-in-out 4s infinite}
-@keyframes llamaTic{0%, 84%, 100%{rotate:0deg; translate:0 0} 87%{rotate:-5deg; translate:0 -1px} 90%{rotate:3deg; translate:0 0} 92%{rotate:-2deg} 94%{rotate:0deg}}
+.llama img{animation:llamaTic 6s ease-in-out 2s infinite}
+@keyframes llamaTic{0%, 86.5%, 100%{rotate:0deg; translate:0 0} 90.5%{rotate:-5deg; translate:0 -1px} 94.5%{rotate:3deg; translate:0 0} 97.2%{rotate:-2deg}}
 @media (prefers-reduced-motion:reduce){ .llama img{animation:none} }
 .llama:focus-visible{outline:none}
 body.janet .llama img{left:12px; transform:translateX(32px) scaleX(-1); opacity:.95}
@@ -1828,7 +1828,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·7</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·8</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
