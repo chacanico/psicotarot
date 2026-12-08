@@ -693,6 +693,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - v2026.12.02·37 (pedidos del usuario):
   - Saludo: si ya conoce tu nombre, «Hola, X. Qué bueno verte de nuevo por la mesa» y no vuelve a decir que es el oráculo (`immHello`,
     `immHelloHtml`; frase neutra, sin adivinar el género). Sin nombre, el saludo de siempre.
+  - Más saludos (v2026.12.08·2, pedido del usuario): `helloText` elige uno al azar de `HOLA`/`HOLA_N` (sin y con nombre) o, en NOA,
+    `HOLA_NOA`/`HOLA_NOA_N` (con `{ape}`); queda fijo mientras no cambien el nombre ni el modo (`HELLO.key`), así `immHello` (voz) e
+    `immHelloHtml` (texto, «|» = salto de línea) coinciden. Prender NOA en el inicio deja, después de su frase, un saludo NOA.
   - Intro: en vez del mazo, un abanico de cartas boca arriba (`immIntroFan`: al azar, sin dos de la misma categoría juntas, `ensureFront`
     para cargar los frentes; no se abren, `IMM.intro` en `immCardShown`). En compu, 9 cartas al 60 % debajo del texto; en celular, 11 que
     salen de cuadro (se ven 3 a 5 enteras) en la franja de `immBand` debajo del texto. Con «Continuar» caen fuera de cuadro (`immFanDrop`).
