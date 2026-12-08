@@ -56,6 +56,9 @@ Al editar data/mazo.json, nunca perder los campos efecto, acabado, efectoColor n
 Cada carta con `imagen` necesita su archivo en `data/assets/<id>.jpg` (540 × 960, JPG): si falta, la carta se ve rota en
 Vercel aunque se haya vuelto a cargar desde el navegador (lo cargado en el navegador queda solo en ese navegador). Los
 originales están en `assets/png-2026-11-29/frente/<id de la carta>.png`; se pasan con `sips -s format jpeg`.
+El nombre impreso en la imagen tiene que ser el `nombre` del mazo (v2026.12.08·15: la carta `exclusion` mostraba «Rechazo», que es otra carta;
+se cambió por `exclusión.png` de Nico). Al cambiar una imagen, usar un id nuevo (md5 del archivo) para no ver la vieja en caché. Los
+prompts de la tirada piden nombrar cada carta con su nombre exacto; la copia `base-data` de `index.html` usa los mismos nombres que el mazo.
 
 ### GitHub y publicación
 
