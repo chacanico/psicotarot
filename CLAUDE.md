@@ -573,7 +573,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   sin), «Compartir» y las opciones son más compactos. Viendo cartas o prácticas (`finNoOr`) el oráculo se oculta (`body.fin-noor`),
   las cartas suben (`finY()` .38 en celular, .47 en compu; la cámara con `top` .26) y el título va debajo de la barra (`finTopY`).
   En la lectura el oráculo vuelve.
-- La llama está más abajo (16 px del borde); escondida asoma con opacidad .75 y escala .7 (.5 en celular) (v2026.12.04·4, pedido del usuario: un poco más visible, pero no del todo).
+- La llama está más abajo (16 px del borde); escondida asoma con opacidad .85, escala .8 (.6 en celular) y menos inclinada (18°), un poco más salida (v2026.12.08·12, pedido del usuario; antes .75 y .7/.5). Se ve en todos los modos, también durante la tirada.
 - Compu, viendo cartas o prácticas en el final (v·18): la devolución es solo la píldora «¿Cómo te resultó esta lectura?», que abre la hoja
   de opciones (`body.fin-cards`, `fbSheet`); en la lectura final las opciones siguen a la vista. `immFrontRow` achica y centra las
   cartas en el alto libre entre el oráculo (con el título) y las opciones de abajo, así nada las tapa.
@@ -744,7 +744,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   - Favicon (v2026.12.05·20, pedido del usuario): dormido, la pestaña muestra el ojo cerrado (`ui/favicon-dormido.svg`, `orFavicon` en
     `oracleTick`); al despertar vuelve `ui/favicon.svg`. Como con la pestaña de fondo el bucle se frena, un intervalo de 5 s lo duerme igual
     si estaba esperando quieto (`OR.quiet`).
-  - La llamita se mueve muy poquito cada 6 s (v2026.12.08·8, pedido del usuario: antes cada 11 s y más lento; el gesto dura 0,8 s) (`llamaTic`, con `rotate`/`translate` sueltos para no pisar su `transform`; nada con
+  - La llamita se mueve muy poquito cada 4 s (v2026.12.08·12, pedido del usuario; antes 6 s y, antes de v2026.12.08·8, 11 s; el gesto dura 0,8 s) (`llamaTic`, con `rotate`/`translate` sueltos para no pisar su `transform`; nada con
     `prefers-reduced-motion`).
 
 - v2026.12.03·2 (pedidos del usuario):
