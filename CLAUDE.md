@@ -241,9 +241,16 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   etiqueta de la categoría (vuelve a sus cartas), chips con las secciones de la carta tal cual (`secciones`), «Para preguntarte» (`pregunta`) y
   «Relacionadas (N)» (`ex2Rel`: vínculos salientes, entrantes y a mano), con la carta desenfocada detrás. Buscador (lupa): por nombre sin
   tildes, lo escrito claro y el resto tenue; Enter abre la primera. Desde v2026.12.08·19 (pedido del usuario) el carrusel de cartas no da la vuelta (nunca
-  repite una carta a la vista) y en compu las cartas de la categoría se ven todas (`.ex2-stage.row`: una sola fila; si así quedan de menos
-  más grandes, cada fila centrada); tocar otra la elige y tocar la elegida abre el detalle. Las categorías giran
+  repite una carta a la vista) y en compu las cartas de la categoría se ven todas (`.ex2-stage.row`: una sola fila; si así quedan de menos de 100 px, dos o tres filas, cada una centrada); tocar otra la elige y tocar la elegida abre el detalle. Las categorías giran
   sin fin solo si son 5 o más. El admin entra desde el menú ☰ → «Admin» → «Explorar el mazo» (`#immExpAdm`). El mapa 3D (`expEnter` y lo de abajo) queda en el código sin uso.
+  v2026.12.08·20 (pedidos del usuario): `ex2Open` corre antes que `rdClose` (en `immBootTo` e `immGoExplore`) y `ex2Close` deja `body.ex2-on`
+  (y el cielo, `EX2.vis`) hasta terminar el fundido: nunca asoma la mesa vieja. Sonidos de menú sutiles (`Sfx.menu`: step, cat, open, close),
+  no de naipes. Soltar al deslizar vuelve suave (`translate` en la transición; elástico en las puntas). Las cartas entran y salen animadas
+  (`ex2Stage(fresh)`: número = dirección al cambiar de categoría o pestaña, `true` = desde abajo; `ex2SlOut`). La descripción tiene alto fijo
+  (96 px; la carta nunca se achica) con scroll y bordes desvanecidos (`ex2DescEdges`, `.ft/.fb`). El detalle (`#ex2Det`) es una capa oscura y
+  desenfocada que sube desde abajo (`.up`) y baja al cerrarse. Un resultado del buscador lleva a la carta en el carrusel (`ex2GoCard`), no al
+  detalle. Una sección que es una lista de nombres de cartas (p. ej. «Cuerpo») se ve como filas con enlace (`ex2Links`: al menos la mitad
+  coincide exacto con un nombre del mazo; lo demás, filas sin enlace con el mismo texto).
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
   - Vista cenital (v2026.12.05·5, pedido del usuario): las cartas aparecen ya ubicadas, sin vuelo de entrada ni sonido, y la cámara
     mira derecho hacia abajo casi sin perspectiva: `expLens(on)` cierra el ángulo a `EXP_FOV` (2°) y todas las distancias de
