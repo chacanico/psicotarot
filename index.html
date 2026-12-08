@@ -1828,7 +1828,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·1</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·2</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9345,11 +9345,39 @@ function immAfterSpeech(fn, min = 1800, max = 12000){
 }
 function immSay(text){ if (RD.acted) rdSpeak(text); else addEventListener('pointerdown', () => { if (IMM.on) rdSpeak(text); }, {once:true}); }
 // pasos
-// saludo inicial: con nombre guardado, «Hola, X.» (la pregunta de la tirada ya no lo repite)
-// v·37 (pedido del usuario): si ya conoce tu nombre, la bienvenida es de reencuentro y no vuelve a presentarse
-// (frase neutra: no adivina el género por el nombre)
-const immHello = () => RD.name ? `Hola, ${RD.name}. Qué bueno verte de nuevo por la mesa.` : 'Hola. Soy el oráculo. Te doy la bienvenida a la mesa.',
-  immHelloHtml = () => RD.name ? `Hola, ${esc(RD.name)}.<br>Qué bueno verte de nuevo por la mesa` : 'Hola. Soy el oráculo.<br>Te doy la bienvenida a la mesa';
+// saludo inicial (v2026.12.08·2, pedido del usuario: más saludos): se elige uno al azar de HOLA_* según haya nombre y según el modo
+// (común o NOA), y queda fijo mientras no cambien el nombre ni el modo, así el texto escrito y la voz siempre coinciden.
+// «|» es el salto de línea; {n} es el nombre; {ape}, el apelativo del modo NOA (noaApe). Con nombre, frase neutra: no adivina el género
+// (salvo el {ape} del NOA, que ya lo hace). Sin nombre, se presenta como el oráculo (o, en NOA, como quien te recibe en su casa)
+const HOLA = ['Hola. Soy el oráculo.|Te doy la bienvenida a la mesa', 'Hola. Soy el oráculo.|Las cartas ya están sobre la mesa',
+  'Hola. Soy el oráculo.|Sentate, que la mesa está lista', 'Qué bueno que llegaste.|Soy el oráculo y las cartas te esperan',
+  'Hola. Soy el oráculo.|No leo el futuro: te ayudo a mirarte', 'Hola. Soy el oráculo.|Traé lo que te ande dando vueltas',
+  'Las estrellas ya se acomodaron.|Soy el oráculo. Te doy la bienvenida', 'Hola. Acá estoy, mirando el cielo.|Soy el oráculo y te estaba esperando'];
+const HOLA_N = ['Hola, {n}.|Qué bueno verte de nuevo por la mesa', 'Hola, {n}.|Volviste. La mesa te estaba esperando',
+  'Qué alegría verte, {n}.|Las cartas te estaban esperando', 'Hola otra vez, {n}.|¿Qué te trae hoy por acá?',
+  'Hola, {n}.|Sentate, que la mesa está lista', 'Otra vez por acá, {n}.|Qué bueno tenerte de vuelta',
+  'Hola, {n}.|Traé lo que te ande dando vueltas', 'Hola, {n}.|Hoy las estrellas están tranquilas. ¿Y vos?'];
+const HOLA_NOA = ['¡Hola, {ape}!|Pasá, que el mate está recién cebado', '¡Epa! ¿Quién llegó?|Sentate, {ape}, que la mesa está lista',
+  'Hola, {ape}.|Vení, contame qué te anda pasando', '¡Ay, qué lindo que viniste!|Pasá, que hay mate y cartas',
+  'Hola, {ape}.|Recién me levanto de la siesta, pero para vos hay tiempo', '¿Y vos por acá, {ape}?|Sentate, que te cebo uno',
+  'Hola, {ape}.|Acá se habla despacito y sin apuro', '¡Hola, hola!|Dejame que me acomode el chuyo y arrancamos'];
+const HOLA_NOA_N = ['¡{n}, {ape}!|Qué alegría verte otra vez por la mesa', 'Hola, {n}.|Pasá, que el mate está recién cebado',
+  '¡Epa, {n}! ¿Otra vez por acá?|Sentate, {ape}, que te estaba esperando', 'Hola, {n}.|Vení, contame qué te anda pasando',
+  '¡Ay, {n}, qué lindo verte!|Hay mate, hay cartas y hay tiempo', 'Hola, {n}.|Te guardé el banquito al lado del mío',
+  '¡Volviste, {n}!|Ya decía yo que me ibas a extrañar', 'Hola, {n}, {ape}.|Dejame que me acomode el chuyo y arrancamos'];
+const HELLO = {key:null, t:'', k:{}};
+function helloText(){
+  const noa = document.body.classList.contains('janet'), key = (noa ? 'noa|' : '|') + (RD.name || '');
+  if (HELLO.key !== key){
+    const id = (noa ? 'noa' : '') + (RD.name ? 'n' : ''), L = noa ? (RD.name ? HOLA_NOA_N : HOLA_NOA) : (RD.name ? HOLA_N : HOLA);
+    let k; do { k = Math.floor(Math.random()*L.length); } while (L.length > 1 && k === HELLO.k[id]); HELLO.k[id] = k;
+    HELLO.key = key; HELLO.t = noaApe(L[k].replace(/\{n\}/g, () => RD.name || ''));
+  }
+  return HELLO.t;
+}
+// lo que se dice (con punto final si hace falta) y lo que se escribe (con salto de línea y sin punto final)
+const immHello = () => helloText().split('|').map(x => /[.?!…]$/.test(x) ? x : x + '.').join(' '),
+  immHelloHtml = () => helloText().split('|').map(esc).join('<br>');
 function immWelcome(){
   IMM.slots = false; immInput(null); immLayout('c1');
   // si ya saludó al abrir, no lo repite; si no, el saludo vuelve a aparecer palabra por palabra junto con la voz
