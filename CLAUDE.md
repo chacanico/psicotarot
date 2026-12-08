@@ -489,6 +489,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   `noaAnecLine()`: el género y los apelativos (`NOA_APE_TXT`) y las anécdotas ya contadas en la tirada (`NOA_ANEC_RE` sobre preguntas y
   lecturas), para no repetirlas ni contar dos seguidas. `APE` tiene más apelativos (m'hijita, changuita, amiga, loquita, reina…; m'hijito,
   changuito, amigo, loquito, genio…) y `noaApe` no repite el último.
+  v2026.12.08·5 (tras probar con la IA real): `noaAnecLine` decide cuándo toca una anécdota (3 textos del oráculo sin ninguna, sin
+  cansancio ni tema grave) y lo pide explícito; si la última respuesta es corta o dice «no sé»/«ya te dije», pide texto sobrio sin chistes,
+  apelativos ni anécdotas; como mucho un apelativo por texto. La repregunta NOA entre cartas ahora pide el formato JSON (antes llegaba sin
+  ejemplos). `rdPuntaTipo` reconoce el tipo de punta aunque la IA escriba «una persona o vínculo» o «sensación en el cuerpo» (antes todo
+  quedaba como «situación»). Informe de las tiradas: doc «Auditoría de las preguntas del oráculo».
 - Cambio entre modo común y NOA (`janetMorph`, desde el clic en la llama): el oráculo se estira, gira encogiéndose hasta un destello con
   chispas (`.or4.morph`, `.or-burst`, `Sfx.magic`) y vuelve con rebote; en el destello (620 ms) corre `janetSet`, y una foto del cielo
   anterior (`canvas.cos-fade`) se desvanece en 1,8 s sobre el nuevo. El saludo y la voz nuevos (`janetHola`) van al final; el charango, al tocar.

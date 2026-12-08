@@ -1828,7 +1828,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·4</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·5</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -8252,6 +8252,11 @@ const RD_PREG_PROF = 'Después hacé UNA pregunta breve (hasta 22 palabras) para
 // puntas (v2026.12.02·27, pedido del usuario): de cada respuesta a la repregunta la IA saca lo que abre la persona (desafíos, sentimientos,
 // vínculos…); quedan en RD.puntas durante la tirada y orientan las cartas siguientes y el cierre
 const RD_PUNTA_T = ['desafío', 'sentimiento', 'sensación', 'vínculo', 'creencia', 'necesidad', 'recurso', 'situación'];
+// v2026.12.08·5: la IA a veces escribe «una persona o vínculo», «sensación en el cuerpo»…; antes todo eso quedaba como «situación»
+function rdPuntaTipo(x){ const n = rdNorm(x); const ex = RD_PUNTA_T.find(k => rdNorm(k) === n); if (ex) return ex;
+  const M = [[/vincul|persona|pareja|jefe|madre|padre|familia/, 'vínculo'], [/cuerpo|sensac|fisic/, 'sensación'], [/sentim|emoci/, 'sentimiento'], [/creen|pensam|idea/, 'creencia'],
+    [/necesid/, 'necesidad'], [/recurs|fortalez/, 'recurso'], [/desaf|problem|dificult/, 'desafío']];
+  const m = M.find(([re]) => re.test(n)); return m ? m[1] : 'situación'; }
 // tirada previsible (v·30, pedido del usuario): lo que se aprende de las devoluciones vuelve a la mesa. RD_GASTADAS son las cartas que
 // salen mucho más que el resto en todas las tiradas (api/evento?gastadas=1, una vez por visita); y si la persona dice que algo ya lo
 // sabe o le resulta obvio, o no le resonó, la próxima carta busca un ángulo menos evidente
@@ -8279,7 +8284,7 @@ function rdPuntas(res){
   if (lastA && !lastA.exp && lastA.n > 0 && lastA.res === undefined && /^(si|parcial|no)$/.test(rdNorm(res.resono || ''))){ lastA.res = rdNorm(res.resono);
     track('resono', {r:lastA.res, n:lastA.n, noa:document.body.classList.contains('janet') ? 1 : 0}); }   // ¿la carta anterior le resonó? (v·30, para el panel)
   (Array.isArray(res.puntas) ? res.puntas : []).slice(0, 3).forEach(p => {
-    const x = cl(p && p.texto).slice(0, 90), t = RD_PUNTA_T.find(k => rdNorm(k) === rdNorm(cl(p && p.tipo))) || 'situación';
+    const x = cl(p && p.texto).slice(0, 90), t = rdPuntaTipo(cl(p && p.tipo));
     if (x && !RD.puntas.some(q => key(q.x) === key(x))) RD.puntas.push({t, x, s:false});
   });
   if (RD.puntas.length > 10) RD.puntas = RD.puntas.slice(-10);
@@ -8442,7 +8447,13 @@ function noaAnecLine(){
   const T = [...(RD.answers || []).map(a => a.q || ''), ...(RD.reads || []).map(r => r.lectura || '')].filter(Boolean);
   const A = T.flatMap(t => t.match(/[^.!?…]+[.!?…]*/g) || []).filter(x => NOA_ANEC_RE.test(x)).map(x => x.trim());
   const last = T.slice(-2).some(t => NOA_ANEC_RE.test(t));
-  return `\nLa persona${RD.name ? ` se llama ${RD.name} y` : ''} ${NOA_APE_TXT[nomGenero(RD.name)]}.` + (A.length ? `\nAnécdotas tuyas que ya contaste en esta tirada (no las repitas${last ? '; y como contaste una hace poco, ahora no cuentes otra' : ''}): ${A.slice(-4).map(x => `«${x}»`).join(' ')}` : '');
+  // v2026.12.08·5: en las pruebas la IA no contaba anécdotas; ahora la mesa decide cuándo toca (cada ~4 textos sin una) y si la persona está cansada
+  const la = (RD.answers || []).slice(-1)[0], cans = !!la && (String(la.a || '').trim().split(/\s+/).filter(Boolean).length < 4 || /no s[eé]|ya te dije|ya lo dije|cansad|ya est[aá]|dale nom[aá]s/i.test(la.a || ''));
+  const sinA = (() => { let k = 0; for (let i = T.length - 1; i >= 0 && !NOA_ANEC_RE.test(T[i]); i--) k++; return k; })();
+  const toca = !cans && !RD.grave && T.length >= 2 && sinA >= 3;
+  return (cans ? '\nLa persona viene cansada o impaciente (respuestas cortas, «no sé», «ya te dije»): en este texto, nada de chistes, apelativos ni anécdotas; cortito y al punto, y no le preguntes nada que se deduzca de lo que ya dijo.' : '')
+    + (toca ? '\nEn este texto, contá una anécdota tuya breve (una sola frase, del estilo «Ay, me hace acordar a cuando yo…»), que se parezca a lo último que contó la persona, y seguí con lo tuyo. Si el JSON tiene «reaccion» o «lectura», va ahí, no en la pregunta.' : '')
+    + `\nComo mucho un apelativo por texto.\nLa persona${RD.name ? ` se llama ${RD.name} y` : ''} ${NOA_APE_TXT[nomGenero(RD.name)]}.` + (A.length ? `\nAnécdotas tuyas que ya contaste en esta tirada (no las repitas${last ? '; y como contaste una hace poco, ahora no cuentes otra' : ''}): ${A.slice(-4).map(x => `«${x}»`).join(' ')}` : '');
 }
 const noa = p => document.body.classList.contains('janet') ? NOA_STYLE.replace(/\n\n$/, '') + noaAnecLine() + '\n\n' + p : p;
 async function rdAsk(prompt){
@@ -9059,7 +9070,7 @@ ${prev ? 'En «reaccion», una reacción cortita (2 a 9 palabras) a lo último q
 Respondé SOLO con JSON: {"listo": true|false, "reaccion": "...", "pregunta": "...", "ejemplos": ["...", "..."]}`;
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
   try {
-    const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:noa(prompt), model:'claude-haiku-5-5'}), signal:ctl.signal});
+    const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:noa(mid ? prompt + '\nRespondé SOLO con JSON: {"listo": true|false, "reaccion": "...", "pregunta": "...", "ejemplos": ["...", "..."]} (2 o 3 ejemplos de respuesta de 1 a 4 palabras)' : prompt), model:'claude-haiku-5-5'}), signal:ctl.signal});
     if (!r.ok) return fb;
     const j = (await r.json()) || {}, cl = x => String(x || '').replace(/\s+/g, ' ').trim();
     // entre cartas, siempre al menos dos preguntas por carta: si la IA no trae una, va una de respaldo
