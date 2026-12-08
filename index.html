@@ -1834,7 +1834,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·12</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·13</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -11115,10 +11115,10 @@ function or4Noa(dt, t, rot, lift, tk, m){
 // mientras piensa, el globo va diciendo qué está haciendo (rota cada tanto)
 const OR_THINK = ['Tomando perspectiva', 'Dejame pensar', 'Observando bien', 'Atando cabos', 'Mirando más hondo', 'Escuchando a las cartas', 'Uniendo los hilos',
   'Barajando ideas', 'Consultando el mazo', 'Buscando la carta justa', 'Esto merece pensarlo', 'Leyendo entre líneas', 'Casi lo tengo', 'Un momentito más', 'Afinando la mirada'];
-const OR_THINK_NOA = ['Esto me recuerda a una prima de Catamarca', 'En Catamarca esto se piensa con una nuez en la mano', 'Como dice mi tía de Catamarca: sin apuro', 'Como dicen en Santiago: despacito y con siesta', 'Ya va, que en La Rioja no se apura nadie',
-  'Mi comadre de Salta lo veía clarito', 'En Jujuy esto lo arreglan con un api', 'Me acordé de unas empanadas tucumanas…', 'Pará que me acomodo el chuyo', 'Dejame que pienso, che', 'Ya va, ya va', 'Esperá que tomo un mate', 'No me apurés que me trabo',
-  'Uy, me estaba quedando dormida', 'Justo a la hora de la siesta…', 'Ya te digo, no te me vayás', 'Pará que me cebo uno', 'Estoy en eso, tranqui',
-  'Esto sale al toque', 'Me agarraste en plena siesta', 'Dame un cachito', 'Pensando con la almohada'];
+// v2026.12.08·13 (pedido del usuario): en NOA los globos de pensar también son informativos, sin chistes ni referencias regionales
+// (lo gracioso y lo regional va solo en la voz del oráculo)
+const OR_THINK_NOA = ['Pensando', 'Leyendo lo que me dijiste', 'Analizando', 'Conectando lo que contaste', 'Buscando la carta justa', 'Mirando el mazo',
+  'Atando cabos', 'Uniendo los hilos', 'Ordenando las ideas', 'Repasando la tirada', 'Leyendo la carta', 'Casi lo tengo'];
 // lo que dice el globo mientras espera, después de leer una carta (una por vez, cambia en cada carta)
 // tirada especial: seguir no es una opción, así que la línea debajo de la lectura lo anuncia en vez de preguntarlo
 const OR_SIGUE = ['Vamos con la próxima carta', 'Sigamos: hay algo más para ver', 'Ahora, otra carta', 'Lo que sigue suma otra mirada', 'Veamos qué trae la próxima', 'Hay más: sigamos'];
@@ -11142,7 +11142,7 @@ function noaClima(){
   if (noaClima.p || !STANDALONE) return; noaClima.p = true;
   fetch('api/clima').then(r => r.ok ? r.json() : null).then(j => { if (!j || typeof j.temp !== 'number') return; NOA_TEMP = j.temp;
     const L = NOA_TEMP > 30 ? NOA_CALOR : NOA_TEMP < 15 ? NOA_FRIO : null; if (!L) return;
-    [OR_THINK_NOA, OR_INSISTE_NOA.seguir, OR_INSISTE_NOA.rdA].forEach(arr => L.forEach(t => { if (!arr.includes(t)) arr.splice(Math.floor(Math.random()*(arr.length + 1)), 0, t); })); }).catch(() => {});
+    [OR_INSISTE_NOA.seguir, OR_INSISTE_NOA.rdA].forEach(arr => L.forEach(t => { if (!arr.includes(t)) arr.splice(Math.floor(Math.random()*(arr.length + 1)), 0, t); })); }).catch(() => {});
 }
 const OR_INSISTE_NOA = {seguir:['¿Seguimos o me voy a Salta a pasear?', '¿Y? ¿Sigo o no?', '¿Le damos, {ape}?', 'Dale que se enfría el mate', '¿Seguimos con el chisme?', 'Ay, decime algo', 'Apurate que me agarra la siesta', '¿Te dormiste vos?', 'Dale, que tengo novela a las tres'],
   resumen:['¿Te cuento cómo viene la mano?', '¿Querés que te diga todo?', 'Dale, que tengo para contarte'],

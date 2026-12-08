@@ -265,9 +265,11 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   cancela), se actualiza `RD.q` o tu última respuesta y la carta se vuelve a pensar (`rdPrefetch`).
 - Modo NOA y clima: al prenderlo se pide `api/clima` (temperatura actual por la ubicación aproximada que da Vercel en
   `x-vercel-ip-latitude/longitude`, vía Open-Meteo, sin clave ni registro). Con más de 30 °C se suman a las frases de espera las de
-  `NOA_CALOR`; con menos de 15 °C, las de `NOA_FRIO`. Las referencias al norte (Catamarca, a veces Tucumán, La Rioja, Santiago del Estero, Salta o
+  `NOA_CALOR`; con menos de 15 °C, las de `NOA_FRIO` (solo las de espera de tu respuesta, no las de pensar). Las referencias al norte (Catamarca, a veces Tucumán, La Rioja, Santiago del Estero, Salta o
   Jujuy) van solo en las frases fijas del oráculo (saludos, espera, pensando), no en lo que escribe la IA.
-- Mientras piensa, el globo rota frases cada ~8 s (`OR_THINK`; en NOA, `OR_THINK_NOA`, con siestas, mate y apuro). Mientras
+- Mientras piensa, el globo rota frases cada ~8 s (`OR_THINK`; en NOA, `OR_THINK_NOA`). Desde v2026.12.08·13 (pedido del usuario) las de NOA
+  son informativas como las comunes («Pensando», «Leyendo lo que me dijiste», «Analizando», «Conectando lo que contaste»…), sin chistes ni
+  referencias regionales ni del clima: lo gracioso y lo regional va solo en la voz del oráculo. Mientras
   espera tu respuesta, el globo cambia de frase cada tanto (`OR_INSISTE` por tipo de espera: seguir,
   resumen, prácticas, respuesta, pregunta, nombre).
 - Menú ☰: bordes difuminados (máscara radial, sin línea); las acciones de admin van aparte, bajo «Admin».
