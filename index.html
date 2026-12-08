@@ -1828,7 +1828,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·2</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.08·3</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -2382,7 +2382,7 @@ const COS = (() => {
   let w = 0, h = 0, stars = [], clusters = [], shooters = [], phenomena = [], seed = 17, elapsed = 0, nextComet = 4, nextEvent = 2, cycle = 0, on = false, q = 0;
   const COS_EDGE = .62, DENS = 850, FREQ = 5, MOTION = .35, mouse = {x:0, y:0};
   const rnd = () => { seed = (seed*1664525 + 1013904223) >>> 0; return seed/4294967296; };
-  function place(r, edge){   // edge: fenómenos y cometas van a la periferia, no al centro (v2026.12.08·2, pedido del usuario)
+  function place(r, edge){   // edge: fenómenos y cometas van a la periferia, no al centro (v2026.12.08·3, pedido del usuario)
     const occ = [...clusters, ...phenomena, ...shooters], pad = r + 12; if (w < 2*pad || h < 2*pad) return null;
     let best = null, score = -Infinity;
     for (let i = 0; i < 180; i++){ const x = pad + rnd()*(w - 2*pad), y = pad + rnd()*(h - 2*pad);

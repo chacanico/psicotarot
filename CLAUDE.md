@@ -525,7 +525,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
 - Cielo: estrellas con `starTex` (nítidas); `skyFx` dibuja cada tanto una constelación o una estrella fugaz.
 - Fondo «Cósmico» (siempre, para todos desde v·35; `bgMode`): `COS` dibuja en un canvas 2D detrás del
   3D (`canvas.cosmos`, dentro de `#stage`) estrellas con parallax, nebulosas, constelaciones, cometas, galaxias,
-  agujeros negros, planetas y ovnis (portado de `cosmic-background-v3.html`). Desde v2026.12.08·2 (pedido del usuario) los agujeros negros son
+  agujeros negros, planetas y ovnis (portado de `cosmic-background-v3.html`). Desde v2026.12.08·3 (pedido del usuario) los agujeros negros son
   la mitad de grandes (`.022` del lado corto) y fenómenos y cometas aparecen en la periferia: `place(r, true)` descarta lugares dentro
   de una elipse central (`COS_EDGE` .62 del semieje). Solo en la tirada y explorando; mientras
   está, `env.group` y `env.amb` se ocultan y el WebGL queda transparente. El desenfoque (`dofMat`) conserva el alfa y
