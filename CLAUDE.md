@@ -114,8 +114,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Explorar). Si existen `ui/menu-tirada.png`, `ui/menu-libre.png` y `ui/menu-explorar.png` (2:3), la carta es la imagen
   y el texto va en su pergamino (`.hc-png`); si no, el diseño dibujado. Hover: escala, giro, brillo y chispas;
   sonido al pasar (`Sfx.shimmer`) y al elegir (`Sfx.magic`). «Tirada» → `immStart`; las otras → `immBootTo`.
-  Mesa libre y Explorar están deshabilitadas (v·22, pedido del usuario): clase `.soon` (más oscuras, sin hover ni sonido) con la
-  etiqueta «Pronto» (`.hc-soon`); en el menú ☰, `#immExit` e `#immExplore` van `disabled` con «Pronto». Para volver a habilitarlas,
+  Mesa libre está deshabilitada (v·22, pedido del usuario): clase `.soon` (más oscura, sin hover ni sonido) con la
+  etiqueta «Pronto» (`.hc-soon`); en el menú ☰, `#immExit` va `disabled` con «Pronto». Explorar está abierto a todos desde v2026.12.09·1
+  (pedido del usuario): la carta del inicio, `#immExplore` en el menú ☰ y `#explorar` en la dirección llevan al explorar simple. Para volver a habilitarlas,
   sacar `soon`/`aria-disabled` de `IMM_HOME_HTML` y `soon`/`disabled` de esos dos botones.
 - Arranque (v2026.12.02·15, pedido del usuario): la página abre directo en la tirada (la mesa clásica no se ve), todo en negro
   (`body.booting` oculta la barra y la llama). La carga es el cielo que se va dibujando desde el centro: `#bootVeil` es un degradado
@@ -242,7 +243,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   «Relacionadas (N)» (`ex2Rel`: vínculos salientes, entrantes y a mano), con la carta desenfocada detrás. Buscador (lupa): por nombre sin
   tildes, lo escrito claro y el resto tenue; Enter abre la primera. Desde v2026.12.08·19 (pedido del usuario) el carrusel de cartas no da la vuelta (nunca
   repite una carta a la vista) y en compu las cartas de la categoría se ven todas (`.ex2-stage.row`: una sola fila; si así quedan de menos de 100 px, dos o tres filas, cada una centrada); tocar otra la elige y tocar la elegida abre el detalle. Las categorías giran
-  sin fin solo si son 5 o más. El admin entra desde el menú ☰ → «Admin» → «Explorar el mazo» (`#immExpAdm`). El mapa 3D (`expEnter` y lo de abajo) queda en el código sin uso.
+  sin fin solo si son 5 o más. Desde v2026.12.09·1 está abierto a todos (menú ☰ → «Explorar el mazo», `#immExplore`). El mapa 3D (`expEnter` y lo de abajo) queda en el código sin uso.
   v2026.12.08·20 (pedidos del usuario): `ex2Open` corre antes que `rdClose` (en `immBootTo` e `immGoExplore`) y `ex2Close` deja `body.ex2-on`
   (y el cielo, `EX2.vis`) hasta terminar el fundido: nunca asoma la mesa vieja. Sonidos de menú sutiles (`Sfx.menu`: step, cat, open, close),
   no de naipes. Soltar al deslizar vuelve suave (`translate` en la transición; elástico en las puntas). Las cartas entran y salen animadas
@@ -995,6 +996,11 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   lectura final; paso, cartas y tipo de pregunta pendiente). `api/admin` devuelve `tiradas` (las últimas 800) y hasta 1500 respuestas.
   Panel: pestaña «Calidad de las preguntas» (`pintarCalidad`: filtro por versión, embudo por tirada, dónde se fueron, tablas por tipo y
   por punta, respuestas que frenan y tiradas de punta a punta).
+- Explorar (v2026.12.09·1, pedido del usuario): cada entrada al explorar es una sesión (`EXT`, `extNew`/`extSeen`/`extSend`): cartas
+  vistas con su tiempo (la del medio del carrusel o la del detalle, solo con la pestaña visible), veces y si abrió el detalle; categorías;
+  búsquedas (término, cantidad de resultados, carta elegida); toques en las secciones del detalle; enlaces seguidos (de, a, `rel` o `sec`
+  con la sección). Se manda junta (evento `explorar_fin`) al salir o al ocultarse la pestaña; `api/evento` la guarda aparte en `pt:exp`
+  (últimas 3000, sin el id; «Soy yo» no la descuenta) y `api/admin` la devuelve en `exp`. Panel: pestaña «Explorar» (`pintarExp`).
 - Dispositivo: `api/evento` saca el sistema del User-Agent (iPhone, iPad, Android, Mac, Windows…; no guarda el UA) en
   `pt:v:<id>.so` y cuenta personas por `dev|so` en `pt:disp`.
 - Panel: `/admin.html` (claro, en Inter; temas más repetidos en burbujas, un grupo por categoría (d3-hierarchy 3.1.2 por jsDelivr,

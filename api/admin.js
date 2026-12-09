@@ -41,6 +41,8 @@ export default async function handler(req, res) {
     const [u0, ...ud] = await db([['HGETALL', 'pt:uso'], ...dias.map(d => ['HGETALL', `pt:usodia:${d}`])]);
     const [lat, esperas, ...ld] = await db([['HGETALL', 'pt:lat'], ['LRANGE', 'pt:esperas', 0, 1999], ...dias.map(d => ['HGETALL', `pt:latdia:${d}`])]);
     // v2026.12.08·7: las últimas 800 tiradas de punta a punta (pt:t:<tid>, sin la persona), para «Calidad de las preguntas»
+    // v2026.12.09·1: sesiones del explorar (pt:exp, sin la persona)
+    const [exp] = await db([['LRANGE', 'pt:exp', 0, 2999]]);
     const tids = (await db([['ZREVRANGE', 'pt:tiradas', 0, 799]]))[0] || [];
     const th = tids.length ? await db(tids.map(t => ['HGETALL', `pt:t:${t}`])) : [];
     const tiradas = tids.map((tid, i) => { const a = th[i] || [], o = { tid }; for (let k = 0; k + 1 < a.length; k += 2) o[a[k]] = a[k + 1]; return o; }).filter(o => o.t);
@@ -48,7 +50,7 @@ export default async function handler(req, res) {
     const usoDia = dias.map((d, i) => ({ dia: d, ...hash(ud[i]) })).reverse();
     const catPorDia = dias.map((d, i) => ({ dia: d, ...hash(cd[i]) })).reverse();
     return res.status(200).json({ base: true, total, visitantes, porDia, eventos: json(ev), preguntas: json(pq), tot: hash(tot), cat: hash(cat),
-      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia, uso: hash(u0), usoDia, lat: hash(lat), latDia, esperas: json(esperas), disp: hash(disp), noa: json(noaLog), reviews: json(reviews), tiradas, respuestas: json(rp), respEmo: hash(remo), respAp: hash(rap), respTemas: hash(rtem), insights: ins, guardadas: { preguntas: +nPq || 0, respuestas: +nRp || 0, reviews: +nRv || 0 }, cuotas: await cuotaP });
+      tono: hash(tono), temas: hash(temas), paises: hash(paises), ciudades: hash(ciudades), ref: hash(ref), cartas: hash(cartas), ampliadas: hash(ampliadas), catPorDia, uso: hash(u0), usoDia, lat: hash(lat), latDia, esperas: json(esperas), exp: json(exp), disp: hash(disp), noa: json(noaLog), reviews: json(reviews), tiradas, respuestas: json(rp), respEmo: hash(remo), respAp: hash(rap), respTemas: hash(rtem), insights: ins, guardadas: { preguntas: +nPq || 0, respuestas: +nRp || 0, reviews: +nRv || 0 }, cuotas: await cuotaP });
   } catch (e) {
     return res.status(502).json({ message: 'no pude leer la base' });
   }

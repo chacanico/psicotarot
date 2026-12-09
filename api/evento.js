@@ -7,7 +7,7 @@
 import { db, dbListo, uso } from './_datos.js';
 
 const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'aclarar', 'carta', 'dos_cartas', 'sumar_carta', 'expandir',
-  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono', 'espera', 'filtro', 'abandono']);
+  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono', 'espera', 'filtro', 'abandono', 'explorar_fin']);
 const TMODOS = ['normal', 'especial', 'profunda', 'noa'];
 const SAT_FB = ['descubri', 'parcial', 'sabia', 'no'];
 // v2026.12.08·7: tipo de la pregunta de la mesa (qk), a qué punta apuntaba (qp) y en qué paso dejó la tirada quien se fue
@@ -157,6 +157,19 @@ export default async function handler(req, res) {
     : /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
     : /Brave/.test(ua) ? 'Brave' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'otro';
   const raw = b.d && typeof b.d === 'object' ? b.d : {};
+  // v2026.12.09·1 (pedido del usuario): una sesión del explorar (qué cartas miró y cuánto, qué buscó, qué enlaces siguió). Va aparte
+  // (pt:exp, últimas 3000), sin el id de la persona y con la hora redondeada; no suma a sus eventos.
+  if (e === 'explorar_fin') {
+    const S = (x, n = 40) => limpiar(String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, ' ').trim(), n), N = (x, mx) => Math.max(0, Math.min(mx, Math.round(+x || 0)));
+    const A = (x, n) => (Array.isArray(x) ? x : []).slice(0, n);
+    const ch = {}; if (raw.ch && typeof raw.ch === 'object') Object.entries(raw.ch).slice(0, 20).forEach(([k, n]) => { const kk = S(k, 30); if (kk) ch[kk] = N(n, 99); });
+    const o = { t: Math.floor(ts / 60e3) * 60e3, dia, ver: String(b.ver || '').slice(0, 24), dev, so, pais, seg: N(raw.seg, 86400), fin: raw.fin === 'oculta' ? 'oculta' : 'cerrar',
+      det: N(raw.det, 999), c: A(raw.c, 60).map(x => Array.isArray(x) ? [S(x[0]), N(x[1], 600000), N(x[2], 999), x[3] ? 1 : 0] : null).filter(x => x && x[0]),
+      k: A(raw.k, 30).map(x => S(x)).filter(Boolean), b: A(raw.b, 20).map(x => Array.isArray(x) ? [S(x[0], 30), N(x[1], 99), S(x[2])] : null).filter(x => x && x[0]),
+      l: A(raw.l, 40).map(x => Array.isArray(x) ? [S(x[0]), S(x[1]), x[2] === 'rel' ? 'rel' : 'sec', S(x[3], 30)] : null).filter(x => x && x[0] && x[1]), ch };
+    try { await db([['LPUSH', 'pt:exp', JSON.stringify(o)], ['LTRIM', 'pt:exp', 0, 2999]]); } catch (x) {}
+    return res.status(200).json({ ok: true });
+  }
   const texto = e === 'pregunta' ? String(raw.texto || '').trim().slice(0, 600) : '';
   const rtexto = e === 'respuesta' ? String(raw.texto || '').trim().slice(0, 800) : '';
   // lo que queda en el registro de eventos (ligado a la persona) nunca lleva el texto de la pregunta ni de la respuesta

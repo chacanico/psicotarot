@@ -217,7 +217,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
     <div class="row"><a href="./" target="_blank">Abrir la mesa (modo admin)</a><a href="./#cartas" target="_blank">Editar cartas</a><button id="ref">Actualizar</button><button id="out">Salir</button></div>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones del panel">
-    <button role="tab" data-tab="resumen">Resumen</button><button role="tab" data-tab="pyr">Preguntas y respuestas</button><button role="tab" data-tab="calidad">Calidad de las preguntas</button><button role="tab" data-tab="devol">Devoluciones</button><button role="tab" data-tab="lugares">Lugares y origen</button><button role="tab" data-tab="cartas">Cartas</button><button role="tab" data-tab="apis">Consumo de APIs</button><button role="tab" data-tab="noa">Modo NOA</button><button role="tab" data-tab="personas">Personas y eventos</button>
+    <button role="tab" data-tab="resumen">Resumen</button><button role="tab" data-tab="pyr">Preguntas y respuestas</button><button role="tab" data-tab="calidad">Calidad de las preguntas</button><button role="tab" data-tab="devol">Devoluciones</button><button role="tab" data-tab="lugares">Lugares y origen</button><button role="tab" data-tab="cartas">Cartas</button><button role="tab" data-tab="explorar">Explorar</button><button role="tab" data-tab="apis">Consumo de APIs</button><button role="tab" data-tab="noa">Modo NOA</button><button role="tab" data-tab="personas">Personas y eventos</button>
   </nav>
   <main>
     <div id="aviso" class="msg hidden"></div>
@@ -305,6 +305,24 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
       <div class="card"><h3>Las que más se profundizan</h3><div class="hb" id="ampTop"></div></div>
     </div>
     </section>
+    <section class="tab" data-tab="explorar">
+    <h2>Explorar el mazo <small class="muted" id="exN"></small></h2>
+    <p class="nota">Una sesión por cada vez que alguien entra al explorar (desde v2026.12.09·1). El tiempo de una carta cuenta mientras está al medio del carrusel o abierta en el detalle, con la pestaña a la vista. Se guarda sin el id de la persona, así que «Soy yo» no la descuenta (el admin no se registra).</p>
+    <div class="chips" id="exVer"></div>
+    <div class="kpis" id="exK"></div>
+    <h2>Cartas que más miran</h2>
+    <div class="tw"><table id="exCartas"></table></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><h3>Categorías que recorren · sesiones</h3><div class="hb" id="exCats"></div></div>
+      <div class="card"><h3>Secciones del detalle que tocan</h3><div class="hb" id="exChips"></div><p class="nota">Cuenta los toques en las pestañitas del detalle (la primera se abre sola y no cuenta).</p></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><h3>Qué buscan</h3><div class="tw"><table id="exBusq"></table></div></div>
+      <div class="card"><h3>Enlaces que siguen</h3><div class="tw"><table id="exLinks"></table></div><p class="nota">«Relacionadas»: desde esa pestaña del detalle. «En una sección»: una carta nombrada en una sección (p. ej. «Cuerpo»).</p></div>
+    </div>
+    <h2>Sesiones</h2>
+    <div id="exS"></div>
+    </section>
     <section class="tab" data-tab="apis">
     <h2>Consumo de las APIs</h2>
     <div class="ins" id="cuotas" style="margin-bottom:12px"></div>
@@ -342,7 +360,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
 const $ = s => document.querySelector(s), K = 'mesa-admin';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha = ts => ts ? new Date(+ts).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
-const NOM = {filtro:'La mesa filtró su pregunta', abandono:'Dejó la tirada', espera:'Esperó una lectura', resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', aclarar:'La mesa le pidió aclarar una respuesta', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
+const NOM = {filtro:'La mesa filtró su pregunta', abandono:'Dejó la tirada', explorar_fin:'Terminó de explorar', espera:'Esperó una lectura', resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', aclarar:'La mesa le pidió aclarar una respuesta', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
 // íconos de línea (SVG en el HTML, trazo con currentColor): pestañas, categorías, apertura, devoluciones e insights
 const IP = {
   barras:'<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>',
@@ -361,6 +379,7 @@ const IP = {
   olas:'<path d="M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0M2 15c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0"/>',
   hoja:'<path d="M20 4C9.5 4 4 9.5 4 20c10.5 0 16-5.5 16-16zM4 20l8.5-8.5"/>',
   cruce:'<path d="M12 21v-6.5L4.5 7M12 14.5L19.5 7M4 11.5V6.5h5M20 11.5V6.5h-5"/>',
+  lupa:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
   brujula:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   pulso:'<path d="M3 12h4l2.2-5 4.3 10 2.2-5H21"/>',
   brillo:'<path d="M11 3l1.7 5L18 9.7l-5.3 1.7L11 16.5l-1.7-5.1L4 9.7 9.3 8zM18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
@@ -393,7 +412,7 @@ const prov = (p, r) => !r ? '' : p === 'AR' ? (PROV_AR[r] || r) : `${r} (${pais(
 // íconos de los eventos (registro de personas y eventos)
 const EV_IC = {filtro:'cruz', abandono:'salir', visita:'casa', tirada:'cartas', nueva_tirada:'recargar', pregunta:'charla', respuesta:'charla', aclarar:'charla', carta:'cartas', dos_cartas:'cartas', sumar_carta:'cartas', abrir_carta:'foco',
   ampliar:'hondo', profundizar:'hondo', expandir:'hondo', lectura_final:'estrella', practicas:'hoja', compartir:'sube', satisfaccion:'estrella', revision:'lista', resono:'pulso',
-  explorar:'brujula', mesa_libre:'cartas', noa_on:'cerros', noa_off:'cerros'};
+  explorar:'brujula', explorar_fin:'brujula', mesa_libre:'cartas', noa_on:'cerros', noa_off:'cerros'};
 const icEv = e => ic(EV_IC[e] || 'pulso');
 // los valores en cero se ven más claros (celdas de números, indicadores y conteos)
 function ceros(root = document){
@@ -737,7 +756,7 @@ function extras(j){
   hbars('#ciudades', j.ciudades, {flag:k => k.split('|')[0], label:k => { const [p, c] = k.split('|'); return lugar(p === '??' ? '' : p, c === 'sin dato' ? '' : c) || 'Sin dato'; }});
   hbars('#origen', j.ref, {});
   hbars('#cartasTop', j.cartas, {}); hbars('#ampTop', j.ampliadas, {}); top10(j.cartas);
-  pintarPQ(); pintarResp(j); pintarPrev(j); pintarCalidad();
+  pintarPQ(); pintarResp(j); pintarPrev(j); pintarCalidad(); pintarExp();
 }
 // ---------- calidad de las preguntas (v2026.12.08·7, pedido del usuario) ----------
 // Une por tirada (id al azar, sin la persona) lo que antes estaba suelto: qué preguntó la mesa, cómo respondió la persona, si la
@@ -749,6 +768,57 @@ const FB_NOM = {descubri:'Descubrió algo', parcial:'Tiene sentido en parte', sa
 const verKey = v => { const m = /v(\d{4})\.(\d\d)\.(\d\d)·(\d+)/.exec(v || ''); return m ? +(m[1] + m[2] + m[3]) * 1000 + +m[4] : 0; };
 const seFue = t => !t.fin && !!t.ab && t.ult === 'abandono';
 let CQ_VER = 0;
+// ---------- explorar (v2026.12.09·1, pedido del usuario): sesiones de pt:exp ----------
+let EX_VER = 0;
+const dur = ms => { const s = Math.round((+ms || 0) / 1000); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) + ' s' : ''); };
+const mediana = a => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+function pintarExp(){
+  if (!DATA || !$('#exK')) return;
+  if (!MAZO){ mazoImgs().then(pintarExp); return; }
+  const pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
+  const XA = DATA.exp || [], vers = [...new Set(XA.map(x => x.ver).filter(Boolean))].sort((a, b) => verKey(b) - verKey(a)).slice(0, 8);
+  $('#exVer').innerHTML = vers.length > 1 ? ['', ...vers].map(v => `<button class="chip${(v ? verKey(v) : 0) === EX_VER ? ' on' : ''}" data-v="${esc(v)}">${v ? 'Desde ' + esc(v) : 'Todas las versiones'}</button>`).join('') : '';
+  const X = XA.filter(x => verKey(x.ver) >= EX_VER), N = X.length;
+  $('#exN').textContent = `· ${N} ${N === 1 ? 'sesión' : 'sesiones'}`;
+  const vistas = X.map(x => (x.c || []).length), ms = X.flatMap(x => (x.c || []).map(c => +c[1] || 0)), visT = X.reduce((m, x) => m + (x.c || []).reduce((a, c) => a + (+c[2] || 0), 0), 0);
+  const busq = X.flatMap(x => x.b || []), links = X.flatMap(x => x.l || []);
+  $('#exK').innerHTML = [[String(N), 'sesiones en el explorar'], [dur(mediana(X.map(x => (+x.seg || 0) * 1000))), 'dura la sesión típica (mediana)'],
+    [String(Math.round(mediana(vistas) * 10) / 10), 'cartas distintas mira cada sesión (mediana)'], [ms.length ? dur(ms.reduce((a, b) => a + b, 0) / Math.max(1, visT)) : '—', 'promedio mirando una carta cada vez'],
+    [pc(X.filter(x => +x.det > 0).length, N), 'abre el detalle de alguna carta'], [pc(X.filter(x => (x.b || []).length).length, N), `busca (${busq.length} búsquedas)`],
+    [pc(busq.filter(b => !+b[1]).length, busq.length), 'de las búsquedas no encuentran nada'], [pc(busq.filter(b => b[2]).length, busq.length), 'de las búsquedas terminan en una carta'],
+    [pc(X.filter(x => (x.l || []).length).length, N), `sigue algún enlace (${links.length} en total)`], [pc(X.filter(x => x.fin === 'oculta').length, N), 'se va cambiando de pestaña o cerrando']]
+    .map(([b, t]) => `<div class="kpi"><b>${b}</b><span>${t}</span></div>`).join('');
+  // cartas: vistas, sesiones, tiempo total y por vista, detalle, enlaces que llegan
+  const C = {}; X.forEach(x => (x.c || []).forEach(([n, m, v, d]) => { const o = C[n] = C[n] || {ms:0, v:0, s:0, det:0, lin:0}; o.ms += +m || 0; o.v += +v || 0; o.s++; o.det += d ? 1 : 0; }));
+  links.forEach(l => { if (C[l[1]]) C[l[1]].lin++; });
+  const CL = Object.entries(C).sort((a, b) => b[1].ms - a[1].ms).slice(0, 40);
+  $('#exCartas').innerHTML = CL.length ? `<tr><th>Carta</th><th>Tiempo total</th><th>Sesiones</th><th>Veces que la miraron</th><th>Por vez</th><th>Abrieron el detalle</th><th>Llegaron por un enlace</th></tr>`
+    + CL.map(([n, o]) => `<tr><td class="lgs">${mini([n], 1)}${esc(n)}</td><td class="n">${dur(o.ms)}</td><td class="n">${o.s}</td><td class="n">${o.v}</td><td class="n">${dur(o.ms / Math.max(1, o.v))}</td><td class="n">${o.det} <small class="muted">${pc(o.det, o.s)}</small></td><td class="n">${o.lin}</td></tr>`).join('')
+    : '<tr><td class="muted">Todavía sin sesiones del explorar.</td></tr>';
+  const K = {}; X.forEach(x => (x.k || []).forEach(k => K[k] = (K[k] || 0) + 1)); hbars('#exCats', K, {max:24});
+  const CH = {}; X.forEach(x => Object.entries(x.ch || {}).forEach(([k, n]) => CH[k] = (CH[k] || 0) + (+n || 0))); hbars('#exChips', CH, {max:16});
+  const B = {}; busq.forEach(([q, r, a]) => { const k = rdNormA(q).trim(); const o = B[k] = B[k] || {q, n:0, vac:0, eli:0, a:{}}; o.n++; if (!+r) o.vac++; if (a){ o.eli++; o.a[a] = (o.a[a] || 0) + 1; } });
+  const BL = Object.values(B).sort((a, b) => b.n - a.n).slice(0, 30);
+  $('#exBusq').innerHTML = BL.length ? `<tr><th>Buscó</th><th>Veces</th><th>Sin resultados</th><th>Eligió</th></tr>` + BL.map(o => { const a = Object.entries(o.a).sort((x, y) => y[1] - x[1])[0];
+    return `<tr><td>${esc(o.q)}</td><td class="n">${o.n}</td><td class="n">${o.vac || ''}</td><td class="lgs">${a ? mini([a[0]], 1) + esc(a[0]) + (o.eli > 1 ? ` <small class="muted">${o.eli}</small>` : '') : '<span class="muted">—</span>'}</td></tr>`; }).join('')
+    : '<tr><td class="muted">Todavía nadie buscó.</td></tr>';
+  const L = {}; links.forEach(([de, a, t, sec]) => { const k = de + '→' + a; const o = L[k] = L[k] || {de, a, t, sec, n:0}; o.n++; });
+  const LL = Object.values(L).sort((a, b) => b.n - a.n).slice(0, 30);
+  $('#exLinks').innerHTML = LL.length ? `<tr><th>Desde</th><th>Hacia</th><th>Dónde</th><th>Veces</th></tr>` + LL.map(o => `<tr><td class="lgs">${mini([o.de], 1)}${esc(o.de)}</td><td class="lgs">${mini([o.a], 1)}${esc(o.a)}</td><td>${o.t === 'rel' ? 'Relacionadas' : 'En «' + esc(o.sec || 'una sección') + '»'}</td><td class="n">${o.n}</td></tr>`).join('')
+    : '<tr><td class="muted">Todavía nadie siguió un enlace.</td></tr>';
+  // sesiones: una fila por sesión, con filtros y línea de tiempo
+  const TIPO = x => (x.l || []).length ? 'enlaces' : (x.b || []).length ? 'busco' : +x.det ? 'detalle' : (x.c || []).length ? 'miro' : 'categorias';
+  const TN = {enlaces:'Siguió enlaces', busco:'Buscó', detalle:'Abrió detalles', miro:'Miró cartas', categorias:'Solo categorías'}, TI = {enlaces:'cruce', busco:'lupa', detalle:'lista', miro:'cartas', categorias:'brujula'};
+  vistaLista('#exS', {items:X, tipo:TIPO, tipoNom:k => TN[k] || k, tipoIc:k => ic(TI[k]), buscar:'Buscar carta, categoría o búsqueda', vacio:'Todavía sin sesiones del explorar.',
+    carril:x => x.dev || 'compu', carrilPl:'dispositivos', carrilNom:(k, xs) => `${logoDev(k)}${esc(k)} <small class="muted">${xs.length}</small>`,
+    texto:x => [...(x.c || []).map(c => c[0]), ...(x.k || []), ...(x.b || []).map(b => b[0]), x.ver].join(' '),
+    cartas:x => (x.c || []).slice().sort((a, b) => b[1] - a[1]).map(c => c[0]), titulo:x => `${dur((+x.seg || 0) * 1000)} · ${(x.c || []).length} cartas`,
+    head:'<tr><th>Cuándo</th><th>Duración</th><th>Cartas (más tiempo primero)</th><th>Buscó</th><th>Enlaces</th><th>Dispositivo</th><th>Versión</th></tr>',
+    row:x => { const cs = (x.c || []).slice().sort((a, b) => b[1] - a[1]);
+      return `<tr><td>${fecha(x.t)}</td><td class="n">${dur((+x.seg || 0) * 1000)}</td><td class="lgs">${mini(cs.map(c => c[0]), 6)}${esc(cs.slice(0, 4).map(c => c[0] + ' (' + dur(c[1]) + ')').join(', '))}${cs.length > 4 ? ` <small class="muted">+${cs.length - 4}</small>` : ''}</td>`
+        + `<td>${esc((x.b || []).map(b => b[0]).join(', ')) || '<span class="muted">—</span>'}</td><td class="n">${(x.l || []).length || ''}</td><td class="lgs">${logoDev(x.dev)}${logoSO(x.so)}${flag(x.pais)}</td><td><small class="muted">${esc(x.ver || '')}</small></td></tr>`; }});
+}
+$('#exVer').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; EX_VER = b.dataset.v ? verKey(b.dataset.v) : 0; pintarExp(); });
 function pintarCalidad(){
   if (!DATA) return;
   const j = DATA, pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
