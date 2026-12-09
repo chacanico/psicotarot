@@ -264,6 +264,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   dirección salían y entraban todas, como al cambiar de categoría). Las cartas fuera de foco vuelven a ir desenfocadas, opacas y más oscuras
   (`.side`, `.dim`: `blur` + `brightness`) y un haz de luz (`.ex2-beam`, ubicado en `ex2Stage` con `--bx/--by`) baja sobre la elegida, que
   además lleva un brillo arriba (`.ex2-sl.cur::after`).
+  v2026.12.09·6 (Figma «Psicotarot», nodos 269:13741 y 269:15044; solo compu, el celular no cambia): las categorías van en una franja de lado
+  a lado (`.ex2-stage.wide`, `K` cartas por lado en `ex2Stage`, sin flechas) con «Compartir» de la categoría (`#ex2CShare`, `ex2ShareCat`:
+  dorso, nombre, «N cartas» y descripción; enlace `#categoria=<id>`, que abre el explorar en esa categoría con `EX2.cat0`). El detalle en compu
+  no es una capa: las pestañas siguen a la vista (tocarlas cierra el detalle) y va en tres columnas (`#ex2Dk`): la carta con «Compartir», la
+  categoría, el nombre y todas las secciones seguidas (`.ex2-sh`), y «Relacionadas (N)». El ícono de compartir es una flecha de envío (`SEND`).
+  Las dos imágenes para compartir salen de `ex2ShareImg`. Tocar una carta del costado en la pestaña Cartas solo hace el snap.
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
   - Vista cenital (v2026.12.05·5, pedido del usuario): las cartas aparecen ya ubicadas, sin vuelo de entrada ni sonido, y la cámara
     mira derecho hacia abajo casi sin perspectiva: `expLens(on)` cierra el ángulo a `EXP_FOV` (2°) y todas las distancias de

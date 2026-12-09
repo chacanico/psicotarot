@@ -1766,7 +1766,39 @@ button.ex2-foot{width:100%}
 .ex2-it svg{width:8px; height:8px; fill:rgba(255,255,255,.5); stroke:none}
 .ex2-res{flex:1; min-height:0; overflow:auto; padding:24px 20px; scrollbar-width:none}
 .ex2-res p{text-align:center; color:rgba(255,255,255,.55); font-size:15px}
+.ex2-dk, .ex2-cshare{display:none !important}
+/* v2026.12.09·6 (pedido del usuario, Figma «Explore mode» 269:13741 y 269:15044): en compu, las categorías en una tira ancha y el detalle
+   en tres columnas (la carta con «Compartir», el texto entero por secciones y las relacionadas), sin capa encima: las pestañas siguen a mano */
 @media (min-width:761px){
+  .ex2-title{font-size:30px; margin-top:20px}
+  .ex2-stage.wide .ex2-arr{display:none}
+  .ex2-cshare{display:inline-flex !important; align-self:center; margin-top:14px}
+  .ex2-cshare[hidden]{display:none !important}
+  .ex2.det #ex2Main{visibility:hidden}
+  #ex2Det{inset:calc(var(--nav) + 64px) 0 0 0; padding:0; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; transform:translateY(26px); opacity:0; touch-action:auto}
+  #ex2Det.up{transform:none; opacity:1}
+  #ex2Det .ex2-dh, #ex2Det .ex2-chips, #ex2Det .ex2-body, #ex2Det > .ex2-foot, #ex2Det .ex2-bg{display:none !important}
+  .ex2-dk{display:grid !important; grid-template-columns:minmax(220px, 297px) minmax(300px, 429px) minmax(260px, 351px); column-gap:clamp(28px, 7vw, 120px);
+    justify-content:center; height:100%; padding:10px 32px 0; min-height:0}
+  .ex2-dkc{display:flex; flex-direction:column; align-items:center; gap:22px; padding-top:4px}
+  .ex2-dkimg{width:min(100%, calc((100dvh - var(--nav) - 190px)*9/16)); aspect-ratio:9/16; border-radius:21px; background:#111 center/cover no-repeat;
+    box-shadow:0 18px 44px rgba(0,0,0,.45), 0 0 80px rgba(160,120,255,.12)}
+  .ex2-dkm, .ex2-dkl{min-height:0; overflow:auto; scrollbar-width:none; overscroll-behavior:contain; -webkit-mask:linear-gradient(#000 calc(100% - 40px), transparent); mask:linear-gradient(#000 calc(100% - 40px), transparent)}
+  .ex2-dkm::-webkit-scrollbar, .ex2-dkl::-webkit-scrollbar{display:none}
+  .ex2-dkm{padding-bottom:60px}
+  .ex2-dkm .ex2-pill{display:inline-block}
+  .ex2-dkm h2{margin:12px 0 20px; font:400 40px/1.2 "IM Fell DW Pica", Georgia, serif; text-wrap:balance}
+  .ex2-sh{display:inline-flex; align-items:center; height:32px; padding:0 12px; border-radius:999px; background:rgba(255,255,255,.13); font-size:14px; color:rgba(255,255,255,.82);
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px)}
+  .ex2-dkm .ex2-txt{margin:20px 0 20px; max-width:none; text-align:left; font-size:16px; line-height:22px; color:rgba(255,255,255,.82)}
+  .ex2-dkm .ex2-list{margin:20px 0 20px; padding:0}
+  .ex2-dkr{display:flex; flex-direction:column; min-height:0}
+  .ex2-dkr h3{margin:0 0 19px; font:400 20px/1.2 "IM Fell DW Pica", Georgia, serif}
+  .ex2-dkl{flex:1; padding-bottom:40px}
+  .ex2-dk .ex2-it{min-height:80px; border-radius:8px; gap:16px; padding:7px 16px 7px 17px !important; background:rgba(255,255,255,.13) !important}
+  .ex2-dk .ex2-it:hover{background:rgba(255,255,255,.19) !important}
+  .ex2-dk .ex2-it i{width:36px; border-radius:4px; rotate:-1deg}
+  .ex2-dk .ex2-it.nl{min-height:0}
   .ex2-arr.l{left:calc(50% - var(--sw, 300px)/2 - 30px)} .ex2-arr.r{right:calc(50% - var(--sw, 300px)/2 - 30px)}
   .ex2-pill{font-size:12px !important}
   .ex2-dh .ex2-arr{opacity:.8}
@@ -1858,6 +1890,7 @@ button.ex2-foot{width:100%}
         <button type="button" class="ex2-arr r" data-x="next" aria-label="Siguiente"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 7 5 3.5 8z"/></svg></button>
       </div>
       <p class="ex2-desc" id="ex2Desc"></p>
+      <button type="button" class="ex2-share ex2-cshare" id="ex2CShare" data-x="cshare" aria-label="Compartir esta categoría">Compartir <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 16.5 10 4 15.5l2.2-5.5z"/></svg></button>
       <div class="ex2-foot" id="ex2Hint">Tocá una categoría para ver sus cartas</div>
       <button type="button" class="ex2-foot" id="ex2More" data-x="open" hidden>Ver detalles <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 7 5 3l3.5 4z"/></svg></button>
     </div>
@@ -1865,10 +1898,15 @@ button.ex2-foot{width:100%}
       <div class="ex2-bg" id="ex2Bg"></div>
       <div class="ex2-dh">
         <button type="button" class="ex2-arr" data-x="dprev" aria-label="Carta anterior"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 2 3 5l3.5 3z"/></svg></button>
-        <div class="ex2-dn"><h2 id="ex2Name"></h2><button type="button" class="ex2-pill" id="ex2Pill" data-x="pill"></button><button type="button" class="ex2-share" data-x="share" aria-label="Compartir esta carta"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6.5 6 10 2.5 13.5 6M5 9.5H4v8h12v-8h-1"/></svg>Compartir</button></div>
+        <div class="ex2-dn"><h2 id="ex2Name"></h2><button type="button" class="ex2-pill" id="ex2Pill" data-x="pill"></button><button type="button" class="ex2-share" data-x="share" aria-label="Compartir esta carta">Compartir <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 16.5 10 4 15.5l2.2-5.5z"/></svg></button></div>
         <button type="button" class="ex2-arr" data-x="dnext" aria-label="Carta siguiente"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 7 5 3.5 8z"/></svg></button>
       </div>
       <div class="ex2-chips" id="ex2Chips" role="tablist"></div>
+      <div class="ex2-dk" id="ex2Dk">
+        <div class="ex2-dkc"><div class="ex2-dkimg" id="ex2DkImg" role="img"></div><button type="button" class="ex2-share" data-x="share" aria-label="Compartir esta carta">Compartir <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 16.5 10 4 15.5l2.2-5.5z"/></svg></button></div>
+        <div class="ex2-dkm" id="ex2DkM"></div>
+        <div class="ex2-dkr"><h3 id="ex2DkRt"></h3><div class="ex2-dkl" id="ex2DkR"></div></div>
+      </div>
       <div class="ex2-body" id="ex2Body"></div>
       <button type="button" class="ex2-foot" data-x="close">Cerrar detalles <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3 5 7l3.5-4z"/></svg></button>
     </div>
@@ -1988,7 +2026,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·5</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·6</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7115,6 +7153,8 @@ function ex2Open(o = {}){
   const ks = ex2Cats(); EX2.tab = 'cats'; EX2.det = null; EX2.srch = false; EX2.q = ''; $('#ex2Q').value = '';
   if (EX2.ci >= ks.length) EX2.ci = 0;
   if (!o.uid && EX2.uid0){ o.uid = EX2.uid0; EX2.uid0 = ''; }
+  if (!o.uid && !o.cat && EX2.cat0){ o.cat = EX2.cat0; EX2.cat0 = ''; }
+  if (o.cat){ const i = ks.findIndex(k => k.id === o.cat); if (i >= 0) EX2.ci = i; }   // v2026.12.09·6: #categoria=<id>
   const fc = o.uid ? cardByUid(o.uid) : null;
   if (fc){ const i = ks.findIndex(k => k.id === fc.data.cat); if (i >= 0){ EX2.ci = i; EX2.tab = 'cards'; EX2.ki = Math.max(0, ex2Cards(ks[i].id).indexOf(fc)); } }
   ex2Render(true); requestAnimationFrame(() => el.classList.add('on'));
@@ -7137,8 +7177,8 @@ function ex2Stage(fresh){
   // categorías: carrusel que gira sin fin (son muchas, no se repiten a la vista); cartas: sin vuelta, así nunca se ve una carta dos veces.
   // v2026.12.08·19 (pedido del usuario): en compu, las cartas de la categoría van todas en una fila
   const st = $('#ex2Stage'), sl = ex2Slides(), n = sl.length, i = ex2Idx(), loop = EX2.tab === 'cats' && n >= 5;
-  const H = st.clientHeight, W = st.clientWidth, desk = innerWidth > 760, row = desk && EX2.tab === 'cards';
-  let h = Math.max(160, H - 8), w = h*9/16; const wmax = desk ? 330 : W*.7; if (w > wmax){ w = wmax; h = w*16/9; }
+  const H = st.clientHeight, W = st.clientWidth, desk = innerWidth > 760, row = desk && EX2.tab === 'cards', wide = desk && EX2.tab === 'cats';
+  let h = Math.max(160, H - 8), w = h*9/16; const wmax = wide ? innerHeight*.292 : desk ? 330 : W*.7; if (w > wmax){ w = wmax; h = w*16/9; }
   let x0 = 0, cols = n, rows = 1;
   if (row){
     // todas a la vista: en una fila si entran con buen tamaño; si no, en dos o tres filas
@@ -7146,10 +7186,12 @@ function ex2Stage(fresh){
     for (let r = 1; r <= 3; r++){ const c = Math.ceil(n/r), ww = Math.min(w, (VW - (c - 1)*14)/c, ((H - 8 - (r - 1)*16)/r)*9/16); if (!best || (best.r === 1 && best.w < 100) && ww > best.w) best = {w:ww, r, c}; }   // una sola fila salvo que queden de menos de 100 px
     w = Math.min(best.w, (H - 40)/best.r*9/16); h = w*16/9; rows = best.r; cols = best.c;   // aire para que la elegida crezca sin pisar el texto
   }
-  st.style.setProperty('--sh', h + 'px'); st.style.setProperty('--sw', w + 'px'); st.classList.toggle('row', row);
+  st.style.setProperty('--sh', h + 'px'); st.style.setProperty('--sw', w + 'px'); st.classList.toggle('row', row); st.classList.toggle('wide', wide);
   const keep = new Set(), show = [];
   if (row) sl.forEach((s, j) => show.push([j, j - i]));
-  else for (let d = -2; d <= 2; d++){
+  // v2026.12.09·6 (Figma, nodo 269:13741): en compu las categorías van en una franja de lado a lado (las de los bordes, invisibles)
+  const K = wide && loop ? Math.max(2, Math.min(Math.ceil((innerWidth/2)/(w + 14)) + 1, Math.floor((n - 1)/2))) : 2;
+  if (!row) for (let d = -K; d <= K; d++){
     let j = i + d;
     if (loop) j = ((j%n) + n)%n; else if (j < 0 || j >= n) continue;
     if (loop && n < 5 && Math.abs(d) === 2) continue;
@@ -7157,7 +7199,7 @@ function ex2Stage(fresh){
   }
   // v2026.12.08·20 (pedido del usuario): las cartas entran y salen animadas, también al cambiar de categoría o de pestaña.
   // fresh: número = dirección del cambio (las viejas salen hacia el otro lado y las nuevas entran desde ese); true = entrada desde abajo.
-  const dir = typeof fresh === 'number' ? fresh : 0, swap = !!fresh, step = w + 12;
+  const dir = typeof fresh === 'number' ? fresh : 0, swap = !!fresh, step = w + (wide ? 14 : 12);
   if (swap) st.querySelectorAll('.ex2-sl:not(.gone)').forEach(e => ex2SlOut(e, dir ? -dir*W*.55 : 0, dir ? 0 : 40));
   let ord = 0;
   show.forEach(([j, d]) => {
@@ -7170,15 +7212,15 @@ function ex2Stage(fresh){
       const ox = swap ? (dir ? dir*W*.55 : 0) : (row ? 0 : Math.sign(d || 1)*step), oy = swap && !dir ? 46 : (row && !swap ? 24 : 0);
       e.style.setProperty('--dx', (tx + ox) + 'px'); e.style.setProperty('--dy', (ty + oy) + 'px');
       // v2026.12.09·2 (pedido del usuario): al entrar, de a una (la del medio primero) y desde abajo; al cambiar de categoría, más rápido
-      const rk = d === 0 ? 0 : d === -1 ? 1 : d === 1 ? 2 : 3, dl = swap ? (dir ? (row ? ord*28 : Math.abs(d)*45) : (row ? ord*85 : rk*190)) + 60 : 0; ord++;
+      const rk = d === 0 ? 0 : d === -1 ? 1 : d === 1 ? 2 : 2 + Math.abs(d), dl = swap ? (dir ? (row ? ord*28 : Math.abs(d)*45) : (row ? ord*85 : rk*190)) + 60 : 0; ord++;
       requestAnimationFrame(() => requestAnimationFrame(() => { if (!e.isConnected) return; e.style.transition = ''; e.style.transitionDelay = dl + 'ms'; e.classList.remove('in0');
         e.style.setProperty('--dx', e.dataset.tx + 'px'); e.style.setProperty('--dy', e.dataset.ty + 'px'); setTimeout(() => { e.style.transitionDelay = ''; }, dl + 500); }));
     } else { e.style.setProperty('--dx', tx + 'px'); e.style.setProperty('--dy', ty + 'px'); }
     e.dataset.tx = tx; e.dataset.ty = ty;
     e.style.backgroundImage = s.img; e.setAttribute('aria-label', s.lab); e.dataset.d = d; e.dataset.j = j;
     e.style.setProperty('--r', (row ? 0 : d === 0 ? (EX2.tab === 'cats' ? 1 : 0) : d*-1) + 'deg');
-    e.classList.toggle('side', !row && Math.abs(d) === 1); e.classList.toggle('far', !row && Math.abs(d) === 2); e.classList.toggle('dim', row && d !== 0); e.classList.toggle('cur', d === 0);
-    e.style.zIndex = row ? (d ? 2 : 3) : 3 - Math.abs(d); keep.add(e);
+    e.classList.toggle('side', !row && Math.abs(d) >= 1 && Math.abs(d) < K); e.classList.toggle('far', !row && Math.abs(d) === K); e.classList.toggle('dim', row && d !== 0); e.classList.toggle('cur', d === 0);
+    e.style.zIndex = row ? (d ? 2 : 3) : Math.max(1, K + 1 - Math.abs(d)); keep.add(e);
   });
   // las que ya no van salen hacia afuera (un lugar más allá) y se desvanecen
   st.querySelectorAll('.ex2-sl:not(.gone)').forEach(e => { if (!keep.has(e)) ex2SlOut(e, row ? 0 : Math.sign(+e.dataset.d || 1)*step, row ? 24 : 0); });
@@ -7240,7 +7282,7 @@ function ex2Render(fresh){
   const de = $('#ex2Desc'), dtx = EX2.tab === 'cats' ? (k && k.desc || '') : (c && (c.data.src || {}).descripcion || '');
   if (de.textContent !== dtx){ de.textContent = dtx; de.scrollTop = 0; de.classList.remove('chg'); void de.offsetWidth; de.classList.add('chg'); }
   ex2DescEdges();
-  $('#ex2Hint').hidden = EX2.tab !== 'cats'; $('#ex2More').hidden = EX2.tab !== 'cards' || !c;
+  $('#ex2Hint').hidden = EX2.tab !== 'cats'; $('#ex2CShare').hidden = EX2.tab !== 'cats'; $('#ex2More').hidden = EX2.tab !== 'cards' || !c;
   ex2Stage(fresh);
 }
 // la descripción tiene alto fijo (la carta nunca se achica): si no entra, scroll con los bordes desvanecidos y desenfocados
@@ -7253,7 +7295,8 @@ function ex2Step(d){
   try { Sfx.menu('step'); } catch (e){} haptic('tap'); ex2Render();   // v2026.12.09·4 (pedido del usuario): solo el snap (ex2Render(d) disparaba la salida y entrada de todas)
 }
 function ex2Cat(d){ const n = ex2Cats().length; EX2.ci = ((EX2.ci + d)%n + n)%n; EX2.ki = 0; try { Sfx.menu('cat'); } catch (e){} haptic('tap'); ex2Render(d < 0 ? -1 : 1); }
-function ex2Tab(t){ if (EX2.tab === t) return; EX2.tab = t; if (t === 'cards') EX2.ki = 0; try { Sfx.menu('cat'); } catch (e){} haptic('tap'); ex2Render(t === 'cards' ? 1 : -1); }
+function ex2Tab(t){ if (EX2.det && innerWidth > 760){ const was = EX2.tab; EX2.det = null; EX2.tab = t; try { Sfx.menu('close'); } catch (e){} haptic('tap'); return ex2Render(was === t ? undefined : (t === 'cards' ? 1 : -1)); }   // v2026.12.09·6: en compu las pestañas siguen a la vista con el detalle abierto
+  if (EX2.tab === t) return; EX2.tab = t; if (t === 'cards') EX2.ki = 0; try { Sfx.menu('cat'); } catch (e){} haptic('tap'); ex2Render(t === 'cards' ? 1 : -1); }
 // detalle: secciones de la carta, «Para preguntarte» (su pregunta) y relacionadas
 function ex2Chips(c){
   const k = c.data.src || {}, out = [];
@@ -7269,7 +7312,7 @@ function ex2OpenCard(c, chip){
   if (i >= 0){ EX2.ci = i; EX2.ki = Math.max(0, ex2Cards(ks[i].id).indexOf(c)); }
   const was = !!EX2.det; if (EXT.s && EX2.det !== c){ EXT.s.det++; const o = extCard(c); if (o) o.det = 1; }
   EX2.tab = 'cards'; EX2.det = c; EX2.chip = chip || ''; EX2.srch = false; $('#ex2Q').blur();
-  try { Sfx.menu(was ? 'step' : 'open'); } catch (e){} haptic('pick'); ex2Render(); $('#ex2Body').scrollTop = 0;
+  try { Sfx.menu(was ? 'step' : 'open'); } catch (e){} haptic('pick'); ex2Render(); $('#ex2Body').scrollTop = 0; $('#ex2DkM').scrollTop = 0; $('#ex2DkR').scrollTop = 0;
 }
 // v2026.12.08·20 (pedido del usuario): un resultado del buscador lleva a la imagen de la carta en el carrusel, no al detalle
 function ex2GoCard(c){
@@ -7288,6 +7331,13 @@ function ex2Detail(){
   const x = ch.find(y => y.id === EX2.chip);
   $('#ex2Body').innerHTML = x.rel ? (x.rel.length ? `<ul class="ex2-list">${x.rel.map(o => ex2Item(o)).join('')}</ul>` : '<p class="ex2-txt">Esta carta todavía no tiene relacionadas.</p>')
     : ex2Links(x.txt) || `<p class="ex2-txt${/^\s*•/m.test(x.txt) ? ' ls' : ''}">${esc(x.txt)}</p>`;
+  // v2026.12.09·6 (Figma, nodo 269:15044): en compu, tres columnas: la carta (y compartir), todas las secciones seguidas y las relacionadas
+  const rel = (ch.find(y => y.rel) || {}).rel || [];
+  $('#ex2DkImg').style.backgroundImage = ex2Img(c); $('#ex2DkImg').setAttribute('aria-label', cardName(c));
+  $('#ex2DkM').innerHTML = `<button type="button" class="ex2-pill" data-x="pill">${esc(cat.name)}</button><h2>${esc(cardName(c))}</h2>`
+    + ch.filter(y => !y.rel).map(y => `<div class="ex2-sh">${esc(y.t)}</div>` + (ex2Links(y.txt) || `<p class="ex2-txt${/^\s*•/m.test(y.txt) ? ' ls' : ''}">${esc(y.txt)}</p>`)).join('');
+  $('#ex2DkRt').textContent = `Relacionadas (${rel.length})`;
+  $('#ex2DkR').innerHTML = rel.length ? `<ul class="ex2-list">${rel.map(o => ex2Item(o)).join('')}</ul>` : '<p class="ex2-txt">Esta carta todavía no tiene relacionadas.</p>';
 }
 // v2026.12.08·20 (pedido del usuario): una sección que es solo una lista de nombres de cartas (p. ej. «Cuerpo»: sensaciones) se muestra
 // como filas con enlace a cada carta. Solo con coincidencia exacta del nombre (sin tildes ni comillas); lo que no es carta queda como fila
@@ -7323,10 +7373,10 @@ function ex2Search(on){
 $('#ex2').addEventListener('click', e => {
   if (!EX2.on) return;
   const it = e.target.closest('.ex2-it'); if (it){ if (!it.dataset.uid) return; const to = cardByUid(it.dataset.uid);
-    if (EX2.srch) ex2GoCard(to); else { if (EXT.s && EX2.det && to){ const ch = ex2Chips(EX2.det).find(x => x.id === EX2.chip); EXT.s.links.push([cardName(EX2.det), cardName(to), EX2.chip === 'r' ? 'rel' : 'sec', ch ? ch.t.slice(0, 30) : '']); } ex2OpenCard(to); } return; }
+    if (EX2.srch) ex2GoCard(to); else { if (EXT.s && EX2.det && to){ const ch = ex2Chips(EX2.det).find(x => x.id === EX2.chip); EXT.s.links.push([cardName(EX2.det), cardName(to), (EX2.chip === 'r' || it.closest('.ex2-dkr')) ? 'rel' : 'sec', ch ? ch.t.slice(0, 30) : '']); } ex2OpenCard(to); } return; }
   const chip = e.target.closest('[data-chip]'); if (chip){ EX2.chip = chip.dataset.chip; if (EXT.s && EX2.det){ const ch = ex2Chips(EX2.det).find(x => x.id === EX2.chip); if (ch){ const t = ch.t.slice(0, 30); EXT.s.chips[t] = (EXT.s.chips[t] || 0) + 1; } } haptic('tap'); ex2Detail(); $('#ex2Body').scrollTop = 0; return; }
   const sl = e.target.closest('.ex2-sl');
-  if (sl){ const d = +sl.dataset.d; if (d){ if (EX2.tab === 'cards'){ EX2.ki = +sl.dataset.j; try { Sfx.menu('step'); } catch (er){} haptic('tap'); ex2Render(d); } else ex2Step(d); return; }
+  if (sl){ const d = +sl.dataset.d; if (d){ if (EX2.tab === 'cards'){ EX2.ki = +sl.dataset.j; try { Sfx.menu('step'); } catch (er){} haptic('tap'); ex2Render(); } else ex2Step(d); return; }
     if (EX2.tab === 'cats'){ EX2.tab = 'cards'; EX2.ki = 0; try { Sfx.menu('open'); } catch (er){} haptic('pick'); ex2Render(1); }
     else ex2OpenCard(ex2Cards(ex2Cats()[EX2.ci].id)[EX2.ki]);
     return; }
@@ -7339,6 +7389,7 @@ $('#ex2').addEventListener('click', e => {
   else if (x === 'open') ex2OpenCard(ex2Cards(ex2Cats()[EX2.ci].id)[EX2.ki]);
   else if (x === 'close'){ EX2.det = null; try { Sfx.menu('close'); } catch (er){} haptic('tap'); ex2Render(); }
   else if (x === 'share'){ if (EX2.det) ex2Share(EX2.det); }
+  else if (x === 'cshare'){ const k = ex2Cats()[EX2.ci]; if (k) ex2ShareCat(k); }
   else if (x === 'pill'){ EX2.det = null; EX2.tab = 'cards'; try { Sfx.menu('close'); } catch (er){} haptic('tap'); ex2Render(); }
   else if (x === 'dprev' || x === 'dnext'){ const l = ex2Cards(EX2.det.data.cat), i = l.indexOf(EX2.det), n = l.length; if (n > 1) ex2OpenCard(l[((i + (x === 'dprev' ? -1 : 1))%n + n)%n], EX2.chip); }
 });
@@ -7349,10 +7400,18 @@ $('#ex2Q').addEventListener('keydown', e => { if (e.key === 'Enter'){ const f = 
 // descripción) y la comparte con un mensaje y el enlace directo a la carta (#carta=<uid>). En compu (o si no se puede compartir
 // archivos) baja la imagen y copia el mensaje con el enlace.
 async function ex2Share(c){
-  try { Sfx.menu('open'); } catch (e){} haptic('tap');
   const nm = cardName(c), cat = catById(c.data.cat), url = 'https://psicotarot.vercel.app/#carta=' + encodeURIComponent(c.data.uid);   // v2026.12.09·3 (pedido del usuario): siempre la dirección publicada
-  const msg = `Mirá la carta «${nm}» en Psicotarot, un mazo para conocerte un poco más.`;
   if (EXT.s) EXT.s.sh.push(nm);
+  return ex2ShareImg({nm, img:ex2Img(c), sub:cat ? cat.name : '', d:(c.data.src || {}).descripcion, url, msg:`Mirá la carta «${nm}» en Psicotarot, un mazo para conocerte un poco más.`});
+}
+// v2026.12.09·6 (Figma, nodo 269:13741): compartir una categoría, con su dorso, su nombre (el dorso no lo trae), cuántas cartas tiene y su descripción
+function ex2ShareCat(k){
+  const nm = k.name, url = 'https://psicotarot.vercel.app/#categoria=' + encodeURIComponent(k.id);
+  if (EXT.s) EXT.s.sh.push('Categoría: ' + nm);
+  return ex2ShareImg({nm, img:ex2Back(k), head:nm, sub:ex2Cards(k.id).length + ' cartas', d:k.desc, url, msg:`Mirá la categoría «${nm}» en Psicotarot, un mazo para conocerte un poco más.`});
+}
+async function ex2ShareImg({nm, img, head, sub, d, url, msg}){
+  try { Sfx.menu('open'); } catch (e){} haptic('tap');
   toast('Preparando la imagen…');
   try { await document.fonts.load('400 40px "IM Fell DW Pica"'); } catch (e){}
   const W = 1080, H = 1920, F = '"IM Fell DW Pica", Georgia, serif', cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
@@ -7360,14 +7419,16 @@ async function ex2Share(c){
   for (let i = 0; i < 240; i++){ g.fillStyle = `rgba(255,255,255,${(.12 + Math.random()*.45).toFixed(2)})`; g.beginPath(); g.arc(Math.random()*W, Math.random()*H, Math.random()*1.6 + .3, 0, 7); g.fill(); }
   const halo = g.createRadialGradient(W/2, 780, 40, W/2, 780, 640); halo.addColorStop(0, 'rgba(150,110,255,.32)'); halo.addColorStop(1, 'rgba(150,110,255,0)'); g.fillStyle = halo; g.fillRect(0, 0, W, H);
   g.textAlign = 'center'; g.fillStyle = '#F2CE7E'; g.font = `400 60px ${F}`; g.fillText('Psicotarot', W/2, 150);
-  const src = (ex2Img(c).match(/url\(["']?([^"')]+)["']?\)/) || [])[1];
+  const src = (String(img || '').match(/url\(["']?([^"')]+)["']?\)/) || [])[1];
   const im = src ? await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }) : null;
-  const cw = 560, ch = cw*16/9, cx = W/2 - cw/2, cy = 220, rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const cw = head ? 500 : 560, ch = cw*16/9, cx = W/2 - cw/2, cy = 220, rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 50; g.shadowOffsetY = 20; rr(cx, cy, cw, ch, 64); g.fillStyle = '#2a2350'; g.fill(); g.restore();
   g.save(); rr(cx, cy, cw, ch, 64); g.clip(); if (im) g.drawImage(im, cx, cy, cw, ch); g.restore();
   g.strokeStyle = 'rgba(242,206,126,.55)'; g.lineWidth = 3; rr(cx, cy, cw, ch, 64); g.stroke();
-  let y = cy + ch + 84; g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `400 32px ${F}`; g.fillText(cat ? cat.name : '', W/2, y);
-  const d = String((c.data.src || {}).descripcion || ''), TW = W - 200; let sz = 36, L;
+  let y = cy + ch + 84;
+  if (head){ g.fillStyle = '#fff'; g.font = `400 58px ${F}`; y += 6; g.fillText(head, W/2, y); y += 58; }
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `400 32px ${F}`; g.fillText(sub || '', W/2, y);
+  d = String(d || ''); const TW = W - 200; let sz = 36, L;
   const lines = z => { g.font = `400 ${z}px ${F}`; const out = []; let ln = ''; d.split(/\s+/).forEach(w => { const t = ln ? ln + ' ' + w : w; if (g.measureText(t).width > TW && ln){ out.push(ln); ln = w; } else ln = t; }); if (ln) out.push(ln); return out; };
   do { L = lines(sz); } while (L.length*sz*1.4 > H - 190 - (y + 40) && --sz > 22);
   y += 30; g.fillStyle = 'rgba(255,255,255,.86)'; L.forEach(l => { y += sz*1.4; g.fillText(l, W/2, y); });
@@ -7383,15 +7444,17 @@ async function ex2Share(c){
 }
 // #carta=<uid> en la dirección (el enlace que se comparte): abre el explorar en esa carta
 setTimeout(async () => {   // setTimeout: BOOT se declara más abajo
-  const m = /^#carta=(.+)$/.exec(location.hash); if (!m) return;
+  const m = /^#carta=(.+)$/.exec(location.hash), mk = /^#categoria=(.+)$/.exec(location.hash); if (!m && !mk) return;
   await BOOT.ready; while (!ADMIN.checked || !allCards.length) await sleep(200);
+  if (mk){ const id = decodeURIComponent(mk[1]); if (!ex2Cats().some(k => k.id === id)) return;
+    EX2.cat0 = id; setTimeout(() => { if (EX2.on) ex2Open({cat:id}); else if (IMM.mode === 'boot' && IMM.on) immBootTo('explore'); else ex2Open({cat:id}); }, 600); return; }
   const uid = decodeURIComponent(m[1]); if (!cardByUid(uid)) return;
   EX2.uid0 = uid; setTimeout(() => { if (EX2.on) ex2Open({uid}); else if (IMM.mode === 'boot' && IMM.on) immBootTo('explore'); else immGoExplore(uid); }, 600);
 }, 0);
 // el detalle se cierra deslizando hacia abajo (dedo o mouse); el carrusel de cartas lo abre deslizando hacia arriba
 (() => {
   const dt = $('#ex2Det'); let g = null;
-  const start = (y, t) => { const b = $('#ex2Body'); if (b.contains(t) && b.scrollTop > 2) return; g = {y, dy:0, on:false}; };
+  const start = (y, t) => { if (innerWidth > 760) return; const b = $('#ex2Body'); if (b.contains(t) && b.scrollTop > 2) return; g = {y, dy:0, on:false}; };
   const move = (y, ev) => { if (!g) return; g.dy = y - g.y;
     if (!g.on && g.dy > 10){ g.on = true; dt.style.transition = 'none'; }
     if (g.on){ if (ev.cancelable) ev.preventDefault(); dt.style.transform = `translateY(${Math.max(0, g.dy)}px)`; } else if (g.dy < -10) g = null; };
