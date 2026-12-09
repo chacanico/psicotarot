@@ -270,6 +270,9 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   no es una capa: las pestañas siguen a la vista (tocarlas cierra el detalle) y va en tres columnas (`#ex2Dk`): la carta con «Compartir», la
   categoría, el nombre y todas las secciones seguidas (`.ex2-sh`), y «Relacionadas (N)». El ícono de compartir es una flecha de envío (`SEND`).
   Las dos imágenes para compartir salen de `ex2ShareImg`. Tocar una carta del costado en la pestaña Cartas solo hace el snap.
+  v2026.12.09·7 (pedidos del usuario): sin el haz de luz (la elegida sigue iluminada con `::after`); en celular «Ver detalles» más separado
+  del borde y la versión chica (7 px); explorando, el menú ☰ no muestra las acciones de mesa libre ni «Explorar el mazo». Los indicadores
+  de IA y Voz (`#diag`) quedan ocultos para todos.
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
   - Vista cenital (v2026.12.05·5, pedido del usuario): las cartas aparecen ya ubicadas, sin vuelo de entrada ni sonido, y la cámara
     mira derecho hacia abajo casi sin perspectiva: `expLens(on)` cierra el ángulo a `EXP_FOV` (2°) y todas las distancias de

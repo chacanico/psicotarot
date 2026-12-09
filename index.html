@@ -770,6 +770,7 @@ body.rd-listening .wave i{background:#C9C5F2}
   .rd-scroll{padding:6px 18px 20px}
   .msg{font-size:16px}
 }
+.diag{display:none !important} /* v2026.12.09·7 (pedido del usuario): sin los indicadores de IA y Voz */
 .diag{position:fixed; left:12px; bottom:calc(env(safe-area-inset-bottom,0px) + 8px); z-index:13; display:flex; flex-direction:column; gap:5px; pointer-events:none}
 .diag > button{display:flex; align-items:center; gap:6px; font:500 11.5px/1 "Figtree", system-ui, sans-serif; color:rgba(255,255,255,.75); background:none; padding:4px 0; border:0; border-radius:0; text-shadow:0 1px 2px rgba(0,0,0,.6); max-width:min(52vw, 420px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:auto; cursor:pointer; text-align:left; align-self:flex-start}
 .diag > button:hover{background:none; color:#fff; border:0}
@@ -924,7 +925,7 @@ body.rd-listening .wave i{background:#C9C5F2}
 body:not(.imm-on) #immRestart, body:not(.imm-on) #immRestartQ, body:not(.imm-on) #immVoice{display:none !important}
 /* v·33 (pedido del usuario): sin íconos de inicio ni de comenzar de nuevo en la barra (la marca «Psicotarot» vuelve al inicio) */
 #immRestart, #immRestartQ{display:none !important}
-body.imm-on .mm-free, body.exploring .mm-free, body:not(.exploring) .mm-exp, body.exploring #immExplore, body:not(.imm-on):not(.exploring) #immExit{display:none !important}
+body.imm-on .mm-free, body.exploring .mm-free, body.ex2-on .mm-free, body.ex2-on .mm-exp, body.ex2-on #immExplore, body:not(.exploring) .mm-exp, body.exploring #immExplore, body:not(.imm-on):not(.exploring) #immExit{display:none !important}
 body.imm-on .bar, body.imm-on #reading, body.imm-on .rd-overlay, body.imm-on .rd-related{opacity:0 !important; visibility:hidden !important; pointer-events:none !important}
 .imm{--w:min(92vw, max(44vw, 560px)); --ease:cubic-bezier(.65,0,.25,1);
   position:fixed; inset:0; z-index:8; pointer-events:none; color:#fff; font-family:"IM Fell DW Pica", "Young Serif", Georgia, serif; font-weight:400; opacity:0; transition:opacity .9s ease}
@@ -1701,17 +1702,10 @@ body.ex2-on #oracle, body.ex2-on #expHud, body.ex2-on #tip, body.ex2-on .hint{di
 .ex2-stage.drag .ex2-sl{transition:none}
 .ex2-sl.dim{filter:blur(1.6px) brightness(.55)}
 .ex2-sl.dim:hover{filter:blur(0) brightness(.85)}
-/* v2026.12.09·4 (pedido del usuario): un haz de luz baja sobre la carta elegida (.ex2-beam, lo ubica ex2Stage) y la ilumina (::after) */
-.ex2-beam{position:absolute; left:50%; top:50%; width:calc(var(--sw, 300px)*2.3); height:calc(var(--sh, 530px)*1.9); pointer-events:none; z-index:1;
-  transform:translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, 0px) - var(--sh, 530px)*.42)); transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .5s ease;
-  clip-path:polygon(44% 0, 56% 0, 100% 100%, 0 100%); background:linear-gradient(180deg, rgba(255,236,196,0) 0%, rgba(255,236,196,.13) 38%, rgba(255,232,190,.2) 74%, rgba(255,232,190,0) 100%);
-  filter:blur(10px); mix-blend-mode:screen; animation:ex2Beam 5s ease-in-out infinite}
-.ex2-beam.off{opacity:0 !important}
-@keyframes ex2Beam{0%,100%{opacity:.85} 50%{opacity:1}}
+/* v2026.12.09·4: la carta elegida va iluminada (::after); el haz de luz se sacó en v2026.12.09·7 (pedido del usuario) */
 .ex2-sl::after{content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .45s ease;
   background:radial-gradient(ellipse 85% 55% at 50% 0%, rgba(255,240,205,.26), rgba(255,240,205,0) 70%)}
 .ex2-sl.cur::after{opacity:1}
-@media (prefers-reduced-motion:reduce){ .ex2-beam{animation:none} }
 .ex2-stage.row .ex2-sl.cur{transform:translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(1.06); box-shadow:0 0 0 1px rgba(255,255,255,.35), 0 18px 44px rgba(0,0,0,.5)}
 .ex2-stage.row .ex2-arr{display:none}
 .ex2-arr{position:absolute; top:50%; translate:0 -50%; width:48px; height:48px; border-radius:999px; display:grid; place-items:center; z-index:2; opacity:.7;
@@ -1735,6 +1729,8 @@ body.ex2-on #oracle, body.ex2-on #expHud, body.ex2-on #tip, body.ex2-on .hint{di
 #ex2Det.up{transform:none; opacity:1}
 .ex2-foot{flex:none; display:flex; justify-content:center; align-items:center; gap:5px; padding:14px 0 calc(18px + env(safe-area-inset-bottom,0px)); font-size:12px; line-height:21.6px; color:rgba(255,255,255,.6)}
 button.ex2-foot{width:100%}
+@media (max-width:760px){ button.ex2-foot{padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}   /* v2026.12.09·7: «Ver detalles» más separado del borde */
+  body.ex2-on .appver{bottom:calc(env(safe-area-inset-bottom,0px) + 1px); right:calc(env(safe-area-inset-right,0px) + 3px); font-size:7px; letter-spacing:0; opacity:.5} }
 .ex2-foot svg{width:10px; height:10px; fill:currentColor; stroke:none}
 .ex2-v{display:flex; flex-direction:column; flex:1; min-height:0}
 .ex2-v[hidden]{display:none}
@@ -1885,7 +1881,6 @@ button.ex2-foot{width:100%}
       <h2 class="ex2-title" id="ex2Title"></h2>
       <div class="ex2-cbar" id="ex2Cbar" hidden><button type="button" data-x="cprev" aria-label="Categoría anterior"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 2 3 5l3.5 3z"/></svg></button><b id="ex2Cat"></b><button type="button" data-x="cnext" aria-label="Categoría siguiente"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 7 5 3.5 8z"/></svg></button></div>
       <div class="ex2-stage" id="ex2Stage">
-        <div class="ex2-beam off" aria-hidden="true"></div>
         <button type="button" class="ex2-arr l" data-x="prev" aria-label="Anterior"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 2 3 5l3.5 3z"/></svg></button>
         <button type="button" class="ex2-arr r" data-x="next" aria-label="Siguiente"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 7 5 3.5 8z"/></svg></button>
       </div>
@@ -2026,7 +2021,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·6</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·7</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7224,9 +7219,6 @@ function ex2Stage(fresh){
   });
   // las que ya no van salen hacia afuera (un lugar más allá) y se desvanecen
   st.querySelectorAll('.ex2-sl:not(.gone)').forEach(e => { if (!keep.has(e)) ex2SlOut(e, row ? 0 : Math.sign(+e.dataset.d || 1)*step, row ? 24 : 0); });
-  const bm = st.querySelector('.ex2-beam'), cu = show.find(x => x[1] === 0);
-  if (bm){ let bx = 0, by = 0; if (cu && row){ const j = cu[0], r = Math.floor(j/cols), cj = j - r*cols, inRow = Math.min(cols, n - r*cols); bx = (cj - (inRow - 1)/2)*(w + 14); by = (r - (rows - 1)/2)*(h + 16); }
-    bm.style.setProperty('--bx', bx + 'px'); bm.style.setProperty('--by', by + 'px'); bm.classList.toggle('off', !cu); }
   const [al, ar] = st.querySelectorAll('.ex2-arr');
   al.hidden = n < 2 || (!loop && i === 0); ar.hidden = n < 2 || (!loop && i === n - 1);
 }
