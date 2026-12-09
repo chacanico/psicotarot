@@ -257,8 +257,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   entrar, las cartas llegan de a una desde abajo (la del medio primero) con un naipe cada una (`Sfx.group`). Las de los costados ya no se
   desenfocan (dejaban una imagen residual al deslizar). El detalle no lleva la carta desenfocada detrás: es un velo con desenfoque real del
   fondo; deslizar hacia arriba en el carrusel lo abre y hacia abajo lo cierra (dedo o mouse). Primera pestaña «Descripción» (por defecto).
-  Las categorías muestran «N cartas». «Compartir» en el detalle (`ex2Share`): imagen 1080 × 1920 con la carta, nombre, categoría y
-  descripción, y el mensaje con el enlace `#carta=<uid>` (abre el explorar en esa carta); en compu baja la imagen y copia el mensaje.
+  Las categorías muestran «N cartas». «Compartir» en el detalle (`ex2Share`): imagen 1080 × 1920 con la carta (esquinas de radio 64),
+  categoría y descripción (sin el nombre: ya está en la carta, v2026.12.09·3), y el mensaje con el enlace `https://psicotarot.vercel.app/#carta=<uid>` (siempre la dirección publicada, también probando en local; abre el explorar en esa carta); en compu baja la imagen y copia el mensaje.
   Las veces que se comparte van en la sesión del explorar (`sh`).
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
   - Vista cenital (v2026.12.05·5, pedido del usuario): las cartas aparecen ya ubicadas, sin vuelo de entrada ni sonido, y la cámara

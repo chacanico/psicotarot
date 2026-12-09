@@ -1977,7 +1977,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·2</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·3</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7336,7 +7336,7 @@ $('#ex2Q').addEventListener('keydown', e => { if (e.key === 'Enter'){ const f = 
 // archivos) baja la imagen y copia el mensaje con el enlace.
 async function ex2Share(c){
   try { Sfx.menu('open'); } catch (e){} haptic('tap');
-  const nm = cardName(c), cat = catById(c.data.cat), url = location.origin + location.pathname + '#carta=' + encodeURIComponent(c.data.uid);
+  const nm = cardName(c), cat = catById(c.data.cat), url = 'https://psicotarot.vercel.app/#carta=' + encodeURIComponent(c.data.uid);   // v2026.12.09·3 (pedido del usuario): siempre la dirección publicada
   const msg = `Mirá la carta «${nm}» en Psicotarot, un mazo para conocerte un poco más.`;
   if (EXT.s) EXT.s.sh.push(nm);
   toast('Preparando la imagen…');
@@ -7349,16 +7349,15 @@ async function ex2Share(c){
   const src = (ex2Img(c).match(/url\(["']?([^"')]+)["']?\)/) || [])[1];
   const im = src ? await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }) : null;
   const cw = 560, ch = cw*16/9, cx = W/2 - cw/2, cy = 220, rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-  g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 50; g.shadowOffsetY = 20; rr(cx, cy, cw, ch, 36); g.fillStyle = '#2a2350'; g.fill(); g.restore();
-  g.save(); rr(cx, cy, cw, ch, 36); g.clip(); if (im) g.drawImage(im, cx, cy, cw, ch); g.restore();
-  g.strokeStyle = 'rgba(242,206,126,.55)'; g.lineWidth = 3; rr(cx, cy, cw, ch, 36); g.stroke();
-  let y = cy + ch + 96; g.fillStyle = '#fff'; g.font = `400 64px ${F}`; g.fillText(nm, W/2, y);
-  y += 56; g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `400 32px ${F}`; g.fillText(cat ? cat.name : '', W/2, y);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 50; g.shadowOffsetY = 20; rr(cx, cy, cw, ch, 64); g.fillStyle = '#2a2350'; g.fill(); g.restore();
+  g.save(); rr(cx, cy, cw, ch, 64); g.clip(); if (im) g.drawImage(im, cx, cy, cw, ch); g.restore();
+  g.strokeStyle = 'rgba(242,206,126,.55)'; g.lineWidth = 3; rr(cx, cy, cw, ch, 64); g.stroke();
+  let y = cy + ch + 84; g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `400 32px ${F}`; g.fillText(cat ? cat.name : '', W/2, y);
   const d = String((c.data.src || {}).descripcion || ''), TW = W - 200; let sz = 36, L;
   const lines = z => { g.font = `400 ${z}px ${F}`; const out = []; let ln = ''; d.split(/\s+/).forEach(w => { const t = ln ? ln + ' ' + w : w; if (g.measureText(t).width > TW && ln){ out.push(ln); ln = w; } else ln = t; }); if (ln) out.push(ln); return out; };
   do { L = lines(sz); } while (L.length*sz*1.4 > H - 190 - (y + 40) && --sz > 22);
   y += 30; g.fillStyle = 'rgba(255,255,255,.86)'; L.forEach(l => { y += sz*1.4; g.fillText(l, W/2, y); });
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `400 32px ${F}`; g.fillText(location.host || 'psicotarot.vercel.app', W/2, H - 112);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `400 32px ${F}`; g.fillText('psicotarot.vercel.app', W/2, H - 112);
   g.fillStyle = 'rgba(255,255,255,.35)'; g.font = `400 22px ${F}`; g.fillText('Para reflexionar sobre vos: no es una predicción ni un diagnóstico.', W/2, H - 70);
   const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92)); if (!blob) return toast('No pude armar la imagen.');
   const fname = 'psicotarot-' + expNrm(nm).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.jpg', file = new File([blob], fname, {type:'image/jpeg'});
@@ -7369,12 +7368,12 @@ async function ex2Share(c){
   toast(ok ? 'Bajé la imagen y copié el mensaje con el enlace.' : 'Bajé la imagen. Enlace: ' + url);
 }
 // #carta=<uid> en la dirección (el enlace que se comparte): abre el explorar en esa carta
-(async () => {
+setTimeout(async () => {   // setTimeout: BOOT se declara más abajo
   const m = /^#carta=(.+)$/.exec(location.hash); if (!m) return;
   await BOOT.ready; while (!ADMIN.checked || !allCards.length) await sleep(200);
   const uid = decodeURIComponent(m[1]); if (!cardByUid(uid)) return;
   EX2.uid0 = uid; setTimeout(() => { if (EX2.on) ex2Open({uid}); else if (IMM.mode === 'boot' && IMM.on) immBootTo('explore'); else immGoExplore(uid); }, 600);
-})();
+}, 0);
 // el detalle se cierra deslizando hacia abajo (dedo o mouse); el carrusel de cartas lo abre deslizando hacia arriba
 (() => {
   const dt = $('#ex2Det'); let g = null;
