@@ -1988,7 +1988,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·4</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·5</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -11103,7 +11103,8 @@ function immPracPeek(){
   // alto de la carta en pantalla y adónde va su borde de arriba: un poco por encima de la franja de las opciones
   const p = row.pts[0]; _pc2.set(p.x, p.y, p.z - CH*S/2).project(_fc); _pc3.set(p.x, p.y, p.z + CH*S/2).project(_fc);
   const hpx = Math.abs(_pc3.y - _pc2.y)/2*H, cy = (1 - (_pc2.y + _pc3.y)/2)/2*H;
-  const vis = Math.max(48, Math.min(hpx*.36, innerWidth < 760 ? 120 : 105)), top = ops.getBoundingClientRect().top - 46 - vis;
+  const narrow = innerWidth < 760, cx = row.pts.reduce((a, q) => a + q.x, 0)/row.pts.length;
+  const vis = Math.max(48, Math.min(hpx*.42, narrow ? 120 : 130)), top = ops.getBoundingClientRect().top - 46 - vis;
   // de pantalla a la mesa: el rayo de la cámara de destino por el centro y por el lugar nuevo
   const zAt = y => { _fv.set(0, 1 - 2*y/H); _fr.setFromCamera(_fv, _fc); const q = V(0, IMM_FAN_Y, 0); _fr.ray.intersectPlane(_fp, q); return q.z; };
   const dz = zAt(top + hpx/2) - zAt(cy), down = V(0, -1, 0).applyQuaternion(camera.quaternion).normalize();
@@ -11117,8 +11118,9 @@ function immPracPeek(){
     allDecks().forEach(d => { const k = d.cards.indexOf(c); if (k >= 0) d.cards.splice(k, 1); });
     c.dk = null; ensureFront(c); c.faceUp = true; c.yaw = 0; c.rev = 0; c.anim = null; c.hideAt = 0; c.g.visible = true; c.g.scale.setScalar(S);
     if (!table.includes(c)) table.push(c); c.state = 'table';
-    const to = row.pts[j].clone(); to.z += dz; c.peekPos = to;
-    c.g.position.copy(to).addScaledVector(down, 7); c.g.rotation.set(Math.PI, row.rot ? row.rot[j] : (Math.random() - .5)*.06, 0);
+    // como en el diseño de Figma (nodo 266:12908): juntas, pisándose, en abanico apenas abierto; la de la derecha va encima
+    const to = row.pts[j].clone(), k = j - (pr.length - 1)/2; to.x = cx + k*CW*S*(narrow ? .56 : .7); to.z += dz + Math.abs(k)*CW*S*.04; to.y += j*.012; c.peekPos = to;
+    c.g.position.copy(to).addScaledVector(down, 7); c.g.rotation.set(Math.PI, k*(narrow ? .075 : .06), 0);
     moveTo(c, to.clone(), c.g.rotation.clone(), {dur:1100, delay:150 + j*120});
     IMM.prac.push(c);
   });

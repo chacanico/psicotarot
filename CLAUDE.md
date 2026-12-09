@@ -517,6 +517,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   sigue con el suyo). «Ver las prácticas» → `immShowPractices`: si asomaban, suben todas juntas a su lugar (`immPlacePractices(..., soft)`)
   y el oráculo las dice de a una: desde v2026.12.08·14 (pedido del usuario) el texto de cada una (`.prc.p.wait`) aparece cuando la voz
   llega a ella, como en v·34. «Volver a mis cartas» o «no» las bajan (`immPeekAway`).
+  Desde v2026.12.09·5 (pedido del usuario, Figma «Psicotarot» nodo 266:12908) asoman juntas, pisándose y en abanico apenas abierto
+  (la de la derecha encima; paso .7 del ancho en compu y .56 en celular, giro ±.06/±.075 por lugar) y se ven hasta ~130 px por encima de la franja.
 - Dormido, el oráculo apaga corona, órbita y estrella de cristal (opacidad 0 con `data-mood="sleep"`, v2026.12.05·2, pedido del usuario).
 - Modo NOA: mientras piensa, el oráculo deja el mate (se desvanece).
 - Modo NOA con memoria, más apelativos y anécdotas (v2026.12.08·4, pedido del usuario): la repregunta entre cartas (`noaPreQ` con carta)
