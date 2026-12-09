@@ -273,6 +273,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   v2026.12.09·7 (pedidos del usuario): sin el haz de luz (la elegida sigue iluminada con `::after`); en celular «Ver detalles» más separado
   del borde y la versión chica (7 px); explorando, el menú ☰ no muestra las acciones de mesa libre ni «Explorar el mazo». Los indicadores
   de IA y Voz (`#diag`) quedan ocultos para todos.
+  v2026.12.09·8 (pedidos del usuario): al cambiar de categoría o de pestaña las cartas se reparten desde abajo, escalonadas, con un naipe
+  cada una (`ex2Deal`; `ex2Stage` ya no usa la dirección para entrar). Celular: «Compartir» va arriba de «Ver detalles»/«Cerrar detalles»
+  (`.ex2-mshare`, `#ex2KShare` comparte la carta del medio), que tienen más aire arriba, y en el detalle la etiqueta de categoría va arriba
+  del nombre. La llama no se ve explorando. Esquinas de las cartas un poco menos redondeadas (17 px).
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
   - Vista cenital (v2026.12.05·5, pedido del usuario): las cartas aparecen ya ubicadas, sin vuelo de entrada ni sonido, y la cámara
     mira derecho hacia abajo casi sin perspectiva: `expLens(on)` cierra el ángulo a `EXP_FOV` (2°) y todas las distancias de

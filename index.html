@@ -1663,7 +1663,7 @@ body.fin-cards .beta-fb .beta-op{display:none}
 .ex2[hidden], .ex2 [hidden]{display:none !important}
 .ex2.on{opacity:1}
 body.ex2-on #stage > canvas:not(.cosmos){visibility:hidden}
-body.ex2-on #oracle, body.ex2-on #expHud, body.ex2-on #tip, body.ex2-on .hint{display:none !important}
+body.ex2-on #oracle, body.ex2-on #llama, body.ex2-on .llama, body.ex2-on #expHud, body.ex2-on #tip, body.ex2-on .hint{display:none !important}
 .ex2 button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent}
 .ex2 button:focus-visible{outline:1px solid rgba(255,255,255,.5); outline-offset:2px}
 .ex2 svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; flex:none}
@@ -1693,7 +1693,7 @@ body.ex2-on #oracle, body.ex2-on #expHud, body.ex2-on #tip, body.ex2-on .hint{di
 .ex2-share:hover{color:#fff !important; background:rgba(255,255,255,.08) !important}
 .ex2-share svg{width:14px; height:14px}
 .ex2-stage{flex:1; min-height:0; position:relative; margin-top:14px; touch-action:none}
-.ex2-sl{position:absolute; left:50%; top:50%; height:var(--sh, 60%); aspect-ratio:9/16; border-radius:min(21px, 4.4cqh); overflow:hidden; background:#111 center/cover no-repeat;
+.ex2-sl{position:absolute; left:50%; top:50%; height:var(--sh, 60%); aspect-ratio:9/16; border-radius:min(17px, 3.6cqh); overflow:hidden; background:#111 center/cover no-repeat;
   box-shadow:0 18px 44px rgba(0,0,0,.45); transform:translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(var(--r, 0deg)); transition:transform .45s cubic-bezier(.2,.8,.2,1), translate .45s cubic-bezier(.2,.8,.2,1), opacity .45s ease, filter .45s ease; cursor:pointer; will-change:transform}
 .ex2-sl.in0, .ex2-sl.gone{opacity:0 !important}
 .ex2-sl.gone{pointer-events:none; transition-duration:.42s}
@@ -1729,7 +1729,10 @@ body.ex2-on #oracle, body.ex2-on #expHud, body.ex2-on #tip, body.ex2-on .hint{di
 #ex2Det.up{transform:none; opacity:1}
 .ex2-foot{flex:none; display:flex; justify-content:center; align-items:center; gap:5px; padding:14px 0 calc(18px + env(safe-area-inset-bottom,0px)); font-size:12px; line-height:21.6px; color:rgba(255,255,255,.6)}
 button.ex2-foot{width:100%}
-@media (max-width:760px){ button.ex2-foot{padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}   /* v2026.12.09·7: «Ver detalles» más separado del borde */
+.ex2-mshare[hidden]{display:none !important}
+@media (min-width:761px){ .ex2-mshare{display:none !important} }
+@media (max-width:760px){ button.ex2-foot{padding-bottom:calc(34px + env(safe-area-inset-bottom,0px)); margin-top:12px}   /* v2026.12.09·8: más aire arriba */
+  .ex2-mshare{align-self:center; flex:none; margin-top:10px}   /* v2026.12.09·7: «Ver detalles» más separado del borde */
   body.ex2-on .appver{bottom:calc(env(safe-area-inset-bottom,0px) + 1px); right:calc(env(safe-area-inset-right,0px) + 3px); font-size:7px; letter-spacing:0; opacity:.5} }
 .ex2-foot svg{width:10px; height:10px; fill:currentColor; stroke:none}
 .ex2-v{display:flex; flex-direction:column; flex:1; min-height:0}
@@ -1777,7 +1780,7 @@ button.ex2-foot{width:100%}
   .ex2-dk{display:grid !important; grid-template-columns:minmax(220px, 297px) minmax(300px, 429px) minmax(260px, 351px); column-gap:clamp(28px, 7vw, 120px);
     justify-content:center; height:100%; padding:10px 32px 0; min-height:0}
   .ex2-dkc{display:flex; flex-direction:column; align-items:center; gap:22px; padding-top:4px}
-  .ex2-dkimg{width:min(100%, calc((100dvh - var(--nav) - 190px)*9/16)); aspect-ratio:9/16; border-radius:21px; background:#111 center/cover no-repeat;
+  .ex2-dkimg{width:min(100%, calc((100dvh - var(--nav) - 190px)*9/16)); aspect-ratio:9/16; border-radius:17px; background:#111 center/cover no-repeat;
     box-shadow:0 18px 44px rgba(0,0,0,.45), 0 0 80px rgba(160,120,255,.12)}
   .ex2-dkm, .ex2-dkl{min-height:0; overflow:auto; scrollbar-width:none; overscroll-behavior:contain; -webkit-mask:linear-gradient(#000 calc(100% - 40px), transparent); mask:linear-gradient(#000 calc(100% - 40px), transparent)}
   .ex2-dkm::-webkit-scrollbar, .ex2-dkl::-webkit-scrollbar{display:none}
@@ -1887,13 +1890,14 @@ button.ex2-foot{width:100%}
       <p class="ex2-desc" id="ex2Desc"></p>
       <button type="button" class="ex2-share ex2-cshare" id="ex2CShare" data-x="cshare" aria-label="Compartir esta categoría">Compartir <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 16.5 10 4 15.5l2.2-5.5z"/></svg></button>
       <div class="ex2-foot" id="ex2Hint">Tocá una categoría para ver sus cartas</div>
+      <button type="button" class="ex2-share ex2-mshare" id="ex2KShare" data-x="kshare" aria-label="Compartir esta carta" hidden>Compartir <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 16.5 10 4 15.5l2.2-5.5z"/></svg></button>
       <button type="button" class="ex2-foot" id="ex2More" data-x="open" hidden>Ver detalles <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 7 5 3l3.5 4z"/></svg></button>
     </div>
     <div class="ex2-v" id="ex2Det" hidden>
       <div class="ex2-bg" id="ex2Bg"></div>
       <div class="ex2-dh">
         <button type="button" class="ex2-arr" data-x="dprev" aria-label="Carta anterior"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 2 3 5l3.5 3z"/></svg></button>
-        <div class="ex2-dn"><h2 id="ex2Name"></h2><button type="button" class="ex2-pill" id="ex2Pill" data-x="pill"></button><button type="button" class="ex2-share" data-x="share" aria-label="Compartir esta carta">Compartir <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 16.5 10 4 15.5l2.2-5.5z"/></svg></button></div>
+        <div class="ex2-dn"><button type="button" class="ex2-pill" id="ex2Pill" data-x="pill"></button><h2 id="ex2Name"></h2></div>
         <button type="button" class="ex2-arr" data-x="dnext" aria-label="Carta siguiente"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 7 5 3.5 8z"/></svg></button>
       </div>
       <div class="ex2-chips" id="ex2Chips" role="tablist"></div>
@@ -1903,6 +1907,7 @@ button.ex2-foot{width:100%}
         <div class="ex2-dkr"><h3 id="ex2DkRt"></h3><div class="ex2-dkl" id="ex2DkR"></div></div>
       </div>
       <div class="ex2-body" id="ex2Body"></div>
+      <button type="button" class="ex2-share ex2-mshare" data-x="share" aria-label="Compartir esta carta">Compartir <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 16.5 10 4 15.5l2.2-5.5z"/></svg></button>
       <button type="button" class="ex2-foot" data-x="close">Cerrar detalles <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3 5 7l3.5-4z"/></svg></button>
     </div>
     <div class="ex2-res" id="ex2Res" hidden></div>
@@ -2021,7 +2026,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·7</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·8</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7194,7 +7199,8 @@ function ex2Stage(fresh){
   }
   // v2026.12.08·20 (pedido del usuario): las cartas entran y salen animadas, también al cambiar de categoría o de pestaña.
   // fresh: número = dirección del cambio (las viejas salen hacia el otro lado y las nuevas entran desde ese); true = entrada desde abajo.
-  const dir = typeof fresh === 'number' ? fresh : 0, swap = !!fresh, step = w + (wide ? 14 : 12);
+  const dir = 0, swap = !!fresh,   // v2026.12.09·8 (pedido del usuario): al cambiar de categoría las cartas se reparten desde abajo, escalonadas
+   step = w + (wide ? 14 : 12);
   if (swap) st.querySelectorAll('.ex2-sl:not(.gone)').forEach(e => ex2SlOut(e, dir ? -dir*W*.55 : 0, dir ? 0 : 40));
   let ord = 0;
   show.forEach(([j, d]) => {
@@ -7207,7 +7213,7 @@ function ex2Stage(fresh){
       const ox = swap ? (dir ? dir*W*.55 : 0) : (row ? 0 : Math.sign(d || 1)*step), oy = swap && !dir ? 46 : (row && !swap ? 24 : 0);
       e.style.setProperty('--dx', (tx + ox) + 'px'); e.style.setProperty('--dy', (ty + oy) + 'px');
       // v2026.12.09·2 (pedido del usuario): al entrar, de a una (la del medio primero) y desde abajo; al cambiar de categoría, más rápido
-      const rk = d === 0 ? 0 : d === -1 ? 1 : d === 1 ? 2 : 2 + Math.abs(d), dl = swap ? (dir ? (row ? ord*28 : Math.abs(d)*45) : (row ? ord*85 : rk*190)) + 60 : 0; ord++;
+      const rk = d === 0 ? 0 : d === -1 ? 1 : d === 1 ? 2 : 1 + Math.abs(d), dl = swap ? (dir ? (row ? ord*28 : Math.abs(d)*45) : (row ? ord*85 : rk*190)) + 60 : 0; ord++;
       requestAnimationFrame(() => requestAnimationFrame(() => { if (!e.isConnected) return; e.style.transition = ''; e.style.transitionDelay = dl + 'ms'; e.classList.remove('in0');
         e.style.setProperty('--dx', e.dataset.tx + 'px'); e.style.setProperty('--dy', e.dataset.ty + 'px'); setTimeout(() => { e.style.transitionDelay = ''; }, dl + 500); }));
     } else { e.style.setProperty('--dx', tx + 'px'); e.style.setProperty('--dy', ty + 'px'); }
@@ -7274,7 +7280,7 @@ function ex2Render(fresh){
   const de = $('#ex2Desc'), dtx = EX2.tab === 'cats' ? (k && k.desc || '') : (c && (c.data.src || {}).descripcion || '');
   if (de.textContent !== dtx){ de.textContent = dtx; de.scrollTop = 0; de.classList.remove('chg'); void de.offsetWidth; de.classList.add('chg'); }
   ex2DescEdges();
-  $('#ex2Hint').hidden = EX2.tab !== 'cats'; $('#ex2CShare').hidden = EX2.tab !== 'cats'; $('#ex2More').hidden = EX2.tab !== 'cards' || !c;
+  $('#ex2Hint').hidden = EX2.tab !== 'cats'; $('#ex2CShare').hidden = EX2.tab !== 'cats'; $('#ex2More').hidden = EX2.tab !== 'cards' || !c; $('#ex2KShare').hidden = EX2.tab !== 'cards' || !c;
   ex2Stage(fresh);
 }
 // la descripción tiene alto fijo (la carta nunca se achica): si no entra, scroll con los bordes desvanecidos y desenfocados
@@ -7286,9 +7292,11 @@ function ex2Step(d){
   if (EX2.tab === 'cats') EX2.ci = n >= 5 ? ((EX2.ci + d)%n + n)%n : Math.max(0, Math.min(n - 1, EX2.ci + d)); else { const k = Math.max(0, Math.min(n - 1, EX2.ki + d)); if (k === EX2.ki) return; EX2.ki = k; }
   try { Sfx.menu('step'); } catch (e){} haptic('tap'); ex2Render();   // v2026.12.09·4 (pedido del usuario): solo el snap (ex2Render(d) disparaba la salida y entrada de todas)
 }
-function ex2Cat(d){ const n = ex2Cats().length; EX2.ci = ((EX2.ci + d)%n + n)%n; EX2.ki = 0; try { Sfx.menu('cat'); } catch (e){} haptic('tap'); ex2Render(d < 0 ? -1 : 1); }
+// v2026.12.09·8: las cartas que entran se reparten (un naipe por carta, como al abrir el explorar)
+function ex2Deal(){ try { const n = Math.min(EX2.tab === 'cards' && innerWidth > 760 ? 12 : 3, ex2Slides().length); Sfx.group(n, innerWidth > 760 && EX2.tab === 'cards' ? 85 : 190, 450, 60); } catch (e){} }
+function ex2Cat(d){ const n = ex2Cats().length; EX2.ci = ((EX2.ci + d)%n + n)%n; EX2.ki = 0; try { Sfx.menu('cat'); } catch (e){} haptic('tap'); ex2Render(d < 0 ? -1 : 1); ex2Deal(); }
 function ex2Tab(t){ if (EX2.det && innerWidth > 760){ const was = EX2.tab; EX2.det = null; EX2.tab = t; try { Sfx.menu('close'); } catch (e){} haptic('tap'); return ex2Render(was === t ? undefined : (t === 'cards' ? 1 : -1)); }   // v2026.12.09·6: en compu las pestañas siguen a la vista con el detalle abierto
-  if (EX2.tab === t) return; EX2.tab = t; if (t === 'cards') EX2.ki = 0; try { Sfx.menu('cat'); } catch (e){} haptic('tap'); ex2Render(t === 'cards' ? 1 : -1); }
+  if (EX2.tab === t) return; EX2.tab = t; if (t === 'cards') EX2.ki = 0; try { Sfx.menu('cat'); } catch (e){} haptic('tap'); ex2Render(t === 'cards' ? 1 : -1); ex2Deal(); }
 // detalle: secciones de la carta, «Para preguntarte» (su pregunta) y relacionadas
 function ex2Chips(c){
   const k = c.data.src || {}, out = [];
@@ -7369,7 +7377,7 @@ $('#ex2').addEventListener('click', e => {
   const chip = e.target.closest('[data-chip]'); if (chip){ EX2.chip = chip.dataset.chip; if (EXT.s && EX2.det){ const ch = ex2Chips(EX2.det).find(x => x.id === EX2.chip); if (ch){ const t = ch.t.slice(0, 30); EXT.s.chips[t] = (EXT.s.chips[t] || 0) + 1; } } haptic('tap'); ex2Detail(); $('#ex2Body').scrollTop = 0; return; }
   const sl = e.target.closest('.ex2-sl');
   if (sl){ const d = +sl.dataset.d; if (d){ if (EX2.tab === 'cards'){ EX2.ki = +sl.dataset.j; try { Sfx.menu('step'); } catch (er){} haptic('tap'); ex2Render(); } else ex2Step(d); return; }
-    if (EX2.tab === 'cats'){ EX2.tab = 'cards'; EX2.ki = 0; try { Sfx.menu('open'); } catch (er){} haptic('pick'); ex2Render(1); }
+    if (EX2.tab === 'cats'){ EX2.tab = 'cards'; EX2.ki = 0; try { Sfx.menu('open'); } catch (er){} haptic('pick'); ex2Render(1); ex2Deal(); }
     else ex2OpenCard(ex2Cards(ex2Cats()[EX2.ci].id)[EX2.ki]);
     return; }
   const b = e.target.closest('[data-x]'); if (!b){ if (EX2.srch && !EX2.q.trim() && !e.target.closest('.ex2-sf')) ex2Search(false); return; }
@@ -7381,6 +7389,7 @@ $('#ex2').addEventListener('click', e => {
   else if (x === 'open') ex2OpenCard(ex2Cards(ex2Cats()[EX2.ci].id)[EX2.ki]);
   else if (x === 'close'){ EX2.det = null; try { Sfx.menu('close'); } catch (er){} haptic('tap'); ex2Render(); }
   else if (x === 'share'){ if (EX2.det) ex2Share(EX2.det); }
+  else if (x === 'kshare'){ const k = ex2Cats()[EX2.ci], c = k && ex2Cards(k.id)[EX2.ki]; if (c) ex2Share(c); }
   else if (x === 'cshare'){ const k = ex2Cats()[EX2.ci]; if (k) ex2ShareCat(k); }
   else if (x === 'pill'){ EX2.det = null; EX2.tab = 'cards'; try { Sfx.menu('close'); } catch (er){} haptic('tap'); ex2Render(); }
   else if (x === 'dprev' || x === 'dnext'){ const l = ex2Cards(EX2.det.data.cat), i = l.indexOf(EX2.det), n = l.length; if (n > 1) ex2OpenCard(l[((i + (x === 'dprev' ? -1 : 1))%n + n)%n], EX2.chip); }
