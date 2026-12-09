@@ -260,6 +260,10 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   Las categorías muestran «N cartas». «Compartir» en el detalle (`ex2Share`): imagen 1080 × 1920 con la carta (esquinas de radio 64),
   categoría y descripción (sin el nombre: ya está en la carta, v2026.12.09·3), y el mensaje con el enlace `https://psicotarot.vercel.app/#carta=<uid>` (siempre la dirección publicada, también probando en local; abre el explorar en esa carta); en compu baja la imagen y copia el mensaje.
   Las veces que se comparte van en la sesión del explorar (`sh`).
+  v2026.12.09·4 (pedidos del usuario): deslizar o las flechas solo hacen el snap (`ex2Step` llama a `ex2Render()` sin dirección; con
+  dirección salían y entraban todas, como al cambiar de categoría). Las cartas fuera de foco vuelven a ir desenfocadas, opacas y más oscuras
+  (`.side`, `.dim`: `blur` + `brightness`) y un haz de luz (`.ex2-beam`, ubicado en `ex2Stage` con `--bx/--by`) baja sobre la elegida, que
+  además lleva un brillo arriba (`.ex2-sl.cur::after`).
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
   - Vista cenital (v2026.12.05·5, pedido del usuario): las cartas aparecen ya ubicadas, sin vuelo de entrada ni sonido, y la cámara
     mira derecho hacia abajo casi sin perspectiva: `expLens(on)` cierra el ángulo a `EXP_FOV` (2°) y todas las distancias de

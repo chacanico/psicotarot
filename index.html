@@ -1693,14 +1693,25 @@ body.ex2-on #oracle, body.ex2-on #expHud, body.ex2-on #tip, body.ex2-on .hint{di
 .ex2-share svg{width:14px; height:14px}
 .ex2-stage{flex:1; min-height:0; position:relative; margin-top:14px; touch-action:none}
 .ex2-sl{position:absolute; left:50%; top:50%; height:var(--sh, 60%); aspect-ratio:9/16; border-radius:min(21px, 4.4cqh); overflow:hidden; background:#111 center/cover no-repeat;
-  box-shadow:0 18px 44px rgba(0,0,0,.45); transform:translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(var(--r, 0deg)); transition:transform .45s cubic-bezier(.2,.8,.2,1), translate .45s cubic-bezier(.2,.8,.2,1), opacity .45s ease; cursor:pointer; will-change:transform}
+  box-shadow:0 18px 44px rgba(0,0,0,.45); transform:translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(var(--r, 0deg)); transition:transform .45s cubic-bezier(.2,.8,.2,1), translate .45s cubic-bezier(.2,.8,.2,1), opacity .45s ease, filter .45s ease; cursor:pointer; will-change:transform}
 .ex2-sl.in0, .ex2-sl.gone{opacity:0 !important}
 .ex2-sl.gone{pointer-events:none; transition-duration:.42s}
-.ex2-sl.side{opacity:.45}   /* v2026.12.09·2 (pedido del usuario): sin desenfoque, que dejaba una imagen residual al deslizar */
+.ex2-sl.side{filter:blur(3px) brightness(.5)}   /* v2026.12.09·4 (pedido del usuario): vuelve el desenfoque; opacas pero con menos brillo */
 .ex2-sl.far{opacity:0; pointer-events:none}
 .ex2-stage.drag .ex2-sl{transition:none}
-.ex2-sl.dim{opacity:.55}
-.ex2-sl.dim:hover{opacity:.85}
+.ex2-sl.dim{filter:blur(1.6px) brightness(.55)}
+.ex2-sl.dim:hover{filter:blur(0) brightness(.85)}
+/* v2026.12.09·4 (pedido del usuario): un haz de luz baja sobre la carta elegida (.ex2-beam, lo ubica ex2Stage) y la ilumina (::after) */
+.ex2-beam{position:absolute; left:50%; top:50%; width:calc(var(--sw, 300px)*2.3); height:calc(var(--sh, 530px)*1.9); pointer-events:none; z-index:1;
+  transform:translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, 0px) - var(--sh, 530px)*.42)); transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .5s ease;
+  clip-path:polygon(44% 0, 56% 0, 100% 100%, 0 100%); background:linear-gradient(180deg, rgba(255,236,196,0) 0%, rgba(255,236,196,.13) 38%, rgba(255,232,190,.2) 74%, rgba(255,232,190,0) 100%);
+  filter:blur(10px); mix-blend-mode:screen; animation:ex2Beam 5s ease-in-out infinite}
+.ex2-beam.off{opacity:0 !important}
+@keyframes ex2Beam{0%,100%{opacity:.85} 50%{opacity:1}}
+.ex2-sl::after{content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .45s ease;
+  background:radial-gradient(ellipse 85% 55% at 50% 0%, rgba(255,240,205,.26), rgba(255,240,205,0) 70%)}
+.ex2-sl.cur::after{opacity:1}
+@media (prefers-reduced-motion:reduce){ .ex2-beam{animation:none} }
 .ex2-stage.row .ex2-sl.cur{transform:translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(1.06); box-shadow:0 0 0 1px rgba(255,255,255,.35), 0 18px 44px rgba(0,0,0,.5)}
 .ex2-stage.row .ex2-arr{display:none}
 .ex2-arr{position:absolute; top:50%; translate:0 -50%; width:48px; height:48px; border-radius:999px; display:grid; place-items:center; z-index:2; opacity:.7;
@@ -1756,7 +1767,6 @@ button.ex2-foot{width:100%}
 .ex2-res{flex:1; min-height:0; overflow:auto; padding:24px 20px; scrollbar-width:none}
 .ex2-res p{text-align:center; color:rgba(255,255,255,.55); font-size:15px}
 @media (min-width:761px){
-  .ex2-sl.side{opacity:.4}
   .ex2-arr.l{left:calc(50% - var(--sw, 300px)/2 - 30px)} .ex2-arr.r{right:calc(50% - var(--sw, 300px)/2 - 30px)}
   .ex2-pill{font-size:12px !important}
   .ex2-dh .ex2-arr{opacity:.8}
@@ -1843,6 +1853,7 @@ button.ex2-foot{width:100%}
       <h2 class="ex2-title" id="ex2Title"></h2>
       <div class="ex2-cbar" id="ex2Cbar" hidden><button type="button" data-x="cprev" aria-label="Categoría anterior"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 2 3 5l3.5 3z"/></svg></button><b id="ex2Cat"></b><button type="button" data-x="cnext" aria-label="Categoría siguiente"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 7 5 3.5 8z"/></svg></button></div>
       <div class="ex2-stage" id="ex2Stage">
+        <div class="ex2-beam off" aria-hidden="true"></div>
         <button type="button" class="ex2-arr l" data-x="prev" aria-label="Anterior"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 2 3 5l3.5 3z"/></svg></button>
         <button type="button" class="ex2-arr r" data-x="next" aria-label="Siguiente"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 7 5 3.5 8z"/></svg></button>
       </div>
@@ -1977,7 +1988,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·3</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.09·4</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7171,6 +7182,9 @@ function ex2Stage(fresh){
   });
   // las que ya no van salen hacia afuera (un lugar más allá) y se desvanecen
   st.querySelectorAll('.ex2-sl:not(.gone)').forEach(e => { if (!keep.has(e)) ex2SlOut(e, row ? 0 : Math.sign(+e.dataset.d || 1)*step, row ? 24 : 0); });
+  const bm = st.querySelector('.ex2-beam'), cu = show.find(x => x[1] === 0);
+  if (bm){ let bx = 0, by = 0; if (cu && row){ const j = cu[0], r = Math.floor(j/cols), cj = j - r*cols, inRow = Math.min(cols, n - r*cols); bx = (cj - (inRow - 1)/2)*(w + 14); by = (r - (rows - 1)/2)*(h + 16); }
+    bm.style.setProperty('--bx', bx + 'px'); bm.style.setProperty('--by', by + 'px'); bm.classList.toggle('off', !cu); }
   const [al, ar] = st.querySelectorAll('.ex2-arr');
   al.hidden = n < 2 || (!loop && i === 0); ar.hidden = n < 2 || (!loop && i === n - 1);
 }
@@ -7236,7 +7250,7 @@ $('#ex2Desc').addEventListener('scroll', ex2DescEdges, {passive:true});
 function ex2Step(d){
   const n = ex2Slides().length; if (n < 2) return;
   if (EX2.tab === 'cats') EX2.ci = n >= 5 ? ((EX2.ci + d)%n + n)%n : Math.max(0, Math.min(n - 1, EX2.ci + d)); else { const k = Math.max(0, Math.min(n - 1, EX2.ki + d)); if (k === EX2.ki) return; EX2.ki = k; }
-  try { Sfx.menu('step'); } catch (e){} haptic('tap'); ex2Render(d);
+  try { Sfx.menu('step'); } catch (e){} haptic('tap'); ex2Render();   // v2026.12.09·4 (pedido del usuario): solo el snap (ex2Render(d) disparaba la salida y entrada de todas)
 }
 function ex2Cat(d){ const n = ex2Cats().length; EX2.ci = ((EX2.ci + d)%n + n)%n; EX2.ki = 0; try { Sfx.menu('cat'); } catch (e){} haptic('tap'); ex2Render(d < 0 ? -1 : 1); }
 function ex2Tab(t){ if (EX2.tab === t) return; EX2.tab = t; if (t === 'cards') EX2.ki = 0; try { Sfx.menu('cat'); } catch (e){} haptic('tap'); ex2Render(t === 'cards' ? 1 : -1); }
