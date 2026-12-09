@@ -252,6 +252,14 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   desenfocada que sube desde abajo (`.up`) y baja al cerrarse. Un resultado del buscador lleva a la carta en el carrusel (`ex2GoCard`), no al
   detalle. Una sección que es una lista de nombres de cartas (p. ej. «Cuerpo») se ve como filas con enlace (`ex2Links`: al menos la mitad
   coincide exacto con un nombre del mazo; lo demás, filas sin enlace con el mismo texto).
+  v2026.12.09·2 (pedidos del usuario): en el inicio Explorar es la 2.ª carta y, al elegir algo que no es la tirada, el oráculo sube y sale
+  por arriba (`body.or-up`, lo saca `immHome`); en celular la fila del inicio tiene aire arriba y abajo para que el brillo no se corte. Al
+  entrar, las cartas llegan de a una desde abajo (la del medio primero) con un naipe cada una (`Sfx.group`). Las de los costados ya no se
+  desenfocan (dejaban una imagen residual al deslizar). El detalle no lleva la carta desenfocada detrás: es un velo con desenfoque real del
+  fondo; deslizar hacia arriba en el carrusel lo abre y hacia abajo lo cierra (dedo o mouse). Primera pestaña «Descripción» (por defecto).
+  Las categorías muestran «N cartas». «Compartir» en el detalle (`ex2Share`): imagen 1080 × 1920 con la carta, nombre, categoría y
+  descripción, y el mensaje con el enlace `#carta=<uid>` (abre el explorar en esa carta); en compu baja la imagen y copia el mensaje.
+  Las veces que se comparte van en la sesión del explorar (`sh`).
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
   - Vista cenital (v2026.12.05·5, pedido del usuario): las cartas aparecen ya ubicadas, sin vuelo de entrada ni sonido, y la cámara
     mira derecho hacia abajo casi sin perspectiva: `expLens(on)` cierra el ángulo a `EXP_FOV` (2°) y todas las distancias de

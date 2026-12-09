@@ -166,7 +166,7 @@ export default async function handler(req, res) {
     const o = { t: Math.floor(ts / 60e3) * 60e3, dia, ver: String(b.ver || '').slice(0, 24), dev, so, pais, seg: N(raw.seg, 86400), fin: raw.fin === 'oculta' ? 'oculta' : 'cerrar',
       det: N(raw.det, 999), c: A(raw.c, 60).map(x => Array.isArray(x) ? [S(x[0]), N(x[1], 600000), N(x[2], 999), x[3] ? 1 : 0] : null).filter(x => x && x[0]),
       k: A(raw.k, 30).map(x => S(x)).filter(Boolean), b: A(raw.b, 20).map(x => Array.isArray(x) ? [S(x[0], 30), N(x[1], 99), S(x[2])] : null).filter(x => x && x[0]),
-      l: A(raw.l, 40).map(x => Array.isArray(x) ? [S(x[0]), S(x[1]), x[2] === 'rel' ? 'rel' : 'sec', S(x[3], 30)] : null).filter(x => x && x[0] && x[1]), ch };
+      l: A(raw.l, 40).map(x => Array.isArray(x) ? [S(x[0]), S(x[1]), x[2] === 'rel' ? 'rel' : 'sec', S(x[3], 30)] : null).filter(x => x && x[0] && x[1]), ch, sh: A(raw.sh, 10).map(x => S(x)).filter(Boolean) };
     try { await db([['LPUSH', 'pt:exp', JSON.stringify(o)], ['LTRIM', 'pt:exp', 0, 2999]]); } catch (x) {}
     return res.status(200).json({ ok: true });
   }
