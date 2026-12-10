@@ -7,7 +7,7 @@
 import { db, dbListo, uso } from './_datos.js';
 
 const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'aclarar', 'carta', 'dos_cartas', 'sumar_carta', 'expandir',
-  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono', 'espera', 'filtro', 'abandono', 'explorar_fin']);
+  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono', 'espera', 'filtro', 'abandono', 'explorar_fin', 'sugerir']);
 const TMODOS = ['normal', 'especial', 'profunda', 'noa'];
 const SAT_FB = ['descubri', 'parcial', 'sabia', 'no'];
 // v2026.12.08·7: tipo de la pregunta de la mesa (qk), a qué punta apuntaba (qp) y en qué paso dejó la tirada quien se fue
@@ -15,6 +15,9 @@ const QK = ['previa', 'seguir', 'aclarar', 'noa_previa', 'noa_entre', 'beta'];
 const QP = ['desafío', 'sentimiento', 'sensación', 'vínculo', 'creencia', 'necesidad', 'recurso', 'situación'];
 const PASOS = ['intro', 'nombre', 'pregunta', 'respuesta', 'elegir', 'esperando_mesa', 'leyendo', 'seguir', 'resumen', 'practicas'];
 const FILTROS = ['fuera', 'incompleta', 'futuro'];
+// v2026.12.10·3: «No sé qué preguntar» (evento «sugerir»): qué hizo la persona (a) y con qué tema
+const SUG_A = ['abrir', 'tema', 'propuesta', 'usar', 'otra', 'otro_tema', 'escribir', 'cerrar'];
+const SUG_T = ['conflicto', 'forma', 'proposito', 'cuerpo', 'cambio'];
 const CATEGORIAS = ['Pareja y amor', 'Familia', 'Amistades y vínculos', 'Trabajo y vocación', 'Dinero', 'Autoestima e identidad',
   'Emociones y ansiedad', 'Duelo y pérdidas', 'Decisiones y cambios', 'Propósito y sentido', 'Cuerpo y salud', 'Espiritualidad', 'Otro'];
 const TONOS = ['curiosidad', 'búsqueda', 'confusión', 'inquietud', 'angustia', 'tristeza', 'enojo', 'esperanza'];
@@ -203,6 +206,14 @@ export default async function handler(req, res) {
     // ¿le resonó la carta anterior? (lo juzga la IA con la respuesta siguiente; tirada normal y NOA)
     if (e === 'resono' && ['si', 'parcial', 'no'].includes(d.r)) cmds.push(['HINCRBY', 'pt:tot', 'resono_' + d.r, 1], ...(d.noa ? [['HINCRBY', 'pt:tot', 'resono_noa_' + d.r, 1]] : []));
     if (e === 'visita') cmds.push(['HINCRBY', 'pt:ref', d.ref || 'directo', 1]);
+    // «No sé qué preguntar» (v2026.12.10·3, pedido del usuario): cada paso suma en pt:tot (sug_<a> y sug_<a>_<tema>) y queda en una
+    // lista aparte (pt:sug, últimas 5000), sin el id de la persona y con la hora redondeada, junto con la pregunta que propuso el oráculo
+    // (la escribe la mesa, no la persona) y el id de la tirada, para ver cuáles se usan, cuáles se cambian y cómo sigue la tirada
+    const sa = e === 'sugerir' && SUG_A.includes(d.a) ? d.a : '', st = SUG_T.includes(d.tema) ? d.tema : '';
+    if (sa) cmds.push(['HINCRBY', 'pt:tot', 'sug_' + sa, 1], ...(st ? [['HINCRBY', 'pt:tot', `sug_${sa}_${st}`, 1]] : []),
+      ['LPUSH', 'pt:sug', JSON.stringify({ t: Math.floor(ts / 60e3) * 60e3, dia, a: sa, tema: st, n: Math.min(99, Math.max(0, Math.round(+d.n || 0))),
+        q: ['propuesta', 'usar', 'otra', 'otro_tema', 'escribir'].includes(sa) ? limpiar(String(raw.q || '').replace(/\s+/g, ' ').trim(), 160) : '',
+        ia: d.ia === 1 || d.ia === true, desde: d.desde === 'propuesta' ? 'propuesta' : d.desde === 'temas' ? 'temas' : '', dev, tid, ver })], ['LTRIM', 'pt:sug', 0, 4999]);
     // devolución al final de la tirada («¿Cómo te resultó?»): conteo por respuesta, total y por modo, en pt:tot
     // (hasta v2026.12.02·10 era una nota de 1 a 5: sat_sum, sat_<nota>, sat_<modo>_n/_sum siguen guardadas)
     const fb = e === 'satisfaccion' && SAT_FB.includes(d.fb) ? d.fb : '', modo = ['normal', 'especial', 'profunda'].includes(d.modo) ? d.modo : 'normal';
@@ -224,6 +235,8 @@ export default async function handler(req, res) {
       cmds.push(['HSETNX', T, 't', th], ['HSETNX', T, 'dia', dia], ['HSETNX', T, 'ver', ver], ['HSETNX', T, 'dev', dev], ['HSET', T, 'ult', e], ['EXPIRE', T, 60 * 60 * 24 * 200]);
       if (e === 'tirada' || e === 'nueva_tirada') cmds.push(['ZADD', 'pt:tiradas', th, tid], ['ZREMRANGEBYRANK', 'pt:tiradas', 0, -5001], ...(d.noa ? [['HSET', T, 'noa', 1]] : []));
       if (e === 'pregunta') cmds.push(['HINCRBY', T, 'preg', 1]);
+      if (sa === 'usar' && st) cmds.push(['HSET', T, 'sug', st]);
+      if (sa === 'abrir') cmds.push(['HSET', T, 'sug_ab', 1]);
       if (e === 'filtro' && FILTROS.includes(d.tipo)) cmds.push(['HINCRBY', T, 'f_' + d.tipo, 1]);
       if (e === 'respuesta') cmds.push(['HINCRBY', T, 'resp', 1], ...(op ? [['HINCRBY', T, 'op_' + op, 1]] : []), ...(tmodo ? [['HSET', T, 'modo', tmodo]] : []));
       if (e === 'aclarar') cmds.push(['HINCRBY', T, 'acl', 1]);

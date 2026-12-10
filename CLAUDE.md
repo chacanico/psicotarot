@@ -643,6 +643,18 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   de opciones (`body.fin-cards`, `fbSheet`); en la lectura final las opciones siguen a la vista. `immFrontRow` achica y centra las
   cartas en el alto libre entre el oráculo (con el título) y las opciones de abajo, así nada las tapa.
 
+- «No sé qué preguntar» (v2026.12.10·3, pedido del usuario; Figma «Psicotarot», sección «No sé qué preguntar», nodo 271:3678, el celular
+  es la referencia): sección `no sé qué preguntar` de `index.html`, estado `NSQ`. Debajo del ejemplo de la primera pregunta va el enlace
+  `#nsqBtn` (sin contenedor; lo muestra `nsqSync` desde `immWaveLoop` solo mientras la mesa espera tu primera pregunta); `immBand` lo mide
+  para ubicar el mazo en celular. Abre `#nsq` (velo desenfocado, sin cruz: se cierra tocando afuera, con Esc o «Mejor escribo la mía») con 5
+  temas fijos (`NSQ_TEMAS`: conflicto, forma, proposito, cuerpo, cambio; ícono, guía para la IA y lista de respaldo `fb`). Al elegir uno,
+  `nsqPropose`: etiqueta del tema arriba (`#nsqTag`), el oráculo piensa y propone una pregunta en primera persona (`nsqGen`: Haiku, 6 s
+  máx., sin repetir las ya propuestas en la visita; sin IA, la lista del tema), la dice y quedan abajo «Preguntar esto» (`nsqUse` → la
+  pone en `#rdQ` y llama a `rdStart`), «Otra pregunta» y «Más opciones» (menú con «Elegir otro tema» y «Escribir la mía», `nsqBack(true)`).
+  Mientras dura no se escucha (`immInput(null)`). Analíticas: evento `sugerir` con `a` (abrir, tema, propuesta, usar, otra, otro_tema,
+  escribir, cerrar), `tema`, `n` (n.º de propuesta) y `q` (la pregunta propuesta); la `pregunta` usada va con `modo:'sugerida'` y `sug`.
+  `api/evento` suma `pt:tot.sug_<a>`/`sug_<a>_<tema>`, guarda cada paso en `pt:sug` (últimas 5000, sin el id, con `tid`) y marca la
+  tirada (`pt:t:<tid>.sug`, `sug_ab`). Panel: pestaña «No sé qué preguntar» (`pintarSug`).
 - Primera pregunta (v·21, pedido del usuario): al elegir «Tirada» el oráculo vuelve grande al centro (capa `c1`) y dice «Preguntale a las
   cartas algo sobre vos» debajo; después (`immAfterSpeech`) sube (capa `t`), aparece el mazo (`immDeckIntro`) y recién ahí escucha.
 - Celular sin abanico (v·21): al elegir carta el mazo queda centrado (`IMM.deck`, mismas cartas de `IMM.fan` apiladas, con halo) y

@@ -956,6 +956,56 @@ body.imm-on .imm{opacity:1}
 .imm-title{text-wrap:balance; margin:0; font-weight:400; font-size:clamp(26px, min(3.65dvh, 2.75vw), 64px); line-height:1.3; letter-spacing:-.01em}
 .imm-sub{text-wrap:balance; margin:0; font-size:clamp(16px, min(2.1dvh, 1.56vw), 32px); line-height:1.6; color:rgba(255,255,255,.4)}
 .imm-sub .ex{font-size:.82em; color:rgba(255,255,255,.32); letter-spacing:.01em}
+/* «No sé qué preguntar» (v2026.12.10·3, pedido del usuario; Figma «Psicotarot», sección «No sé qué preguntar», nodo 271:3678):
+   un enlace debajo del ejemplo de la primera pregunta abre los 5 temas sobre el fondo desenfocado; el oráculo propone una pregunta */
+.nsq-star{width:.8em; height:.8em; fill:#F3E6C4; flex:none}
+.nsq-btn{pointer-events:auto; display:inline-flex; align-items:center; gap:.55em; margin-top:clamp(2px, .8dvh, 14px); padding:.35em 1em; border:0; border-radius:999px; background:none; color:#F3E6C4;
+  font:inherit; font-size:clamp(14px, min(1.85dvh, 1.3vw), 26px); line-height:1.3; cursor:pointer; opacity:.9; transition:opacity .3s, text-shadow .3s; animation:nsqIn .8s ease .2s both}
+.nsq-btn:hover, .nsq-btn:focus-visible{opacity:1; outline:none; text-shadow:0 0 14px rgba(243,230,196,.55)}
+.nsq-btn[hidden], .nsq-tag[hidden]{display:none}
+@keyframes nsqIn{from{opacity:0; transform:translateY(6px); filter:blur(4px)} to{opacity:.9; transform:none; filter:none}}
+.nsq-tag{display:inline-flex; align-items:center; gap:.45em; padding:.28em .9em; border-radius:999px; background:rgba(243,230,196,.12); border:1px solid rgba(243,230,196,.35); color:#F3E6C4;
+  font-size:clamp(13px, min(1.6dvh, 1.1vw), 20px); line-height:1.3; margin-bottom:clamp(2px, .6dvh, 10px); animation:nsqIn .7s ease both}
+.nsq-tag svg{width:1.05em; height:1.05em; fill:none; stroke:#F3E6C4; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+.nsq{position:fixed; inset:0; z-index:12; display:grid; place-items:center; padding:24px 20px; overflow:auto; background:rgba(13,8,23,.62); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px);
+  font-family:"IM Fell DW Pica", "Young Serif", Georgia, serif; color:#fff; opacity:0; transition:opacity .45s ease}
+.nsq[hidden]{display:none}
+.nsq.on{opacity:1}
+.nsq-col{width:min(455px, 100%); display:flex; flex-direction:column; align-items:center; gap:clamp(14px, 2dvh, 21px); transform:translateY(14px); transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.nsq.on .nsq-col{transform:none}
+.nsq-col > .nsq-star{width:28px; height:28px}
+.nsq-t{margin:0; font-weight:400; font-size:clamp(25px, 3.6dvh, 33px); line-height:1.25; text-align:center; text-wrap:balance}
+.nsq-list{width:100%; display:flex; flex-direction:column; gap:clamp(8px, 1.15dvh, 10px)}
+.nsq-op{display:flex; align-items:center; gap:18px; width:100%; padding:13px 18px; border-radius:20px; border:1px solid rgba(243,230,196,.22); background:rgba(20,12,34,.5);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); color:#F3E6C4; font:inherit; font-size:clamp(18px, 2.6dvh, 23px); text-align:left; cursor:pointer;
+  opacity:0; transform:translateY(10px); transition:background .25s, border-color .25s, box-shadow .25s, opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1)}
+.nsq.on .nsq-op{opacity:1; transform:none}
+.nsq-op:hover, .nsq-op:focus-visible{background:rgba(41,28,61,.75); border-color:rgba(243,230,196,.55); box-shadow:0 0 24px rgba(250,204,115,.22); outline:none}
+.nsq-op .ic{flex:none; width:49px; height:49px; border-radius:50%; display:grid; place-items:center; background:rgba(243,230,196,.07)}
+.nsq-op .ic svg{width:26px; height:26px; fill:none; stroke:#F3E6C4; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round}
+.nsq-op .tx{flex:1; min-width:0}
+.nsq-op .ch{flex:none; width:22px; height:22px; fill:none; stroke:#F3E6C4; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; opacity:.7; transition:transform .25s, opacity .25s}
+.nsq-op:hover .ch, .nsq-op:focus-visible .ch{transform:translateX(3px); opacity:1}
+.nsq-own{margin-top:4px; background:none; border:0; padding:6px 10px; color:rgba(255,255,255,.6); font:inherit; font-size:clamp(15px, 2dvh, 19px); text-decoration:underline; text-decoration-color:rgba(255,255,255,.35); text-underline-offset:4px; cursor:pointer}
+.nsq-own:hover, .nsq-own:focus-visible{color:#fff; outline:none}
+@media (max-width:759px){ .nsq-col{width:min(350px, 100%); gap:16px} .nsq-op{gap:14px; padding:11px 14px; border-radius:16px; font-size:18px} .nsq-op .ic{width:38px; height:38px} .nsq-op .ic svg{width:20px; height:20px} .nsq-op .ch{width:18px; height:18px} .nsq-t{font-size:25px} .nsq-col > .nsq-star{width:22px; height:22px} }
+/* la propuesta del oráculo: «Preguntar esto», «Otra pregunta» y «Más opciones» (con su menú) */
+.imm-end .nsq-ops{display:flex; flex-wrap:wrap; justify-content:center; gap:.7em .8em; pointer-events:auto}
+.imm-end .nsq-ops .seg-btn{display:inline-flex; flex-direction:row; padding:.5em 1.6em}
+.imm-end .nsq-gh{display:inline-flex; align-items:center; gap:.5em; opacity:1; padding:.5em 1.4em; border-radius:999px; border:1px solid rgba(243,230,196,.38); background:rgba(20,12,34,.55);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); color:#F3E6C4; font-size:1.05em; transition:border-color .25s, background .25s}
+.imm-end .nsq-gh:hover, .imm-end .nsq-gh:focus-visible{border-color:rgba(243,230,196,.7); background:rgba(41,28,61,.7); opacity:1; outline:none}
+.imm-end .nsq-gh svg{width:.95em; height:.95em; fill:none; stroke:#F3E6C4; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; transition:transform .25s}
+.imm-end .nsq-more{flex-basis:100%; display:flex; justify-content:center; position:relative}
+.imm-end .nsq-more.open [data-a="nsq-mas"]{border-color:rgba(243,230,196,.6)}
+.imm-end .nsq-more.open [data-a="nsq-mas"] svg{transform:rotate(180deg)}
+.imm-end .nsq-menu{position:absolute; bottom:calc(100% + 10px); left:50%; translate:-50% 0; display:flex; flex-direction:column; gap:2px; padding:6px; border-radius:16px; border:1px solid rgba(243,230,196,.25);
+  background:rgba(20,12,34,.88); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); box-shadow:0 8px 24px rgba(0,0,0,.45); opacity:0; transform:translateY(6px); pointer-events:none; transition:opacity .25s, transform .25s; white-space:nowrap; z-index:2}
+.imm-end .nsq-more.open .nsq-menu{opacity:1; transform:none; pointer-events:auto}
+.imm-end .nsq-menu button{display:flex; align-items:center; gap:.65em; padding:.55em 1.2em .55em .9em; border:0; border-radius:11px; background:none; color:#F3E6C4; font:inherit; font-size:1em; cursor:pointer; opacity:1}
+.imm-end .nsq-menu button:hover, .imm-end .nsq-menu button:focus-visible{background:rgba(243,230,196,.08); outline:none}
+.imm-end .nsq-menu svg{width:1em; height:1em; fill:none; stroke:#F3E6C4; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round}
+@media (max-width:759px){ .imm-end .nsq-ops{gap:.6em .6em} .imm-end .nsq-ops .seg-btn, .imm-end .nsq-ops > .nsq-gh{flex:1 1 0; justify-content:center; min-width:0; padding:.5em .6em; font-size:.95em} .imm-end .nsq-more .nsq-gh{font-size:.95em; padding:.5em 1.2em} }
 /* tirada especial (beta) */
 .imm-sub .beta-ops{display:flex; justify-content:center; gap:.6em; margin-top:.8em; pointer-events:auto}
 .beta-op{pointer-events:auto; font:inherit; font-size:.82em; color:rgba(255,255,255,.72); background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:.35em .95em; cursor:pointer; transition:background .2s, color .2s}
@@ -2083,7 +2133,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.10·2</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.10·3</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -2170,7 +2220,7 @@ button.ex2-foot{width:100%}
     <button class="imm-link adm-only" data-k="btnCards">Configurar cartas</button>
     <button class="imm-link adm-only" data-k="btnExport">Exportar datos</button>
   </div>
-  <div class="imm-head"><h2 class="imm-y imm-title" id="immTitle"></h2><p class="imm-y imm-sub" id="immSub"></p></div>
+  <div class="imm-head"><span class="nsq-tag" id="nsqTag" hidden></span><h2 class="imm-y imm-title" id="immTitle"></h2><p class="imm-y imm-sub" id="immSub"></p><button type="button" class="nsq-btn" id="nsqBtn" hidden><svg class="nsq-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z"/></svg><span>No sé qué preguntar</span></button></div>
   <div class="imm-x imm-lead" id="immLead" aria-live="polite"></div>
   <p class="imm-x imm-wait" id="immWait"></p>
   <div class="imm-x imm-ask" id="immAsk"></div>
@@ -2182,6 +2232,7 @@ button.ex2-foot{width:100%}
   </div>
   <div class="imm-x imm-end" id="immEnd"></div>
 </div>
+<div class="nsq" id="nsq" hidden role="dialog" aria-modal="true" aria-labelledby="nsqT"><div class="nsq-col"><svg class="nsq-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z"/></svg><h2 class="nsq-t" id="nsqT">¿Sobre qué querés mirar hoy?</h2><div class="nsq-list" id="nsqList"></div><button type="button" class="nsq-own" data-n="own">Mejor escribo la mía</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="drop" id="drop"><span>Soltá las imágenes para sumarlas al mazo como frentes</span></div>
 
@@ -3707,7 +3758,7 @@ const TRK_OFF = (() => { try { if (new URL(location.href).searchParams.has('notr
 // v2026.12.08·7 (pedido del usuario): un id al azar por tirada (nuevo en cada una, sin relación con el id del navegador) une sus
 // pasos en el panel: pregunta, respuestas, cartas, si resonó, final y devolución. api/evento no lo guarda junto al id de la persona.
 const TRK_TID = new Set(['tirada', 'nueva_tirada', 'pregunta', 'filtro', 'respuesta', 'aclarar', 'carta', 'dos_cartas', 'sumar_carta', 'resono', 'abrir_carta',
-  'lectura_final', 'practicas', 'compartir', 'satisfaccion', 'revision', 'abandono']);
+  'lectura_final', 'practicas', 'compartir', 'satisfaccion', 'revision', 'abandono', 'sugerir']);
 function track(e, d){
   if (e === 'tirada' || e === 'nueva_tirada'){ TRK.tid = Math.random().toString(36).slice(2, 14); TRK.fin = false; }
   if (e === 'lectura_final') TRK.fin = true;
@@ -9486,7 +9537,7 @@ async function rdStart(){
   if (!q) return toast('Escribí o dictá tu pregunta primero.');
   if (RD.busy) return;
   if (rdRec) rdRec.stop();
-  track('pregunta', {palabras:q.split(/\s+/).length, texto:q, modo:$('#rdQ').dataset.typed === '1' ? 'texto' : 'voz'});   // el texto se guarda aparte y sin tu id (api/evento)
+  track('pregunta', Object.assign({palabras:q.split(/\s+/).length, texto:q, modo:NSQ.usar ? 'sugerida' : $('#rdQ').dataset.typed === '1' ? 'texto' : 'voz'}, NSQ.usar ? {sug:NSQ.usar.tema} : {})); NSQ.usar = null;   // el texto se guarda aparte y sin tu id (api/evento)
   rdGastadasLoad();
   RD.notice = ''; RD.q = q; RD.cards = []; RD.answers = []; RD.puntas = []; RD.noaPre = null; RD.reads = []; RD.ext = {}; RD.final = null; RD.step = 0; rdLog.innerHTML = '';
   if (!IMM.on) rdSpeak('Muy bien. Barajo y saco la primera carta.');
@@ -10306,11 +10357,12 @@ function immQuestionEx(){
   IMM.exT = setInterval(() => {
     const busy = $('#rdQ').value.trim() || $('#rdQ').dataset.typed === '1';
     if (!IMM.on || IMM.mode !== 'ask' || IMM.l !== 't' || RD.cards.length){ clearInterval(IMM.exT); return; }
-    if (busy) return;
+    if (busy || NSQ.tema || NSQ.open) return;
     i = (i + 1) % IMM_Q_EX.length; immSet({sub:'Ej: ' + esc(IMM_Q_EX[i])});
   }, 3400);
 }
 function immQuestion(name, aviso){
+  nsqReset();
   IMM.queue = []; IMM.sel = []; IMM.pickMax = 1; IMM.fin = null; RD.sat = 0;
   (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.pracView = null; IMM.rotBusy = false;
   allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null; IMM.prac = []; IMM.sum = false; IMM.pr = null; IMM.frontY = 0; $('#imm').classList.remove('prl'); immPrClear(); immCardClose();
@@ -10327,6 +10379,144 @@ function immQuestion(name, aviso){
   }, aviso ? Math.max(3500, immWriteMs(aviso) + 1800) : 1400);   // sin voz, el aviso queda el tiempo de leerlo
   // «No soy X» ahora vive en el menú ☰ (immNotMe)
 }
+/* ---------- no sé qué preguntar ---------- */
+// v2026.12.10·3 (pedido del usuario; diseño en Figma «Psicotarot», sección «No sé qué preguntar», nodo 271:3678): para alivianar la
+// primera pregunta. Debajo del ejemplo, «No sé qué preguntar» abre 5 temas fijos sobre el fondo desenfocado (#nsq); al elegir uno,
+// el oráculo propone una pregunta nueva de ese tema (la escribe Haiku; sin IA, una de la lista del tema). «Preguntar esto» la usa
+// como tu pregunta y sigue la tirada de siempre; «Otra pregunta» pide otra del mismo tema; «Más opciones» abre «Elegir otro tema» y
+// «Escribir la mía». Cada paso se registra (evento «sugerir», campo «a») para ver en el panel qué tan buenas son las sugerencias.
+const NSQ_TEMAS = [
+  {id:'conflicto', t:'Un conflicto con alguien', ico:'<circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5C4.5 15.8 7.8 13 12 13s7.5 2.8 7.5 7.5"/>',
+    guia:'un conflicto o una tensión con otra persona (pareja, familia, amistad, trabajo), mirado desde lo que le pasa a la persona: qué siente, qué necesita, qué repite, qué le cuesta decir',
+    fb:['¿Qué parte mía se despierta cuando discuto con alguien que me importa?', '¿Qué me cuesta decir en ese vínculo?', '¿Qué necesito y no estoy pidiendo?',
+      '¿Por qué me afecta tanto lo que hace esa persona?', '¿Qué repito cada vez que hay un conflicto?', '¿Qué me pasa cuando no me siento escuchado?']},
+  {id:'forma', t:'Mi forma de ser', ico:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><circle cx="8" cy="9.6" r=".9" fill="#F3E6C4" stroke="none"/><circle cx="16" cy="9.6" r=".9" fill="#F3E6C4" stroke="none"/><path d="M6.3 13.6Q8 16.2 10 13.9M14 16q2-2.6 3.7-.2"/>',
+    guia:'su personalidad y su carácter: rasgos, reacciones automáticas, lo que muestra y lo que esconde, cómo se trata a sí misma',
+    fb:['¿Qué rasgo mío me trae más problemas de los que me gustaría?', '¿Qué muestro y qué escondo de mí?', '¿Por qué reacciono así cuando me siento juzgado?',
+      '¿Qué parte de mí me cuesta aceptar?', '¿Por qué me exijo tanto?', '¿Qué dice de mí lo que más me molesta de los demás?']},
+  {id:'proposito', t:'Mi propósito', ico:'<circle cx="12" cy="12" r="8.5"/><path d="M12 5.5 14 12l-2 6.5-2-6.5z" fill="#F3E6C4" stroke="none"/>',
+    guia:'su propósito y lo que le da sentido: qué la mueve, qué posterga, qué le apaga las ganas, hacia dónde quiere ir',
+    fb:['¿Qué me hace sentir que lo que hago tiene sentido?', '¿Qué estoy postergando que es importante para mí?', '¿Qué me apaga las ganas?',
+      '¿Qué haría si no tuviera miedo de equivocarme?', '¿Qué me mueve de verdad?', '¿Por qué siento que me falta algo?']},
+  {id:'cuerpo', t:'Algo que siento en el cuerpo', ico:'<path d="M12 20C5 15 3 11.5 3 8.6 3 6 5 4 7.4 4c2 0 3.6 1.2 4.6 3 1-1.8 2.6-3 4.6-3C19 4 21 6 21 8.6 21 11.5 19 15 12 20z"/><path d="M5 11.5h4l1.5-2.5 2 5 1.5-2.5h5"/>',
+    guia:'una emoción o una sensación del cuerpo que se repite (cansancio, tensión, ansiedad, nudo en la panza, insomnio…) y lo que puede estar diciendo; nunca un diagnóstico',
+    fb:['¿Qué me está queriendo decir este cansancio?', '¿Dónde siento la ansiedad y qué la despierta?', '¿Qué emoción estoy guardando en el cuerpo?',
+      '¿Por qué se me cierra el pecho en ciertas situaciones?', '¿Qué necesita mi cuerpo que no le estoy dando?', '¿Qué me pasa cuando no puedo descansar?']},
+  {id:'cambio', t:'Una decisión o un cambio', ico:'<path d="M12 21v-8m0 0L6 6m6 7 6-7M6 6h3.5M6 6v3.5M18 6h-3.5M18 6v3.5"/>',
+    guia:'una decisión que tiene que tomar o un cambio en su vida (algo que termina, algo que empieza): lo que la frena, lo que teme soltar, lo que ya sabe',
+    fb:['¿Qué me frena a decidir?', '¿Qué me da miedo soltar?', '¿Qué parte mía ya sabe lo que quiere?',
+      '¿Qué pierdo y qué gano si cambio?', '¿Por qué me cuesta cerrar esta etapa?', '¿Qué necesito para animarme a empezar?']}];
+const NSQ_SVG = {
+  ch:'<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  otra:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4.5h-4.5"/></svg>',
+  baja:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  temas:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+  lapiz:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l.8-3.8L15.5 5.5a2 2 0 0 1 3 3L7.8 19.2z"/><path d="M13.5 7.5l3 3"/></svg>'};
+const NSQ = {open:false, tema:null, q:'', n:0, ia:false, seen:[], gen:0, usar:null};
+$('#nsqList').innerHTML = NSQ_TEMAS.map(o => `<button type="button" class="nsq-op" data-t="${o.id}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${o.ico}</svg></span><span class="tx">${esc(o.t)}</span>${NSQ_SVG.ch}</button>`).join('');
+$('#nsqList').querySelectorAll('.nsq-op').forEach((b, k) => b.style.transitionDelay = `0s, 0s, 0s, ${.08 + k*.05}s, ${.08 + k*.05}s`);
+const nsqTema = id => NSQ_TEMAS.find(o => o.id === id);
+const nsqTrack = (a, o) => track('sugerir', Object.assign({a}, NSQ.tema ? {tema:NSQ.tema, n:NSQ.n} : {}, o || {}));
+// el enlace se ve solo mientras la mesa espera tu primera pregunta (se llama en cada cuadro, desde immWaveLoop)
+function nsqSync(){
+  const on = !!(IMM.on && IMM.mode === 'ask' && IMM.l === 't' && IMM.input === 'rdQ' && !RD.cards.length && !NSQ.tema && !NSQ.open && !$('#immAns').classList.contains('typing'));
+  const b = $('#nsqBtn'); if (b.hidden === on) b.hidden = !on;
+}
+function nsqOpen(){
+  if (NSQ.open) return;
+  const from = NSQ.tema;   // desde la propuesta («Elegir otro tema») o desde el enlace
+  NSQ.open = true; $('#nsq').hidden = false; requestAnimationFrame(() => $('#nsq').classList.add('on'));
+  immInput(null); rdStopVoice(); $('#nsqTag').hidden = true;
+  try { Sfx.menu('open'); } catch(e){} haptic('tap');
+  if (!from) nsqTrack('abrir'); else nsqTrack('otro_tema', {q:NSQ.q});
+  NSQ.tema = null;
+  setTimeout(() => { const f = $('#nsqList .nsq-op'); if (f && matchMedia('(pointer: fine)').matches) f.focus({preventScroll:true}); }, 350);
+}
+function nsqHide(){
+  NSQ.open = false; $('#nsq').classList.remove('on'); setTimeout(() => { if (!NSQ.open) $('#nsq').hidden = true; }, 450);
+}
+// vuelve a la primera pregunta de siempre (escuchando; «escribir» además abre el campo)
+function nsqBack(typing){
+  NSQ.tema = null; NSQ.q = ''; NSQ.gen++; $('#nsqTag').hidden = true;
+  if (!IMM.on || IMM.mode !== 'ask' || RD.cards.length) return;
+  rdStopVoice(); immSet({title:'Preguntale a las cartas algo sobre vos', sub:'Ej: ' + esc(IMM_Q_EX[Math.floor(Math.random()*IMM_Q_EX.length)]), end:false});
+  $('#rdQ').value = ''; immInput('rdQ'); if (typing) setTimeout(() => { if (IMM.input === 'rdQ') immTypeNow(); }, 60);
+}
+function nsqClose(how){
+  if (!NSQ.open) return; nsqHide(); try { Sfx.menu('close'); } catch(e){}
+  nsqTrack(how === 'own' ? 'escribir' : 'cerrar', how === 'own' ? {desde:'temas'} : {});
+  nsqBack(how === 'own');
+}
+// todo afuera: al empezar otra pregunta, al volver al inicio, al usar la propuesta
+function nsqReset(){
+  if (NSQ.open) nsqHide();
+  NSQ.tema = null; NSQ.q = ''; NSQ.gen++; $('#nsqTag').hidden = true;
+}
+async function nsqGen(id){
+  const T = nsqTema(id), fb = () => { const L = T.fb.filter(x => !NSQ.seen.includes(x)), P = L.length ? L : T.fb; return P[Math.floor(Math.random()*P.length)]; };
+  if (!STANDALONE || !RD.api) return {q:fb(), ia:false};
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const prev = NSQ.seen.slice(-12);
+    const prompt = `Sos el oráculo de una mesa de cartas de reflexión personal y autoconocimiento (no adivinatoria: no predice ni diagnostica). La persona no sabe qué preguntarle a las cartas y eligió el tema «${T.t}»: ${T.guia}.
+Escribí UNA pregunta que la persona podría hacerle a las cartas sobre ese tema, en primera persona («¿Por qué me…?», «¿Qué me…?», «¿Cómo puedo…?»), en español rioplatense con voseo si hace falta, de 6 a 14 palabras.
+Que sea sobre ella misma (lo que siente, piensa, hace, necesita o le pasa en el cuerpo), nunca sobre lo que hacen o piensan otras personas ni sobre el futuro («¿me va a ir bien?», «¿va a volver?»). Concreta y humana, que invite a mirarse; sin jerga terapéutica, sin poesía, sin nombres propios. Que sirva para cualquiera (no inventes detalles de su vida).
+${prev.length ? `Que sea claramente distinta de estas, que ya le propusiste: ${prev.map(x => '«' + x + '»').join(', ')}.\n` : ''}Respondé SOLO con JSON: {"pregunta": "..."}`;
+    const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt, model:'claude-haiku-5-5'}), signal:ctl.signal});
+    if (!r.ok) return {q:fb(), ia:false};
+    let q = String(((await r.json()) || {}).pregunta || '').replace(/\s+/g, ' ').trim().replace(/^["«]|["»]$/g, '');
+    if (q && !/^¿/.test(q)) q = '¿' + q.replace(/^¿?/, ''); if (q && !/\?$/.test(q)) q = q.replace(/[.!…]*$/, '') + '?';
+    return q.length >= 8 && q.length <= 140 && !NSQ.seen.includes(q) ? {q, ia:true} : {q:fb(), ia:false};
+  } catch(e){ return {q:fb(), ia:false}; }
+  finally { clearTimeout(tm); }
+}
+const nsqOps = () => `<div class="nsq-ops"><button class="imm-link imm-opt seg-btn" data-a="nsq-usar">Preguntar esto</button><button class="imm-link imm-opt nsq-gh" data-a="nsq-otra">${NSQ_SVG.otra}Otra pregunta</button>`
+  + `<div class="nsq-more"><div class="nsq-menu" role="menu"><button type="button" role="menuitem" data-a="nsq-tema">${NSQ_SVG.temas}Elegir otro tema</button><button type="button" role="menuitem" data-a="nsq-escribir">${NSQ_SVG.lapiz}Escribir la mía</button></div>`
+  + `<button class="imm-link imm-opt nsq-gh" data-a="nsq-mas" aria-haspopup="menu">Más opciones${NSQ_SVG.baja}</button></div></div>`;
+// el oráculo propone una pregunta del tema: piensa, la dice y quedan las opciones abajo
+async function nsqPropose(id, otra){
+  const T = nsqTema(id); if (!T) return;
+  if (otra) nsqTrack('otra', {q:NSQ.q});
+  NSQ.tema = id; NSQ.n = (otra ? NSQ.n : 0) + 1; NSQ.q = ''; const gen = ++NSQ.gen;
+  if (!otra) nsqTrack('tema');
+  $('#nsqTag').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${T.ico}</svg>${esc(T.t)}`; $('#nsqTag').hidden = false;
+  rdStopVoice(); immInput(null);
+  immSet({title:'', sub:'', end:false, wait:'Pensando una pregunta para vos'}); OR.work = (OR.work || 0) + 1;
+  let o; try { o = await nsqGen(id); } finally { OR.work = Math.max(0, (OR.work || 1) - 1); }
+  if (gen !== NSQ.gen || !IMM.on || IMM.mode !== 'ask' || RD.cards.length) return;
+  NSQ.q = o.q; NSQ.ia = o.ia; NSQ.seen.push(o.q);
+  nsqTrack('propuesta', {q:o.q, ia:o.ia ? 1 : 0});
+  oracleMood('glad', 2400); immSay(o.q);
+  immSet({title:esc(o.q), wait:''});   // se escribe enseguida (sin esperar a la voz), así nunca quedan las opciones sin la pregunta
+  immAfterSpeech(() => { if (gen === NSQ.gen){ immEndSet(nsqOps()); $('#imm').classList.add('ops'); } }, immWriteMs(o.q) + 300, 9000);
+}
+function nsqUse(){
+  if (!NSQ.q) return;
+  const q = NSQ.q; nsqTrack('usar', {q, ia:NSQ.ia ? 1 : 0}); NSQ.usar = {tema:NSQ.tema, n:NSQ.n};
+  nsqReset(); immSet({end:false}); $('#imm').classList.remove('ops');
+  const t = $('#rdQ'); t.value = q; t.dataset.typed = '0'; rdStart();
+}
+$('#nsqBtn').addEventListener('click', e => { e.stopPropagation(); nsqOpen(); });
+$('#nsq').addEventListener('click', e => {
+  e.stopPropagation();
+  const b = e.target.closest('.nsq-op');
+  if (b){ haptic('pick'); try { Sfx.menu('step'); } catch(er){} nsqHide(); nsqPropose(b.dataset.t); return; }
+  if (e.target.closest('[data-n="own"]')) return nsqClose('own');
+  if (!e.target.closest('.nsq-t, .nsq-star')) nsqClose('fuera');   // tocar afuera de las opciones cierra
+});
+$('#nsq').addEventListener('pointerdown', e => e.stopPropagation());
+addEventListener('keydown', e => { if (e.key === 'Escape' && NSQ.open){ e.stopImmediatePropagation(); nsqClose('esc'); } }, true);
+$('#immEnd').addEventListener('click', e => {
+  const b = e.target.closest('[data-a^="nsq-"]'); if (!b) return;
+  e.stopImmediatePropagation(); haptic('tap'); const a = b.dataset.a, more = b.closest('.nsq-more');
+  if (a === 'nsq-mas'){ more.classList.toggle('open'); try { Sfx.menu(more.classList.contains('open') ? 'open' : 'close'); } catch(er){} return; }
+  if (more) more.classList.remove('open');
+  if (a === 'nsq-usar') nsqUse();
+  else if (a === 'nsq-otra'){ immSet({end:false}); $('#imm').classList.remove('ops'); nsqPropose(NSQ.tema, true); }
+  else if (a === 'nsq-tema'){ immSet({end:false}); $('#imm').classList.remove('ops'); nsqOpen(); }
+  else if (a === 'nsq-escribir'){ nsqTrack('escribir', {desde:'propuesta', q:NSQ.q}); $('#imm').classList.remove('ops'); nsqBack(true); }
+}, true);
+document.addEventListener('pointerdown', e => { const m = document.querySelector('#immEnd .nsq-more.open'); if (m && !m.contains(e.target)) m.classList.remove('open'); });
 // abanico: una fila levemente curva de cartas que flota sobre la mesa, centrada en pantalla; tocás una y esa se lee
 const _fc = new THREE.PerspectiveCamera(), _fr = new THREE.Raycaster(), _fp = new THREE.Plane(V(0, 1, 0), 0), _fv = new THREE.Vector2();
 const IMM_FAN_Y = .6;   // altura sobre la mesa: el abanico queda delante de las cartas ya apoyadas
@@ -10858,6 +11048,7 @@ function immHelloThenMenu(say){
 }
 // volver a la pantalla principal (Tirada · Explorar · Mesa libre) desde cualquier modo: deja la tirada en curso
 function immHome(){
+  nsqReset();
   trkAbandono('inicio'); TRK.tid = ''; document.body.classList.remove('or-up');
   immMenu(false); closeDetail(); immCardClose(); AUTO.target = null; if (rdRec) rdRec.stop();
   const go = () => {
@@ -11754,6 +11945,7 @@ function immWaveLoop(){
   if (IMM.input && AUTO.target && !rdRec && MIC.stream && !RD.speaking && !RD.speakPending && nw - (IMM.kickAt || 0) > 1600){ IMM.kickAt = nw; autoKick(); }
   immVoxLoop();
   immCarUpdate();
+  nsqSync();
   const mute = !!(RD.speaking || RD.speakPending); $('#immAns').classList.toggle('mute', mute); document.body.classList.toggle('rd-mute', mute);
   const micOn = !!MIC.stream && !RD.noMic && !RD.micBlocked;   // la bruma violeta es «te escucho»: sin micrófono, nunca
   const turno = micOn && !mute && IMM.l !== 'h' && IMM.mode !== 'boot' && !IMM.focus && !!(IMM.input || IMM.yn) && IMM.yn !== 'seguir' && !(RD.beta === true && IMM.yn === 'resumen') && !$('#imm').classList.contains('ops');   // con opciones abajo, nunca (v·26)   // en la especial «Seguir» y la lectura final son botones: sin bruma
@@ -12052,7 +12244,7 @@ function immBand(){
     if (el && !(IMM.introY && IMM.introY.k === key)){ const c = el.cloneNode(false); c.removeAttribute('id'); c.textContent = IMM_INTRO; c.style.visibility = 'hidden'; c.setAttribute('aria-hidden', 'true'); el.parentNode.appendChild(c); y = c.getBoundingClientRect().bottom; c.remove(); IMM.introY = {k:key, y}; }
     const t0 = cl(y + 56, H*.4, H*.68); return {top:t0, bot:Math.min(H - 150, t0 + Math.min(.27*H, .72*W*CH/CW)), deck:true};
   }
-  if (IMM.l === 't' && IMM.stack && !RD.cards.length){ const s = r('immSub') || r('immTitle'); return deckB(cl(s ? s.bottom + 28 : H*.3, H*.28, H*.38), H - 150); }
+  if (IMM.l === 't' && IMM.stack && !RD.cards.length){ const s = r('nsqBtn') || r('immSub') || r('immTitle'); return deckB(cl(s ? s.bottom + 28 : H*.3, H*.28, H*.38), H - 150); }
   // la carta que salió: debajo de la lectura (4 líneas y «¿Seguimos?») y encima de las opciones
   // la lectura muestra 4 líneas debajo del oráculo: la carta empieza a ~35 % del alto (fijo, así no salta cuando entra el texto)
   return lim(H*.385, H - 106);   // v·36: un poco más abajo, para que la lectura tenga más alto
