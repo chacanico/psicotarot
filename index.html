@@ -1693,7 +1693,7 @@ body.ex2-on #oracle, body.ex2-on #llama, body.ex2-on .llama, body.ex2-on #expHud
 .ex2-share:hover{color:#fff !important; background:rgba(255,255,255,.08) !important}
 .ex2-share svg{width:14px; height:14px}
 .ex2-stage{flex:1; min-height:0; position:relative; margin-top:14px; touch-action:none}
-.ex2-sl{position:absolute; left:50%; top:50%; height:var(--sh, 60%); aspect-ratio:9/16; border-radius:min(20px, 4.2cqh); overflow:hidden; background:#111 center/cover no-repeat;
+.ex2-sl{position:absolute; left:50%; top:50%; height:var(--sh, 60%); aspect-ratio:9/16; border-radius:12% / 6.75%; overflow:hidden; background:#111 center/cover no-repeat;
   box-shadow:0 18px 44px rgba(0,0,0,.45); transform:translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(var(--r, 0deg)); transition:transform .45s cubic-bezier(.2,.8,.2,1), translate .45s cubic-bezier(.2,.8,.2,1), opacity .45s ease, filter .45s ease; cursor:pointer; will-change:transform}
 .ex2-sl.in0, .ex2-sl.gone{opacity:0 !important}
 .ex2-sl.gone{pointer-events:none; transition-duration:.42s}
@@ -1743,7 +1743,8 @@ button.ex2-foot{width:100%}
 .ex2-dh .ex2-arr{position:static; translate:none; background:rgba(255,255,255,.08) !important; border-color:rgba(255,255,255,.1) !important}
 .ex2-dn{flex:1; min-width:0; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px}
 .ex2-dn h2{margin:0; font:400 24px/1.15 "IM Fell DW Pica", Georgia, serif; text-wrap:balance}
-.ex2-pill{font-size:11px !important; line-height:1 !important; padding:5px 11px !important; border-radius:999px; border:1px solid rgba(255,255,255,.3) !important; color:rgba(255,255,255,.85) !important}
+.ex2-pill{font-size:11px !important; line-height:1 !important; padding:5px 11px !important; border-radius:999px; border:1px solid rgba(255,255,255,.3) !important; color:rgba(255,255,255,.85) !important;
+  background:rgba(255,255,255,.06) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
 .ex2-chips{flex:none; display:flex; flex-wrap:wrap; gap:6px; padding:22px 12px 0; position:relative}
 .ex2-chip{height:32px; padding:0 11px !important; border-radius:999px; background:rgba(255,255,255,.13) !important; font-size:14px !important; color:rgba(255,255,255,.88) !important; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:background .25s ease, color .25s ease}
 .ex2-chip[aria-selected="true"]{background:#fff !important; color:#111 !important}
@@ -1756,13 +1757,13 @@ button.ex2-foot{width:100%}
 .ex2-it:hover{background:rgba(255,255,255,.14) !important}
 .ex2-it i{width:30px; aspect-ratio:9/16; flex:none; border-radius:3px; background:#222 center/cover no-repeat}
 .ex2-it span{flex:1; min-width:0; display:flex; flex-direction:column}
-.ex2-it.nl{cursor:default; background:rgba(255,255,255,.045) !important; padding:12px 16px !important}
+.ex2-it.nl{cursor:default; background:rgba(255,255,255,.07) !important; padding:12px 16px !important}
 .ex2-it.nl b{font-size:16px; color:rgba(255,255,255,.72)}
 .ex2-it.nl b::first-letter, .ex2-it b::first-letter{text-transform:none}
 .ex2-it b{font-weight:400; font-size:18px; line-height:1.25; color:#fff}
 .ex2-it b em{font-style:normal; color:rgba(255,255,255,.4)}
 .ex2-it small{font:400 10px/1.4 Inter, system-ui, sans-serif; color:rgba(255,255,255,.5)}
-.ex2-it svg{width:8px; height:8px; fill:rgba(255,255,255,.5); stroke:none}
+.ex2-it svg{width:11px; height:11px; fill:rgba(255,255,255,.6); stroke:none}
 .ex2-res{flex:1; min-height:0; overflow:auto; padding:24px 20px; scrollbar-width:none}
 .ex2-res p{text-align:center; color:rgba(255,255,255,.55); font-size:15px}
 .ex2-dk, .ex2-cshare{display:none !important}
@@ -1780,9 +1781,10 @@ button.ex2-foot{width:100%}
   .ex2-dk{display:grid !important; grid-template-columns:minmax(220px, 297px) minmax(300px, 429px) minmax(260px, 351px); column-gap:clamp(28px, 7vw, 120px);
     justify-content:center; height:100%; padding:10px 32px 0; min-height:0}
   .ex2-dkc{display:flex; flex-direction:column; align-items:center; gap:22px; padding-top:4px}
-  .ex2-dkimg{width:min(100%, calc((100dvh - var(--nav) - 190px)*9/16)); aspect-ratio:9/16; border-radius:20px; background:#111 center/cover no-repeat;
+  .ex2-dkimg{width:min(100%, calc((100dvh - var(--nav) - 190px)*9/16)); aspect-ratio:9/16; border-radius:12% / 6.75%; background:#111 center/cover no-repeat;
     box-shadow:0 18px 44px rgba(0,0,0,.45), 0 0 80px rgba(160,120,255,.12)}
-  .ex2-dkm, .ex2-dkl{min-height:0; overflow:auto; scrollbar-width:none; overscroll-behavior:contain; -webkit-mask:linear-gradient(#000 calc(100% - 40px), transparent); mask:linear-gradient(#000 calc(100% - 40px), transparent)}
+  /* v2026.12.10·2: sin máscara en las columnas (una máscara anula el desenfoque de fondo de las filas) */
+  .ex2-dkm, .ex2-dkl{min-height:0; overflow:auto; scrollbar-width:none; overscroll-behavior:contain}
   .ex2-dkm::-webkit-scrollbar, .ex2-dkl::-webkit-scrollbar{display:none}
   .ex2-dkm{padding-bottom:60px}
   .ex2-dkm .ex2-pill{display:inline-block}
@@ -1806,6 +1808,7 @@ button.ex2-foot{width:100%}
    pegada debajo, las categorías como pestañas de lado a lado (viendo cartas) y todos los textos más grandes */
 .ex2-x{position:absolute; z-index:3; top:calc(var(--nav) + 8px); right:12px; width:40px; height:40px; border-radius:999px; display:grid; place-items:center;
   background:rgba(255,255,255,.1) !important; border:1px solid rgba(255,255,255,.14) !important; color:rgba(255,255,255,.85) !important; transition:background .2s ease}
+.ex2-x{-webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
 .ex2-x:hover{background:rgba(255,255,255,.18) !important}
 .ex2-x svg{width:16px; height:16px; stroke-width:1.6}
 @media (max-width:760px){ #ex2Det .ex2-dh{padding-top:54px} }
@@ -1816,35 +1819,42 @@ button.ex2-foot{width:100%}
   .ex2-sp{display:block; flex:1 1 0}
   #ex2Main::after{content:''; flex:1 1 0}   /* el bloque de la carta queda centrado en el alto libre */
   .ex2.tcats .ex2-desc{height:56px}
-  .ex2-stage{flex:none; height:calc(30dvh + 34px); margin-top:20px}
-  .ex2-desc{margin-top:16px; width:min(460px, calc(100% - 40px)); height:112px; font-size:19px; line-height:28px}
+  .ex2-stage{flex:none; height:calc(36dvh + 30px); margin-top:14px}
+  .ex2-desc{margin-top:14px; width:min(500px, calc(100% - 40px)); height:120px; font-size:21px; line-height:30px}
+  /* v2026.12.10·2 (pedido del usuario): «Ver detalles» abajo de todo y «Compartir» de la carta debajo de la descripción */
+  #ex2Main{position:relative; padding-bottom:70px}
+  #ex2More{position:absolute; left:0; right:0; bottom:0; padding-bottom:18px}
+  #ex2KShare:not([hidden]){display:inline-flex !important; align-self:center; margin-top:10px}
   #ex2Cbar{display:none !important}
   .ex2-ctabs{display:flex; flex:none; gap:6px; width:100vw; margin:6px 0 0 calc(50% - 50vw); padding:4px 48px; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain;
-    --ml:0px; --mr:0px; -webkit-mask-image:linear-gradient(to right, transparent 0, #000 var(--ml), #000 calc(100% - var(--mr)), transparent 100%); mask-image:linear-gradient(to right, transparent 0, #000 var(--ml), #000 calc(100% - var(--mr)), transparent 100%)}
+  }
   .ex2-ctabs[hidden]{display:none !important}
   .ex2-ctabs::-webkit-scrollbar{display:none}
-  .ex2-ctabs.fl{--ml:90px} .ex2-ctabs.fr{--mr:90px}
   .ex2-ctabs button{flex:none; height:42px; padding:0 18px !important; border-radius:999px; font-size:17px !important; white-space:nowrap; color:rgba(255,255,255,.55) !important;
-    border:1px solid rgba(255,255,255,.1) !important; transition:background .25s ease, color .25s ease}
+    border:1px solid rgba(255,255,255,.1) !important; background:rgba(255,255,255,.04) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); transition:background .25s ease, color .25s ease}
   .ex2-ctabs button:first-child{margin-left:auto} .ex2-ctabs button:last-child{margin-right:auto}
   .ex2-ctabs button:hover{color:rgba(255,255,255,.9) !important}
   .ex2-ctabs button[aria-selected="true"]{background:rgba(255,255,255,.16) !important; border-color:transparent !important; color:#fff !important}
-  .ex2-tab{height:44px; font-size:17px !important}
+  .ex2-tab{height:46px; font-size:19px !important}
   .ex2-sbtn{width:44px; height:44px}
-  .ex2-sf{height:44px} .ex2-sf input{font-size:18px}
-  .ex2-title{font-size:38px; margin-top:12px}
-  .ex2-n{font-size:14px; margin-top:7px}
-  .ex2-share{font-size:14px !important}
-  .ex2-foot{font-size:15px}
-  .ex2-res p{font-size:18px}
-  .ex2-it b{font-size:20px} .ex2-it small{font-size:12px}
-  .ex2-pill{font-size:14px !important; padding:6px 13px !important}
-  .ex2-dkm h2{font-size:48px}
-  .ex2-sh{height:36px; font-size:16px; padding:0 14px}
-  .ex2-dkm .ex2-txt{font-size:19px; line-height:27px}
-  .ex2-dkr h3{font-size:25px}
-  .ex2-txt{font-size:19px; line-height:27px}
-  .ex2-it.nl b{font-size:18px}
+  .ex2-sf{height:46px} .ex2-sf input{font-size:20px}
+  .ex2-title{font-size:40px; margin-top:8px}
+  .ex2-n{font-size:15px; margin-top:7px}
+  .ex2-share{font-size:16px !important}
+  .ex2-foot{font-size:17px}
+  .ex2-res p{font-size:20px}
+  .ex2-it b{font-size:22px} .ex2-it small{font-size:13px}
+  .ex2-it svg{width:14px; height:14px}
+  .ex2-pill{font-size:15px !important; padding:7px 14px !important}
+  .ex2-ctabs button{font-size:19px !important; height:46px}
+  .ex2-dkm h2{font-size:52px}
+  /* v2026.12.10·2 (pedido del usuario): las secciones del detalle son subtítulos, como «Relacionadas» (no píldoras) */
+  .ex2-sh{display:block; height:auto; margin:30px 0 0; padding:0; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; font:400 27px/1.2 "IM Fell DW Pica", Georgia, serif; color:#fff}
+  .ex2-dkm .ex2-txt{font-size:21px; line-height:30px; margin-top:12px}
+  .ex2-dkm .ex2-list{margin-top:14px}
+  .ex2-dkr h3{font-size:27px}
+  .ex2-txt{font-size:21px; line-height:30px}
+  .ex2-it.nl b{font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){ .ex2, .ex2-sl, #ex2Det{transition:none} .ex2-desc.chg{animation:none} }
 </style>
@@ -1927,8 +1937,8 @@ button.ex2-foot{width:100%}
     <div class="ex2-v" id="ex2Main">
       <div class="ex2-ctabs" id="ex2CTabs" role="tablist" aria-label="Categorías" hidden></div>
       <div class="ex2-sp" aria-hidden="true"></div>
-      <h2 class="ex2-title" id="ex2Title"></h2>
       <div class="ex2-cbar" id="ex2Cbar" hidden><button type="button" data-x="cprev" aria-label="Categoría anterior"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 2 3 5l3.5 3z"/></svg></button><b id="ex2Cat"></b><button type="button" data-x="cnext" aria-label="Categoría siguiente"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 7 5 3.5 8z"/></svg></button></div>
+      <h2 class="ex2-title" id="ex2Title"></h2>
       <div class="ex2-stage" id="ex2Stage">
         <button type="button" class="ex2-arr l" data-x="prev" aria-label="Anterior"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 2 3 5l3.5 3z"/></svg></button>
         <button type="button" class="ex2-arr r" data-x="next" aria-label="Siguiente"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 7 5 3.5 8z"/></svg></button>
@@ -2073,7 +2083,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.10·1</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.10·2</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7220,6 +7230,7 @@ function ex2Slides(){
 }
 const ex2Idx = () => EX2.tab === 'cats' ? EX2.ci : EX2.ki;
 // el carrusel: la del medio y dos a cada lado (las de más afuera, invisibles, para que entren deslizando)
+const EX2_DK_H = .36;   // v2026.12.10·2 (pedido del usuario): alto de la carta en compu, fracción de la ventana (antes .3)
 function ex2Stage(fresh){
   // categorías: carrusel que gira sin fin (son muchas, no se repiten a la vista); cartas: sin vuelta, así nunca se ve una carta dos veces.
   // v2026.12.08·19 (pedido del usuario): en compu, las cartas de la categoría van todas en una fila
@@ -7227,7 +7238,12 @@ function ex2Stage(fresh){
   // v2026.12.10·1 (pedido del usuario): en compu las dos pestañas son una franja con la carta en foco al centro, siempre del mismo tamaño
   // (~30 % del alto de la ventana), tenga la categoría las cartas que tenga; la fila con todas las cartas (row) quedó sin uso
   const H = st.clientHeight, W = st.clientWidth, desk = innerWidth > 760, row = false, wide = desk;
-  let h = Math.max(160, H - 8), w = h*9/16; if (desk){ h = innerHeight*.3; w = h*9/16; } else if (w > W*.7){ w = W*.7; h = w*16/9; }
+  let h = Math.max(160, H - 8), w = h*9/16;
+  if (desk){
+    // alto fijo (~36 % de la ventana), salvo que no entre con el título, la descripción y los botones: entonces lo que quede libre
+    const mn = $('#ex2Main'), oc = [...mn.children].filter(e => e !== st && !e.hidden && getComputedStyle(e).position !== 'absolute').reduce((a, e) => a + e.offsetHeight, 0);
+    h = Math.max(150, Math.min(innerHeight*EX2_DK_H, mn.clientHeight - 70 - oc - 84)); w = h*9/16; st.style.height = (h + 30) + 'px';
+  } else { st.style.height = ''; if (w > W*.7){ w = W*.7; h = w*16/9; } }
   let x0 = 0, cols = n, rows = 1;
   if (row){
     // todas a la vista: en una fila si entran con buen tamaño; si no, en dos o tres filas
@@ -7323,9 +7339,13 @@ function ex2Render(fresh){
   if (EX2.det) return ex2Detail();
   const cs = EX2.tab === 'cards' && k ? ex2Cards(k.id) : [];
   if (EX2.ki >= cs.length) EX2.ki = 0;
-  $('#ex2Title').hidden = EX2.tab !== 'cats'; $('#ex2Cbar').hidden = EX2.tab === 'cats'; ex2CTabs();
-  $('#ex2Title').innerHTML = k ? esc(k.name) + `<small class="ex2-n">${ex2Cards(k.id).length} cartas</small>` : ''; $('#ex2Cat').textContent = k ? k.name : '';
+  $('#ex2Cbar').hidden = EX2.tab === 'cats'; ex2CTabs();
   const c = cs[EX2.ki];
+  // v2026.12.10·2 (pedido del usuario): viendo cartas, el nombre de la carta va de título arriba, como el de la categoría
+  $('#ex2Title').hidden = EX2.tab === 'cards' && !c;
+  $('#ex2Title').innerHTML = EX2.tab === 'cards' ? (c ? esc(cardName(c)) + `<small class="ex2-n">${EX2.ki + 1} de ${cs.length}</small>` : '')
+    : k ? esc(k.name) + `<small class="ex2-n">${ex2Cards(k.id).length} cartas</small>` : '';
+  $('#ex2Cat').textContent = k ? k.name : '';
   const de = $('#ex2Desc'), dtx = EX2.tab === 'cats' ? (k && k.desc || '') : (c && (c.data.src || {}).descripcion || '');
   if (de.textContent !== dtx){ de.textContent = dtx; de.scrollTop = 0; de.classList.remove('chg'); void de.offsetWidth; de.classList.add('chg'); }
   ex2DescEdges();
@@ -7396,7 +7416,7 @@ function ex2Detail(){
   const rel = (ch.find(y => y.rel) || {}).rel || [];
   $('#ex2DkImg').style.backgroundImage = ex2Img(c); $('#ex2DkImg').setAttribute('aria-label', cardName(c));
   $('#ex2DkM').innerHTML = `<button type="button" class="ex2-pill" data-x="pill">${esc(cat.name)}</button><h2>${esc(cardName(c))}</h2>`
-    + ch.filter(y => !y.rel).map(y => `<div class="ex2-sh">${esc(y.t)}</div>` + (ex2Links(y.txt) || `<p class="ex2-txt${/^\s*•/m.test(y.txt) ? ' ls' : ''}">${esc(y.txt)}</p>`)).join('');
+    + ch.filter(y => !y.rel).map(y => (y.id === 'd' ? '' : `<h3 class="ex2-sh">${esc(y.t)}</h3>`) + (ex2Links(y.txt) || `<p class="ex2-txt${/^\s*•/m.test(y.txt) ? ' ls' : ''}">${esc(y.txt)}</p>`)).join('');
   $('#ex2DkRt').textContent = `Relacionadas (${rel.length})`;
   $('#ex2DkR').innerHTML = rel.length ? `<ul class="ex2-list">${rel.map(o => ex2Item(o)).join('')}</ul>` : '<p class="ex2-txt">Esta carta todavía no tiene relacionadas.</p>';
 }
