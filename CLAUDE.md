@@ -277,6 +277,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   cada una (`ex2Deal`; `ex2Stage` ya no usa la dirección para entrar). Celular: «Compartir» va arriba de «Ver detalles»/«Cerrar detalles»
   (`.ex2-mshare`, `#ex2KShare` comparte la carta del medio), que tienen más aire arriba, y en el detalle la etiqueta de categoría va arriba
   del nombre. La llama no se ve explorando. Esquinas de las cartas un poco menos redondeadas (17 px).
+  v2026.12.10·1 (pedidos del usuario): en compu las dos pestañas son una franja con la carta en foco al centro, siempre del mismo tamaño
+  (alto ≈ 30 % de la ventana, sin importar cuántas cartas tenga la categoría; la fila con todas las cartas, `row`, quedó sin uso), y el
+  bloque título/carta/descripción va centrado en el alto libre (`.ex2-sp` + `#ex2Main::after`), con la descripción pegada debajo.
+  Viendo cartas, las categorías van como pestañas de lado a lado (`#ex2CTabs`, `ex2CTabs`: scroll horizontal, la elegida centrada,
+  bordes desvanecidos; reemplazan a `#ex2Cbar` en compu). X para cerrar el detalle (`.ex2-x`, `data-x="close"`, en celular y compu).
+  Textos más grandes en compu y esquinas un poco más redondeadas (20 px).
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
   - Vista cenital (v2026.12.05·5, pedido del usuario): las cartas aparecen ya ubicadas, sin vuelo de entrada ni sonido, y la cámara
     mira derecho hacia abajo casi sin perspectiva: `expLens(on)` cierra el ángulo a `EXP_FOV` (2°) y todas las distancias de
