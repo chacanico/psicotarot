@@ -173,6 +173,8 @@ body.janet .imm-card, body.janet .imc-ask-box, body.janet .ia-caida{background-c
 /* mientras carga, todo en negro: la barra y la llama aparecen con el oráculo */
 #immTop, .llama{transition:opacity 1.2s ease}
 body.booting #immTop, body.booting .llama{opacity:0; pointer-events:none; transition:none}
+/* la llama solo se ve en la pantalla principal (capa h); en la tirada, el final o explorando se va con un fundido */
+body:not(.imm-home) .llama{opacity:0; pointer-events:none; transition-duration:.4s}
 /* arranque: el logo grande al centro mientras carga; cuando todo está listo se va y nace el oráculo */
 #bootLogo{position:fixed; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; pointer-events:none;
   font:400 clamp(52px, 18vw, 190px)/1 "IM Fell DW Pica", Georgia, serif; letter-spacing:-.01em; color:rgba(255,255,255,.92);
@@ -2133,7 +2135,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.10·3</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.10·4</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -10030,7 +10032,7 @@ if (window.ResizeObserver){ const ro = new ResizeObserver(() => { immHB(); if (i
   immROraf = requestAnimationFrame(() => { immROraf = 0; if (IMM.on && IMM.l === 'h') immEye(); }); });
   ro.observe(document.querySelector('#imm .imm-head')); ro.observe(document.getElementById('immEnd')); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (IMM.on && IMM.l === 'h') immEye(); });
-function immLayout(l){ [400, 1200].forEach(ms => setTimeout(immHB, ms)); IMM.l = l; $('#imm').dataset.l = l; document.body.classList.toggle('imm-q', l === 'q' || l === 'a' || l === 'f'); document.body.classList.toggle('fin-sec', l === 'fs'); immEye(); }
+function immLayout(l){ [400, 1200].forEach(ms => setTimeout(immHB, ms)); IMM.l = l; $('#imm').dataset.l = l; document.body.classList.toggle('imm-q', l === 'q' || l === 'a' || l === 'f'); document.body.classList.toggle('fin-sec', l === 'fs'); document.body.classList.toggle('imm-home', l === 'h'); immEye(); }
 // alto del oráculo respecto de su centro (en px a escala 1): cuánto sube y cuánto baja lo visible
 const orExt = () => OR.ilu ? [112, 82] : [80, 72];
 function immEye(){
