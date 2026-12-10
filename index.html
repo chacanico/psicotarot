@@ -2135,7 +2135,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.10·4</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.10·5</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -12159,21 +12159,29 @@ const OR_SLEEP_MS = 45000;
 OR.act = performance.now();
 function orWake(e){ OR.act = performance.now(); if (!OR.sleep) return; OR.sleep = false;
   // tocándolo se despierta de un susto (lo resuelve el clic del oráculo); con cualquier otra cosa, se despierta tranquilo
-  if (e && e.type === 'pointerdown' && e.target.closest && e.target.closest('#oracle .rd-badge')) OR.startle = OR.act; else oracleMood('glad', 1500); }
+  if (e && e.type === 'pointerdown' && e.target.closest && e.target.closest('#oracle .rd-badge')) OR.startle = OR.act; else oracleMood('glad', 1500);
+  orFavicon(); }
 ['pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, orWake, {capture:true, passive:true}));
 // favicon: con el oráculo dormido, el ojo cerrado (v2026.12.05·20, pedido del usuario). Con la pestaña de fondo el bucle se frena,
 // así que un intervalo lo duerme igual si estaba esperando quieto cuando dejaste la pestaña
-function orFavicon(){ const z = !!OR.sleep; if (OR.fav === z) return; OR.fav = z;
+// v2026.12.10·5 (pedido del usuario): cualquier actividad en la pestaña (volver a ella, mover el mouse, tocar, teclas) abre el ojo
+// del favicon aunque el oráculo siga dormido (se despierta recién con un toque o una tecla, así el susto sigue andando). `OR.favOpen`
+function orFavicon(){ const z = !!OR.sleep && !OR.favOpen; if (OR.fav === z) return; OR.fav = z;
   document.querySelectorAll('link[rel="icon"]').forEach(l => l.href = z ? 'ui/favicon-dormido.svg' : 'ui/favicon.svg'); }
-setInterval(() => { if (OR.quiet && !OR.sleep && performance.now() - OR.act > OR_SLEEP_MS){ OR.sleep = true; orFavicon(); } }, 5000);
+function orSleepNow(){ OR.sleep = true; OR.favOpen = false; orFavicon(); }
+function orTabActive(){ if (document.visibilityState === 'hidden') return; OR.favOpen = true; orFavicon(); }
+['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel', 'focus'].forEach(ev => addEventListener(ev, orTabActive, {capture:true, passive:true}));
+document.addEventListener('visibilitychange', orTabActive);
+setInterval(() => { const o = document.getElementById('oracle'); if (!o || o.hidden){ OR.quiet = false; if (OR.sleep) orWake(); return; }
+  if (OR.quiet && !OR.sleep && performance.now() - OR.act > OR_SLEEP_MS) orSleepNow(); }, 5000);
 function oracleTick(dt){
-  const o = document.getElementById('oracle'); if (!o || o.hidden) return;
+  const o = document.getElementById('oracle'); if (!o || o.hidden){ OR.quiet = false; return; }
   const now = performance.now(), listen = document.body.classList.contains('rd-listening'), wait = !!$('#immWait').dataset.v || !!OR.waitText;
   let m = OR.until.surprise > now ? 'surprise' : RD.speaking ? 'speak' : listen ? 'listen' : (RD.busy || RD.speakPending || wait || OR.work > 0 || OR.stt) ? 'think' : 'idle';
   // solo se duerme esperando: quieto o escuchando, en la tirada (o en el inicio, ya con el menú), sin carta abierta
   const quiet = IMM.on && (m === 'idle' || m === 'listen') && !IMM.focus && !IMM.intro && (IMM.mode !== 'boot' || !!document.querySelector('#immEnd .home'));
   if (!quiet || (listen && (OR.mx || 0) > .35)) orWake();   // habla, piensa o te escucha hablar: despierto
-  else if (!OR.sleep && now - OR.act > OR_SLEEP_MS) OR.sleep = true;
+  else if (!OR.sleep && now - OR.act > OR_SLEEP_MS) orSleepNow();
   OR.quiet = quiet && !(listen && (OR.mx || 0) > .35);
   orFavicon();
   if (OR.sleep) m = 'sleep';

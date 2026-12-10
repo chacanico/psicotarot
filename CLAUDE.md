@@ -820,7 +820,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
     `OR_SUSTO` (`OR_SUSTO_NOA` en NOA).
   - Favicon (v2026.12.05·20, pedido del usuario): dormido, la pestaña muestra el ojo cerrado (`ui/favicon-dormido.svg`, `orFavicon` en
     `oracleTick`); al despertar vuelve `ui/favicon.svg`. Como con la pestaña de fondo el bucle se frena, un intervalo de 5 s lo duerme igual
-    si estaba esperando quieto (`OR.quiet`).
+    si estaba esperando quieto (`OR.quiet`; con el oráculo oculto no cuenta). Desde v2026.12.10·5 (pedido del usuario) cualquier actividad en la
+    pestaña (volver a ella, mover el mouse, tocar, teclas: `orTabActive`, `OR.favOpen`) abre el ojo del favicon aunque el oráculo siga dormido.
   - La llamita se mueve muy poquito cada 4 s (v2026.12.08·12, pedido del usuario; antes 6 s y, antes de v2026.12.08·8, 11 s; el gesto dura 0,8 s) (`llamaTic`, con `rotate`/`translate` sueltos para no pisar su `transform`; nada con
     `prefers-reduced-motion`).
 
