@@ -289,7 +289,7 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   En compu «Compartir» va debajo de la descripción y «Ver detalles» abajo de todo. Etiquetas, filas, pestañas y la X llevan desenfoque de
   fondo; las columnas del detalle ya no tienen máscara (anulaba ese desenfoque). Detalle en compu: sin la etiqueta «Descripción» y las
   secciones como subtítulos (`h3.ex2-sh`), igual que «Relacionadas». Textos y chevrones de las filas más grandes en compu.
-  v2026.12.10·5 (pedido del usuario): en compu la descripción no tiene alto fijo ni scroll: `ex2DescMax` mide la descripción más larga
+  v2026.12.10·6 (pedido del usuario): en compu la descripción no tiene alto fijo ni scroll: `ex2DescMax` mide la descripción más larga
   del mazo con el ancho actual (120–240 px) y `ex2Stage` calcula con ese alto el tamaño de la carta y el espacio de arriba (`.ex2-sp` con
   flex fijo), así la carta no se mueve con el largo del texto. En pantallas bajas la carta no baja del 28 % del alto y ahí la descripción
   más larga puede necesitar scroll.
