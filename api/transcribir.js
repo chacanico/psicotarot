@@ -29,7 +29,10 @@ export default async function handler(req, res) {
     form.append('language', 'es');
     form.append('response_format', 'json');
     // contexto para que respete el voseo y no invente texto cuando hay silencio
-    form.append('prompt', 'Respuesta hablada en español rioplatense, con voseo, durante una lectura de cartas de reflexión personal.');
+    // si la mesa pidió tu nombre, el contexto es otro: con el de siempre, un nombre corto a veces no se reconocía
+    const nombre = body && body.campo === 'nombre';
+    form.append('prompt', nombre ? 'Una persona dice su nombre de pila, en español rioplatense.'
+      : 'Respuesta hablada en español rioplatense, con voseo, durante una lectura de cartas de reflexión personal.');
     const r = await fetch('https://api.openai.com/v1/audio/transcriptions', {
       method: 'POST',
       headers: { authorization: `Bearer ${key}` },

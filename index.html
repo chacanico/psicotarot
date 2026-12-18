@@ -8287,9 +8287,16 @@ addEventListener('pointerdown', () => RD.acted = true, {capture:true});
 addEventListener('keydown', () => RD.acted = true, {capture:true});
 // si el navegador ya tiene permiso para el micrófono, la mesa escucha tu nombre sin que toques nada
 $('#rdName').addEventListener('keydown', () => { if (rdRec) rdRec.stop(); });
+// dicho en voz alta, el nombre suele venir con «me llamo», «soy» o un «hola» delante: queda solo el nombre
+function rdNameClean(v){
+  let t = String(v || '').replace(/[.,;:!?¡¿"«»]/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^(hola|buenas|buen dia|buen día|eh|em|bueno)\s+/i, '').replace(/^(me llamo|me dicen|mi nombre es|yo soy|soy)\s+/i, '');
+  t = t.slice(0, 40).trim();
+  return t ? t[0].toLocaleUpperCase('es') + t.slice(1) : '';
+}
 function rdWelcomeDone(){
   AUTO.target = null; if (rdRec) rdRec.stop();
-  RD.name = $('#rdName').value.replace(/[.,;:!?¡¿]/g, '').trim().slice(0, 40);
+  RD.name = rdNameClean($('#rdName').value);
   try { localStorage.setItem('mesa-rd-nombre', RD.name); } catch(e){}
   if (IMM.on) return immGreet(RD.name);
   $('#rdWelcome').hidden = true; rdShowPanel(); rdGreet(); setTimeout(() => $('#rdQ').focus(), 50); autoListen($('#rdQ'));
@@ -8400,23 +8407,25 @@ function cloudListen(target, btn){
   if (!window.MediaRecorder || !MIC.stream) return false;
   let rec; try { rec = STT_MIME ? new MediaRecorder(MIC.stream, {mimeType:STT_MIME}) : new MediaRecorder(MIC.stream); } catch(e){ return false; }
   const chunks = [], ph = target.placeholder, t0 = performance.now(), buf = MIC.an ? new Uint8Array(MIC.an.fftSize) : null;
-  let floor = 0, nF = 0, voiced = 0, spoken = 0, speechAt = buf ? 0 : t0, lastLoud = t0, done = false, keep = false, raf = 0;
+  let floor = 0, nF = 0, voiced = 0, spoken = 0, speechAt = buf ? 0 : t0, lastLoud = t0, done = false, keep = false, raf = 0, prev = t0;
   // si la mesa espera una confirmación («ok», «dale», «sí»), alcanza con una palabra corta y responde más rápido
-  const conf = target.id === 'rdA' && typeof IMM !== 'undefined' && IMM.on && !!IMM.yn;
+  // lo mismo con el nombre: suele ser una palabra corta («Nico») y con los umbrales de una respuesta se descartaba
+  const conf = (target.id === 'rdA' && typeof IMM !== 'undefined' && IMM.on && !!IMM.yn) || target.id === 'rdName';
   // keep: si se manda a transcribir. Cortar desde afuera (la mesa habla, tipeás, cerrás) descarta lo grabado
   const finish = send => { if (done) return; done = true; keep = send; cancelAnimationFrame(raf); try { rec.stop(); } catch(e){} };
   rdRec = {stop: () => finish(false)};
   if (Sfx.ctx && Sfx.ctx.state === 'suspended') Sfx.ctx.resume().catch(() => {});
   const level = () => { MIC.an.getByteTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++){ const v = (buf[i] - 128)/128; s += v*v; } return Math.sqrt(s/buf.length); };
   const loop = () => {
-    const now = performance.now(), el = now - t0;
+    const now = performance.now(), el = now - t0, dt = Math.min(120, now - prev); prev = now;
     if (buf){
       const v = level();
       if (el < 350){ floor += v; nF++; }   // primero mide el ruido del ambiente
       else {
         const thr = Math.max(.03, floor/Math.max(1, nF)*3.2);
-        if (v > thr){ voiced += 16; spoken += 16; lastLoud = now; if (!speechAt && voiced > (conf ? 140 : 240)) speechAt = now; }
-        else voiced = Math.max(0, voiced - 8);
+        // se cuenta en ms reales: con la escena 3D pesada el navegador da pocos cuadros y contar «16 ms por cuadro» se quedaba corto
+        if (v > thr){ voiced += dt; spoken += dt; lastLoud = now; if (!speechAt && voiced > (conf ? 140 : 240)) speechAt = now; }
+        else voiced = Math.max(0, voiced - dt/2);
         if (speechAt && now - lastLoud > (conf ? 900 : 1400)) return finish(spoken > (conf ? 220 : 480));   // 1,4 s de silencio después de hablar: terminaste (un ruido corto no cuenta; «sí» sí)
       }
     } else if (el > 10000) return finish(true);   // sin medidor de volumen: graba 10 s
@@ -8432,7 +8441,7 @@ function cloudListen(target, btn){
     if (!keep || !blob.size || target.dataset.typed === '1'){ target.placeholder = ph; rdRec = null; return setTimeout(autoKick, 350); }
     target.placeholder = 'Transcribiendo…'; rdStatus(target, 'Transcribiendo…'); OR.stt = true;
     let text = '', fail = false;
-    try { text = await sttSend(blob); } catch(e){ fail = true; console.warn('transcribir', e); }
+    try { text = await sttSend(blob, target.id === 'rdName' ? 'nombre' : ''); } catch(e){ fail = true; console.warn('transcribir', e); }
     rdRec = null; target.placeholder = ph; rdStatus(target, ''); OR.stt = false;
     if (AUTO.target !== target || target.dataset.typed === '1') return;   // mientras tanto cerraste o escribiste
     if (fail){ AUTO.target = null; target.focus(); return toast('No pude pasar tu voz a texto. Escribí tu respuesta o tocá el micrófono para probar de nuevo.'); }
@@ -8445,9 +8454,9 @@ function cloudListen(target, btn){
   try { rec.start(250); } catch(e){ rdRec = null; return false; }
   return true;
 }
-async function sttSend(blob){
+async function sttSend(blob, campo){
   const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob); });
-  const r = await fetch('api/transcribir', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({audio:b64, type:blob.type})});
+  const r = await fetch('api/transcribir', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({audio:b64, type:blob.type, campo:campo || undefined})});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.message || ('error ' + r.status));
   return String(j.text || '').trim();
