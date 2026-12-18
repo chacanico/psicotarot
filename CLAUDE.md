@@ -1003,6 +1003,12 @@ envía la respuesta sin tocar nada. Escribir es la alternativa: si tipeás, deja
    local). Si falla por red y existe `api/transcribir`, pasa a OpenAI.
 3. Escribir.
 
+El nombre (v2026.12.18·2, pedido del usuario: «el audio llega, pero no detecta las palabras»): `cloudListen` usa con `rdName` los
+umbrales cortos de las confirmaciones (`conf`: 140 ms de voz para empezar, 220 ms para mandarlo), porque un nombre como «Nico» no
+llegaba a los 480 ms y se descartaba sin transcribir; `sttSend(blob, 'nombre')` le pasa `campo` a `api/transcribir`, que usa otro
+contexto («Una persona dice su nombre de pila»); y `rdNameClean` saca «hola», «me llamo», «soy», «mi nombre es» y pone mayúscula. Además `cloudListen` mide la voz en ms reales
+(`dt` entre cuadros) y no en «16 ms por cuadro»: con la escena 3D el navegador puede dar pocos cuadros y la voz quedaba corta.
+
 El navegador integrado de Claude bloquea el micrófono: el dictado se prueba en un navegador real.
 Además puede frenar la pestaña (1 cuadro cada 2 s) y devolver capturas vacías. Para ver la tirada
 paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-angle=swiftshader`).
