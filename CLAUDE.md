@@ -1038,7 +1038,7 @@ paso a paso conviene Chrome sin ventana manejado por CDP (`--headless=new --use-
   (`d.lista`); `api/evento` no los deja en `pt:eventos` y los guarda **aparte** en `pt:respuestas` (últimas 2000), sin el id y con la hora
   redondeada. Haiku (`clasificarResp`) anonimiza respuesta y pregunta y les pone `tema`, `emocion` (`EMOCIONES`), `apertura` (evita, breve,
   concreta, profunda) y `grave`; se cuentan en `pt:resp_emo`, `pt:resp_ap`, `pt:resp_temas` y `pt:tot.resp_grave`. En el panel, «Qué
-  preguntan y responden»: indicadores, emoción, apertura, temas (desde v2026.12.18·2, pedido del usuario: por categoría, la misma lista
+  preguntan y responden»: indicadores, emoción, apertura, temas (desde v2026.12.18·3, pedido del usuario: por categoría, la misma lista
   `CATEGORIAS` de las preguntas; la IA la pone en `cat` en la misma llamada de `clasificarResp`; las respuestas viejas se agrupan en el
   panel sin IA con `respCats`: palabras clave del tema, la categoría de la pregunta de esa tirada por `tid`, o de la respuesta; tocar una
   categoría muestra sus temas concretos), la tabla desenfocada y «Generar insights» (POST `api/admin {insights:1}`;
