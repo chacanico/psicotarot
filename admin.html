@@ -68,6 +68,7 @@ tr.vuelve td:first-child{border-left:3px solid var(--gold)}
 .ins .card span{color:var(--muted); font-size:12px}
 .chips{display:flex; gap:6px; flex-wrap:wrap; margin:10px 0}
 .chip{font-size:12px; padding:4px 10px; border-radius:999px}
+#rpCatT .chip{background:var(--soft); cursor:default} #rpCatT .chip small{color:var(--muted); margin-left:5px}
 .chip.on{border-color:var(--violet); color:var(--violet); background:#f0edfb}
 .temas{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:baseline}
 /* temas en burbujas: cada categoría es un círculo que agrupa sus temas; el tamaño y el tono dicen cuánto se repiten */
@@ -255,7 +256,8 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
       <div class="card"><h3>Emoción en las respuestas</h3><div class="hb" id="rpEmo"></div></div>
       <div class="card"><h3>Cuánto se abren · concreta: hechos o ejemplos; profunda: se mira a sí misma</h3><div class="hb" id="rpAp"></div></div>
     </div>
-    <div class="card" style="margin-top:16px"><h3>Temas de las respuestas</h3><div class="hb" id="rpTemas"></div></div>
+    <div class="card" style="margin-top:16px"><h3>De qué hablan las respuestas · por categoría <span class="muted" id="rpCatN"></span></h3><div class="hb" id="rpTemas"></div>
+      <p class="muted" id="rpCatH" style="margin:12px 0 4px">Tocá una categoría para ver sus temas concretos.</p><div class="chips" id="rpCatT"></div></div>
     <div class="tw" style="margin-top:16px"><table id="rpT"></table></div>
     <p class="nota">Desde v2026.12.02·22. Igual que las preguntas: cada respuesta se guarda sin el identificador de la persona, con la hora redondeada, y la IA le quita nombres, lugares, mails y teléfonos (también a la pregunta de la mesa que la provocó). Se ven desenfocadas como las preguntas.</p>
     </section>
@@ -417,6 +419,31 @@ const ic = (k, t) => IP[k] ? `<svg class="ic" viewBox="0 0 24 24"${t ? ` role="i
 const CAT_IC = {'Pareja y amor':'corazon', 'Familia':'casa', 'Amistades y vínculos':'personas', 'Trabajo y vocación':'valija', 'Dinero':'moneda', 'Autoestima e identidad':'persona',
   'Emociones y ansiedad':'olas', 'Duelo y pérdidas':'hoja', 'Decisiones y cambios':'cruce', 'Propósito y sentido':'brujula', 'Cuerpo y salud':'pulso', 'Espiritualidad':'brillo', 'Otro':'puntos'};
 const icCat = c => ic(CAT_IC[c] || 'puntos');
+// categoría de una respuesta (v2026.12.18·2, pedido del usuario: los temas sueltos casi nunca se repiten y la distribución no servía).
+// Desde esta versión la IA la pone al clasificar (campo cat, la misma lista que las preguntas); para las anteriores: palabras clave
+// del tema, la categoría de la pregunta de esa tirada, palabras clave de la respuesta y, si nada encaja, «Otro». Sin llamadas a la IA.
+const CLAVES = [
+  ['Pareja y amor', /pareja|novi[oa]|amor|enamor|\bex\b|relaci[oó]n|cita|casar|separ|divorci|celos|infiel|compatib/i],
+  ['Familia', /famili|madre|padre|mam[aá]|pap[aá]|herman|hij[oa]|abuel|\bt[ií][oa]\b/i],
+  ['Amistades y vínculos', /amig|v[ií]nculo|gente|personas|soledad|\bsol[oa]\b|pertenen|social|otros/i],
+  ['Trabajo y vocación', /trabaj|laburo|empleo|jefe|carrera|vocaci|estudi|facultad|proyecto|emprend|concentr|productiv/i],
+  ['Dinero', /plata|dinero|deuda|econ[oó]m|sueldo|pagar|financ/i],
+  ['Duelo y pérdidas', /muri|muert|duelo|p[eé]rdida|perd[ií]|extra[ñn]/i],
+  ['Emociones y ansiedad', /ansied|miedo|angust|triste|enojo|bronca|culpa|verg[uü]enza|estr[eé]s|llor|preocup|incomod|inestab|incertid|nervio|emoci|sentir|sentimiento/i],
+  ['Autoestima e identidad', /autoestima|valgo|merezco|qui[eé]n soy|confian|segurid|exig|perfecc|l[ií]mites|fracas|identidad|aceptar|juzg/i],
+  ['Decisiones y cambios', /decid|decisi|cambi|mudar|elegir|dejar|empezar|camino|actuar|duda|futur|predic/i],
+  ['Propósito y sentido', /prop[oó]sito|sentido|para qu[eé]|misi[oó]n|vida|libertad|bienestar|felicidad|plenitud/i],
+  ['Cuerpo y salud', /cuerpo|salud|enferm|dorm|sue[ñn]o|cansa|comer|peso f[ií]s|dolor|descans/i],
+  ['Espiritualidad', /esp[ií]ritu|alma|universo|dios|energ[ií]a|destino|interior/i],
+];
+const catClave = t => (CLAVES.find(([, r]) => r.test(t || '')) || [''])[0];
+function respCats(j){
+  const qCat = {}; (j.preguntas || []).forEach(q => { if (q.tid && q.cat && !qCat[q.tid]) qCat[q.tid] = q.cat; });
+  const out = {}; (j.respuestas || []).forEach(x => {
+    const c = x.cat || catClave(x.tema) || (x.tid && qCat[x.tid]) || catClave(x.r) || 'Otro';
+    const g = out[c] = out[c] || {n:0, temas:{}}; g.n++; if (x.tema) g.temas[x.tema] = (g.temas[x.tema] || 0) + 1; });
+  return out;
+}
 // emojis de las emociones (respuestas) y los tonos (preguntas): las listas fijas de api/evento.js
 const EMO = {calma:'😌', alivio:'😮‍💨', esperanza:'🌱', curiosidad:'🤔', 'confusión':'😵‍💫', ambivalencia:'🙃', miedo:'😨', angustia:'😣', tristeza:'😢', enojo:'😠', culpa:'😔', 'vergüenza':'😳', cansancio:'😩', neutral:'😐',
   'búsqueda':'🔎', inquietud:'😟'};
@@ -761,7 +788,7 @@ function extras(j){
   const pal = PQ.length ? Math.round(PQ.reduce((a, q) => a + (q.palabras || 0), 0) / PQ.length) : 0, tc = top(j.cat), tt = top(j.temas), to = top(j.tono);
   const totQ = Object.values(j.cat || {}).reduce((a, b) => a + b, 0);
   const ins = [[tc ? tc[0] : '—', tc ? `la categoría más preguntada (${Math.round(tc[1] / totQ * 100)} %)` : 'categoría más preguntada'],
-    [tt ? '«' + tt[0] + '»' : '—', 'el tema que más se repite'], [to ? (EMO[to[0]] ? EMO[to[0]] + ' ' : '') + to[0] : '—', 'el tono más común'],
+    [tt ? tt[0] : '—', tt ? `la categoría de la que más hablan (${pc(tt[1], R.length)})` : 'la categoría de la que más hablan'], [to ? (EMO[to[0]] ? EMO[to[0]] + ' ' : '') + to[0] : '—', 'el tono más común'],
     [sube && sube[1] > 0 ? sube[0] : '—', 'la que más creció esta semana'], [pal ? pal + ' palabras' : '—', 'largo promedio de una pregunta'],
     [String(T.grave || 0), 'preguntas delicadas (crisis, violencia, autolesión)']];
   $('#insights').innerHTML = ins.map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
@@ -972,22 +999,34 @@ function pintarPrev(j){
     [gast.length ? String(gast.length) : '0', gast.length ? 'cartas gastadas: ' + gast.map(([k, v]) => `${k} (${v})`).join(', ') : 'cartas gastadas (todavía ninguna sale de más)']
   ].map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
 }
+let RP_CAT = '';
 function pintarResp(j){
   const R = j.respuestas || [], T = j.tot || {}, E = j.respEmo || {}, A = j.respAp || {};
   const totA = Object.values(A).reduce((a, b) => a + b, 0), pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
-  const top = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1])[0], te = top(E), tt = top(j.respTemas);
+  const RC = respCats(j), RCn = Object.fromEntries(Object.entries(RC).map(([c, g]) => [c, g.n]));
+  const top = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1])[0], te = top(E), tt = top(RCn);
   const pal = R.length ? Math.round(R.reduce((a, x) => a + (+x.palabras || 0), 0) / R.length) : 0;
   $('#rpN').textContent = R.length ? `· ${R.length} guardadas` : '';
   const G = j.guardadas || {};
   $('#pyrN').textContent = G.preguntas != null ? `· ${G.preguntas} preguntas y ${G.respuestas} respuestas guardadas con texto` : '';
   const tv = +T.resp_voz || 0, tx = +T.resp_texto || 0;
   $('#rpKpis').innerHTML = [[String(tv + tx), 'respuestas desde el principio (el texto, recién desde v2026.12.02·22)'], [pc(tv, tv + tx), 'respondieron con la voz'], [te ? (EMO[te[0]] ? EMO[te[0]] + ' ' : '') + te[0] : '—', 'la emoción más común'], [pc((A.concreta || 0) + (A.profunda || 0), totA), 'se abren (concreta o profunda)'],
-    [pc(A.evita || 0, totA), 'esquivan o dicen «no sé»'], [tt ? '«' + tt[0] + '»' : '—', 'el tema que más se repite'],
+    [pc(A.evita || 0, totA), 'esquivan o dicen «no sé»'], [tt ? tt[0] : '—', tt ? `la categoría de la que más hablan (${pc(tt[1], R.length)})` : 'la categoría de la que más hablan'],
     [pal ? pal + ' palabras' : '—', 'largo promedio de una respuesta'], [String(T.resp_grave || 0), 'respuestas delicadas']]
     .map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
   hbars('#rpEmo', E, {pre:emo});
   hbars('#rpAp', Object.fromEntries(['evita', 'breve', 'concreta', 'profunda'].filter(k => A[k]).map(k => [AP_NOM[k], A[k]])), {pre:l => ic(AP_IC[Object.keys(AP_NOM).find(k => AP_NOM[k] === l)])});
-  hbars('#rpTemas', j.respTemas, {max:15});
+  // por categoría (la misma lista que las preguntas); tocar una muestra sus temas concretos debajo, con cuántas veces salió cada uno
+  $('#rpCatN').textContent = R.length ? `· de las ${R.length} respuestas guardadas` : '';
+  const catSel = k => { RP_CAT = RP_CAT === k ? '' : k; pinta(); };
+  const pinta = () => {
+    hbars('#rpTemas', RCn, {max:13, pre:icCat, click:catSel, on:RP_CAT});
+    const g = RC[RP_CAT], tm = g ? Object.entries(g.temas).sort((a, b) => b[1] - a[1]) : [];
+    $('#rpCatH').textContent = RP_CAT ? `${RP_CAT}: ${tm.length} temas en ${g.n} respuestas` : 'Tocá una categoría para ver sus temas concretos.';
+    $('#rpCatT').innerHTML = tm.slice(0, 60).map(([t, n]) => `<span class="chip">${esc(t)}${n > 1 ? `<small>${n}</small>` : ''}</span>`).join('');
+  };
+  if (RP_CAT && !RC[RP_CAT]) RP_CAT = '';
+  pinta();
   $('#rpT').innerHTML = R.length ? `<tr><th>Cuándo</th><th>Pregunta de la mesa</th><th>Respuesta</th><th>Emoción</th><th>Apertura</th><th>Cartas</th><th>Lugar</th></tr>` + R.slice(0, 500).map(x =>
       `<tr><td>${fecha(x.t)}</td><td class="q"><span class="txt">${esc(x.pq)}</span></td><td class="q"><span class="txt">${esc(x.r)}</span> ${x.grave ? '<span class="tag grave">delicada</span>' : ''}</td><td class="lgs">${emo(x.emocion)}${esc(x.emocion)}</td><td class="lgs">${ic(AP_IC[x.apertura])}${esc(x.apertura)}</td><td>${esc(x.cartas)}</td><td>${flag(x.pais)}${esc(pais(x.pais))} · ${esc(x.dev || '')}${x.modo === 'voz' ? ' · voz' : ''}${x.noa ? ' · NOA' : ''}</td></tr>`).join('')
     : '<tr><td class="muted">Todavía no hay respuestas guardadas (se guardan desde v2026.12.02·22).</td></tr>';

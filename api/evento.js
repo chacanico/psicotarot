@@ -74,7 +74,7 @@ Respondé SOLO un objeto JSON con:
 const EMOCIONES = ['calma', 'alivio', 'esperanza', 'curiosidad', 'confusión', 'ambivalencia', 'miedo', 'angustia', 'tristeza', 'enojo', 'culpa', 'vergüenza', 'cansancio', 'neutral'];
 const APERTURA = ['evita', 'breve', 'concreta', 'profunda'];
 async function clasificarResp(texto, pq) {
-  const base = { tema: '', emocion: '', apertura: texto.split(/\s+/).length < 5 ? 'breve' : '', grave: false, anonima: limpiar(texto, 700), pq: limpiar(pq, 300), ia: false };
+  const base = { cat: '', tema: '', emocion: '', apertura: texto.split(/\s+/).length < 5 ? 'breve' : '', grave: false, anonima: limpiar(texto, 700), pq: limpiar(pq, 300), ia: false };
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return base;
   const prompt = `En una tirada de cartas de reflexión personal, la mesa le preguntó a una persona:
@@ -82,6 +82,7 @@ async function clasificarResp(texto, pq) {
 y la persona respondió:
 """${texto.replace(/"""/g, '')}"""
 Respondé SOLO un objeto JSON con:
+- "categoria": de qué área de la vida habla la respuesta, exactamente una de ${JSON.stringify(CATEGORIAS)}
 - "tema": de qué habla la respuesta, en 2 a 4 palabras, en minúscula (ej. "miedo a decepcionar", "cansancio del trabajo")
 - "emocion": exactamente una de ${JSON.stringify(EMOCIONES)}
 - "apertura": exactamente una de ${JSON.stringify(APERTURA)} — evita: esquiva, dice «no sé» o cambia de tema; breve: responde sin desarrollar; concreta: da hechos, situaciones o ejemplos; profunda: se mira a sí misma, nombra lo que siente o un patrón propio
@@ -99,7 +100,7 @@ Respondé SOLO un objeto JSON con:
     await uso('clasificar', 'claude-haiku-5-5', { in: (j.usage || {}).input_tokens, out: (j.usage || {}).output_tokens });
     const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
     const o = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
-    return { tema: String(o.tema || '').toLowerCase().slice(0, 40), emocion: EMOCIONES.includes(o.emocion) ? o.emocion : '',
+    return { cat: CATEGORIAS.includes(o.categoria) ? o.categoria : '', tema: String(o.tema || '').toLowerCase().slice(0, 40), emocion: EMOCIONES.includes(o.emocion) ? o.emocion : '',
       apertura: APERTURA.includes(o.apertura) ? o.apertura : base.apertura, grave: o.grave === true,
       anonima: limpiar(o.anonima || texto, 700), pq: limpiar(o.pregunta_anonima || pq, 300), ia: true };
   } catch (e) { return base; } finally { clearTimeout(to); }
@@ -267,7 +268,7 @@ export default async function handler(req, res) {
     if (rtexto) {
       const c = await clasificarResp(rtexto, String(raw.pq || '').trim().slice(0, 400));
       // igual que las preguntas: sin el id de la persona y con la hora redondeada
-      cmds.push(['LPUSH', 'pt:respuestas', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, r: c.anonima, pq: c.pq, tema: c.tema, emocion: c.emocion,
+      cmds.push(['LPUSH', 'pt:respuestas', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, r: c.anonima, pq: c.pq, cat: c.cat, tema: c.tema, emocion: c.emocion,
         apertura: c.apertura, grave: c.grave, ia: c.ia, cartas: String(raw.lista || '').slice(0, 200), n: +d.n || 0, palabras: d.palabras || 0,
         modo: d.modo === 'voz' ? 'voz' : 'texto', noa: !!d.noa, tmodo, op, pais, dev, tid, ver, qk, qp })], ['LTRIM', 'pt:respuestas', 0, 1999]);
       if (c.emocion) cmds.push(['HINCRBY', 'pt:resp_emo', c.emocion, 1]);
