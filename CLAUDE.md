@@ -893,6 +893,23 @@ pero con su propio motor (sección `tirada profunda (beta)` de `index.html`); la
   simples, cartas reales como nodos; dorado = lo que contaste, punteado = vínculo entre cartas, violeta discontinuo = hipótesis).
   Tocar un nodo resalta sus relaciones y muestra la lectura de la carta, tus respuestas, las citas y «Ver la carta» (`openDetail`).
 
+### Escala de conciencia (experimental) — solo admin
+
+v2026.12.18·1 (pedido del usuario; diseño en Figma «Psicotarot», página UI, sección «Escala de conciencia (experimental)», nodo 279:3680).
+Inspirada en el mapa de Hawkins pero propia, sin números ni juicios: 8 escalones (`ESC_L`, de abajo hacia arriba: Encierro, Peso,
+Alerta, Impulso | umbral «hacerte cargo» | Coraje, Apertura, Claridad, Presencia), cada uno con cómo se siente, lo que te decís y qué
+te acerca al siguiente. Sección `escala de conciencia` de `index.html`.
+- Se prende en el menú ☰ → Admin → «Escala de conciencia: sí/no» (`#immEscala`, `mesa-escala`). `escOn()`: admin, tirada inmersiva y
+  tirada estándar (no especial ni profunda). No se registra nada nuevo en analíticas.
+- Sin llamadas extra: con la última carta, `rdPrompt` suma `escPrompt(dec)` y el campo `escalon` (`ESC_JSON`: id, por_que, paso, cartas);
+  el cierre y las prácticas se escriben apuntando al escalón siguiente. Con tema grave o sin datos, `escalon` va null y no hay escala.
+- `immSummary` → `RD.esc = escParse(...)`. Después de la lectura final, «¿Querés ver desde dónde estás mirando esto?» (`end:'esc'`,
+  `ESC_Q`) → «Mostrame dónde estoy» (`data-a="escala"`) → `escView(true)`: la vista «Dónde estás hoy» (`#immEsc`, capa `f`, con su
+  título adentro), el oráculo dice `escSay` y después ofrece las prácticas como siempre. En el carrusel del final es la vista `escala`,
+  entre «Lectura final» y «Tu tirada». Tocar un escalón abre su detalle (`escSel`; en celular, hoja desde abajo que oculta las opciones,
+  `body.esc-det`; tocar afuera o Escape cierra). «En tu tirada» muestra `escalon.cartas`; en el escalón siguiente, las prácticas.
+- `escTick` (desde `immCarUpdate`) ubica la caja debajo del destino del oráculo (`--est`).
+
 ### Chat de prueba — solo admin
 
 Para probar las respuestas de la tirada rápido: menú ☰ → «Admin» → «Chat de prueba» (`#immChat`, `chatOpen`), o entrando con
