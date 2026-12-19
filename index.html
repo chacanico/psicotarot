@@ -1231,6 +1231,11 @@ body.rd-beta.imm-on #immTop::after{content:'Tirada especial · beta'; position:f
 /* v·33 (pedido del usuario): el botón de cada paso es blanco translúcido, con desenfoque detrás y texto negro */
 .imm-end .imm-opt.seg-btn{font-size:1.05em; opacity:1; padding:.55em 2.2em; border:1px solid rgba(255,255,255,.55); border-radius:999px; background:rgba(255,255,255,.86); -webkit-backdrop-filter:blur(12px) saturate(1.2); backdrop-filter:blur(12px) saturate(1.2); color:#141020; box-shadow:0 6px 22px rgba(0,0,0,.28); transition:background .25s, border-color .25s, transform .25s}
 .imm-end .pe-ops{display:flex; gap:.8em; justify-content:center; flex-wrap:wrap}
+/* profundizar (v2026.12.19·10): la sugerencia del oráculo, el botón y «Volver», anclados abajo para que nunca se corten */
+#imm.dp .imm-end{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 3.5dvh); flex-direction:column; align-items:center; row-gap:.35em; max-width:min(680px, 92vw); margin:0 auto; left:0; right:0}
+#imm.dp .pe-q .dp-t{display:block; margin-top:.3em; font-size:.8em; opacity:.78; line-height:1.35}
+#imm.dp .yp-back{font-size:.85em; opacity:.7}
+body.deep-pick .prh{opacity:0 !important}
 .imm-end .pe-ops .pe-q{flex:1 0 100%; margin:0 0 .15em; text-align:center; color:#fff; font-style:normal; font-size:1.02em; line-height:1.3; text-wrap:balance; opacity:0; animation:segQ .8s ease .2s forwards}
 @media (max-width:759px){ .imm-end .pe-ops{gap:.5em; width:100%} .imm-end .pe-ops .seg-btn{flex:1 1 0; min-width:0; padding:.45em .6em; font-size:.95em} }
 .imm-end .pe-ops .seg-btn{display:inline-flex; flex-direction:column; align-items:center; gap:.15em; padding:.55em 1.8em}
@@ -6563,8 +6568,10 @@ function renderScene(dt){
   DOF.k += (DOF.want - DOF.k)*Math.min(1, (dt || .016)*3); if (DOF.k < .004) DOF.k = DOF.want ? DOF.k : 0;
   document.body.classList.toggle('imm-dof', IMM.on && DOF.k > .3);
   // v2026.12.18·4: las prácticas que el oráculo todavía no leyó (IMM.pracBlur) quedan en la capa desenfocada
-  const fan = DOF.k > 0 && IMM.on ? (IMM.focus ? [IMM.focus] : [...(IMM.fan || []), ...immFront().filter(c => !IMM.pracBlur || !IMM.pracBlur.has(c))]) : [];
-  if (!fan.length){ renderer.render(scene, camera); return; }
+  // v2026.12.19·10: las que se están volviendo nítidas (IMM.pracFade) quedan abajo desenfocadas y se suman encima con opacidad t
+  const fade = []; if (IMM.pracFade){ const now = performance.now(); IMM.pracFade.forEach((t0, c) => { const t = (now - t0)/PRAC_FADE; if (t >= 1) IMM.pracFade.delete(c); else fade.push([c, Math.max(0, t)]); }); if (!IMM.pracFade.size) IMM.pracFade = null; }
+  const fan = DOF.k > 0 && IMM.on ? (IMM.focus ? [IMM.focus] : [...(IMM.fan || []), ...immFront().filter(c => (!IMM.pracBlur || !IMM.pracBlur.has(c)) && !fade.some(f => f[0] === c))]) : [];
+  if (!fan.length && !(fade.length && DOF.k > 0 && IMM.on && !IMM.focus)){ renderer.render(scene, camera); return; }
   if (!DOF.lit){ scene.traverse(o => { if (o.isLight) o.layers.enable(1); }); DOF.lit = true; }
   renderer.getDrawingBufferSize(DOF.size);
   const w = Math.max(2, Math.round(DOF.size.x/4)), h = Math.max(2, Math.round(DOF.size.y/4));
@@ -6589,6 +6596,27 @@ function renderScene(dt){
   const ac = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth();
   camera.layers.set(1); renderer.render(scene, camera); camera.layers.set(0);
   renderer.autoClear = ac; on.forEach(k => k.layers.disable(1));
+  if (fade.length && !IMM.focus) dofFade(fade);
+}
+// cada carta que se vuelve nítida: se dibuja sola, nítida, en una textura del tamaño de la pantalla y se pone encima con opacidad
+const fadeMat = new THREE.ShaderMaterial({uniforms:{map:{value:null}, op:{value:1}},
+  vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+  fragmentShader:'uniform sampler2D map; uniform float op; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vUv); gl_FragColor = vec4(c.rgb, c.a*op); }',
+  depthTest:false, depthWrite:false, transparent:true});
+const fadeScene = new THREE.Scene(); fadeScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fadeMat));
+function dofFade(list){
+  const w = DOF.size.x, h = DOF.size.y;
+  if (!DOF.rtF || DOF.rtF.width !== w || DOF.rtF.height !== h){ if (DOF.rtF) DOF.rtF.dispose(); DOF.rtF = new THREE.WebGLRenderTarget(w, h, {minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:true}); DOF.rtF.texture.encoding = THREE.sRGBEncoding; }
+  const ac = renderer.autoClear, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
+  list.forEach(([c, t]) => {
+    const on = []; c.g.traverse(k => { k.layers.enable(1); on.push(k); });
+    renderer.setRenderTarget(DOF.rtF); renderer.setClearColor(0x000000, 0); renderer.autoClear = true;
+    camera.layers.set(1); renderer.render(scene, camera); camera.layers.set(0);
+    on.forEach(k => k.layers.disable(1));
+    const e = t*t*(3 - 2*t); fadeMat.uniforms.map.value = DOF.rtF.texture; fadeMat.uniforms.op.value = e;
+    renderer.setRenderTarget(null); renderer.autoClear = false; renderer.render(fadeScene, dofCam);
+  });
+  renderer.setClearColor(cc, ca); renderer.autoClear = ac;
 }
 
 
@@ -9058,7 +9086,7 @@ function betaFeedback(v){
   if (RD.beta) try { const k = 'mesa-beta-fb', l = JSON.parse(localStorage.getItem(k) || '[]'); l.push({t:Date.now(), q:RD.q, cartas:RD.cards.map(cardName), v}); localStorage.setItem(k, JSON.stringify(l.slice(-200))); } catch(e){}   // el admin no se registra: la devolución queda en este navegador
   if (RD.beta && (v === 'parcial' || v === 'no')){ immSecCards([]); IMM.betaFb = {k:v, v:BETA_FB.find(x => x[0] === v)[1]}; RD.pending = v === 'no' ? '¿Qué parte no encajó con tu experiencia?' : '¿Qué parte encajó y cuál no?'; RD.pendingEx = []; return immAskNext(); }
   // v2026.12.19·2: «Quiero profundizar más» arranca otra tirada sobre lo aprendido (si quedan); si no, lo agradece
-  if (v === 'mas' && rdDeepOk()){ const fs = document.getElementById('fbSheet'); if (fs) fs.remove(); return rdDeepen(); }
+  if (v === 'mas' && rdDeepOk()){ const fs = document.getElementById('fbSheet'); if (fs) fs.remove(); return immDeepPick(); }
   orSay(v === 'descubri' ? 'Qué bueno. Quedate con eso un rato' : v === 'mas' ? 'Por hoy fuimos bastante hondo. Quedate con esto un rato' : 'Saberlo también vale: a veces hace falta volver a verlo', 3600);
   const b = $('#immEnd .beta-fb'); if (b) b.innerHTML = '<span class="bf-ok">Gracias por contarme</span>';
 }
@@ -9303,16 +9331,42 @@ const RD_DEEP_MAX = 2;
 function rdDeepLine(){
   const H = (RD.deep && RD.deep.hist) || []; if (!H.length) return '';
   return `Esta tirada PROFUNDIZA ${H.length === 1 ? 'una tirada anterior' : `${H.length} tiradas anteriores`} de la misma persona. Lo que la mesa ya sabe:\n` + H.map((h, i) => `Tirada ${i + 1}: pregunta «${h.q}»; cartas: ${h.cartas.join(', ')}.${h.resp.length ? ` Lo que contó: ${h.resp.map(x => `«${x}»`).join(' / ')}.` : ''}${h.cierre ? ` Lectura final: «${h.cierre}».` : ''}`).join('\n')
-    + '\nNo repitas esas cartas ni lo que ya se dijo: partí de ahí y andá más hondo (lo que quedó abierto, lo que se evitó, la capa de abajo). Podés retomar sus palabras.';
+    + '\nNo repitas esas cartas ni lo que ya se dijo: partí de ahí y andá más hondo (lo que quedó abierto, lo que se evitó, la capa de abajo). Podés retomar sus palabras.'
+    + (RD.deep.foco ? `\nLa persona eligió profundizar en la carta «${RD.deep.foco.carta}»${RD.deep.foco.lect ? ` (su lectura fue: «${RD.deep.foco.lect}»)` : ''}${RD.deep.foco.why ? `; el oráculo la marcó como clave porque ${RD.deep.foco.why}` : ''}. Para empezar se le preguntó «${RD.deep.foco.q}» y su respuesta es la pregunta de esta tirada. Elegí cartas que echen luz sobre esa carta: de dónde viene, qué la sostiene, qué la mueve, qué cambia si se la mira de frente.` : '');
 }
 const rdDeepUsed = () => new Set(((RD.deep && RD.deep.hist) || []).flatMap(h => h.ids || []));
 const rdDeepOk = () => IMM.on && !RD.beta && !!RD.q && RD.cards.length > 0 && ((RD.deep && RD.deep.hist.length) || 0) < RD_DEEP_MAX;
-function rdDeepen(){
+// v2026.12.19·10 (pedido del usuario): «Profundizar» ya no empieza de cero con el mazo cerrado. Vuelve a las cartas que salieron y
+// pregunta sobre cuál; el oráculo sugiere la que considera clave (campo «profundizar» del cierre: misma respuesta de la IA, sin llamadas
+// extra) y la ilumina. Al elegir una (tocándola o con el botón), la nueva tirada arranca con una pregunta concreta sobre esa carta y,
+// con tu respuesta, el abanico se abre directo (sin la repregunta previa).
+const rdDeepCan = () => !RD.beta && ((RD.deep && RD.deep.hist.length) || 0) < RD_DEEP_MAX;
+const RD_DEEP_P = 'Además, para que la persona pueda profundizar después, marcá la parte de la tirada que considerás clave: la carta (de las que salieron, esta incluida) donde está el nudo que más vale la pena mirar a fondo, aunque la persona no lo haya notado (ej.: preguntó por sus padres y apareció su propia inseguridad: la carta que podría echar luz sobre de dónde viene esa inseguridad). Decí en una frase por qué y proponé una pregunta concreta y directa para empezar por ahí.';
+const RD_DEEP_JSON = ', "profundizar": {"carta": "id exacto de la carta clave de la tirada", "por_que": "una frase de hasta 22 palabras, hablándole a la persona: qué parte es clave y qué podría aclarar", "pregunta": "una pregunta breve y concreta para empezar a profundizar ahí"}';
+function rdDeepSug(){
+  const p = RD.final && RD.final.profundizar, cl = t => String(t || '').replace(/\s+/g, ' ').trim();
+  if (!p || typeof p !== 'object') return null;
+  const k = cl(p.carta), c = RD.cards.find(x => x.data.uid === k) || RD.cards.find(x => rdNorm(cardName(x)) === rdNorm(k));
+  return c ? {c, why:cl(p.por_que).slice(0, 220), q:cl(p.pregunta).slice(0, 200)} : null;
+}
+function immDeepPick(){
   if (!rdDeepOk()) return;
-  const D = RD.deep || {hist:[]}, cl = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 260);
+  const fs = document.getElementById('fbSheet'); if (fs) fs.remove();
+  IMM.deepPick = false; immFinCartas();
+  IMM.deepPick = true; IMM.deepSug = rdDeepSug(); const s = IMM.deepSug;
+  const t = s ? `Yo miraría ${cardName(s.c)}${s.why ? ': ' + s.why.replace(/^[A-ZÁÉÍÓÚ]/, m => m.toLowerCase()).replace(/[.\s]+$/, '') : ''}. O tocá otra carta.` : 'Tocá la carta sobre la que querés profundizar.';
+  IMM.deepT = t; rdSpeak('¿Sobre cuál querés profundizar? ' + t.replace(/ O tocá otra carta\.$/, ' O elegí otra.')); immSet({end:'deep'});
+}
+function immDeepBack(){ IMM.deepPick = false; IMM.deepSug = null; rdStopVoice(); immSet({end:(IMM.prac || []).length ? 'pfin' : 'fin'}); }
+function rdDeepen(c){
+  if (!rdDeepOk()) return;
+  if (!c || !RD.cards.includes(c)) return immDeepPick();
+  const s = IMM.deepSug && IMM.deepSug.c === c ? IMM.deepSug : null; IMM.deepPick = false; IMM.deepSug = null;
+  const D = RD.deep || {hist:[]}, cl = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 260), i = RD.cards.indexOf(c), rd = (RD.reads || [])[i];
   D.hist.push({q:cl(RD.q), cartas:RD.cards.map(cardName), ids:RD.cards.map(c => c.data.uid), resp:(RD.answers || []).map(a => cl(a.a)).filter(Boolean).slice(-5),
     cierre:cl(RD.final && (RD.final.cierre || RD.final.lectura))});
-  track('profundizar', {n:D.hist.length});
+  D.foco = {carta:cardName(c), why:s ? s.why : '', lect:cl(rd && rd.lectura), q:s && s.q ? s.q : `Volvamos a ${cardName(c)}. ¿Qué parte de eso querés entender mejor?`};
+  track('profundizar', {n:D.hist.length, sug:s ? 1 : 0, carta:cardName(c)});
   rdNewTirada(D);
 }
 function rdPrevLine(cands){
@@ -9395,10 +9449,10 @@ ${rdPuntasLine()}
 ${rdPrevLine(cands)}
 ${rdDeepLine()}
 ${fin ? `\n${mz ? `Para las prácticas elegí entre las cartas de la ${RD_MAZO_TAG} del principio que no salieron.` : full ? `Cartas que quedan en el mazo, para las prácticas:\n${candList}` : ''}\n\n${choose}` : cands ? `\n${mz ? rdMazoRef(cands, idx, role) : `${full ? `Mazo completo: las ${cands.length} cartas que quedan (id: nombre (categoría) — de qué se trata). Para la carta ${idx+1} (posición «${role}») considerá TODAS, no solo las primeras` : `Candidatas para la carta ${idx+1} (posición «${role}»)`}:\n${candList}`}\n\n${choose}\n${two ? 'Después interpretá las dos cartas juntas, en una sola lectura que las relacione entre sí.' : 'Después interpretá la carta elegida en su posición.'}` : two ? `\nInterpretá juntas las cartas ${idx+1} y ${idx+2}, en una sola lectura que las relacione entre sí.` : `\nInterpretá la carta ${idx+1} en su posición.`}${fin ? '' : ' Relacionala con la pregunta, con lo que respondió la persona y con las cartas anteriores (usá los vínculos si los hay).'}
-${last && lite ? (dec ? RD_DECIDE + '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : last ? (dec ? RD_DECIDE + '\n' : '') + (RD.n > 3 ? `La tirada se amplió a ${RD.n} cartas: el cierre puede ser un poco más rico e integrar todas. ` : '') + (dec ? 'Si es suficiente, escribí un cierre' : fin ? 'Escribí el cierre' : 'Es la última carta: además escribí un cierre') + ': un resumen final de toda la tirada, que integre las cartas y lo que la persona contó, y la deje con un panorama claro. El cierre no repite frases ni imágenes de las lecturas (tampoco de la de esta carta): antes de escribirlo, repasá cada metáfora, comparación y verbo fuerte que ya usaste y no vuelvas a ninguno, ni reformulado ni vuelve a contar lo que dijo la persona: con palabras nuevas, nombra el patrón que se ve al juntar todo y suma una idea que todavía no se dijo. Si mencionás a alguien que la persona nombró, decí quién es con sus mismas palabras y no «él» o «ella». Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' + ((RD.puntas || []).length ? ' Integrá en el cierre las puntas que abrió la persona, con sus palabras; lo que dijo que no le resonó no lo afirmes.' : '') + (dec ? '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : RD_PREG_PROF}${last && !lite && full ? `\nAdemás, para cerrar, elegí del mazo cartas que la persona pueda llevar a la práctica (preferí las de ${RD_PRACT_CATS.join(', ')}), que no hayan salido y que respondan a lo que apareció en la tirada: entre 1 y 3. Lo normal es 1 o 2; 3 solo si cada una responde a algo distinto y relevante de toda la tirada.${dec ? ' Solo si es suficiente; si no, practicas va vacío.' : ''}` : ''}${last && !lite && escOn() ? escPrompt(dec) : ''}
+${last && lite ? (dec ? RD_DECIDE + '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : last ? (dec ? RD_DECIDE + '\n' : '') + (RD.n > 3 ? `La tirada se amplió a ${RD.n} cartas: el cierre puede ser un poco más rico e integrar todas. ` : '') + (dec ? 'Si es suficiente, escribí un cierre' : fin ? 'Escribí el cierre' : 'Es la última carta: además escribí un cierre') + ': un resumen final de toda la tirada, que integre las cartas y lo que la persona contó, y la deje con un panorama claro. El cierre no repite frases ni imágenes de las lecturas (tampoco de la de esta carta): antes de escribirlo, repasá cada metáfora, comparación y verbo fuerte que ya usaste y no vuelvas a ninguno, ni reformulado ni vuelve a contar lo que dijo la persona: con palabras nuevas, nombra el patrón que se ve al juntar todo y suma una idea que todavía no se dijo. Si mencionás a alguien que la persona nombró, decí quién es con sus mismas palabras y no «él» o «ella». Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' + ((RD.puntas || []).length ? ' Integrá en el cierre las puntas que abrió la persona, con sus palabras; lo que dijo que no le resonó no lo afirmes.' : '') + (dec ? '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : RD_PREG_PROF}${last && !lite && full ? `\nAdemás, para cerrar, elegí del mazo cartas que la persona pueda llevar a la práctica (preferí las de ${RD_PRACT_CATS.join(', ')}), que no hayan salido y que respondan a lo que apareció en la tirada: entre 1 y 3. Lo normal es 1 o 2; 3 solo si cada una responde a algo distinto y relevante de toda la tirada.${dec ? ' Solo si es suficiente; si no, practicas va vacío.' : ''}` : ''}${last && !lite && escOn() ? escPrompt(dec) : ''}${last && !lite && rdDeepCan() ? '\n' + RD_DEEP_P + (dec ? ' Solo si es suficiente; si no, profundizar va null.' : '') : ''}
 
 Respondé SOLO con JSON válido, sin texto antes ni después. Dentro de los textos no uses comillas dobles: si citás algo, usá «comillas latinas».
-${fin ? `{"cierre": "${RD.n > 3 ? '4 o 5 frases, máximo 95 palabras' : '3 o 4 frases, máximo 70 palabras'}", "tipo_cierre": "abierto" o "cerrado"${full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}${escOn() ? ESC_JSON : ''}}` : `{${cands ? (two ? '"id": "id exacto de la primera carta", "id2": "id exacto de la segunda carta", ' : '"id": "el id exacto de la carta elegida", ') + (RD.answers.length || (RD.puntas || []).length ? '"resono": "si, parcial, no o null", "puntas": [{"tipo": "uno de la lista", "texto": "hasta 8 palabras"}], "sigue": "el texto de la punta que sigue esta carta, o null", ' : '') : ''}"lectura": "${two ? '3 o 4 frases afirmativas, máximo 70 palabras, que lean las dos cartas juntas' : '2 o 3 frases afirmativas, máximo 45 palabras'}, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", ${dec ? '"suficiente": true o false, ' : ''}"pregunta": ${dec ? '"si suficiente es false, la pregunta para profundizar; si es true, null"' : last ? 'null' : '"una pregunta breve"'},${last && !dec ? '' : ' "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras: temas o situaciones posibles, no frases completas ni copias de la pregunta (ej. «en el trabajo», «miedo a decepcionar»)"], "punta_pregunta": "a qué apunta tu pregunta, uno de: ' + RD_PUNTA_T.join(', ') + '",'} "cierre": ${last && !lite ? (dec ? '"si suficiente es false, null; si es true, ' : '"') + (RD.n > 3 ? '4 o 5 frases, máximo 95 palabras"' : '3 o 4 frases, máximo 70 palabras"') : 'null'}, "tipo_cierre": ${last && !lite ? '"abierto" o "cerrado"' : 'null'}${last && !lite && full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}${last && !lite && escOn() ? ESC_JSON : ''}}`}`;
+${fin ? `{"cierre": "${RD.n > 3 ? '4 o 5 frases, máximo 95 palabras' : '3 o 4 frases, máximo 70 palabras'}", "tipo_cierre": "abierto" o "cerrado"${full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}${escOn() ? ESC_JSON : ''}${rdDeepCan() ? RD_DEEP_JSON : ''}}` : `{${cands ? (two ? '"id": "id exacto de la primera carta", "id2": "id exacto de la segunda carta", ' : '"id": "el id exacto de la carta elegida", ') + (RD.answers.length || (RD.puntas || []).length ? '"resono": "si, parcial, no o null", "puntas": [{"tipo": "uno de la lista", "texto": "hasta 8 palabras"}], "sigue": "el texto de la punta que sigue esta carta, o null", ' : '') : ''}"lectura": "${two ? '3 o 4 frases afirmativas, máximo 70 palabras, que lean las dos cartas juntas' : '2 o 3 frases afirmativas, máximo 45 palabras'}, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", ${dec ? '"suficiente": true o false, ' : ''}"pregunta": ${dec ? '"si suficiente es false, la pregunta para profundizar; si es true, null"' : last ? 'null' : '"una pregunta breve"'},${last && !dec ? '' : ' "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras: temas o situaciones posibles, no frases completas ni copias de la pregunta (ej. «en el trabajo», «miedo a decepcionar»)"], "punta_pregunta": "a qué apunta tu pregunta, uno de: ' + RD_PUNTA_T.join(', ') + '",'} "cierre": ${last && !lite ? (dec ? '"si suficiente es false, null; si es true, ' : '"') + (RD.n > 3 ? '4 o 5 frases, máximo 95 palabras"' : '3 o 4 frases, máximo 70 palabras"') : 'null'}, "tipo_cierre": ${last && !lite ? '"abierto" o "cerrado"' : 'null'}${last && !lite && full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}${last && !lite && escOn() ? ESC_JSON : ''}${last && !lite && rdDeepCan() ? RD_DEEP_JSON : ''}}`}`;
 }
 // --- azar con criterio: candidatas según la pregunta, la posición y los vínculos ---
 const RD_STOP = new Set('a al algo alguien algun alguna ante antes asi como con contra cual cuando de del desde donde dos el ella ellos en entre era es esa ese eso esta este esto estoy fue hace hacer hay la las le les lo los mas me mi mis mucho muy nada ni no nos o otra otro para pero poco por porque que quien se ser si sin sobre solo son su sus tan tanto te tengo tener tiene todo tu tus un una uno unos y ya yo vos sos estas queres quiero puedo hago siento siempre nunca cosa cosas vez veces cuesta cuestan'.split(' '));
@@ -9812,7 +9866,7 @@ async function rdStart(){
     // si la pregunta no es sobre la persona (cultura general, azar, tareas…), el oráculo lo dice y vuelve a pedir otra
     // modo NOA (v·30, pedido del usuario): antes de la primera carta, el oráculo repregunta hasta 3 veces para tener más contexto
     // tirada normal (v·33, pedido del usuario): una repregunta antes de la primera carta, para tener más contexto o saber dónde poner el foco
-    const npre = !RD.beta && !!(RD.api || RD.sample || RD.ollama) && STANDALONE, nnoa = document.body.classList.contains('janet');
+    const npre = !RD.beta && !RD.deep && !!(RD.api || RD.sample || RD.ollama) && STANDALONE, nnoa = document.body.classList.contains('janet');
     RD.noaPre = npre ? (nnoa ? {k:0} : {k:0, max:1, normal:true}) : null; RD.futuro = false; RD.qRe = '';
     const qp = rdQuipFor(q), gen = RD.gen = (RD.gen || 0) + 1, np = npre ? noaPreQ() : null;
     qp.then(o => { RD.speakPending = false; if (IMM.on && IMM.mode === 'ask' && !o.fuera && !npre){ if (!rdGrave(q)) oracleMood('glad', 2600); rdSpeak(o.t + ' Barajo las cartas.'); } });
@@ -9898,7 +9952,7 @@ function rdFinStart(c, lectura){
 function rdFinReady(){
   const c = RD.cards[RD.cards.length - 1], fl = RD.final || {}; let f = RD.finP;
   if (RD.beta || fl.cierre || !c || !f || f.uid !== c.data.uid || f.gen !== (RD.gen || 0)) return true;
-  const merge = r => { if (r && typeof r.cierre === 'string' && r.cierre.trim()) RD.final = Object.assign({}, fl, {cierre:r.cierre.trim(), tipo_cierre:r.tipo_cierre, practicas:r.practicas, escalon:r.escalon}); };
+  const merge = r => { if (r && typeof r.cierre === 'string' && r.cierre.trim()) RD.final = Object.assign({}, fl, {cierre:r.cierre.trim(), tipo_cierre:r.tipo_cierre, practicas:r.practicas, escalon:r.escalon, profundizar:r.profundizar}); };
   if (f.done && !f.fail){ merge(f.res); return true; }
   if (IMM.finWait) return false;
   IMM.finWait = true; IMM.yn = null; immInput(null); immSet({end:false}); const w = rdMsg('wait', 'Estoy juntando toda la tirada'), g = RD.gen || 0; OR.work = true;
@@ -10273,7 +10327,7 @@ $('#rdShowRes').addEventListener('click', rdShowResult);
 $('#rsClose').addEventListener('click', () => rdClose());
 $('#rsX').addEventListener('click', () => rdClose());
 $('#rsNew').addEventListener('click', () => { $('#rdResult').hidden = true; rdShowPanel(); rdNewTirada(); });
-function rdNewTirada(deep){ RD.deep = deep && deep.hist ? deep : null; track('nueva_tirada', {...(document.body.classList.contains('janet') ? {noa:1} : {}), ...(RD.deep ? {deep:RD.deep.hist.length} : {})}); TRK.t0 = Date.now(); musNext(); if (IMM.on){ immBlur(false); IMM.seq++; const fs = document.getElementById('fbSheet'); if (fs) fs.remove(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; IMM.yn = null; rdStopVoice(); RD.ext = {}; RD.cards = []; RD.answers = []; RD.puntas = []; RD.noaPre = null; RD.final = null; RD.esc = null; escShow(false); collect(); drawTiradaFelt(RD.n); setTirLayout(RD.n, false); return immQuestion(undefined, RD.deep ? IMM_DEEP_Q : undefined, !!RD.deep); } rdStopVoice(); rdRelatedClear(); RD.ext = {}; $('#rdSub').hidden = false; $('#rdTitle').hidden = false; drawTiradaFelt(RD.n); setTirLayout(RD.n, false); RD.cards = []; rdLog.innerHTML = ''; $('#rdEnd').hidden = true; $('#rdSetup').hidden = false; $('#rdQ').value = ''; $('#rdQ').focus(); collect(); rdGreet(); autoListen($('#rdQ')); }
+function rdNewTirada(deep){ IMM.deepPick = false; IMM.deepSug = null; RD.deep = deep && deep.hist ? deep : null; track('nueva_tirada', {...(document.body.classList.contains('janet') ? {noa:1} : {}), ...(RD.deep ? {deep:RD.deep.hist.length} : {})}); TRK.t0 = Date.now(); musNext(); if (IMM.on){ immBlur(false); IMM.seq++; const fs = document.getElementById('fbSheet'); if (fs) fs.remove(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; IMM.yn = null; rdStopVoice(); RD.ext = {}; RD.cards = []; RD.answers = []; RD.puntas = []; RD.noaPre = null; RD.final = null; RD.esc = null; escShow(false); collect(); drawTiradaFelt(RD.n); setTirLayout(RD.n, false); return immQuestion(undefined, RD.deep ? IMM_DEEP_Q : undefined, !!RD.deep); } rdStopVoice(); rdRelatedClear(); RD.ext = {}; $('#rdSub').hidden = false; $('#rdTitle').hidden = false; drawTiradaFelt(RD.n); setTirLayout(RD.n, false); RD.cards = []; rdLog.innerHTML = ''; $('#rdEnd').hidden = true; $('#rdSetup').hidden = false; $('#rdQ').value = ''; $('#rdQ').focus(); collect(); rdGreet(); autoListen($('#rdQ')); }
 
 /* ---------- tirada inmersiva: el texto flota sobre las estrellas, sin ventanas ni botones ---------- */
 // los campos de nombre, pregunta y respuesta pasan a flotar en la escena: conservan su dictado y sus atajos (Enter envía)
@@ -10457,6 +10511,7 @@ function finSatHTML(){
 // la onda chica que acompaña a las opciones que se pueden decir en voz alta (si hay micrófono)
 function immSegWave(){ return RD.noMic || RD.micBlocked ? '' : `<span class="seg-wave" aria-hidden="true">${'<i></i>'.repeat(56)}</span>`; }
 function immSet(o){
+  if (IMM.deepPick && (o.end === 'fin' || o.end === 'pfin')) o = {...o, end:'deep'};   // eligiendo sobre qué profundizar, las opciones no cambian
   IMM.sayNext = !!o.say;
   if ('title' in o) immText($('#immTitle'), o.title, true, undefined, o.say);
   if ('sub' in o) immText($('#immSub'), o.sub, true);
@@ -10469,9 +10524,9 @@ function immSet(o){
   }
   if ('ask' in o) immText($('#immAsk'), o.ask, true);
   if (o.end === 'start') [120, 760, 1600].forEach(ms => setTimeout(() => { if (IMM.l === 'h') immEye(); }, ms));
-  if ('end' in o) $('#imm').classList.toggle('seg', o.end === 'seguir' || o.end === 'pe' || o.end === 'yn' || o.end === 'yp');
+  if ('end' in o) $('#imm').classList.toggle('seg', o.end === 'seguir' || o.end === 'pe' || o.end === 'yn' || o.end === 'yp' || o.end === 'deep');
   // con opciones abajo: «pe» oculta siempre la línea de lo que dijiste; en celular, cualquier opción con botón (ver CSS)
-  if ('end' in o){ $('#imm').classList.toggle('pe', o.end === 'pe'); $('#imm').classList.toggle('yp', o.end === 'yp' || o.end === 'esc'); $('#imm').classList.toggle('ops', !!o.end && o.end !== 'start'); }
+  if ('end' in o){ $('#imm').classList.toggle('pe', o.end === 'pe'); $('#imm').classList.toggle('yp', o.end === 'yp' || o.end === 'esc'); $('#imm').classList.toggle('dp', o.end === 'deep'); document.body.classList.toggle('deep-pick', o.end === 'deep'); $('#imm').classList.toggle('ops', !!o.end && o.end !== 'start'); }
   if ('end' in o) immEndSet(o.end === 'yn' ? `<div class="pe-ops">${RD.beta === true || !RD.finalQ ? '' : `<p class="pe-q">${esc(RD.finalQ)}</p>`}<button class="imm-link imm-opt seg-btn" data-a="si">${esc(RD.beta === true ? 'Dame mi lectura final' : RD.finalB || 'Dame mi lectura final')}</button></div>`  + (RD.beta === true ? '' : immSegWave())
     : o.end === 'start' ? immHomeHTML()
     : o.end === 'intro' ? '<div class="pe-ops"><button class="imm-link imm-opt seg-btn" data-a="skipintro">Saltar intro</button></div>'
@@ -10479,6 +10534,7 @@ function immSet(o){
     : o.end === 'seguir' ? `<button class="imm-link imm-opt${RD.beta === true ? ' seg-btn' : ''}" data-a="seguir">${RD.noMic || RD.micBlocked || RD.beta === true ? 'Seguir' : (matchMedia('(pointer: coarse)').matches ? 'Hablá para responder o tocá para escribir tu respuesta' : 'Hablá para responder o clickeá para escribir tu respuesta')}</button>${RD.beta === true ? '' : immSegWave()}`
     : o.end === 'pe' ? `<div class="pe-ops">${IMM.peQ ? `<p class="pe-q">${esc(noaApe(IMM.peQ[0]))}</p>` : ''}<button class="imm-link imm-opt seg-btn" data-a="prof">${esc(IMM.peQ ? IMM.peQ[1] : 'Seguir')}</button></div>`
     : o.end === 'esc' ? `<div class="pe-ops"><p class="pe-q">${esc(ESC_Q)}</p><button class="imm-link imm-opt seg-btn" data-a="escala">Mostrame dónde estoy</button></div>`
+    : o.end === 'deep' ? `<div class="pe-ops"><p class="pe-q">¿Sobre cuál querés profundizar?<small class="dp-t">${esc(IMM.deepT || '')}</small></p>${IMM.deepSug ? `<button class="imm-link imm-opt seg-btn" data-a="deepsug">Profundizar en ${esc(cardName(IMM.deepSug.c))}</button>` : ''}</div><button class="imm-link imm-opt yp-back" data-a="deepno">Volver</button>`
     : o.end === 'fin' ? immFinEnd()
     : o.end === 'pfin' ? immFinEnd()
     : o.end === 'yp' ? `<div class="pe-ops"><p class="pe-q">${esc(immPrQ())}</p><button class="imm-link imm-opt seg-btn" data-a="si">Ver las prácticas</button></div><button class="imm-link imm-opt yp-back" data-a="cartas">Volver a mis cartas</button>${immSegWave()}`
@@ -10487,9 +10543,9 @@ function immSet(o){
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.classList.contains('soon')) return; const a = b.dataset.a; haptic(a === 'start' || a === 'free' || a === 'explore' ? 'magia' : 'tap');
   if (a === 'skipintro') return immIntroDone(true);
   if (a === 'escala') return escView(true);
-  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir'){ if (RD.noMic || RD.micBlocked || RD.beta === true) immYesNo('seguir'); else immTypeNow(); } else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'prof') immYesNo('profundizar'); else if (a === 'exp') immExpand(); else if (a === 'lect') immFinLectura(false); else if (a === 'cartas') immFinCartas(); else if (a === 'verpr') immShowPractices(); else if (a === 'share') immShare(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'notme'){ immNotMe(); immSet({end:'start'}); } else if (a === 'new') rdNewTirada(); else if (a === 'deep') rdDeepen(); else if (a === 'menu') immHome(); else rdClose(); });
+  if (a === 'si' || a === 'no') immYesNo(a === 'si' ? 'sí' : 'no'); else if (a === 'seguir'){ if (RD.noMic || RD.micBlocked || RD.beta === true) immYesNo('seguir'); else immTypeNow(); } else if (a === 'one'){ const c = (IMM.sel || [])[0]; if (c){ c.sel = false; IMM.sel = []; IMM.pickMax = 1; immPick(c); } } else if (a === 'prof') immYesNo('profundizar'); else if (a === 'exp') immExpand(); else if (a === 'lect') immFinLectura(false); else if (a === 'cartas') immFinCartas(); else if (a === 'verpr') immShowPractices(); else if (a === 'share') immShare(); else if (a === 'rot') immRotate(); else if (a === 'start'){ Sfx.init(); Sfx.magic(); immStart(); } else if (a === 'explore' || a === 'free'){ Sfx.init(); Sfx.magic(); immBootTo(a); } else if (a === 'notme'){ immNotMe(); immSet({end:'start'}); } else if (a === 'new') rdNewTirada(); else if (a === 'deep') immDeepPick(); else if (a === 'deepsug') rdDeepen(IMM.deepSug && IMM.deepSug.c); else if (a === 'deepno') immDeepBack(); else if (a === 'menu') immHome(); else rdClose(); });
 // sin micrófono (no hay, está bloqueado o no hay forma de dictar) la onda deja lugar al campo de texto
-var IMM_PH = {rdName:'Escribí tu nombre', rdQ:'Escribí tu pregunta', rdA:'Escribí tu respuesta'};
+var IMM_PH = {rdName:'Escribí tu nombre', get rdQ(){ try { return RD.deep && RD.deep.foco && IMM.l === 'a' ? 'Escribí tu respuesta' : 'Escribí tu pregunta'; } catch(e){ return 'Escribí tu pregunta'; } }, rdA:'Escribí tu respuesta'};   // profundizando, rdQ recibe la respuesta a la pregunta del oráculo
 function immMicSync(){
   if (!IMM_PH) return false;   // rdMicUI corre al cargar, antes de que exista este módulo
   const off = !!(RD.noMic || RD.micBlocked || (!SR && !STT.ok && STT.checked));
@@ -10598,6 +10654,9 @@ function immIntroFan(){
   if (IMM.fan && IMM.fan.length) immFanSwap([]);
   IMM.fan = out;
   const rg = IMM.ring = {C:sp0.p.clone().add(V(0, 0, R)), R, dt, n:out.length, span:out.length*dt, a:0, v:0};
+  // v2026.12.19·10 (pedido del usuario): el centro del anillo se fija antes de repartir (con la cámara destino), así las cartas
+  // llegan a su lugar definitivo y después giran todas juntas sin correrse de costado
+  const aim = immRingAim(rg); if (aim) rg.C.copy(aim);
   // v2026.12.19·2 (pedido del usuario): las cartas se reparten de a una, de izquierda a derecha, desde abajo y fuera de la pantalla:
   // salen rápido y la fricción las frena en su lugar del arco (easeOut), con un giro que se acomoda al llegar
   const down = V(0, -1, 0).applyQuaternion(camera.quaternion).normalize(), STEP = 125, DUR = 950;
@@ -10625,9 +10684,7 @@ function immIntroRing(dt){
   const rg = IMM.ring, fan = IMM.fan || [];
   if (!rg || !IMM.intro || fan.length !== rg.n || fan.some(c => c.anim)) return;
   rg.v += (IMM_RING_V - rg.v)*Math.min(1, dt*1.2); rg.a += rg.v*dt;
-  // v2026.12.05·13: la cámara se acomoda después de armar el anillo; el centro lo sigue para que la cresta quede en el medio de la
-  // pantalla y las cartas que entran y salen, a la misma altura
-  const tg = immRingAim(rg); if (tg) rg.C.lerp(tg, Math.min(1, dt*3));
+  // (v2026.12.05·13 el centro seguía a la cámara cada cuadro; desde v2026.12.19·10 queda fijo desde el reparto)
   fan.forEach((c, k) => { const th = immRingAng(rg, k); c.g.position.copy(immRingPos(rg, th)); c.g.rotation.set(Math.PI, th, 0); });
 }
 function immIntroDone(skip){
@@ -10675,8 +10732,11 @@ function immQuestion(name, aviso, deep){
   nsqReset();
   IMM.queue = []; IMM.sel = []; IMM.pickMax = 1; IMM.fin = null; RD.sat = 0;
   (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.pracView = null; IMM.rotBusy = false;
-  allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null; IMM.prac = []; IMM.pracBlur = null; IMM.sum = false; IMM.pr = null; IMM.frontY = 0; $('#imm').classList.remove('prl'); immPrClear(); immCardClose();
-  IMM.mode = 'ask'; IMM.slots = false; IMM.cnt = 0; IMM.xs = null; immHeard(''); immHistory(false); immInput(null); immLayout('c1'); defaultCam();
+  allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null; IMM.prac = []; IMM.pracBlur = null; IMM.pracFade = null; IMM.sum = false; IMM.pr = null; IMM.frontY = 0; $('#imm').classList.remove('prl'); immPrClear(); immCardClose();
+  IMM.mode = 'ask'; IMM.slots = false; IMM.cnt = 0; IMM.xs = null; immHeard(''); immHistory(false); immInput(null);
+  // profundizar (v2026.12.19·10): el oráculo pregunta directo por la carta elegida; con la respuesta se abre el abanico (rdStart)
+  if (deep && RD.deep && RD.deep.foco){ const q = RD.deep.foco.q; immLayout('a'); defaultCam(); immSay(q); immSet({title:esc(q), sub:'', lead:'', wait:'', ask:'', end:false, say:true}); $('#rdQ').value = ''; immInput('rdQ'); return; }
+  immLayout('c1'); defaultCam();
   // el oráculo, grande al centro, pide la pregunta; después sube y aparece el mazo, y recién ahí escucha
   // aviso: la pregunta anterior no era sobre la persona (rdStart); el oráculo lo explica y vuelve a pedir
   immSay(aviso || 'Preguntale a las cartas algo sobre vos.'); oaiPrefetch(innerWidth < 760 ? 'Sacá una carta.' : 'Elegí una carta.');
@@ -11363,9 +11423,9 @@ function immHome(){
   trkAbandono('inicio'); TRK.tid = ''; document.body.classList.remove('or-up');
   immMenu(false); closeDetail(); immCardClose(); AUTO.target = null; if (rdRec) rdRec.stop();
   const go = () => {
-    rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.sum = false; IMM.pr = null; RD.beta = false; RD.map = null; proMapShow(false); RD.esc = null; escShow(false); IMM.betaFb = null; document.body.classList.remove('rd-beta', 'rd-pro');
+    rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.deepPick = false; IMM.deepSug = null; IMM.sum = false; IMM.pr = null; RD.beta = false; RD.map = null; proMapShow(false); RD.esc = null; escShow(false); IMM.betaFb = null; document.body.classList.remove('rd-beta', 'rd-pro');
     allCards.forEach(c => { if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } });
-    (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.prac = []; IMM.pracBlur = null; IMM.pracView = null; immPrClear();
+    (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.prac = []; IMM.pracBlur = null; IMM.pracFade = null; IMM.pracView = null; immPrClear();
     allCards.forEach(c => { if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null;
     if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; IMM.cnt = 0; IMM.xs = null; immBlur(false);
     RD.cards = []; RD.answers = []; RD.puntas = []; RD.noaPre = null; RD.ext = {}; RD.final = null; collect();
@@ -11890,7 +11950,7 @@ function immPeekAway(){
   if (!IMM.peek) return; immPeekEnd();
   const down = V(0, -1, 0).applyQuaternion(camera.quaternion).normalize();
   (IMM.prac || []).forEach((c, j) => { c.anim = null; c.hideAt = performance.now() + 700 + j*50; moveTo(c, c.g.position.clone().addScaledVector(down, 8), c.g.rotation.clone(), {dur:650, delay:j*50}); });
-  IMM.prac = []; IMM.pracBlur = null;
+  IMM.prac = []; IMM.pracBlur = null; IMM.pracFade = null;
 }
 // volver a ver las cartas (antes de las prácticas: la mesa; con prácticas: la vista de la tirada)
 function immFinCartas(){
@@ -11904,7 +11964,15 @@ function rdShortDesc(c){
   return f.length > 70 ? f.slice(0, 68).replace(/\s+\S*$/, '') + '…' : f;
 }
 // las prácticas que todavía no salieron (por ejemplo, si cambiaste de vista mientras salían de a una)
-function immPracAll(){ IMM.pracBlur = null; document.querySelectorAll('#immPr .prc.p.wait').forEach(e => e.classList.remove('wait')); const pr = IMM.pr || []; for (let j = 0; j < pr.length; j++) if (!(IMM.prac || []).includes(pr[j].c)) immPlacePractices(pr, finY(), j); }
+// v2026.12.19·10 (pedido del usuario): una práctica desenfocada se vuelve nítida de a poco (IMM.pracFade: carta → inicio; renderScene
+// la dibuja nítida encima de su versión desenfocada con opacidad creciente, PRAC_FADE ms)
+const PRAC_FADE = 1100;
+function immPracSharp(c){
+  if (!IMM.pracBlur || !IMM.pracBlur.has(c)) return;
+  IMM.pracBlur.delete(c); if (!IMM.pracBlur.size) IMM.pracBlur = null;
+  (IMM.pracFade = IMM.pracFade || new Map()).set(c, performance.now());
+}
+function immPracAll(){ if (IMM.pracBlur) [...IMM.pracBlur].forEach(immPracSharp); document.querySelectorAll('#immPr .prc.p.wait').forEach(e => e.classList.remove('wait')); const pr = IMM.pr || []; for (let j = 0; j < pr.length; j++) if (!(IMM.prac || []).includes(pr[j].c)) immPlacePractices(pr, finY(), j); }
 function immPracticeSay(pr){ return 'Para llevar a la práctica: ' + pr.map(x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '')).join('. ') + '.'; }
 function immShowPractices(){
   escShow(false); IMM.yn = null; immInput(null); immCardClose(); const pr = IMM.pr || []; IMM.fin = IMM.fin || {};
@@ -11924,11 +11992,14 @@ function immShowPractices(){
   IMM.pracView = 'prac'; box.querySelectorAll('.prc.p').forEach((e, j) => { if (j > 0) e.classList.add('wait'); });
   requestAnimationFrame(() => box.classList.add('on'));
   const one = x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '') + '.', seq = IMM.seq;
-  const said = j => { const pe = document.querySelectorAll('#immPr .prc.p')[j]; if (pe) pe.classList.remove('wait'); if (IMM.pracBlur && pr[j]){ IMM.pracBlur.delete(pr[j].c); if (!IMM.pracBlur.size) IMM.pracBlur = null; } };
-  rdSpeak(pr.length ? 'Para llevar a la práctica: ' + one(pr[0]) : immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:'pfin'});
-  const step = j => { if (j >= pr.length) return; immAfterSpeech(() => {
+  const said = j => { const pe = document.querySelectorAll('#immPr .prc.p')[j]; if (pe) pe.classList.remove('wait'); if (pr[j]) immPracSharp(pr[j].c); };
+  // v2026.12.19·10 (pedido del usuario): las opciones de abajo (y las flechas del carrusel) aparecen recién cuando el oráculo
+  // terminó de decir todas las prácticas
+  rdSpeak(pr.length ? 'Para llevar a la práctica: ' + one(pr[0]) : immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:''});
+  const done = () => immAfterSpeech(() => { if (IMM.on && IMM.fin && IMM.seq === seq && IMM.fin.view === 'practicas' && !$('#immEnd [data-a="share"]')) immSet({end:'pfin'}); }, 500, 40000);
+  const step = j => { if (j >= pr.length){ done(); return; } immAfterSpeech(() => {
     if (!IMM.on || !IMM.fin || IMM.seq !== seq || !document.querySelector('#immPr .prc.p.wait')) return;
-    if (IMM.fin.view !== 'practicas' || IMM.pracView !== 'prac'){ immPracAll(); return; }   // si cambiaste de vista, las que faltan salen sin voz
+    if (IMM.fin.view !== 'practicas' || IMM.pracView !== 'prac'){ immPracAll(); if (IMM.fin.view === 'practicas') immSet({end:'pfin'}); return; }   // si cambiaste de vista, las que faltan salen sin voz
     said(j); rdSpeak(one(pr[j])); step(j + 1); }, 700, 40000); };
   step(1);
 }
@@ -11960,6 +12031,7 @@ const SEC_ICO = [
 ];
 const secIco = t => { const m = SEC_ICO.find(([re]) => re.test(t || '')); return `<svg class="imc-ico" viewBox="0 0 24 24" aria-hidden="true">${m ? m[1] : '<path d="M12 4l2 5.5 5.5 2-5.5 2L12 19l-2-5.5-5.5-2 5.5-2z"/>'}</svg>`; };
 function immCardOpen(c){
+  if (IMM.deepPick && RD.cards.includes(c)){ haptic('pick'); return rdDeepen(c); }   // eligiendo sobre qué profundizar, tocar una carta la elige
   track('abrir_carta', {carta:cardName(c)});
   const k = c.data.src || {}, cat = catById(c.data.cat), txt = t => esc(String(t || '')).replace(/\n/g, '<br>');
   let m = document.getElementById('immCard');
@@ -12106,7 +12178,7 @@ function immFocusFx(dt){
     }
   }
   // haz de luz sobre la carta señalada; las demás bajan un poco su brillo
-  const hc = IMM.on && !IMM.focus && IMM.hovT && immCardShown(IMM.hovT) ? IMM.hovT : null;
+  const hc = IMM.on && !IMM.focus && IMM.hovT && immCardShown(IMM.hovT) ? IMM.hovT : IMM.on && IMM.deepPick && IMM.deepSug && !IMM.focus && immCardShown(IMM.deepSug.c) ? IMM.deepSug.c : null;
   IMM.hovK = (IMM.hovK || 0) + ((hc ? 1 : 0) - (IMM.hovK || 0))*Math.min(1, dt*6);
   if (!IMM.beam && hc){
     const g = new THREE.PlaneGeometry(CW*2.1, CH*1.7); g.rotateX(-Math.PI/2);
@@ -12119,7 +12191,7 @@ function immFocusFx(dt){
     if (bc){ IMM.beam.position.set(bc.g.position.x, bc.g.position.y + T/2 + .01, bc.g.position.z); IMM.beam.scale.setScalar(bc.g.scale.x); }
     IMM.beam.material.opacity = IMM_SEMI.beam*IMM.hovK; IMM.beam.visible = IMM.hovK > .01;
   }
-  const dim = 1 - .2*IMM.hovK, list = [...RD.cards, ...(IMM.prac || []), ...Object.values(RD.ext || {}).flat().map(x => x && x.c).filter(Boolean)];
+  const dim = 1 - (IMM.deepPick ? .38 : .2)*IMM.hovK, list = [...RD.cards, ...(IMM.prac || []), ...Object.values(RD.ext || {}).flat().map(x => x && x.c).filter(Boolean)];
   for (const c of list){ const m = c.front.material; if (!m || !m.color) continue; m.color.setScalar((m.userData.k0 || 1)*(c === IMM.beamC && hc ? 1 : dim)); }
 }
 // en el final, alternar entre las prácticas (al frente, con la tirada desenfocada) y las cartas de la tirada

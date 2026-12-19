@@ -899,6 +899,17 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
   «no X, sino Y», «no es X, es Y», «no se trata de», arrancar con «Debajo…»/el nombre de la posición, terminar con «Quizás/Tal vez…») y, si
   encuentra, `rdTicFixText` le pide a Haiku (esfuerzo low, 6 s máx.; v·10 suma «X, no Y» y nombrar a la persona en tercera persona) que reescriba solo esas frases; si no llega o empeora, queda el
   original. Va en `rdAskFix` (precálculo, `rdNext`, cierre aparte), así casi siempre corre de fondo. Sin muletillas no hay llamada extra.
+- v2026.12.19·10 (pedidos del usuario):
+  - Prácticas: la que el oráculo empieza a leer se vuelve nítida de a poco (`immPracSharp` → `IMM.pracFade`; `renderScene` la deja abajo
+    desenfocada y `dofFade` la dibuja nítida encima con opacidad creciente, `PRAC_FADE` 1,1 s). Las opciones de abajo (y las flechas del
+    carrusel) aparecen recién cuando el oráculo terminó de decir todas las prácticas.
+  - Intro: el centro del anillo (`immRingAim`) se fija antes de repartir; las cartas llegan a su lugar y después giran juntas sin correrse
+    de costado (antes el centro seguía a la cámara cada cuadro).
+  - Profundizar: ya no empieza de cero con el mazo cerrado. `immDeepPick` vuelve a «Tu tirada» y pregunta «¿Sobre cuál querés profundizar?»
+    (`end:'deep'`, `IMM.deepPick`); el oráculo sugiere la carta clave (campo `profundizar` {carta, por_que, pregunta} de la consulta del cierre, `rdFinStart`/`rdFinReady`: misma
+    respuesta de la IA, sin llamadas extra; `RD_DEEP_P`, `rdDeepSug`) y la ilumina. Tocar una carta o «Profundizar en X» llama a
+    `rdDeepen(c)` (`RD.deep.foco`); la nueva tirada arranca con la pregunta concreta sobre esa carta (capa `a`, la respuesta va en `#rdQ`),
+    sin repregunta previa, y abre el abanico. `rdDeepLine` suma la carta elegida, su lectura y la pregunta. Evento `profundizar {n, sug, carta}`.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
