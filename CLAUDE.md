@@ -885,14 +885,21 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
   `rdTicsLine` en `rdPrompt` pide que cada lectura sume algo que la persona no dijo (sin devolverle sus palabras), sin arrancar con el nombre
   de la posición ni cerrar con «Quizás…», y le pasa los arranques ya usados; el nombre va como mucho una vez por tirada; el cierre no repite
   frases de las lecturas; el aviso de preguntas de futuro (`rdQuipFor`) ya no copia una fórmula fija; `rdPreQ` no pregunta siempre «¿con quién?».
-- v2026.12.19·5 (pedidos del usuario):
+- v2026.12.19·5 (misma auditoría): `rdPrompt` prohíbe también «no X, sino Y» (ninguna frase que niegue una idea para afirmar otra), no le agrega a
+  las personas que nombró datos que no dio (actual, pasado, cómo es) y el cierre repasa metáforas y verbos fuertes ya usados para no repetirlos.
+- v2026.12.19·6 (la última carta tardaba ~11 s de mediana real, contra ~1 s las demás): en la tirada inmersiva normal (`rdSplit`) la última carta
+  se pide sin cierre (`rdPrompt(..., 'card')`: carta, lectura y, si decide, `suficiente`) y apenas se conoce la carta (en `rdPrefetch` o en
+  `rdNext`) `rdFinStart` lanza otra consulta solo con cierre, tipo, prácticas y escalón (`rdPrompt(true, cands, false, 'fin')`, `RD.finP`, con la
+  caché del mazo). `immSummary` llama a `rdFinReady`: si el cierre no llegó, el oráculo piensa («Estoy juntando toda la tirada») y lo espera; si
+  falla, lo pide una vez más. Mismo costo total (dos consultas más chicas en vez de una grande). Dos cartas a la vez, beta y chat siguen igual.
+- v2026.12.19·7 (pedidos del usuario):
   - Prácticas: la que el oráculo empieza a leer se vuelve nítida de a poco (`immPracSharp` → `IMM.pracFade`; `renderScene` la deja abajo
     desenfocada y `dofFade` la dibuja nítida encima con opacidad creciente, `PRAC_FADE` 1,1 s). Las opciones de abajo (y las flechas del
     carrusel) aparecen recién cuando el oráculo terminó de decir todas las prácticas.
   - Intro: el centro del anillo (`immRingAim`) se fija antes de repartir; las cartas llegan a su lugar y después giran juntas sin correrse
     de costado (antes el centro seguía a la cámara cada cuadro).
   - Profundizar: ya no empieza de cero con el mazo cerrado. `immDeepPick` vuelve a «Tu tirada» y pregunta «¿Sobre cuál querés profundizar?»
-    (`end:'deep'`, `IMM.deepPick`); el oráculo sugiere la carta clave (campo `profundizar` {carta, por_que, pregunta} del cierre: misma
+    (`end:'deep'`, `IMM.deepPick`); el oráculo sugiere la carta clave (campo `profundizar` {carta, por_que, pregunta} de la consulta del cierre, `rdFinStart`/`rdFinReady`: misma
     respuesta de la IA, sin llamadas extra; `RD_DEEP_P`, `rdDeepSug`) y la ilumina. Tocar una carta o «Profundizar en X» llama a
     `rdDeepen(c)` (`RD.deep.foco`); la nueva tirada arranca con la pregunta concreta sobre esa carta (capa `a`, la respuesta va en `#rdQ`),
     sin repregunta previa, y abre el abanico. `rdDeepLine` suma la carta elegida, su lectura y la pregunta. Evento `profundizar {n, sug, carta}`.
