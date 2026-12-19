@@ -89,7 +89,7 @@ async function excluir(req, res) {
       if (x.e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', -Math.min(7200, Math.round(+d.seg) || 0)]);
       { const n = x.e === 'satisfaccion' ? Math.round(+d.nota) : 0, m = ['normal', 'especial', 'profunda'].includes(d.modo) ? d.modo : 'normal';
         if (n >= 1 && n <= 5) cmds.push(['HINCRBY', 'pt:tot', 'sat_sum', -n], ['HINCRBY', 'pt:tot', 'sat_' + n, -1], ['HINCRBY', 'pt:tot', `sat_${m}_n`, -1], ['HINCRBY', 'pt:tot', `sat_${m}_sum`, -n]);
-        const fb = x.e === 'satisfaccion' && ['descubri', 'parcial', 'sabia', 'no'].includes(d.fb) ? d.fb : '';
+        const fb = x.e === 'satisfaccion' && ['descubri', 'parcial', 'sabia', 'no', 'mas'].includes(d.fb) ? d.fb : '';
         if (fb) cmds.push(['HINCRBY', 'pt:tot', 'sat_fb_' + fb, -1], ['HINCRBY', 'pt:tot', `sat_${m}_fb_${fb}`, -1]); }
     }
     for (const dia of dias) cmds.push(['SREM', `pt:diav:${dia}`, id]);
@@ -140,7 +140,7 @@ async function insights(res) {
     // v·30: señales de previsibilidad (devoluciones, si resonó, «No sé» / «No me representa», cartas que más salen)
     const H = l => { const o = {}; for (let i = 0; i + 1 < (l || []).length; i += 2) o[l[i]] = +l[i + 1] || 0; return o; }, T = H(tt), C = Object.entries(H(ca)).sort((a, b) => b[1] - a[1]);
     const ctot = C.reduce((m, x) => m + x[1], 0), n = k => T[k] || 0;
-    const senales = `Devoluciones del final: descubrió algo ${n('sat_fb_descubri')}, parcialmente ${n('sat_fb_parcial')}, ya lo sabía ${n('sat_fb_sabia')}, no me representa ${n('sat_fb_no')}.
+    const senales = `Devoluciones del final: descubrió algo ${n('sat_fb_descubri')}, parcialmente ${n('sat_fb_parcial')}, ya lo sabía ${n('sat_fb_sabia')}, no me representa ${n('sat_fb_no')}, quiere profundizar más ${n('sat_fb_mas')}.
 ¿Le resonó la carta anterior? (lo juzga la IA con la respuesta siguiente, desde hace poco): sí ${n('resono_si')}, en parte ${n('resono_parcial')}, no ${n('resono_no')}.
 Durante la tirada: «No sé» ${n('op_nose')} y «No me representa» ${n('op_norep')} (respuestas por modo: normal ${n('resp_m_normal')}, NOA ${n('resp_m_noa')}, especial ${n('resp_m_especial')}, profunda ${n('resp_m_profunda')}).
 Cartas que más salen (de ${ctot}): ${C.slice(0, 15).map(([k, v]) => `${k} ${v}`).join(', ') || '(sin datos)'}.`;
@@ -150,7 +150,7 @@ Cartas que más salen (de ${ctot}): ${C.slice(0, 15).map(([k, v]) => `${k} ${v}`
     if (Q.length + R.length < 3) return res.status(400).json({ message: 'todavía hay muy pocas preguntas y respuestas guardadas (mínimo 3)' });
     const lineasQ = Q.map((x, i) => `Q${i + 1}. [${x.cat || '?'} · ${x.tono || '?'} · ${x.tema || '?'}${x.grave ? ' · DELICADA' : ''}] ${corto(x.q)}`).join('\n');
     const lineasR = R.map((x, i) => `R${i + 1}. [${x.emocion || '?'} · ${x.apertura || '?'} · ${x.tema || '?'}${x.cartas ? ' · cartas: ' + corto(x.cartas, 120) : ''}${x.grave ? ' · DELICADA' : ''}] Mesa: ${corto(x.pq, 200) || '—'} | Persona: ${corto(x.r)}`).join('\n');
-    const FBN = { parcial: 'tiene sentido parcialmente', no: 'no me representa', descubri: 'descubrió algo', sabia: 'ya lo sabía' };
+    const FBN = { parcial: 'tiene sentido parcialmente', no: 'no me representa', descubri: 'descubrió algo', sabia: 'ya lo sabía', mas: 'quiere profundizar más' };
     const lineasRV = RV.map((x, i) => `D${i + 1}. [${FBN[x.fb] || x.fb || '?'} · ${x.modo || '?'}] ${corto(x.texto)}`).join('\n');
     const prompt = `Sos analista de experiencia de Psicotarot, una mesa de cartas para reflexión personal (no predicción ni diagnóstico). En cada tirada la persona hace una pregunta inicial, la mesa saca cartas y le hace preguntas, y la persona responde. Abajo está todo lo guardado hasta ahora, anonimizado y sin datos de quién lo dijo: ${Q.length} preguntas iniciales, ${R.length} respuestas a las preguntas de la mesa (cada una con la pregunta de la mesa que la provocó)${RV.length ? ` y ${RV.length} devoluciones del final donde la persona contó qué no encajó` : ''}. Las respuestas con texto existen recién desde hace poco: si son pocas, decilo y no generalices de más.
 

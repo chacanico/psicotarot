@@ -864,6 +864,20 @@ Probado en la vista previa de la rama (`psicotarot-git-claude-project-d8bede-nic
 - Panel: quienes solo entraron (sin tirada, explorar ni mesa libre) no cuentan en los porcentajes de personas y van plegados al final
   de la tabla de personas (`.sinuso`).
 
+v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
+- Cartas de la tirada más grandes en compu (`immCam`: `frac` .4, .37 con texto; lectura con `top` .39).
+- Intro: el botón dice «Saltar intro» y las cartas del arco se reparten de a una desde abajo, fuera de cuadro, con aceleración y frenado
+  (`moveTo` con `ez:'out'`, `easeOut`; 950 ms, 125 ms entre cartas).
+- Final: «¿Cómo te resultó esta lectura?» grande y dorado; debajo, chicos, «Profundizar» y «Compartir» (`.fin-row2`, `.fin-sec2`) y
+  «Nueva tirada» como texto. La hoja de opciones va con el texto centrado y más grande en compu.
+- Profundizar (`rdDeepen`, `RD.deep`, hasta `RD_DEEP_MAX` = 2 veces): nueva tirada que guarda lo de la anterior (pregunta, cartas,
+  respuestas, cierre) y lo suma al prompt (`rdDeepLine`); no repite cartas (`rdDeepUsed`) y pregunta «¿Qué querés mirar más a fondo?».
+  También desde la opción «Quiero profundizar más» (`BETA_FB` `mas`). Evento `profundizar {n}`; `nueva_tirada` con `deep`.
+- «Dónde estás hoy»: escalones y textos más grandes (sobre todo en compu) y sin el velo extra (`#immEscVeil` ya no se prende).
+- «Escribir respuesta» (`#immTypeBtn`) debajo de la onda, como «Volver a hablar»: pasa a escribir (`immTypeNow`).
+- Transcripción en vivo (`#immLive`, `liveStart`/`liveClear`): mientras hablás, el dictado del navegador (gratis) muestra en grande lo
+  que va entendiendo; lo que vale sigue siendo la transcripción de OpenAI. No en iPhone/iPad ni en nombre/confirmaciones.
+
 ### Tirada especial (beta) — motor experimental, solo admin
 
 Sección `/* ---------- tirada especial (beta) ---------- */` de `index.html`; informe y resultados en `docs/auditoria-motor.md`.

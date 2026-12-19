@@ -382,7 +382,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
 const $ = s => document.querySelector(s), K = 'mesa-admin';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha = ts => ts ? new Date(+ts).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
-const NOM = {escala:'Vio la escala de conciencia', sugerir:'No sé qué preguntar', filtro:'La mesa filtró su pregunta', abandono:'Dejó la tirada', explorar_fin:'Terminó de explorar', espera:'Esperó una lectura', resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', aclarar:'La mesa le pidió aclarar una respuesta', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
+const NOM = {escala:'Vio la escala de conciencia', sugerir:'No sé qué preguntar', filtro:'La mesa filtró su pregunta', abandono:'Dejó la tirada', explorar_fin:'Terminó de explorar', espera:'Esperó una lectura', resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', aclarar:'La mesa le pidió aclarar una respuesta', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó (otra tirada sobre lo aprendido)', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
 // íconos de línea (SVG en el HTML, trazo con currentColor): pestañas, categorías, apertura, devoluciones e insights
 const IP = {
   barras:'<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>',
@@ -466,7 +466,7 @@ function ceros(root = document){
   root.querySelectorAll('td.n, .kpi b, .ins .card b, .hb .n, .fun .s').forEach(el => { const t = el.textContent.trim(); el.classList.toggle('cero', /^(0|0 %|0 · 0 %)$/.test(t)); });
   root.querySelectorAll('td').forEach(td => { if (!td.classList.contains('n') && td.children.length === 0 && td.textContent.trim() === '0') td.classList.add('cero'); });
 }
-const AP_IC = {evita:'ojoNo', breve:'corto', concreta:'lista', profunda:'hondo'}, FB_IC = {descubri:'foco', parcial:'medio', sabia:'tilde', no:'cruz'};
+const AP_IC = {evita:'ojoNo', breve:'corto', concreta:'lista', profunda:'hondo'}, FB_IC = {descubri:'foco', parcial:'medio', sabia:'tilde', no:'cruz', mas:'hondo'};
 const TAB_IC = {resumen:'barras', pyr:'charla', devol:'estrella', lugares:'pin', cartas:'cartas', apis:'chip', noa:'cerros', personas:'personas'};
 document.querySelectorAll('#tabs button').forEach(b => b.insertAdjacentHTML('afterbegin', ic(TAB_IC[b.dataset.tab])));
 $('#ref').insertAdjacentHTML('afterbegin', ic('recargar')); $('#out').insertAdjacentHTML('afterbegin', ic('salir'));
@@ -497,7 +497,7 @@ async function cargar(){
     [`<img src="ui/llama.png" alt="" style="width:24px; height:24px; vertical-align:-3px; margin-right:8px">${V.filter(v => v.noa > 0).length}`, `activaron el modo NOA (${T.noa_on || 0} veces, ${T.noa_off || 0} lo apagaron)`],
     [pct(T.tirada_noa || 0, (T.tirada || 0) + (T.nueva_tirada || 0)), `de las tiradas fueron en modo NOA (${T.tirada_noa || 0})`],
     // devolución «¿Cómo te resultó?»: % que descubrió algo, la distribución y por modo (las estrellas viejas, si hay, aparte)
-    (() => { const F = [['descubri', 'descubrió algo'], ['parcial', 'tiene sentido parcialmente'], ['sabia', 'ya lo sabía'], ['no', 'no lo representa']];
+    (() => { const F = [['descubri', 'descubrió algo'], ['parcial', 'tiene sentido parcialmente'], ['sabia', 'ya lo sabía'], ['no', 'no lo representa'], ['mas', 'quiere profundizar más']];
       const tot = F.reduce((m, [k]) => m + (+T['sat_fb_' + k] || 0), 0);
       return [tot ? pct(+T.sat_fb_descubri || 0, tot) : '—',
         `descubrió algo en la tirada (${tot} ${tot === 1 ? 'respuesta' : 'respuestas'}${tot ? ': ' + F.map(([k, t]) => (+T['sat_fb_' + k] || 0) + ' ' + t).join(' · ') : ''})`
@@ -748,7 +748,7 @@ function extras(j){
   hbars('#disp', Object.fromEntries(Object.entries(j.disp || {}).filter(([, n]) => +n > 0)), {pre:k => { const [d, so] = k.split('|'); return logoDev(d) + logoSO(so); }, label:k => { const [d, so] = k.split('|'); return `${so} · ${d}`; }});
   usoTabla(j, T);
   esperas(j); const em = $('#espMias'); if (em && !em.dataset.on){ em.dataset.on = 1; em.addEventListener('change', () => esperas(DATA)); }
-  const RV = j.reviews || [], RVN = {descubri:'Me hizo descubrir algo', parcial:'Tiene sentido parcialmente', sabia:'Es algo que ya sabía', no:'No me representa'};
+  const RV = j.reviews || [], RVN = {descubri:'Me hizo descubrir algo', parcial:'Tiene sentido parcialmente', sabia:'Es algo que ya sabía', no:'No me representa', mas:'Quiero profundizar más'};
   $('#rvN').textContent = RV.length ? `· ${RV.filter(x => x.e === 'satisfaccion').length} respuestas` : '';
   // agrupadas por día (el más reciente abierto), con cuántas hubo de cada respuesta y cuántas contaron qué no encajó
   const RVK = {...RVN, revision:'Contó qué no encajó'}, lista = x => String(x.cartas || '').split(/,\s*/).filter(Boolean);
@@ -815,7 +815,7 @@ function extras(j){
 const QK_NOM = {previa:'Antes de la 1.ª carta', seguir:'Después de una carta («Seguir»)', aclarar:'Aclarar una respuesta confusa', noa_previa:'NOA: antes de la 1.ª carta', noa_entre:'NOA: entre cartas', beta:'Especial o profunda'};
 const PASO_NOM = {intro:'En la intro', nombre:'Al pedirle el nombre', pregunta:'Antes de hacer su pregunta', respuesta:'Por responder una pregunta de la mesa', elegir:'Eligiendo carta',
   esperando_mesa:'Esperando que la mesa piense', leyendo:'Leyendo una carta', seguir:'En «Seguir», entre cartas', resumen:'Antes de pedir la lectura final', practicas:'Al ofrecerle prácticas'};
-const FB_NOM = {descubri:'Descubrió algo', parcial:'Tiene sentido en parte', sabia:'Ya lo sabía', no:'No me representa'};
+const FB_NOM = {descubri:'Descubrió algo', parcial:'Tiene sentido en parte', sabia:'Ya lo sabía', no:'No me representa', mas:'Quiere profundizar más'};
 const verKey = v => { const m = /v(\d{4})\.(\d\d)\.(\d\d)·(\d+)/.exec(v || ''); return m ? +(m[1] + m[2] + m[3]) * 1000 + +m[4] : 0; };
 const seFue = t => !t.fin && !!t.ab && t.ult === 'abandono';
 let CQ_VER = 0;
@@ -965,7 +965,7 @@ function pintarCalidad(){
   // tiradas de punta a punta: una fila por tirada con todo su recorrido, filtros y línea de tiempo (sin listas plegadas)
   const RT = {}; R.slice().reverse().forEach(x => (RT[x.tid] = RT[x.tid] || []).push(x)); Object.values(RT).forEach(l => l.sort((a, b) => (+a.n || 0) - (+b.n || 0)));
   const FIN_K = t => t.fb ? t.fb : seFue(t) ? 'fue' : t.fin ? 'fin' : 'abierta', FIN_N = {...FB_NOM, fue:'Se fue', fin:'Lectura final, sin devolución', abierta:'Sin final registrado'};
-  const FIN_I = {descubri:'foco', parcial:'medio', sabia:'tilde', no:'cruz', fue:'salir', fin:'estrella', abierta:'pulso'};
+  const FIN_I = {descubri:'foco', parcial:'medio', sabia:'tilde', no:'cruz', mas:'hondo', fue:'salir', fin:'estrella', abierta:'pulso'};
   const recorrido = t => { const q = Q.get(t.tid), rs = RT[t.tid] || [], rv = RV.filter(x => x.tid === t.tid);
     const items = [q ? `<li><b>Pregunta</b> <small>· ${esc(q.cat || '')}${q.tono ? ' · ' + esc(q.tono) : ''}</small><br><span class="qx"><span class="txt">${esc(q.q)}</span></span></li>` : '']
       .concat(+t.f_fuera || +t.f_incompleta ? [`<li><small>La mesa pidió otra pregunta (${+t.f_fuera ? 'fuera de tema' : 'incompleta'}).</small></li>`] : [])
@@ -988,7 +988,7 @@ const AP_NOM = {evita:'Evita o esquiva', breve:'Breve', concreta:'Concreta', pro
 // v·30: señales de previsibilidad (ver la nota de la pestaña Devoluciones)
 function pintarPrev(j){
   const T = j.tot || {}, n = k => +T[k] || 0, pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
-  const fbT = ['descubri', 'parcial', 'sabia', 'no'].reduce((m, k) => m + n('sat_fb_' + k), 0);
+  const fbT = ['descubri', 'parcial', 'sabia', 'no', 'mas'].reduce((m, k) => m + n('sat_fb_' + k), 0);
   const rs = n('resono_si') + n('resono_parcial') + n('resono_no');
   const MD = ['normal', 'noa', 'especial', 'profunda'], MN = {normal:'normal', noa:'NOA', especial:'especial', profunda:'profunda'};
   const rm = MD.reduce((m, k) => m + n('resp_m_' + k), 0), ops = n('op_nose') + n('op_norep');
