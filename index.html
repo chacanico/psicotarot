@@ -1231,7 +1231,7 @@ body.rd-beta.imm-on #immTop::after{content:'Tirada especial · beta'; position:f
 /* v·33 (pedido del usuario): el botón de cada paso es blanco translúcido, con desenfoque detrás y texto negro */
 .imm-end .imm-opt.seg-btn{font-size:1.05em; opacity:1; padding:.55em 2.2em; border:1px solid rgba(255,255,255,.55); border-radius:999px; background:rgba(255,255,255,.86); -webkit-backdrop-filter:blur(12px) saturate(1.2); backdrop-filter:blur(12px) saturate(1.2); color:#141020; box-shadow:0 6px 22px rgba(0,0,0,.28); transition:background .25s, border-color .25s, transform .25s}
 .imm-end .pe-ops{display:flex; gap:.8em; justify-content:center; flex-wrap:wrap}
-/* profundizar (v2026.12.19·7): la sugerencia del oráculo, el botón y «Volver», anclados abajo para que nunca se corten */
+/* profundizar (v2026.12.19·10): la sugerencia del oráculo, el botón y «Volver», anclados abajo para que nunca se corten */
 #imm.dp .imm-end{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 3.5dvh); flex-direction:column; align-items:center; row-gap:.35em; max-width:min(680px, 92vw); margin:0 auto; left:0; right:0}
 #imm.dp .pe-q .dp-t{display:block; margin-top:.3em; font-size:.8em; opacity:.78; line-height:1.35}
 #imm.dp .yp-back{font-size:.85em; opacity:.7}
@@ -2265,7 +2265,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.19·7</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.19·10</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6568,7 +6568,7 @@ function renderScene(dt){
   DOF.k += (DOF.want - DOF.k)*Math.min(1, (dt || .016)*3); if (DOF.k < .004) DOF.k = DOF.want ? DOF.k : 0;
   document.body.classList.toggle('imm-dof', IMM.on && DOF.k > .3);
   // v2026.12.18·4: las prácticas que el oráculo todavía no leyó (IMM.pracBlur) quedan en la capa desenfocada
-  // v2026.12.19·7: las que se están volviendo nítidas (IMM.pracFade) quedan abajo desenfocadas y se suman encima con opacidad t
+  // v2026.12.19·10: las que se están volviendo nítidas (IMM.pracFade) quedan abajo desenfocadas y se suman encima con opacidad t
   const fade = []; if (IMM.pracFade){ const now = performance.now(); IMM.pracFade.forEach((t0, c) => { const t = (now - t0)/PRAC_FADE; if (t >= 1) IMM.pracFade.delete(c); else fade.push([c, Math.max(0, t)]); }); if (!IMM.pracFade.size) IMM.pracFade = null; }
   const fan = DOF.k > 0 && IMM.on ? (IMM.focus ? [IMM.focus] : [...(IMM.fan || []), ...immFront().filter(c => (!IMM.pracBlur || !IMM.pracBlur.has(c)) && !fade.some(f => f[0] === c))]) : [];
   if (!fan.length && !(fade.length && DOF.k > 0 && IMM.on && !IMM.focus)){ renderer.render(scene, camera); return; }
@@ -9336,7 +9336,7 @@ function rdDeepLine(){
 }
 const rdDeepUsed = () => new Set(((RD.deep && RD.deep.hist) || []).flatMap(h => h.ids || []));
 const rdDeepOk = () => IMM.on && !RD.beta && !!RD.q && RD.cards.length > 0 && ((RD.deep && RD.deep.hist.length) || 0) < RD_DEEP_MAX;
-// v2026.12.19·7 (pedido del usuario): «Profundizar» ya no empieza de cero con el mazo cerrado. Vuelve a las cartas que salieron y
+// v2026.12.19·10 (pedido del usuario): «Profundizar» ya no empieza de cero con el mazo cerrado. Vuelve a las cartas que salieron y
 // pregunta sobre cuál; el oráculo sugiere la que considera clave (campo «profundizar» del cierre: misma respuesta de la IA, sin llamadas
 // extra) y la ilumina. Al elegir una (tocándola o con el botón), la nueva tirada arranca con una pregunta concreta sobre esa carta y,
 // con tu respuesta, el abanico se abre directo (sin la repregunta previa).
@@ -9889,7 +9889,7 @@ function rdPrefetch(){
   if (!IMM.on || !(RD.sample || RD.api || RD.ollama)) return;
   const pool = allDecks().flatMap(d => d.cards); if (!pool.length) return;
   const last = RD.cards.length + 1 >= RD.n, cands = rdDeckCands(pool);
-  const pre = RD.pre = {n:RD.cards.length, gen:RD.gen || 0, last, cands, p:rdAsk(rdPrompt(last, cands, false, last && rdSplit() ? 'card' : undefined)).catch(() => null)};
+  const pre = RD.pre = {n:RD.cards.length, gen:RD.gen || 0, last, cands, p:rdAskFix(rdPrompt(last, cands, false, last && rdSplit() ? 'card' : undefined)).catch(() => null)};
   pre.p.then(() => { pre.done = true; });   // immAutoPick espera esto para tocar la carta
   // apenas llega la lectura, se pide su voz: al tocar la carta, el oráculo arranca enseguida
   pre.p.then(res => {
@@ -9901,6 +9901,36 @@ function rdPrefetch(){
     if (last && !res.cierre && !(res.suficiente === false && res.pregunta && RD.cards.length + 1 < 5)) rdFinStart(t.c, res.lectura);   // el cierre se empieza a pensar ya
   });
 }
+// v2026.12.19·9: filtro de muletillas. Si una lectura o un cierre trae una construcción prohibida que el prompt no logró evitar
+// («no X, sino Y», «no es X, es Y», arrancar con «Debajo…» o el nombre de la posición, cerrar con «Quizás…»), Haiku reescribe solo
+// esas frases (esfuerzo bajo, 3,5 s máx.; si no llega, queda el texto original). Casi siempre corre de fondo (carta precalculada)
+const RD_TICS = [
+  [/\bno\b[^.;:!?]{0,90}?,?\s+sino\b/i, '«no X, sino Y»'],
+  [/\bno (es|son|era|fue)\b[^.;:!?]{1,70},\s*(es|son|era|fue)\b/i, '«no es X, es Y»'],
+  [/\bno se trata de\b/i, '«no se trata de…»'],
+  [/^\s*(debajo|lo que se ve es|hacia d[oó]nde ir|esta carta no confirma)/i, 'el arranque con el nombre de la posición'],
+  [/(^|[.!?]\s+)(quiz[aá]s?|tal vez)\b[^.!?]*[.!?]?\s*$/i, 'la última frase con «Quizás…»'],
+];
+const rdTicsIn = t => RD_TICS.filter(([re]) => re.test(String(t || ''))).map(([, d]) => d);
+async function rdTicFixText(t){
+  const hits = rdTicsIn(t); if (!hits.length || !STANDALONE || !RD.api) return t;
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 3500);
+  const prompt = `Este texto lo dice en voz alta el oráculo de una mesa de cartas de reflexión personal, en español rioplatense con voseo:
+«${t}»
+Tiene estas muletillas que no queremos: ${hits.join(', ')}. Reescribí solo las frases que las tienen, diciendo directo lo que se afirma (sin negar una idea para afirmar otra, sin arrancar con el nombre de la posición, sin terminar con «Quizás» ni «Tal vez»). Todo lo demás queda igual: mismo sentido, mismo largo aproximado, mismos nombres de cartas, sin agregar ideas ni preguntas.
+Respondé SOLO con JSON: {"t": "el texto completo corregido"}`;
+  try {
+    const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:noa(prompt), model:'claude-haiku-5-5', effort:'low'}), signal:ctl.signal});
+    const j = r.ok ? await r.json() : null, n = j && typeof j.t === 'string' ? j.t.trim() : '';
+    return n && n.length > t.length * .6 && n.length < t.length * 1.5 && rdTicsIn(n).length < hits.length ? n : t;
+  } catch(e){ return t; } finally { clearTimeout(tm); }
+}
+async function rdTicFix(res){
+  if (!res || RD.beta || typeof res !== 'object') return res;
+  const [l, c] = await Promise.all([typeof res.lectura === 'string' ? rdTicFixText(res.lectura) : null, typeof res.cierre === 'string' ? rdTicFixText(res.cierre) : null]);
+  if (l) res.lectura = l; if (c) res.cierre = c; return res;
+}
+const rdAskFix = prompt => rdAsk(prompt).then(rdTicFix);
 // v2026.12.19·6: la última carta se pide sin el cierre (se ve en ~4 s, como las demás) y el cierre, las prácticas y el escalón van en
 // otra consulta que arranca apenas se conoce la carta (`RD.finP`); immSummary la espera solo si todavía no llegó
 const rdSplit = () => IMM.on && !RD.beta && !!(RD.sample || RD.api || RD.ollama);
@@ -9911,7 +9941,7 @@ function rdFinStart(c, lectura){
   if (pushed){ RD.cards.push(c); RD.reads = RD.reads || []; RD.reads.push({c, role:rdRoles()[RD.cards.length - 1], lectura}); }
   try { prompt = rdPrompt(true, rdDeckCands(allDecks().flatMap(d => d.cards).filter(x => x !== c)), false, 'fin'); }
   finally { if (pushed){ RD.cards.pop(); RD.reads.pop(); } }
-  const f = RD.finP = {uid:c.data.uid, gen:g, p:rdAsk(prompt).catch(() => null)};
+  const f = RD.finP = {uid:c.data.uid, gen:g, p:rdAskFix(prompt).catch(() => null)};
   f.p.then(r => { f.done = true; f.res = r; f.fail = !(r && typeof r.cierre === 'string' && r.cierre.trim()); if (RD.finP === f && !f.fail) oaiPrefetch(r.cierre); });
   return f;
 }
@@ -9950,7 +9980,7 @@ async function rdNext(forced, slot){
     // la carta que elegiste del abanico es la que se lee; sin elección, la elige la mesa entre las candidatas
     if (forced) c = forced;   // (la vista clásica ya no lo usa; queda por compatibilidad)
     else {
-      res = pre ? await pre.p : await rdAsk(rdPrompt(last, cands, false, last && rdSplit() ? 'card' : undefined));
+      res = pre ? await pre.p : await rdAskFix(rdPrompt(last, cands, false, last && rdSplit() ? 'card' : undefined));
       if (gen !== (RD.gen || 0)){ wait.remove(); RD.busy = false; return; }
       if (!res && IMM.on && RD.api && RD.aiDown){ wait.remove(); RD.busy = false; return iaCaida(() => rdNext(forced, slot)); }
       const chosen = res && res.id && cands.find(t => t.c.data.uid === String(res.id).trim() && pool.includes(t.c));
@@ -10621,7 +10651,7 @@ function immIntroFan(){
   if (IMM.fan && IMM.fan.length) immFanSwap([]);
   IMM.fan = out;
   const rg = IMM.ring = {C:sp0.p.clone().add(V(0, 0, R)), R, dt, n:out.length, span:out.length*dt, a:0, v:0};
-  // v2026.12.19·7 (pedido del usuario): el centro del anillo se fija antes de repartir (con la cámara destino), así las cartas
+  // v2026.12.19·10 (pedido del usuario): el centro del anillo se fija antes de repartir (con la cámara destino), así las cartas
   // llegan a su lugar definitivo y después giran todas juntas sin correrse de costado
   const aim = immRingAim(rg); if (aim) rg.C.copy(aim);
   // v2026.12.19·2 (pedido del usuario): las cartas se reparten de a una, de izquierda a derecha, desde abajo y fuera de la pantalla:
@@ -10651,7 +10681,7 @@ function immIntroRing(dt){
   const rg = IMM.ring, fan = IMM.fan || [];
   if (!rg || !IMM.intro || fan.length !== rg.n || fan.some(c => c.anim)) return;
   rg.v += (IMM_RING_V - rg.v)*Math.min(1, dt*1.2); rg.a += rg.v*dt;
-  // (v2026.12.05·13 el centro seguía a la cámara cada cuadro; desde v2026.12.19·7 queda fijo desde el reparto)
+  // (v2026.12.05·13 el centro seguía a la cámara cada cuadro; desde v2026.12.19·10 queda fijo desde el reparto)
   fan.forEach((c, k) => { const th = immRingAng(rg, k); c.g.position.copy(immRingPos(rg, th)); c.g.rotation.set(Math.PI, th, 0); });
 }
 function immIntroDone(skip){
@@ -10701,7 +10731,7 @@ function immQuestion(name, aviso, deep){
   (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.pracView = null; IMM.rotBusy = false;
   allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null; IMM.prac = []; IMM.pracBlur = null; IMM.pracFade = null; IMM.sum = false; IMM.pr = null; IMM.frontY = 0; $('#imm').classList.remove('prl'); immPrClear(); immCardClose();
   IMM.mode = 'ask'; IMM.slots = false; IMM.cnt = 0; IMM.xs = null; immHeard(''); immHistory(false); immInput(null);
-  // profundizar (v2026.12.19·7): el oráculo pregunta directo por la carta elegida; con la respuesta se abre el abanico (rdStart)
+  // profundizar (v2026.12.19·10): el oráculo pregunta directo por la carta elegida; con la respuesta se abre el abanico (rdStart)
   if (deep && RD.deep && RD.deep.foco){ const q = RD.deep.foco.q; immLayout('a'); defaultCam(); immSay(q); immSet({title:esc(q), sub:'', lead:'', wait:'', ask:'', end:false, say:true}); $('#rdQ').value = ''; immInput('rdQ'); return; }
   immLayout('c1'); defaultCam();
   // el oráculo, grande al centro, pide la pregunta; después sube y aparece el mazo, y recién ahí escucha
@@ -11931,7 +11961,7 @@ function rdShortDesc(c){
   return f.length > 70 ? f.slice(0, 68).replace(/\s+\S*$/, '') + '…' : f;
 }
 // las prácticas que todavía no salieron (por ejemplo, si cambiaste de vista mientras salían de a una)
-// v2026.12.19·7 (pedido del usuario): una práctica desenfocada se vuelve nítida de a poco (IMM.pracFade: carta → inicio; renderScene
+// v2026.12.19·10 (pedido del usuario): una práctica desenfocada se vuelve nítida de a poco (IMM.pracFade: carta → inicio; renderScene
 // la dibuja nítida encima de su versión desenfocada con opacidad creciente, PRAC_FADE ms)
 const PRAC_FADE = 1100;
 function immPracSharp(c){
@@ -11960,7 +11990,7 @@ function immShowPractices(){
   requestAnimationFrame(() => box.classList.add('on'));
   const one = x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '') + '.', seq = IMM.seq;
   const said = j => { const pe = document.querySelectorAll('#immPr .prc.p')[j]; if (pe) pe.classList.remove('wait'); if (pr[j]) immPracSharp(pr[j].c); };
-  // v2026.12.19·7 (pedido del usuario): las opciones de abajo (y las flechas del carrusel) aparecen recién cuando el oráculo
+  // v2026.12.19·10 (pedido del usuario): las opciones de abajo (y las flechas del carrusel) aparecen recién cuando el oráculo
   // terminó de decir todas las prácticas
   rdSpeak(pr.length ? 'Para llevar a la práctica: ' + one(pr[0]) : immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:''});
   const done = () => immAfterSpeech(() => { if (IMM.on && IMM.fin && IMM.seq === seq && IMM.fin.view === 'practicas' && !$('#immEnd [data-a="share"]')) immSet({end:'pfin'}); }, 500, 40000);

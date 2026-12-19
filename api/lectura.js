@@ -32,6 +32,10 @@ export default async function handler(req, res) {
   // solo se aceptan los modelos de la lista; sin la clave de admin, solo el de por defecto o Haiku
   const pedido = body && body.model, libre = pedido === POR_DEFECTO || pedido === 'claude-haiku-5-5' || esAdmin(req);
   const model = libre && MODELOS.some(m => m.id === pedido) ? pedido : POR_DEFECTO;
+  // esfuerzo (v2026.12.19·7): Sonnet 5.5 y Haiku 5.5 piensan solos (adaptive) si no se dice nada; el pensamiento se cobra como salida y
+  // en algunas cartas sumaba ~9 s y 5 veces más tokens de salida (1391 contra ~270, medido en la vista previa). Por defecto «medium»:
+  // misma calidad en las pruebas, ~3 s. Se puede pedir otro en `effort`
+  const effort = ['low', 'medium', 'high'].includes(body && body.effort) ? body.effort : 'medium';
 
   // pide la respuesta; si no llega como JSON válido, intenta repararla y, si no alcanza, le pide a la IA que la corrija
   const ask = messages => fetch('https://api.anthropic.com/v1/messages', {
@@ -40,6 +44,7 @@ export default async function handler(req, res) {
     body: JSON.stringify({
       model,
       max_tokens: 4000,   // la tirada profunda devuelve un estado más largo; solo se cobra lo que se usa
+      ...(effort ? { output_config: { effort } } : {}),
       system: mazo ? [{ type: 'text', text: SISTEMA }, { type: 'text', text: mazo, cache_control: { type: 'ephemeral' } }] : SISTEMA,
       messages,
     }),
@@ -63,7 +68,7 @@ export default async function handler(req, res) {
     }
     const tok = j => uso('lectura', model, { in: ((j.usage || {}).input_tokens || 0) + ((j.usage || {}).cache_read_input_tokens || 0) + ((j.usage || {}).cache_creation_input_tokens || 0), out: (j.usage || {}).output_tokens });
     await tok(first.j);
-    if (mazo) console.log('lectura: caché del mazo', JSON.stringify({ leido: (first.j.usage || {}).cache_read_input_tokens || 0, escrito: (first.j.usage || {}).cache_creation_input_tokens || 0 }));
+    if (mazo) console.log('lectura: caché del mazo', JSON.stringify({ leido: (first.j.usage || {}).cache_read_input_tokens || 0, escrito: (first.j.usage || {}).cache_creation_input_tokens || 0, salida: (first.j.usage || {}).output_tokens || 0, texto: textOf(first.j).length, effort, ms: Date.now() - t0 }));
     const text = textOf(first.j);
     let out = parse(text), corrigio = false;
     if (!out) {
