@@ -2270,7 +2270,7 @@ body.janet #immLead b.kw{color:#ffc27a}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.19·13</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.19·14</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9909,9 +9909,15 @@ function rdPrefetch(){
 // v2026.12.19·13 (pedido del usuario): la lectura final va en dos párrafos (lo que se ve | cómo seguir) y con 2 a 4 palabras clave
 // resaltadas (síntomas, sesgos o acciones). La IA las marca con **…** en el mismo cierre (sin llamadas extra); la voz, compartir y las
 // analíticas usan el texto sin marcas (finPlain) y la pantalla las muestra resaltadas (finHTML)
-const RD_FIN_FORMA = 'Escribí el cierre en dos partes separadas por un párrafo aparte (\\n\\n dentro del texto): primero lo que se ve (el patrón, el análisis) y después cómo seguir (qué mirar o hacer ahora). Marcá con **doble asterisco** entre 2 y 4 palabras o frases cortas clave (hasta 4 palabras cada una, sin cambiar el texto): un síntoma o algo del cuerpo, un sesgo o creencia que se repite, o la acción clave para seguir.';
+const RD_FIN_FORMA = 'Es obligatorio: escribí el cierre en dos partes separadas por un párrafo aparte (\\n\\n dentro del texto): primero lo que se ve (el patrón, el análisis) y después cómo seguir (qué mirar o hacer ahora). Marcá con **doble asterisco** entre 2 y 4 palabras o frases cortas clave (hasta 4 palabras cada una, sin cambiar el texto): un síntoma o algo del cuerpo, un sesgo o creencia que se repite, o la acción clave para seguir.';
 const finPlain = t => String(t || '').replace(/\*\*/g, '');
-const finHTML = t => String(t || '').trim().split(/\n\s*\n|\\n\\n/).map(p => p.trim()).filter(Boolean)
+// si la IA no separó los párrafos, se corta antes de la primera frase que propone cómo seguir (o antes de la última)
+const FIN_SIGUE = /^(\*\*)?(el pr[oó]ximo paso|lo que sigue|para seguir|un paso|antes de|prob[aá]|te propongo|pod[eé]s|anim[aá]te|mir[aá]|fijate|separ[aá]|empez[aá]|hoy|esta semana|la pr[oó]xima vez|cuando vuelva|cuando aparezca|tom[aá]|anot[aá]|escrib[ií]|pregunt[aá]te|intent[aá]|dej[aá]|permit[ií]te|eleg[ií]|busc[aá]|registr[aá]|not[aá]|volv[eé])/i;
+const finParts = t => { const s = String(t || '').trim(), ps = s.split(/\n\s*\n|\\n\\n/).map(p => p.trim()).filter(Boolean); if (ps.length > 1) return ps;
+  const f = s.match(/[^.!?]+[.!?]+[»"]?\s*/g) || [s]; if (f.length < 3) return [s];
+  let i = f.findIndex((x, j) => j >= Math.ceil(f.length / 3) && FIN_SIGUE.test(x.trim())); if (i < 0) i = f.length - 1;
+  return [f.slice(0, i).join('').trim(), f.slice(i).join('').trim()]; };
+const finHTML = t => finParts(t)
   .map(p => '<span class="fin-par">' + esc(p).replace(/\*\*([^*\n]{1,60}?)\*\*/g, '<b class="kw">$1</b>').replace(/\*\*/g, '') + '</span>').join('');
 // v2026.12.19·9: filtro de muletillas. Si una lectura o un cierre trae una construcción prohibida que el prompt no logró evitar
 // («no X, sino Y», «no es X, es Y», arrancar con «Debajo…» o el nombre de la posición, cerrar con «Quizás…»), Haiku reescribe solo
