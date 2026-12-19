@@ -2265,7 +2265,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.19·11</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.19·12</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9908,7 +9908,7 @@ const RD_TICS = [
   [/\bno\b[^.;:!?]{0,90}?,?\s+sino\b/i, '«no X, sino Y»'],
   [/\bno (es|son|era|fue)\b[^.;:!?]{1,70},\s*(es|son|era|fue)\b/i, '«no es X, es Y»'],
   [/\bno se trata de\b/i, '«no se trata de…»'],
-  [/^\s*(debajo|lo que se ve es|hacia d[oó]nde ir|esta carta no confirma)/i, 'el arranque con el nombre de la posición'],
+  [/^\s*(debajo|lo que se ve es|hacia d[oó]nde ir|esta carta no confirma)/i, 'la primera frase arranca con «Debajo…», «Lo que se ve es…», «Hacia dónde ir…» o «Esta carta no confirma…»: sacá esas palabras y empezá directo por la idea'],
   [/(^|[.!?]\s+)(quiz[aá]s?|tal vez)\b[^.!?]*[.!?]?\s*$/i, 'la última frase con «Quizás…»'],
   [/,\s*no\s+(sobre|el|la|los|las|lo|de|del|en|a|al|para|un|una|con)\b[^.;:!?,]{0,45}[.!?]/i, '«X, no Y» al final de una frase'],
 ];
@@ -9920,7 +9920,7 @@ async function rdTicFixText(t){
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
   const prompt = `Este texto lo dice en voz alta el oráculo de una mesa de cartas de reflexión personal, en español rioplatense con voseo:
 «${t}»
-Tiene estas muletillas que no queremos: ${hits.join(', ')}. Reescribí solo las frases que las tienen, diciendo directo lo que se afirma (sin negar una idea para afirmar otra, sin arrancar con el nombre de la posición, sin terminar con «Quizás» ni «Tal vez»). Todo lo demás queda igual: mismo sentido, mismo largo aproximado, mismos nombres de cartas, sin agregar ideas ni preguntas.
+Tiene estas muletillas que no queremos: ${hits.join(', ')}. Corregí TODAS (si queda una, no sirve). Reescribí solo las frases que las tienen, diciendo directo lo que se afirma (sin negar una idea para afirmar otra, sin arrancar con el nombre de la posición, sin terminar con «Quizás» ni «Tal vez»). Todo lo demás queda igual: mismo sentido, mismo largo aproximado, mismos nombres de cartas, sin agregar ideas ni preguntas.
 Respondé SOLO con JSON: {"t": "el texto completo corregido"}`;
   try {
     const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:noa(prompt), model:'claude-haiku-5-5', effort:'low'}), signal:ctl.signal});
