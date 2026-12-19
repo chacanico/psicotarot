@@ -914,6 +914,18 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
     respuesta de la IA, sin llamadas extra; `RD_DEEP_P`, `rdDeepSug`) y la ilumina. Tocar una carta o «Profundizar en X» llama a
     `rdDeepen(c)` (`RD.deep.foco`); la nueva tirada arranca con la pregunta concreta sobre esa carta (capa `a`, la respuesta va en `#rdQ`),
     sin repregunta previa, y abre el abanico. `rdDeepLine` suma la carta elegida, su lectura y la pregunta. Evento `profundizar {n, sug, carta}`.
+- v2026.12.19·15 (pedidos del usuario; Figma «Psicotarot», sección «Lectura completa · una sola gran tirada», nodo 299:5995, y sus comentarios):
+  - Profundizar: para elegir se ven todas las cartas, también las de práctica (`rdDeepAll`), en una grilla continua de hasta 3 de ancho
+    (`immFrontGrid`, `immDeepRow`: guarda dónde estaba cada una para «Volver»). Una práctica también se puede profundizar.
+  - Mientras el oráculo hace la pregunta sobre la carta elegida, esa carta queda de fondo, desenfocada (`#deepBg`, `deepBgSync`). Ya en la
+    nueva tirada, a la izquierda queda «Venís de» con la tirada anterior y la elegida destacada (`#deepStrip`, `deepStripSync`).
+  - `rdDeepLine`: el tema sigue siendo la pregunta original; profundizar es bajar a la raíz (historia, mandatos familiares…) y conectar las
+    dos capas; las prácticas apuntan al origen más que al síntoma. Sin llamadas extra a la IA.
+  - Las profundizaciones se acumulan como una sola gran tirada (`rdLayers`; `RD.deep.hist` guarda cartas con su lectura, prácticas y foco).
+    El final del carrusel solo tiene «Ver lectura completa» (`.fin-full`) → `#immFull` (`immFullOpen`): tu pregunta, la lectura final,
+    todas las cartas por capa («Tu pregunta» / «Profundizaste en X»; tocar una abre su detalle con «Profundizar en esta carta»), las
+    prácticas de todas las capas y recién ahí «¿Cómo te resultó esta lectura?», Profundizar y Compartir (secundarios) y Nueva tirada.
+    En compu, dos columnas. Evento `lectura_completa {capas}`.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
