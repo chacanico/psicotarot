@@ -885,6 +885,8 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
   `rdTicsLine` en `rdPrompt` pide que cada lectura sume algo que la persona no dijo (sin devolverle sus palabras), sin arrancar con el nombre
   de la posición ni cerrar con «Quizás…», y le pasa los arranques ya usados; el nombre va como mucho una vez por tirada; el cierre no repite
   frases de las lecturas; el aviso de preguntas de futuro (`rdQuipFor`) ya no copia una fórmula fija; `rdPreQ` no pregunta siempre «¿con quién?».
+- v2026.12.19·5 (misma auditoría): `rdPrompt` prohíbe también «no X, sino Y» (ninguna frase que niegue una idea para afirmar otra), no le agrega a
+  las personas que nombró datos que no dio (actual, pasado, cómo es) y el cierre repasa metáforas y verbos fuertes ya usados para no repetirlos.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
