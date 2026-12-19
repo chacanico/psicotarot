@@ -887,6 +887,11 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
   frases de las lecturas; el aviso de preguntas de futuro (`rdQuipFor`) ya no copia una fórmula fija; `rdPreQ` no pregunta siempre «¿con quién?».
 - v2026.12.19·5 (misma auditoría): `rdPrompt` prohíbe también «no X, sino Y» (ninguna frase que niegue una idea para afirmar otra), no le agrega a
   las personas que nombró datos que no dio (actual, pasado, cómo es) y el cierre repasa metáforas y verbos fuertes ya usados para no repetirlos.
+- v2026.12.19·6 (la última carta tardaba ~11 s de mediana real, contra ~1 s las demás): en la tirada inmersiva normal (`rdSplit`) la última carta
+  se pide sin cierre (`rdPrompt(..., 'card')`: carta, lectura y, si decide, `suficiente`) y apenas se conoce la carta (en `rdPrefetch` o en
+  `rdNext`) `rdFinStart` lanza otra consulta solo con cierre, tipo, prácticas y escalón (`rdPrompt(true, cands, false, 'fin')`, `RD.finP`, con la
+  caché del mazo). `immSummary` llama a `rdFinReady`: si el cierre no llegó, el oráculo piensa («Estoy juntando toda la tirada») y lo espera; si
+  falla, lo pide una vez más. Mismo costo total (dos consultas más chicas en vez de una grande). Dos cartas a la vez, beta y chat siguen igual.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
