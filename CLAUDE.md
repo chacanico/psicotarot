@@ -897,7 +897,7 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
   traer `effort`: low, medium, high) y anota en los logs tokens de salida, largo del texto, esfuerzo y ms.
 - v2026.12.19·9 (pedido del usuario): filtro de muletillas. `rdTicsIn` busca en lecturas y cierres de la tirada normal y NOA (`RD_TICS`:
   «no X, sino Y», «no es X, es Y», «no se trata de», arrancar con «Debajo…»/el nombre de la posición, terminar con «Quizás/Tal vez…») y, si
-  encuentra, `rdTicFixText` le pide a Haiku (esfuerzo low, 3,5 s máx.) que reescriba solo esas frases; si no llega o empeora, queda el
+  encuentra, `rdTicFixText` le pide a Haiku (esfuerzo low, 6 s máx.; v·10 suma «X, no Y» y nombrar a la persona en tercera persona) que reescriba solo esas frases; si no llega o empeora, queda el
   original. Va en `rdAskFix` (precálculo, `rdNext`, cierre aparte), así casi siempre corre de fondo. Sin muletillas no hay llamada extra.
 
 ### Tirada especial (beta) — motor experimental, solo admin
