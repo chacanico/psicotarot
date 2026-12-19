@@ -2039,6 +2039,11 @@ button.ex2-foot{width:100%}
   .ex2-it.nl b{font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){ .ex2, .ex2-sl, #ex2Det{transition:none} .ex2-desc.chg{animation:none} }
+/* v2026.12.19·13: lectura final en dos párrafos y con palabras clave resaltadas */
+#immLead .fin-par{display:block}
+#immLead .fin-par + .fin-par{margin-top:.75em}
+#immLead b.kw{font-weight:inherit;color:#f4d58d;text-shadow:0 0 14px rgba(244,213,141,.35)}
+body.janet #immLead b.kw{color:#ffc27a}
 </style>
 </head>
 <body>
@@ -2265,7 +2270,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.19·12</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.19·13</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9364,7 +9369,7 @@ function rdDeepen(c){
   const s = IMM.deepSug && IMM.deepSug.c === c ? IMM.deepSug : null; IMM.deepPick = false; IMM.deepSug = null;
   const D = RD.deep || {hist:[]}, cl = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 260), i = RD.cards.indexOf(c), rd = (RD.reads || [])[i];
   D.hist.push({q:cl(RD.q), cartas:RD.cards.map(cardName), ids:RD.cards.map(c => c.data.uid), resp:(RD.answers || []).map(a => cl(a.a)).filter(Boolean).slice(-5),
-    cierre:cl(RD.final && (RD.final.cierre || RD.final.lectura))});
+    cierre:cl(finPlain(RD.final && (RD.final.cierre || RD.final.lectura)))});
   D.foco = {carta:cardName(c), why:s ? s.why : '', lect:cl(rd && rd.lectura), q:s && s.q ? s.q : `Volvamos a ${cardName(c)}. ¿Qué parte de eso querés entender mejor?`};
   track('profundizar', {n:D.hist.length, sug:s ? 1 : 0, carta:cardName(c)});
   rdNewTirada(D);
@@ -9449,7 +9454,7 @@ ${rdPuntasLine()}
 ${rdPrevLine(cands)}
 ${rdDeepLine()}
 ${fin ? `\n${mz ? `Para las prácticas elegí entre las cartas de la ${RD_MAZO_TAG} del principio que no salieron.` : full ? `Cartas que quedan en el mazo, para las prácticas:\n${candList}` : ''}\n\n${choose}` : cands ? `\n${mz ? rdMazoRef(cands, idx, role) : `${full ? `Mazo completo: las ${cands.length} cartas que quedan (id: nombre (categoría) — de qué se trata). Para la carta ${idx+1} (posición «${role}») considerá TODAS, no solo las primeras` : `Candidatas para la carta ${idx+1} (posición «${role}»)`}:\n${candList}`}\n\n${choose}\n${two ? 'Después interpretá las dos cartas juntas, en una sola lectura que las relacione entre sí.' : 'Después interpretá la carta elegida en su posición.'}` : two ? `\nInterpretá juntas las cartas ${idx+1} y ${idx+2}, en una sola lectura que las relacione entre sí.` : `\nInterpretá la carta ${idx+1} en su posición.`}${fin ? '' : ' Relacionala con la pregunta, con lo que respondió la persona y con las cartas anteriores (usá los vínculos si los hay).'}
-${last && lite ? (dec ? RD_DECIDE + '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : last ? (dec ? RD_DECIDE + '\n' : '') + (RD.n > 3 ? `La tirada se amplió a ${RD.n} cartas: el cierre puede ser un poco más rico e integrar todas. ` : '') + (dec ? 'Si es suficiente, escribí un cierre' : fin ? 'Escribí el cierre' : 'Es la última carta: además escribí un cierre') + ': un resumen final de toda la tirada, que integre las cartas y lo que la persona contó, y la deje con un panorama claro. El cierre no repite frases ni imágenes de las lecturas (tampoco de la de esta carta): antes de escribirlo, repasá cada metáfora, comparación y verbo fuerte que ya usaste y no vuelvas a ninguno, ni reformulado ni vuelve a contar lo que dijo la persona: con palabras nuevas, nombra el patrón que se ve al juntar todo y suma una idea que todavía no se dijo. Si mencionás a alguien que la persona nombró, decí quién es con sus mismas palabras y no «él» o «ella». Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta.' + ((RD.puntas || []).length ? ' Integrá en el cierre las puntas que abrió la persona, con sus palabras; lo que dijo que no le resonó no lo afirmes.' : '') + (dec ? '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : RD_PREG_PROF}${last && !lite && full ? `\nAdemás, para cerrar, elegí del mazo cartas que la persona pueda llevar a la práctica (preferí las de ${RD_PRACT_CATS.join(', ')}), que no hayan salido y que respondan a lo que apareció en la tirada: entre 1 y 3. Lo normal es 1 o 2; 3 solo si cada una responde a algo distinto y relevante de toda la tirada.${dec ? ' Solo si es suficiente; si no, practicas va vacío.' : ''}` : ''}${last && !lite && escOn() ? escPrompt(dec) : ''}${last && !lite && rdDeepCan() ? '\n' + RD_DEEP_P + (dec ? ' Solo si es suficiente; si no, profundizar va null.' : '') : ''}
+${last && lite ? (dec ? RD_DECIDE + '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : last ? (dec ? RD_DECIDE + '\n' : '') + (RD.n > 3 ? `La tirada se amplió a ${RD.n} cartas: el cierre puede ser un poco más rico e integrar todas. ` : '') + (dec ? 'Si es suficiente, escribí un cierre' : fin ? 'Escribí el cierre' : 'Es la última carta: además escribí un cierre') + ': un resumen final de toda la tirada, que integre las cartas y lo que la persona contó, y la deje con un panorama claro. El cierre no repite frases ni imágenes de las lecturas (tampoco de la de esta carta): antes de escribirlo, repasá cada metáfora, comparación y verbo fuerte que ya usaste y no vuelvas a ninguno, ni reformulado ni vuelve a contar lo que dijo la persona: con palabras nuevas, nombra el patrón que se ve al juntar todo y suma una idea que todavía no se dijo. Si mencionás a alguien que la persona nombró, decí quién es con sus mismas palabras y no «él» o «ella». Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta. ' + RD_FIN_FORMA + ((RD.puntas || []).length ? ' Integrá en el cierre las puntas que abrió la persona, con sus palabras; lo que dijo que no le resonó no lo afirmes.' : '') + (dec ? '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : RD_PREG_PROF}${last && !lite && full ? `\nAdemás, para cerrar, elegí del mazo cartas que la persona pueda llevar a la práctica (preferí las de ${RD_PRACT_CATS.join(', ')}), que no hayan salido y que respondan a lo que apareció en la tirada: entre 1 y 3. Lo normal es 1 o 2; 3 solo si cada una responde a algo distinto y relevante de toda la tirada.${dec ? ' Solo si es suficiente; si no, practicas va vacío.' : ''}` : ''}${last && !lite && escOn() ? escPrompt(dec) : ''}${last && !lite && rdDeepCan() ? '\n' + RD_DEEP_P + (dec ? ' Solo si es suficiente; si no, profundizar va null.' : '') : ''}
 
 Respondé SOLO con JSON válido, sin texto antes ni después. Dentro de los textos no uses comillas dobles: si citás algo, usá «comillas latinas».
 ${fin ? `{"cierre": "${RD.n > 3 ? '4 o 5 frases, máximo 95 palabras' : '3 o 4 frases, máximo 70 palabras'}", "tipo_cierre": "abierto" o "cerrado"${full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}${escOn() ? ESC_JSON : ''}${rdDeepCan() ? RD_DEEP_JSON : ''}}` : `{${cands ? (two ? '"id": "id exacto de la primera carta", "id2": "id exacto de la segunda carta", ' : '"id": "el id exacto de la carta elegida", ') + (RD.answers.length || (RD.puntas || []).length ? '"resono": "si, parcial, no o null", "puntas": [{"tipo": "uno de la lista", "texto": "hasta 8 palabras"}], "sigue": "el texto de la punta que sigue esta carta, o null", ' : '') : ''}"lectura": "${two ? '3 o 4 frases afirmativas, máximo 70 palabras, que lean las dos cartas juntas' : '2 o 3 frases afirmativas, máximo 45 palabras'}, SIN preguntas: la pregunta va solo en el campo pregunta y no se repite ni se anticipa en la lectura", ${dec ? '"suficiente": true o false, ' : ''}"pregunta": ${dec ? '"si suficiente es false, la pregunta para profundizar; si es true, null"' : last ? 'null' : '"una pregunta breve"'},${last && !dec ? '' : ' "ejemplos": ["2 o 3 pistas de respuesta de 1 a 4 palabras: temas o situaciones posibles, no frases completas ni copias de la pregunta (ej. «en el trabajo», «miedo a decepcionar»)"], "punta_pregunta": "a qué apunta tu pregunta, uno de: ' + RD_PUNTA_T.join(', ') + '",'} "cierre": ${last && !lite ? (dec ? '"si suficiente es false, null; si es true, ' : '"') + (RD.n > 3 ? '4 o 5 frases, máximo 95 palabras"' : '3 o 4 frases, máximo 70 palabras"') : 'null'}, "tipo_cierre": ${last && !lite ? '"abierto" o "cerrado"' : 'null'}${last && !lite && full ? ', "practicas": [{"id": "id exacto de la carta", "por_que": "una frase de hasta 14 palabras: qué hacer con ella"}]' : ''}${last && !lite && escOn() ? ESC_JSON : ''}${last && !lite && rdDeepCan() ? RD_DEEP_JSON : ''}}`}`;
@@ -9901,6 +9906,13 @@ function rdPrefetch(){
     if (last && !res.cierre && !(res.suficiente === false && res.pregunta && RD.cards.length + 1 < 5)) rdFinStart(t.c, res.lectura);   // el cierre se empieza a pensar ya
   });
 }
+// v2026.12.19·13 (pedido del usuario): la lectura final va en dos párrafos (lo que se ve | cómo seguir) y con 2 a 4 palabras clave
+// resaltadas (síntomas, sesgos o acciones). La IA las marca con **…** en el mismo cierre (sin llamadas extra); la voz, compartir y las
+// analíticas usan el texto sin marcas (finPlain) y la pantalla las muestra resaltadas (finHTML)
+const RD_FIN_FORMA = 'Escribí el cierre en dos partes separadas por un párrafo aparte (\\n\\n dentro del texto): primero lo que se ve (el patrón, el análisis) y después cómo seguir (qué mirar o hacer ahora). Marcá con **doble asterisco** entre 2 y 4 palabras o frases cortas clave (hasta 4 palabras cada una, sin cambiar el texto): un síntoma o algo del cuerpo, un sesgo o creencia que se repite, o la acción clave para seguir.';
+const finPlain = t => String(t || '').replace(/\*\*/g, '');
+const finHTML = t => String(t || '').trim().split(/\n\s*\n|\\n\\n/).map(p => p.trim()).filter(Boolean)
+  .map(p => '<span class="fin-par">' + esc(p).replace(/\*\*([^*\n]{1,60}?)\*\*/g, '<b class="kw">$1</b>').replace(/\*\*/g, '') + '</span>').join('');
 // v2026.12.19·9: filtro de muletillas. Si una lectura o un cierre trae una construcción prohibida que el prompt no logró evitar
 // («no X, sino Y», «no es X, es Y», arrancar con «Debajo…» o el nombre de la posición, cerrar con «Quizás…»), Haiku reescribe solo
 // esas frases (esfuerzo bajo, 6 s máx.; si no llega, queda el texto original). Casi siempre corre de fondo (carta precalculada)
@@ -9920,7 +9932,7 @@ async function rdTicFixText(t){
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
   const prompt = `Este texto lo dice en voz alta el oráculo de una mesa de cartas de reflexión personal, en español rioplatense con voseo:
 «${t}»
-Tiene estas muletillas que no queremos: ${hits.join(', ')}. Corregí TODAS (si queda una, no sirve). Reescribí solo las frases que las tienen, diciendo directo lo que se afirma (sin negar una idea para afirmar otra, sin arrancar con el nombre de la posición, sin terminar con «Quizás» ni «Tal vez»). Todo lo demás queda igual: mismo sentido, mismo largo aproximado, mismos nombres de cartas, sin agregar ideas ni preguntas.
+Tiene estas muletillas que no queremos: ${hits.join(', ')}. Corregí TODAS (si queda una, no sirve). Reescribí solo las frases que las tienen, diciendo directo lo que se afirma (sin negar una idea para afirmar otra, sin arrancar con el nombre de la posición, sin terminar con «Quizás» ni «Tal vez»). Conservá los **doble asterisco** y los párrafos aparte tal cual. Todo lo demás queda igual: mismo sentido, mismo largo aproximado, mismos nombres de cartas, sin agregar ideas ni preguntas.
 Respondé SOLO con JSON: {"t": "el texto completo corregido"}`;
   try {
     const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:noa(prompt), model:'claude-haiku-5-5', effort:'low'}), signal:ctl.signal});
@@ -9945,7 +9957,7 @@ function rdFinStart(c, lectura){
   try { prompt = rdPrompt(true, rdDeckCands(allDecks().flatMap(d => d.cards).filter(x => x !== c)), false, 'fin'); }
   finally { if (pushed){ RD.cards.pop(); RD.reads.pop(); } }
   const f = RD.finP = {uid:c.data.uid, gen:g, p:rdAskFix(prompt).catch(() => null)};
-  f.p.then(r => { f.done = true; f.res = r; f.fail = !(r && typeof r.cierre === 'string' && r.cierre.trim()); if (RD.finP === f && !f.fail) oaiPrefetch(r.cierre); });
+  f.p.then(r => { f.done = true; f.res = r; f.fail = !(r && typeof r.cierre === 'string' && r.cierre.trim()); if (RD.finP === f && !f.fail) oaiPrefetch(finPlain(r.cierre)); });
   return f;
 }
 // true si el final ya se puede mostrar; si no, espera el cierre (o lo vuelve a pedir una vez) y vuelve a llamar a immSummary
@@ -11626,9 +11638,9 @@ function immFinLectura(first){
   IMM.yn = null; immInput(null); immCardClose(); IMM.fin = IMM.fin || {}; IMM.fin.view = 'lectura';
   immLayout('f'); const text = IMM.sumText || '';
   if (first){
-    rdSpeak(text); immSet({title:'', sub:'', ask:'', lead:RD.beta && RD.finalHTML ? RD.finalHTML : esc(text), big:true, end:false, say:!(RD.beta && RD.finalHTML)});
+    rdSpeak(finPlain(text)); immSet({title:'', sub:'', ask:'', lead:RD.beta && RD.finalHTML ? RD.finalHTML : finHTML(text), big:true, end:false, say:!(RD.beta && RD.finalHTML)});
     immAfterSpeech(() => { if (IMM.fin && IMM.fin.view === 'lectura'){ if (RD.esc && !IMM.fin.escSeen){ immSet({end:'esc'}); rdSpeak(ESC_Q); } else if ((IMM.pr || []).length) immAskPractices(); else immSet({end:'fin'}); } }, 1800, 90000);
-  } else { if ((IMM.prac || []).length) immFrontOut(); $('#immLead').classList.add('fast'); IMM.fin.lt = true; immSet({title:'', sub:'', ask:'', lead:RD.beta && RD.finalHTML ? RD.finalHTML : esc(text), big:true, fast:true, end:'fin'}); }
+  } else { if ((IMM.prac || []).length) immFrontOut(); $('#immLead').classList.add('fast'); IMM.fin.lt = true; immSet({title:'', sub:'', ask:'', lead:RD.beta && RD.finalHTML ? RD.finalHTML : finHTML(text), big:true, fast:true, end:'fin'}); }
 }
 // tirada especial: el final va por secciones. Arriba el oráculo, debajo el apartado y su texto, y abajo sus cartas en 3D: las que
 // tienen que ver entran desde abajo y las demás salen de cuadro (el resumen las muestra todas, también las prácticas). A los
@@ -12270,7 +12282,7 @@ async function immShare(){
   g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `400 30px ${F}`; g.fillText(new Date().toLocaleDateString('es-AR', {day:'numeric', month:'long', year:'numeric'}), W/2, 218);
   // las cartas en abanico (hasta 5)
   const cs = RD.cards.slice(0, 5), n = cs.length || 1, imgOf = c => c.data.comp || (c.front.material.map && c.front.material.map.image) || null;
-  const cierre = String((RD.final && RD.final.cierre) || IMM.sumText || '').trim();
+  const cierre = finPlain((RD.final && RD.final.cierre) || IMM.sumText || '').trim();
   let cw = n <= 3 ? 330 : n === 4 ? 270 : 235, sz = 46, L = [];
   const fit = () => { L = lines(cierre, sz); return (cw*CH/CW + n*16) + 84 + 44 + 70 + L.length*sz*1.36; };
   // se achica primero la letra y después las cartas, hasta que todo entre entre el encabezado (260) y el pie (H - 200)
@@ -12372,7 +12384,7 @@ function immPrUpdate(){
 const _pc2 = new THREE.Vector3(), _pc3 = new THREE.Vector3();
 function immNoPractices(){
   IMM.yn = null; immInput(null); immLayout('s');
-  immSet({title:'', lead:esc(IMM.sumText || ''), big:true, end:true});
+  immSet({title:'', lead:finHTML(IMM.sumText || ''), big:true, end:true});
 }
 // de 1 a 3 cartas prácticas (las elige la IA con la última carta; sin IA, las más cercanas a la tirada)
 function immPracticeList(){

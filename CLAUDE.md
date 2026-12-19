@@ -900,6 +900,9 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
   encuentra, `rdTicFixText` le pide a Haiku (esfuerzo low, 6 s máx.; v·10 suma «X, no Y» y nombrar a la persona en tercera persona) que reescriba solo esas frases; si no llega o empeora, queda el
   original. Va en `rdAskFix` (precálculo, `rdNext`, cierre aparte), así casi siempre corre de fondo. Sin muletillas no hay llamada extra.
 - v2026.12.19·12: el filtro de muletillas le explica a Haiku cómo sacar el arranque «Debajo…» (antes solo sacaba el «Quizás» final) y le pide corregir todas.
+- v2026.12.19·13 (pedido del usuario): la lectura final va en dos párrafos (lo que se ve | cómo seguir) con 2 a 4 palabras clave resaltadas en dorado
+  (síntomas, sesgos o acciones). El prompt del cierre (`RD_FIN_FORMA`) pide `\n\n` y marcas `**…**`, sin llamadas extra; `finHTML` las muestra
+  (`.fin-par`, `b.kw`) y `finPlain` las saca para la voz, compartir y las analíticas. El filtro de muletillas las conserva.
 - v2026.12.19·10 (pedidos del usuario):
   - Prácticas: la que el oráculo empieza a leer se vuelve nítida de a poco (`immPracSharp` → `IMM.pracFade`; `renderScene` la deja abajo
     desenfocada y `dofFade` la dibuja nítida encima con opacidad creciente, `PRAC_FADE` 1,1 s). Las opciones de abajo (y las flechas del
