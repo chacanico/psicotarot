@@ -7,7 +7,7 @@
 import { db, dbListo, uso } from './_datos.js';
 
 const EVENTOS = new Set(['visita', 'tirada', 'explorar', 'mesa_libre', 'pregunta', 'respuesta', 'aclarar', 'carta', 'dos_cartas', 'sumar_carta', 'expandir',
-  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono', 'espera', 'filtro', 'abandono', 'explorar_fin', 'sugerir']);
+  'ampliar', 'profundizar', 'abrir_carta', 'lectura_final', 'practicas', 'compartir', 'nueva_tirada', 'noa_on', 'noa_off', 'satisfaccion', 'revision', 'resono', 'espera', 'filtro', 'abandono', 'explorar_fin', 'sugerir', 'escala']);
 const TMODOS = ['normal', 'especial', 'profunda', 'noa'];
 const SAT_FB = ['descubri', 'parcial', 'sabia', 'no'];
 // v2026.12.08·7: tipo de la pregunta de la mesa (qk), a qué punta apuntaba (qp) y en qué paso dejó la tirada quien se fue
@@ -199,7 +199,7 @@ export default async function handler(req, res) {
     if (e === 'carta' && d.carta) cmds.push(['HINCRBY', 'pt:cartas', d.carta, 1]);
     if ((e === 'ampliar' || e === 'profundizar') && d.carta) cmds.push(['HINCRBY', 'pt:ampliadas', d.carta, 1]);
     if (e === 'lectura_final' && d.seg) cmds.push(['HINCRBY', 'pt:tot', 'seg_final', Math.min(7200, Math.round(+d.seg) || 0)]);
-    if (e === 'respuesta' && d.modo) cmds.push(['HINCRBY', 'pt:tot', 'resp_' + (d.modo === 'voz' ? 'voz' : 'texto'), 1]);
+    if (e === 'respuesta' && d.modo) cmds.push(['HINCRBY', 'pt:tot', 'resp_' + (d.modo === 'voz' || d.modo === 'opcion' ? d.modo : 'texto'), 1]);
     // v·30: respuestas por modo de tirada, y cuántas fueron «No sé» / «No me representa» (en total y por modo)
     const tmodo = TMODOS.includes(d.tmodo) ? d.tmodo : '', op = ['nose', 'norep'].includes(d.op) ? d.op : '';
     if (e === 'respuesta' && tmodo) cmds.push(['HINCRBY', 'pt:tot', 'resp_m_' + tmodo, 1]);
@@ -270,7 +270,7 @@ export default async function handler(req, res) {
       // igual que las preguntas: sin el id de la persona y con la hora redondeada
       cmds.push(['LPUSH', 'pt:respuestas', JSON.stringify({ t: Math.floor(ts / 3600e3) * 3600e3, dia, r: c.anonima, pq: c.pq, cat: c.cat, tema: c.tema, emocion: c.emocion,
         apertura: c.apertura, grave: c.grave, ia: c.ia, cartas: String(raw.lista || '').slice(0, 200), n: +d.n || 0, palabras: d.palabras || 0,
-        modo: d.modo === 'voz' ? 'voz' : 'texto', noa: !!d.noa, tmodo, op, pais, dev, tid, ver, qk, qp })], ['LTRIM', 'pt:respuestas', 0, 1999]);
+        modo: d.modo === 'voz' || d.modo === 'opcion' ? d.modo : 'texto', noa: !!d.noa, tmodo, op, pais, dev, tid, ver, qk, qp })], ['LTRIM', 'pt:respuestas', 0, 1999]);
       if (c.emocion) cmds.push(['HINCRBY', 'pt:resp_emo', c.emocion, 1]);
       if (c.apertura) cmds.push(['HINCRBY', 'pt:resp_ap', c.apertura, 1]);
       if (c.tema) cmds.push(['HINCRBY', 'pt:resp_temas', c.tema, 1]);

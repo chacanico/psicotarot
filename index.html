@@ -98,6 +98,16 @@ body.ia-caida-on .oracle{z-index:65}
 .imm-end .fin-share:hover, .imm-end .fin-share:focus-visible{transform:translateY(-1px); filter:brightness(1.05); box-shadow:0 12px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5); outline:none}
 .imm-end .fin-share .imm-ico{width:1em; height:1em}
 body.janet .imm-end .fin-share{background:linear-gradient(180deg, #F0A65A, #D9782F); color:#2a1206}
+/* v2026.12.18·4: la devolución es el botón principal (dorado) y «Compartir», el secundario (contorno) */
+.beta-fb.fb-main{margin:0}
+#immEnd .beta-fb.fb-main .beta-op{display:none}
+#immEnd .beta-fb.fb-main > span.fb-q{pointer-events:auto; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; min-width:min(320px, 78vw); margin:0; padding:.75em 1.8em; border:0; border-radius:999px; font-size:1.08rem;
+  background:linear-gradient(180deg, #F5D58A, #E2B45C); color:#2a1d0e; box-shadow:0 8px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.5); transition:transform .2s, box-shadow .2s, filter .2s}
+#immEnd .beta-fb.fb-main > span.fb-q:hover, #immEnd .beta-fb.fb-main > span.fb-q:focus-visible{transform:translateY(-1px); filter:brightness(1.05); outline:none}
+body.janet #immEnd .beta-fb.fb-main > span.fb-q{background:linear-gradient(180deg, #F0A65A, #D9782F); color:#2a1206}
+.imm-end .beta-fb.fb-main + .fin-share, .imm-end .fin-share:not(:first-child){background:rgba(20,12,34,.35); color:rgba(255,255,255,.88); border:1px solid rgba(243,230,196,.38); box-shadow:none; font-size:.98em; padding:.55em 1.6em; min-width:min(240px, 64vw)}
+body.janet .imm-end .fin-share:not(:first-child){background:rgba(40,16,6,.35); color:#fff}
+@media (max-width:759px){ #immEnd .beta-fb.fb-main > span.fb-q{font-size:1rem; padding:.6em 1.6em; min-width:0; width:calc(100vw - 136px)} }
 .imm-car{position:fixed; inset:0; z-index:9; pointer-events:none; opacity:0; transition:opacity .5s ease}
 .imm-car.on{opacity:1}
 .imm-car .car-a{position:absolute; top:50%; translate:0 -50%; width:52px; height:52px; border-radius:50%; display:grid; place-items:center; cursor:pointer; pointer-events:auto;
@@ -1010,6 +1020,8 @@ body.imm-on .imm{opacity:1}
 @media (max-width:759px){ .imm-end .nsq-ops{gap:.6em .6em} .imm-end .nsq-ops .seg-btn, .imm-end .nsq-ops > .nsq-gh{flex:1 1 0; justify-content:center; min-width:0; padding:.5em .6em; font-size:.95em} .imm-end .nsq-more .nsq-gh{font-size:.95em; padding:.5em 1.2em} }
 /* tirada especial (beta) */
 .imm-sub .beta-ops{display:flex; justify-content:center; gap:.6em; margin-top:.8em; pointer-events:auto}
+.imm-sub .ex-ops{flex-wrap:wrap; max-width:min(680px, 92vw); margin-left:auto; margin-right:auto}
+.imm-sub .ex-ops .beta-op{font-size:.86em; color:rgba(255,255,255,.82); padding:.45em 1.05em}
 .beta-op{pointer-events:auto; font:inherit; font-size:.82em; color:rgba(255,255,255,.72); background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:.35em .95em; cursor:pointer; transition:background .2s, color .2s}
 .beta-op:hover, .beta-op:focus-visible{color:#fff; background:rgba(255,255,255,.14); outline:none}
 .fin-sat{display:none}
@@ -1103,6 +1115,28 @@ body.rd-beta.rd-pro.imm-on #immTop::after{content:'Tirada profunda · beta'}
   .imm-esc .es-l{width:340px}
   .imm-esc .es-p{flex:none; max-height:100%; text-align:left; font-size:clamp(16px, 2.1dvh, 20px); width:min(38vw, 400px)}
   .imm-esc .es-cs{justify-content:flex-start}
+}
+/* v2026.12.18·4 (pedido del usuario): la escala para todos, con escalones y textos más grandes */
+.imm-esc .es-h{font-size:clamp(24px, 3.6dvh, 38px)}
+.imm-esc .es-hint{font-size:15px}
+.imm-esc .es-l{gap:clamp(3px, .6dvh, 7px)}
+.imm-esc .es-s{height:clamp(28px, 4.3dvh, 48px); font-size:clamp(16px, 2.2dvh, 21px); color:rgba(255,255,255,.75)}
+.imm-esc .es-m{font-size:clamp(13px, 1.8dvh, 17px)}
+.imm-esc .es-u{height:18px; font-size:12.5px}
+.imm-esc .es-p{font-size:18px; line-height:1.42}
+.imm-esc .es-p h5{font-size:15px}
+.imm-esc .es-tag, .imm-esc .es-dt{font-size:15px}
+.imm-esc .es-dn{font-size:30px}
+.imm-esc .es-cs span{font-size:15.5px}
+@media (max-width:759px){
+  .imm-esc .es-h{font-size:24px}
+  .imm-esc .es-l{width:min(calc(100vw - 120px), 360px)}
+  .imm-esc .es-s{height:clamp(24px, 3.3dvh, 32px); font-size:16px}
+  .imm-esc .es-p{font-size:17px}
+}
+@media (min-width:760px){
+  .imm-esc .es-l{width:400px}
+  .imm-esc .es-p{font-size:clamp(18px, 2.4dvh, 22px); width:min(40vw, 460px)}
 }
 .imm-map{position:fixed; left:max(16px, 7vw); right:max(16px, 7vw); top:max(205px, 23dvh); bottom:max(205px, 23dvh); z-index:9; display:flex; flex-direction:column; gap:10px; opacity:0; pointer-events:none; transition:opacity .5s ease; font-family:'IM Fell DW Pica', Georgia, serif; color:#fff}
 .imm-map.on{opacity:1; pointer-events:auto}
@@ -1758,8 +1792,8 @@ body.fin-cards .beta-fb .beta-op{display:none}
   .imm-car .car-a, body.fin-car .imm-car .car-a{top:47dvh; bottom:auto; translate:0 -50%}
   /* opciones del final: Compartir, ¿Cómo te resultó?, Nueva tirada y Volver al menú */
   .imm-end:has(.fin-share){bottom:calc(env(safe-area-inset-bottom,0px) + 2.4dvh) !important}
-  .imm-end:has(.fin-share) .fin-share{order:1}
-  .imm-end:has(.fin-share) .beta-fb{order:2; margin:0}
+  .imm-end:has(.fin-share) .fin-share{order:2}
+  .imm-end:has(.fin-share) .beta-fb{order:1; margin:0}
   .imm-end:has(.fin-share) [data-a="new"]{order:3}
   .imm-end .fin-menu{display:inline-block; order:4; opacity:.5; margin-top:.6em}
 }
@@ -2189,7 +2223,7 @@ button.ex2-foot{width:100%}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.18·3</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.18·4</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -6487,7 +6521,8 @@ function dofPass(src, dst, dx, dy, dim){
 function renderScene(dt){
   DOF.k += (DOF.want - DOF.k)*Math.min(1, (dt || .016)*3); if (DOF.k < .004) DOF.k = DOF.want ? DOF.k : 0;
   document.body.classList.toggle('imm-dof', IMM.on && DOF.k > .3);
-  const fan = DOF.k > 0 && IMM.on ? (IMM.focus ? [IMM.focus] : [...(IMM.fan || []), ...immFront()]) : [];
+  // v2026.12.18·4: las prácticas que el oráculo todavía no leyó (IMM.pracBlur) quedan en la capa desenfocada
+  const fan = DOF.k > 0 && IMM.on ? (IMM.focus ? [IMM.focus] : [...(IMM.fan || []), ...immFront().filter(c => !IMM.pracBlur || !IMM.pracBlur.has(c))]) : [];
   if (!fan.length){ renderer.render(scene, camera); return; }
   if (!DOF.lit){ scene.traverse(o => { if (o.isLight) o.layers.enable(1); }); DOF.lit = true; }
   renderer.getDrawingBufferSize(DOF.size);
@@ -8946,7 +8981,7 @@ function betaFeedback(v){
   const b = $('#immEnd .beta-fb'); if (b) b.innerHTML = '<span class="bf-ok">Gracias por contarme</span>';
 }
 $('#immEnd').addEventListener('click', e => { const b = e.target.closest('[data-fb]'); if (b){ e.stopPropagation(); betaFeedback(b.dataset.fb); return; }
-  if (e.target.closest('.fb-q') && (innerWidth < 760 || document.body.classList.contains('fin-cards'))){ e.stopPropagation(); haptic('tap'); fbSheet(); } }, true);
+  if (e.target.closest('.fb-q') && (e.target.closest('.fb-main') || innerWidth < 760 || document.body.classList.contains('fin-cards'))){ e.stopPropagation(); haptic('tap'); fbSheet(); } }, true);
 // celular: las opciones de la devolución, en columna, en una hoja aparte (tocar afuera la cierra)
 function fbSheet(){
   let b = document.getElementById('fbSheet');
@@ -8955,7 +8990,7 @@ function fbSheet(){
   b.innerHTML = `<p>¿Cómo te resultó esta lectura?</p>${BETA_FB.map(([k, t]) => `<button class="beta-op" data-fb="${k}">${t}</button>`).join('')}`;
   requestAnimationFrame(() => b.classList.add('on'));
 }
-$('#immSub').addEventListener('click', e => { const b = e.target.closest('.beta-op'); if (!b) return; e.stopPropagation(); $('#rdA').value = b.dataset.v; rdAnswer(); });
+$('#immSub').addEventListener('click', e => { const b = e.target.closest('.beta-op'); if (!b) return; e.stopPropagation(); $('#rdA').value = b.dataset.v; $('#rdA').dataset.op = b.dataset.ex ? '1' : ''; haptic('tap'); rdAnswer(); });
 /* ---------- tirada profunda (beta): modelo multidimensional de exploración, solo admin ---------- */
 // Corre sobre la tirada especial (RD.beta === 'pro'; ver docs/auditoria-motor.md, «Tirada profunda»):
 // · Un modelo interno de dimensiones (8 centrales y 15 complementarias): una estructura para pensar, no un cuestionario.
@@ -9211,7 +9246,8 @@ function rdPuntas(res){
   if (RD.puntas.length > 10) RD.puntas = RD.puntas.slice(-10);
   const sg = key(res.sigue); if (sg) RD.puntas.forEach(p => { const k = key(p.x); if (k && (k === sg || k.includes(sg) || sg.includes(k))) p.s = true; });
 }
-const RD_DECIDE = 'Ya salieron tres cartas o más: decidí con criterio propio si la tirada ya es suficientemente reveladora (suficiente: true) o si todavía queda genérica o falta entender algo importante que otra carta pueda aclarar (suficiente: false; la tirada sigue, como máximo hasta 5 cartas). No alargues por alargar.';
+const RD_DECIDE = 'Ya salieron tres cartas o más: decidí con criterio propio si la tirada ya es suficientemente reveladora (suficiente: true) o si todavía queda genérica o falta entender algo importante que otra carta pueda aclarar (suficiente: false; la tirada sigue, como máximo hasta 5 cartas). No alargues por alargar: por defecto la tirada termina en tres (suficiente: true); false solo si la persona trajo algo nuevo e importante en su última respuesta que ninguna carta tomó todavía.';
+// v2026.12.18·4 (métricas): una de cada tres tiradas se alargaba a 4 o 5 cartas y mucha gente se iba antes de la lectura final
 // sin la decisión de la mesa, la tirada estándar termina en su última posición; con suficiente: false, suma un lugar
 const rdMoreNeeded = res => IMM.on && !RD.beta && !!res && res.suficiente === false && RD.cards.length < 5 && !!res.pregunta;
 function rdPrompt(last, cands, two){
@@ -9234,7 +9270,7 @@ function rdPrompt(last, cands, two){
 Hablás en español rioplatense (voseo), con calidez y claridad, en frases cortas y concretas que suenen bien leídas en voz alta. Sé conciso: decí lo justo. Animate a ser incisivo: no te quedes en lo obvio ni repitas lo que dijo con palabras lindas; con respeto, señalá una contradicción, lo que da por sentado, lo que evita mirar o su propia parte, y nombrá lo que está en juego. Calidez sí, complacencia no. Evitá las muletillas típicas de IA: nada de «no es X, es Y», «no se trata de X sino de Y», «más que X, Y», ni frases grandilocuentes o de autoayuda. No uses listas, emojis ni markdown. No des diagnósticos ni indicaciones médicas o terapéuticas. Si la persona expresa riesgo de hacerse daño o de dañar a otros, dejá la tirada de lado, respondé con cuidado y sugerile hablar ya con alguien de confianza o con una línea de ayuda de su país.
 
 ${RD.name ? `La persona se llama ${RD.name}: podés nombrarla alguna vez, sin abusar.\n` : ''}Pregunta de la persona: «${RD.q}»
-${RD.futuro && idx === 0 ? 'Es una pregunta sobre el futuro y todavía no le preguntaste nada: en la lectura de esta primera carta dale primero una respuesta breve y clara a lo que preguntó (qué muestra la carta sobre eso, en una o dos frases directas, sin predecir ni prometer), así baja la impaciencia; recién después la pregunta.\n' : ''}Si en sus respuestas se nota cansancio o impaciencia (respuestas muy cortas, «no sé», «ya está», «dale», «obvio», apuro), nada de humor, chistes ni jerga: tono sobrio, frases más cortas, ir al punto y preguntas fáciles de responder.
+${RD.futuro && idx === 0 ? 'Es una pregunta sobre el futuro y todavía no le preguntaste nada: en la lectura de esta primera carta dale primero una respuesta breve y clara a lo que preguntó (qué muestra la carta sobre eso, en una o dos frases directas, sin predecir ni prometer), así baja la impaciencia; recién después la pregunta.\n' : ''}${RD.futuro && RD.qRe ? `La mesa le propuso mirarla así: «${RD.qRe}». Las lecturas y las preguntas apuntan a eso, sin predecir.\n` : ''}Si en sus respuestas se nota cansancio o impaciencia (respuestas muy cortas, «no sé», «ya está», «dale», «obvio», apuro), nada de humor, chistes ni jerga: tono sobrio, frases más cortas, ir al punto y preguntas fáciles de responder.
 Las posiciones de la tirada son sentidos de lectura, no lugares: las cartas están una al lado de la otra, así que nunca digas «debajo», «arriba», «al lado» ni «a la izquierda». Cuando nombres una carta, usá su nombre exacto, tal como figura acá (con mayúscula inicial): nunca un sinónimo, una variante ni el nombre de otra carta del mazo. No inventes personas ni situaciones: nombrá a alguien (un amigo, tu pareja, tu jefe, tu familia) solo si la persona lo mencionó.
 No elijas una carta redundante con las que ya salieron: ni una que repita su sentido con otro nombre, ni una más general que englobe a otra más específica que ya salió (por ejemplo, Necesidad cuando ya salió Seguridad, que es una necesidad), ni otra de la misma categoría si no suma un ángulo nuevo. Cada carta nueva tiene que abrir algo distinto que se conecte con lo anterior.
 Elegí cartas proporcionadas a lo que la persona contó: cada carta tiene que poder explicarse en una frase a partir de su pregunta o de sus respuestas. No subas la intensidad (explotar, heridas, traumas, pérdidas, crisis) si la persona no la trajo: preferí lo cotidiano y lo más cercano a sus palabras. Ejemplo: para «¿por qué me cuesta poner límites?» encajan Decir que no, Complacer o Culpa; Explotar no, salvo que la persona cuente que termina estallando.
@@ -9579,8 +9615,8 @@ No sirve (fuera: true) solo si claramente no es sobre la persona: datos o cultur
 Si sirve: decí un comentario muy corto (de 2 a 9 palabras), natural, en español rioplatense con voseo, que reaccione a lo concreto que trajo (el tema, la duda, el tono), no un comentario genérico que serviría para cualquier pregunta. Variá la forma: puede ser una reacción («Uh, el trabajo. Clásico»), una observación («Ahí hay una decisión dando vueltas»), complicidad («Eso le pasa a más gente de la que creés») o curiosidad («Mmm, quiero ver qué sale con eso»). Si es algo cotidiano o liviano, juguetón y cómplice, nunca burlón. Si es algo delicado o doloroso (duelo, enfermedad, violencia, soledad profunda, mucho sufrimiento), sereno y cuidadoso; solo en ese caso podés decir algo como «vamos con calma» o «despacio». Prohibido: agradecer («gracias por…», «gracias por compartir», «gracias por animarte»), «qué bueno que…», «vamos con calma» si no es delicado, repetir la pregunta, dar consejos o adivinar.
 Si no sirve: en "respuesta", de 12 a 28 palabras, con calidez y algo de humor si cabe (nunca burlón), decí que las cartas no responden eso porque son para mirarte a vos (no predicen ni saben datos) e invitá a preguntar algo sobre su vida. No respondas lo que preguntó.
 Si la pregunta llegó incompleta (cortada a la mitad, le falta lo principal), no se entiende qué quiere preguntar o tiene una palabra que no encaja y cambia el sentido (seguramente un error del dictado: en ese caso nombrala entre comillas y proponé lo que creés que quiso decir), no saques cartas todavía: marcá "incompleta": true y en "respuesta" (de 8 a 22 palabras, con calidez) pedile que la reformule o la complete, diciendo qué te faltó entender.
-Además, marcá "futuro": true si lo que pregunta es sobre el futuro (qué va a pasar, si algo le va a salir bien, si va a volver alguien…). En ese caso el "comentario" no es una reacción corta: es una aclaración de 14 a 30 palabras que diga, con tus palabras y nombrando lo concreto que trajo, que no podés anticipar lo que va a pasar, pero sí ayudarle a descubrir los pensamientos y las emociones que esa situación o ese desafío le despierta.
-Respondé SOLO con JSON: {"fuera": false, "futuro": false, "comentario": "..."}, {"fuera": true, "respuesta": "..."} o {"incompleta": true, "respuesta": "..."}`;
+Además, marcá "futuro": true si lo que pregunta es sobre el futuro (qué va a pasar, si algo le va a salir bien, si va a volver alguien…). En ese caso el "comentario" no es una reacción corta: es una aclaración de 14 a 30 palabras que diga, con tus palabras y nombrando lo concreto que trajo, que no podés anticipar lo que va a pasar, pero sí ayudarle a descubrir los pensamientos y las emociones que esa situación o ese desafío le despierta. Y en "reencuadre", la misma pregunta dada vuelta hacia la persona, en primera persona y de hasta 14 palabras, que se pueda trabajar con las cartas («¿Voy a conseguir trabajo?» → «¿Qué necesito para buscar trabajo con más confianza?»).
+Respondé SOLO con JSON: {"fuera": false, "futuro": false, "comentario": "..."}, {"fuera": false, "futuro": true, "comentario": "...", "reencuadre": "..."}, {"fuera": true, "respuesta": "..."} o {"incompleta": true, "respuesta": "..."}`;
     const r = await fetch('api/lectura', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:noa(prompt), model:'claude-haiku-5-5'}), signal:ctl.signal});
     if (!r.ok) return fallback;
     const j = (await r.json()) || {}, cl = x => String(x || '').replace(/\s+/g, ' ').trim().replace(/([^.!?…])$/, '$1.');
@@ -9588,7 +9624,9 @@ Respondé SOLO con JSON: {"fuera": false, "futuro": false, "comentario": "..."},
     if ((j.fuera === true || j.incompleta === true) && cl(j.respuesta).length > 8) return {fuera:true, tipo:j.incompleta === true ? 'incompleta' : 'fuera', resp:cl(j.respuesta).slice(0, 260)};
     const t = cl(j.comentario), fut = j.futuro === true;
     // v2026.12.03·2: ante una pregunta sobre el futuro el comentario es la aclaración (más larga); si no vino, una fija
-    if (fut) return {t:t && t.length <= 240 ? t : RD_FUTURO[Math.floor(Math.random()*RD_FUTURO.length)], futuro:true};
+    // v2026.12.18·4 (métricas: las preguntas «¿voy a…?» frustraban): además, la pregunta dada vuelta hacia la persona (reencuadre)
+    const re = String(j.reencuadre || '').replace(/\s+/g, ' ').trim(), reOk = re.length > 8 && re.length <= 120 && /\?$/.test(re) ? re : '';
+    if (fut) return {t:t && t.length <= 240 ? t : RD_FUTURO[Math.floor(Math.random()*RD_FUTURO.length)], futuro:true, re:reOk};
     return t && t.length <= 80 ? {t, futuro:fut} : Object.assign({}, fallback, {futuro:fut});
   } catch(e){ return fallback; }
   finally { clearTimeout(tm); }
@@ -9663,7 +9701,7 @@ async function rdStart(){
     // modo NOA (v·30, pedido del usuario): antes de la primera carta, el oráculo repregunta hasta 3 veces para tener más contexto
     // tirada normal (v·33, pedido del usuario): una repregunta antes de la primera carta, para tener más contexto o saber dónde poner el foco
     const npre = !RD.beta && !!(RD.api || RD.sample || RD.ollama) && STANDALONE, nnoa = document.body.classList.contains('janet');
-    RD.noaPre = npre ? (nnoa ? {k:0} : {k:0, max:1, normal:true}) : null; RD.futuro = false;
+    RD.noaPre = npre ? (nnoa ? {k:0} : {k:0, max:1, normal:true}) : null; RD.futuro = false; RD.qRe = '';
     const qp = rdQuipFor(q), gen = RD.gen = (RD.gen || 0) + 1, np = npre ? noaPreQ() : null;
     qp.then(o => { RD.speakPending = false; if (IMM.on && IMM.mode === 'ask' && !o.fuera && !npre){ if (!rdGrave(q)) oracleMood('glad', 2600); rdSpeak(o.t + ' Barajo las cartas.'); } });
     if (!npre) rdPrefetch(); await shown; const o = await qp;
@@ -9672,7 +9710,7 @@ async function rdStart(){
     if (o.fuera || o.futuro) track('filtro', {tipo:o.fuera ? o.tipo || 'fuera' : 'futuro'});
     if (o.fuera){ RD.noaPre = null; RD.pre = null; RD.q = ''; if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; return immQuestion(RD.name, o.resp); }
     // v·34 (pedido del usuario): a una pregunta sobre el futuro, primero una carta con una lectura breve y clara; la repregunta viene después
-    if (npre && o.futuro){ RD.noaPre = null; RD.futuro = true; if (o.t){ orSay(o.t, 9000); if (!nnoa) rdSpeak(o.t + ' Barajo las cartas.'); } rdPrefetch(); immFan(); return; }   // la aclaración se dice y queda en el globo
+    if (npre && o.futuro){ RD.noaPre = null; RD.futuro = true; RD.qRe = o.re || ''; const tt = o.t + (RD.qRe ? ' Lo miramos así: ' + RD.qRe : ''); if (o.t){ orSay(tt, 11000); if (!nnoa) rdSpeak(tt + ' Barajo las cartas.'); } rdPrefetch(); immFan(); return; }   // la aclaración se dice y queda en el globo
     if (npre){ const r = await np; if (!nnoa && r && !r.listo && o.t) r.reaccion = o.t; return noaPreNext(r, gen); }
     immFan(); return;
   }
@@ -9706,7 +9744,7 @@ async function rdNext(forced, slot){
     if (RD.notice) rdMsg('wait', RD.notice);
   }   // el motivo de la lectura sin IA queda visible en cada carta
   const hadPre = RD.pre, pre = IMM.on && RD.pre && RD.pre.n === RD.cards.length && RD.pre.gen === (RD.gen || 0) && RD.pre.last === (RD.cards.length + 1 >= RD.n) ? RD.pre : null; RD.pre = null;
-  const esp = {t0:performance.now(), pre:pre ? (pre.done ? 'listo' : 'esperando') : hadPre ? 'descartado' : 'nuevo'};   // cuánto se espera esta lectura (v2026.12.05·17)
+  const esp = {t0:performance.now(), pre:pre ? (pre.done ? 'listo' : 'esperando') : hadPre ? 'descartado' : 'nuevo'}; RD.espPre = esp.pre;   // cuánto se espera esta lectura (v2026.12.05·17)
   const last = RD.cards.length + 1 >= RD.n, cands = pre ? pre.cands : IMM.on ? rdDeckCands(pool) : rdCandidates(pool), gen = RD.gen || 0;
   const wait = rdMsg('wait', forced || slot ? 'Estoy leyendo tu carta' : RD.cards.length ? 'Estoy eligiendo la próxima carta' : 'Estoy buscando la carta de tu pregunta');
   RD.busy = true;
@@ -9891,8 +9929,8 @@ function rdAnswer(skip){
   // el texto de la respuesta y la pregunta de la mesa se guardan aparte, anonimizados y sin tu id (api/evento)
   // v·30: «No sé» / «No me representa» (opciones de las tiradas beta, o dichas así) y el modo de la tirada, para el panel
   const op = /^no s[eé][.!]?$/i.test(a) ? 'nose' : /^no me representa/i.test(a) ? 'norep' : '', tmodo = RD.beta === 'pro' ? 'profunda' : RD.beta ? 'especial' : document.body.classList.contains('janet') ? 'noa' : 'normal';
-  if (a) track('respuesta', {palabras:a.split(/\s+/).length, modo:$('#rdA').dataset.typed === '1' ? 'texto' : 'voz', texto:a, pq:String(RD.answers[RD.answers.length - 1].q || ''), lista:RD.cards.map(cardName).join(', '), n:RD.cards.length, noa:document.body.classList.contains('janet') ? 1 : 0, op, tmodo, pre:RD.noaPre ? 1 : 0, qk, qp});
-  $('#rdReply').hidden = true; RD.step++; rdStopVoice();
+  if (a) track('respuesta', {palabras:a.split(/\s+/).length, modo:$('#rdA').dataset.op === '1' ? 'opcion' : $('#rdA').dataset.typed === '1' ? 'texto' : 'voz', texto:a, pq:String(RD.answers[RD.answers.length - 1].q || ''), lista:RD.cards.map(cardName).join(', '), n:RD.cards.length, noa:document.body.classList.contains('janet') ? 1 : 0, op, tmodo, pre:RD.noaPre ? 1 : 0, qk, qp});
+  $('#rdA').dataset.op = ''; $('#rdReply').hidden = true; RD.step++; rdStopVoice();
   // v·31 (pedido del usuario): en NOA también hay repreguntas entre carta y carta (la de la carta cuenta como la primera; 2 o 3 por carta)
   const noaN = IMM.on && !RD.beta && document.body.classList.contains('janet');
   if (noaN && !RD.noaPre && RD.cards.length) RD.noaPre = {k:1, n:RD.cards.length};
@@ -10217,7 +10255,9 @@ function immText(el, html, words, big, say){
   const put = () => { if (el.dataset.v !== html) return; el.innerHTML = html; if (big !== undefined) el.classList.toggle('big', !!big);
     // si la mesa va a decirlo en voz alta, las palabras esperan a que empiece a sonar
     const hold = say && RD.voice && (RD.speakPending || IMM.sayNext) && !RD.speaking; el.classList.toggle('hold', !!hold);
-    if (hold) setTimeout(() => el.classList.remove('hold'), 6000);
+    // v2026.12.18·4 (métricas: si la carta no estaba precalculada ya se esperó ~7 s a la IA y la voz sumaba ~4,5 s más): en ese caso el
+    // texto espera a la voz como mucho 1,5 s; la voz lo alcanza después
+    if (hold) setTimeout(() => el.classList.remove('hold'), RD.espPre && RD.espPre !== 'listo' ? 1500 : 6000);
     if (words && html) immWords(el); requestAnimationFrame(() => el.classList.remove('out')); };
   if (!el.innerHTML){ el.classList.add('out'); requestAnimationFrame(put); return; }
   el.classList.add('out'); setTimeout(put, 650);
@@ -10230,7 +10270,9 @@ function immFinEnd(){
 // devolución al final de toda tirada (normal, especial y profunda): «¿Cómo te resultó?», una vez por tirada; va al panel como «satisfaccion»
 function finSatHTML(){
   if (RD.sat) return `<div class="beta-fb"><span class="bf-ok">Gracias por contarme</span></div>`;
-  return `<div class="beta-fb"><span class="fb-q" role="button" tabindex="0">¿Cómo te resultó esta lectura?</span>${BETA_FB.map(([k, t]) => `<button class="beta-op" data-fb="${k}">${t}</button>`).join('')}</div>`;
+  // v2026.12.18·4 (pedido del usuario; métricas: solo 5 de 32 finales dejaron devolución): «¿Cómo te resultó?» es el botón principal
+  // (.fb-main, dorado) y abre la hoja de opciones en celular y en compu; «Compartir» pasa a ser secundario
+  return `<div class="beta-fb fb-main"><span class="fb-q" role="button" tabindex="0">¿Cómo te resultó esta lectura?</span>${BETA_FB.map(([k, t]) => `<button class="beta-op" data-fb="${k}">${t}</button>`).join('')}</div>`;
 }
 // la onda chica que acompaña a las opciones que se pueden decir en voz alta (si hay micrófono)
 function immSegWave(){ return RD.noMic || RD.micBlocked ? '' : `<span class="seg-wave" aria-hidden="true">${'<i></i>'.repeat(56)}</span>`; }
@@ -10448,7 +10490,7 @@ function immQuestion(name, aviso){
   nsqReset();
   IMM.queue = []; IMM.sel = []; IMM.pickMax = 1; IMM.fin = null; RD.sat = 0;
   (IMM.prac || []).forEach(c => c.g.scale.set(1, 1, 1)); IMM.pracView = null; IMM.rotBusy = false;
-  allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null; IMM.prac = []; IMM.sum = false; IMM.pr = null; IMM.frontY = 0; $('#imm').classList.remove('prl'); immPrClear(); immCardClose();
+  allCards.forEach(c => { c.tablePos = c.tableRot = c.extPos = null; if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null; IMM.prac = []; IMM.pracBlur = null; IMM.sum = false; IMM.pr = null; IMM.frontY = 0; $('#imm').classList.remove('prl'); immPrClear(); immCardClose();
   IMM.mode = 'ask'; IMM.slots = false; IMM.cnt = 0; IMM.xs = null; immHeard(''); immHistory(false); immInput(null); immLayout('c1'); defaultCam();
   // el oráculo, grande al centro, pide la pregunta; después sube y aparece el mazo, y recién ahí escucha
   // aviso: la pregunta anterior no era sobre la persona (rdStart); el oráculo lo explica y vuelve a pedir
@@ -10891,7 +10933,7 @@ function rdEspera(esp){
   const iv = setInterval(() => { if (RD.esp !== esp){ clearInterval(iv); return; } if (!document.querySelector('#imm .hold') || performance.now() - esp.tC > 8200){ clearInterval(iv); rdEsperaFin(); } }, 200);
 }
 function rdEsperaFin(){
-  const e = RD.esp; RD.esp = null; if (!e) return;
+  const e = RD.esp; RD.esp = null; RD.espPre = null; if (!e) return;
   const now = performance.now(), d = {ms:Math.round(now - e.t0), ia:Math.round(e.ia || 0), voz:Math.max(0, Math.round(now - e.tC)), pre:e.pre, n:RD.cards.length,
     tmodo:RD.beta === 'pro' ? 'profunda' : RD.beta ? 'especial' : document.body.classList.contains('janet') ? 'noa' : 'normal'};
   if (e.dos) d.dos = 1; if (e.reask) d.reask = 1; if (e.ult) d.ult = 1; if (e.ok === false) d.ok = false;
@@ -10905,7 +10947,7 @@ function rdEsperaFin(){
 async function rdNextTwo(s1, s2){
   const pool = allDecks().flatMap(d => d.cards), last = RD.cards.length + 2 >= RD.n, cands = rdDeckCands(pool), gen = RD.gen || 0;
   const wait = rdMsg('wait', 'Estoy leyendo tus cartas'); RD.busy = true;
-  const esp = {t0:performance.now(), pre:'nuevo', dos:1};   // las dos cartas nunca vienen precalculadas
+  const esp = {t0:performance.now(), pre:'nuevo', dos:1}; RD.espPre = esp.pre;   // las dos cartas nunca vienen precalculadas
   let res = null, c1 = null, c2 = null;
   try { res = await rdAsk(rdPrompt(last, cands, true)); } catch(e){ wait.remove(); RD.busy = false; return; }
   if (!res && IMM.on && RD.api && RD.aiDown){ wait.remove(); RD.busy = false; return iaCaida(() => rdNextTwo(s1, s2)); }
@@ -11137,7 +11179,7 @@ function immHome(){
   const go = () => {
     rdStopVoice(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; RD.pre = null; IMM.yn = null; IMM.sum = false; IMM.pr = null; RD.beta = false; RD.map = null; proMapShow(false); RD.esc = null; escShow(false); IMM.betaFb = null; document.body.classList.remove('rd-beta', 'rd-pro');
     allCards.forEach(c => { if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } });
-    (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.prac = []; IMM.pracView = null; immPrClear();
+    (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.prac = []; IMM.pracBlur = null; IMM.pracView = null; immPrClear();
     allCards.forEach(c => { if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null;
     if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; IMM.cnt = 0; IMM.xs = null; immBlur(false);
     RD.cards = []; RD.answers = []; RD.puntas = []; RD.noaPre = null; RD.ext = {}; RD.final = null; collect();
@@ -11212,7 +11254,11 @@ function immAskNext(){
   // los ejemplos van chiquitos y tenues, aparecen después de la pregunta y no se leen en voz alta
   rdSpeak(q); immSet({title:esc(q), sub:'', lead:'', ask:'', wait:'', end:false, say:true});
   const ops = RD.beta && !IMM.betaFb ? `<span class="beta-ops">${['No sé', 'No me representa'].map(v => `<button class="beta-op" data-v="${v}">${v}</button>`).join('')}</span>` : '';
-  if (ex.length || ops) immAfterSpeech(() => { if (IMM.mode === 'answer' && IMM.l === 'a' && !$('#immSub').dataset.v) immSet({sub:(ex.length ? `<span class="ex">${ex.map(x => esc(x.replace(/[«»".]/g, '').trim())).join(' · ')}</span>` : '') + ops}); }, 1400, 15000);
+  // v2026.12.18·4 (métricas: la mitad de las respuestas tiene 5 palabras o menos): fuera de las beta, los ejemplos son opciones
+  // tocables (.ex-ops); tocarlas responde con ese texto, y siempre se puede decir o escribir otra cosa
+  const exH = !ex.length ? '' : RD.beta ? `<span class="ex">${ex.map(x => esc(x.replace(/[«»".]/g, '').trim())).join(' · ')}</span>`
+    : `<span class="beta-ops ex-ops">${ex.map(x => { const t = x.replace(/[«»".]/g, '').trim(); return `<button class="beta-op" data-v="${esc(t)}" data-ex="1">${esc(t)}</button>`; }).join('')}</span>`;
+  if (ex.length || ops) immAfterSpeech(() => { if (IMM.mode === 'answer' && IMM.l === 'a' && !$('#immSub').dataset.v) immSet({sub:exH + ops}); }, 1400, 15000);
   $('#rdA').value = ''; immInput('rdA');
 }
 // en la tirada solo pregunta el oráculo: si le hacés una pregunta, te lo dice con calma y sigue esperando tu respuesta
@@ -11404,7 +11450,7 @@ function immFrontOut(){
 // mapa de Hawkins pero propia, sin números ni juicios. Al cerrar la tirada estándar, la misma respuesta de la IA que trae el cierre elige
 // desde qué escalón mira hoy la persona el tema de su pregunta (campo «escalon»); el cierre y las prácticas apuntan al escalón siguiente.
 // En el final, después de la lectura, la vista «Dónde estás hoy» muestra la escala; tocar un escalón abre su detalle.
-// Se prende desde el menú ☰ → Admin (`mesa-escala`); sin admin no existe.
+// Desde v2026.12.18·4 es para todos (tirada estándar); el admin la puede apagar desde el menú ☰ → Admin (`mesa-escala` = 0).
 const ESC_L = [   // de abajo hacia arriba
   {id:'encierro', n:'Encierro', c:'#7E2343', s:'Vergüenza, culpa. Te juzgás y te achicás.', d:'«Algo está mal en mí.»', a:'Tratarte con un poco de amabilidad y separar lo que hiciste de quién sos.'},
   {id:'peso', n:'Peso', c:'#A2453A', s:'Tristeza, desgano, sensación de pérdida. Todo cuesta.', d:'«No puedo.»', a:'Nombrar lo que duele y dejarte acompañar, sin apurarte a estar bien.'},
@@ -11414,7 +11460,8 @@ const ESC_L = [   // de abajo hacia arriba
   {id:'apertura', n:'Apertura', c:'#3E9BB0', s:'Aceptación, flexibilidad. Podés mirar lo que pasa sin pelearte con eso.', d:'«Puedo mirarlo sin pelearme.»', a:'Preguntarte qué te pasa y para qué, con curiosidad.'},
   {id:'claridad', n:'Claridad', c:'#5B7FE0', s:'Comprensión, sentido. Entendés qué te pasa y de dónde viene.', d:'«Entiendo qué me pasa.»', a:'Llevar lo que entendés al cuerpo y a los vínculos, no solo a la cabeza.'},
   {id:'presencia', n:'Presencia', c:'#9B7BF0', s:'Calma, gratitud, amor. Estás en paz con esto.', d:'«Estoy en paz con esto.»', a:'Sostenerlo: no hay que llegar a ningún lado.'}];
-const escOn = () => !!(ADMIN.on && IMM.on && !RD.beta && localStorage.getItem('mesa-escala') === '1');
+// v2026.12.18·4 (pedido del usuario): para todos en la tirada estándar; el admin todavía puede apagarla desde el menú (mesa-escala = 0)
+const escOn = () => !!(IMM.on && !RD.beta && !(ADMIN.on && localStorage.getItem('mesa-escala') === '0'));
 const escArt = l => (l.id === 'peso' || l.id === 'encierro' || l.id === 'impulso' || l.id === 'coraje' ? 'el ' : 'la ') + l.n;
 // lo que se suma al prompt de la última carta (tirada estándar) y el campo del JSON
 function escPrompt(dec){
@@ -11490,6 +11537,7 @@ function escView(first){
   if ((IMM.prac || []).length || immFront().length) immFrontOut();
   immLayout('f'); $('#imm').classList.remove('prl'); escShow(true);
   if (!first) return immSet({title:'', sub:'', ask:'', lead:'', end:'fin'});
+  track('escala', {id:RD.esc.l.id});   // v2026.12.18·4: cuántos la ven y en qué escalón (panel, pestaña Resumen)
   IMM.fin.escSeen = true; immSet({title:'', sub:'', ask:'', lead:'', end:false}); rdSpeak(escSay(RD.esc));
   immAfterSpeech(() => { if (IMM.fin && IMM.fin.view === 'escala'){ if ((IMM.pr || []).length && !IMM.fin.prShown) immAskPractices(); else immSet({end:'fin'}); } }, 1500, 60000);
 }
@@ -11579,7 +11627,7 @@ function immCarUpdate(){
   }
   immFinTitle(on); if (!on) return;
   // celular (v·33): las flechas van a la altura de «Compartir», a sus costados
-  if (innerWidth < 760){ const sh = document.querySelector('#immEnd .fin-share'); if (sh){ const r = sh.getBoundingClientRect(); if (r.height){ const y = (r.top + r.height/2).toFixed(1) + 'px'; if (box.style.getPropertyValue('--ay') !== y) box.style.setProperty('--ay', y); } } }
+  if (innerWidth < 760){ const sh = document.querySelector('#immEnd .fb-main .fb-q') || document.querySelector('#immEnd .fin-share'); if (sh){ const r = sh.getBoundingClientRect(); if (r.height){ const y = (r.top + r.height/2).toFixed(1) + 'px'; if (box.style.getPropertyValue('--ay') !== y) box.style.setProperty('--ay', y); } } }
   const vs = immFinViews(), key = vs.join() + '|' + IMM.fin.view;
   if (box.dataset.k !== key){ box.dataset.k = key; box.querySelector('.car-d').innerHTML = vs.map(v => `<button role="tab" data-v="${v}" aria-selected="${v === IMM.fin.view}"><i></i><span>${finNom(v)}</span></button>`).join(''); }
 }
@@ -11654,7 +11702,7 @@ function immPeekAway(){
   if (!IMM.peek) return; immPeekEnd();
   const down = V(0, -1, 0).applyQuaternion(camera.quaternion).normalize();
   (IMM.prac || []).forEach((c, j) => { c.anim = null; c.hideAt = performance.now() + 700 + j*50; moveTo(c, c.g.position.clone().addScaledVector(down, 8), c.g.rotation.clone(), {dur:650, delay:j*50}); });
-  IMM.prac = [];
+  IMM.prac = []; IMM.pracBlur = null;
 }
 // volver a ver las cartas (antes de las prácticas: la mesa; con prácticas: la vista de la tirada)
 function immFinCartas(){
@@ -11668,7 +11716,7 @@ function rdShortDesc(c){
   return f.length > 70 ? f.slice(0, 68).replace(/\s+\S*$/, '') + '…' : f;
 }
 // las prácticas que todavía no salieron (por ejemplo, si cambiaste de vista mientras salían de a una)
-function immPracAll(){ document.querySelectorAll('#immPr .prc.p.wait').forEach(e => e.classList.remove('wait')); const pr = IMM.pr || []; for (let j = 0; j < pr.length; j++) if (!(IMM.prac || []).includes(pr[j].c)) immPlacePractices(pr, finY(), j); }
+function immPracAll(){ IMM.pracBlur = null; document.querySelectorAll('#immPr .prc.p.wait').forEach(e => e.classList.remove('wait')); const pr = IMM.pr || []; for (let j = 0; j < pr.length; j++) if (!(IMM.prac || []).includes(pr[j].c)) immPlacePractices(pr, finY(), j); }
 function immPracticeSay(pr){ return 'Para llevar a la práctica: ' + pr.map(x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '')).join('. ') + '.'; }
 function immShowPractices(){
   escShow(false); IMM.yn = null; immInput(null); immCardClose(); const pr = IMM.pr || []; IMM.fin = IMM.fin || {};
@@ -11676,8 +11724,11 @@ function immShowPractices(){
   IMM.fin.prShown = true; IMM.fin.view = 'practicas'; track('practicas', {n:pr.length}); oracleMood('glad', 4000);
   // v·34 (pedido del usuario): las prácticas salen de a una; el oráculo dice el nombre y qué hacer, y recién después sale la siguiente
   // v2026.12.05·21: si ya asomaban (immPracPeek), se acomodan todas juntas en la mesa y el oráculo las dice seguidas
+  // v2026.12.18·4 (pedido del usuario): todas las prácticas van juntas a la mesa, desenfocadas; cada una se vuelve nítida cuando el
+  // oráculo empieza a leerla (IMM.pracBlur: las que faltan)
   const peek = !!IMM.peek && (IMM.prac || []).length === pr.length; immPeekEnd();
-  immLayout('p'); immPlacePractices(pr, finY(), peek ? undefined : 0, peek);
+  IMM.pracBlur = new Set(pr.slice(1).map(x => x.c));
+  immLayout('p'); immPlacePractices(pr, finY(), undefined, peek);
   // cada práctica lleva su texto debajo de la carta (immPrUpdate lo acomoda cuadro a cuadro)
   const box = immPrBox(); box.innerHTML = `<div class="prt"><span class="prt-t">Para llevar a la práctica</span></div><small class="prh">Tocá una carta para ver más</small>` + pr.map((x, j) => `<div class="prc p" style="transition-delay:${(1.1 + j*.25).toFixed(2)}s">${x.why ? `<span>${esc(x.why)}</span>` : ''}</div>`).join('')
     + RD.cards.map(c => `<div class="prc t"><span>${esc(rdShortDesc(c))}</span></div>`).join('');
@@ -11685,12 +11736,12 @@ function immShowPractices(){
   IMM.pracView = 'prac'; box.querySelectorAll('.prc.p').forEach((e, j) => { if (j > 0) e.classList.add('wait'); });
   requestAnimationFrame(() => box.classList.add('on'));
   const one = x => cardName(x.c) + (x.why ? '. ' + x.why.replace(/[.\s]+$/, '') : '') + '.', seq = IMM.seq;
-  const said = j => { const pe = document.querySelectorAll('#immPr .prc.p')[j]; if (pe) pe.classList.remove('wait'); };
+  const said = j => { const pe = document.querySelectorAll('#immPr .prc.p')[j]; if (pe) pe.classList.remove('wait'); if (IMM.pracBlur && pr[j]){ IMM.pracBlur.delete(pr[j].c); if (!IMM.pracBlur.size) IMM.pracBlur = null; } };
   rdSpeak(pr.length ? 'Para llevar a la práctica: ' + one(pr[0]) : immPracticeSay(pr)); immSet({title:'', sub:'', lead:'', end:'pfin'});
   const step = j => { if (j >= pr.length) return; immAfterSpeech(() => {
     if (!IMM.on || !IMM.fin || IMM.seq !== seq || !document.querySelector('#immPr .prc.p.wait')) return;
     if (IMM.fin.view !== 'practicas' || IMM.pracView !== 'prac'){ immPracAll(); return; }   // si cambiaste de vista, las que faltan salen sin voz
-    if (peek) said(j); else immPlacePractices(pr, finY(), j); rdSpeak(one(pr[j])); step(j + 1); }, 700, 40000); };
+    said(j); rdSpeak(one(pr[j])); step(j + 1); }, 700, 40000); };
   step(1);
 }
 // cartas de la tirada que se pueden abrir: las apoyadas, sus ampliaciones y las prácticas (boca arriba)
@@ -11698,7 +11749,7 @@ function immCardShown(c){
   if (!c.faceUp || IMM.mode === 'pick' || IMM.rotBusy || IMM.intro || IMM.peek) return false;
   // con la escena desenfocada detrás de una pregunta o de la lectura final, las cartas no se señalan ni se abren
   if (document.body.classList.contains('imm-q') || document.body.classList.contains('fin-sec')) return false;
-  if ((IMM.prac || []).length) return immFront().includes(c);
+  if ((IMM.prac || []).length) return immFront().includes(c) && !(IMM.pracBlur && IMM.pracBlur.has(c));
   return RD.cards.includes(c) || Object.values(RD.ext || {}).some(l => l.some(x => x.c === c));
 }
 // un ícono para cada tipo de sección del texto de las cartas
@@ -12514,9 +12565,9 @@ function betaGo(kind){ immMenu(false); if (!ADMIN.on) return; IMM.betaNext = kin
 $('#immBeta').addEventListener('click', () => betaGo(true));
 $('#immBetaPro').addEventListener('click', () => betaGo('pro'));
 // escala de conciencia (experimental): se prende y se apaga para las próximas tiradas estándar de este navegador
-const escMenuSync = () => { $('#immEscala').textContent = 'Escala de conciencia: ' + (localStorage.getItem('mesa-escala') === '1' ? 'sí' : 'no'); };
+const escMenuSync = () => { $('#immEscala').textContent = 'Escala de conciencia: ' + (localStorage.getItem('mesa-escala') !== '0' ? 'sí' : 'no'); };
 escMenuSync();
-$('#immEscala').addEventListener('click', () => { const on = localStorage.getItem('mesa-escala') !== '1'; localStorage.setItem('mesa-escala', on ? '1' : '0'); escMenuSync(); toast(on ? 'Escala de conciencia prendida: se ve al final de la próxima tirada' : 'Escala de conciencia apagada'); });   // tirada profunda: modelo multidimensional y mapa final
+$('#immEscala').addEventListener('click', () => { const on = localStorage.getItem('mesa-escala') === '0'; localStorage.setItem('mesa-escala', on ? '1' : '0'); escMenuSync(); toast(on ? 'Escala de conciencia prendida: se ve al final de la próxima tirada' : 'Escala de conciencia apagada'); });   // tirada profunda: modelo multidimensional y mapa final
 /* ---------- chat de prueba (solo admin): la tirada en texto, sin escena, voz, micrófono ni animaciones ---------- */
 // Usa el mismo motor que la tirada (rdDeckCands, rdPrompt, rdAsk, betaIntent, betaFinal): sirve para probar respuestas rápido.
 // No mueve cartas 3D ni las saca del mazo: RD.cards solo guarda las que salieron. Se abre desde ☰ → Admin o con #chat.

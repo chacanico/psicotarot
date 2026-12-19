@@ -203,6 +203,10 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
 .np-h{cursor:pointer} .np-h:hover td{background:var(--soft)} .np-h:focus-visible{outline:2px solid var(--violet); outline-offset:-2px}
 .np-x{display:inline-block; width:12px; color:var(--muted); transition:transform .15s} .np-h.open .np-x{transform:rotate(90deg)}
 .np-d > td{padding:0 0 0 28px; background:#fbfaf7} .np-d table tr:last-child td{border-bottom:0}   /* sin encabezado propio: ya está el de la tabla (v2026.12.03·4) */
+/* v2026.12.18·4: quienes solo entraron van agrupados al final de la tabla de personas, plegados */
+#vis tr.sinuso{display:none}
+#vis.ver0 tr.sinuso{display:table-row; opacity:.6}
+#vis tr.sinuso-h td{cursor:pointer; color:#6b6b6b; background:#f6f5f2; font-size:13px}
 </style>
 </head>
 <body>
@@ -378,7 +382,7 @@ details.grp .tw{border:0; border-top:1px solid var(--line); border-radius:0}
 const $ = s => document.querySelector(s), K = 'mesa-admin';
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fecha = ts => ts ? new Date(+ts).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
-const NOM = {sugerir:'No sé qué preguntar', filtro:'La mesa filtró su pregunta', abandono:'Dejó la tirada', explorar_fin:'Terminó de explorar', espera:'Esperó una lectura', resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', aclarar:'La mesa le pidió aclarar una respuesta', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
+const NOM = {escala:'Vio la escala de conciencia', sugerir:'No sé qué preguntar', filtro:'La mesa filtró su pregunta', abandono:'Dejó la tirada', explorar_fin:'Terminó de explorar', espera:'Esperó una lectura', resono:'La carta le resonó (o no)', satisfaccion:'Contó cómo le resultó', revision:'Contó qué no encajó', noa_on:'Activó el modo NOA', noa_off:'Apagó el modo NOA', respuesta:'Respondió', aclarar:'La mesa le pidió aclarar una respuesta', dos_cartas:'Eligió dos cartas', expandir:'Expandió (otra carta sin preguntar)', ampliar:'Amplió una carta', profundizar:'Profundizó una carta', abrir_carta:'Abrió una carta', visita:'Entró', tirada:'Empezó una tirada', explorar:'Explorar', mesa_libre:'Mesa libre', pregunta:'Hizo su pregunta', carta:'Salió una carta', sumar_carta:'Sumó una carta', lectura_final:'Lectura final', practicas:'Vio prácticas', compartir:'Compartió', nueva_tirada:'Nueva tirada'};
 // íconos de línea (SVG en el HTML, trazo con currentColor): pestañas, categorías, apertura, devoluciones e insights
 const IP = {
   barras:'<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>',
@@ -454,7 +458,7 @@ const PROV_AR = {A:'Salta', B:'Buenos Aires', C:'CABA', D:'San Luis', E:'Entre R
 const prov = (p, r) => !r ? '' : p === 'AR' ? (PROV_AR[r] || r) : `${r} (${pais(p)})`;
 // íconos de los eventos (registro de personas y eventos)
 const EV_IC = {filtro:'cruz', abandono:'salir', visita:'casa', tirada:'cartas', nueva_tirada:'recargar', pregunta:'charla', respuesta:'charla', aclarar:'charla', carta:'cartas', dos_cartas:'cartas', sumar_carta:'cartas', abrir_carta:'foco',
-  ampliar:'hondo', profundizar:'hondo', expandir:'hondo', lectura_final:'estrella', practicas:'hoja', compartir:'sube', satisfaccion:'estrella', revision:'lista', resono:'pulso',
+  ampliar:'hondo', profundizar:'hondo', expandir:'hondo', lectura_final:'estrella', escala:'estrella', practicas:'hoja', compartir:'sube', satisfaccion:'estrella', revision:'lista', resono:'pulso',
   explorar:'brujula', explorar_fin:'brujula', sugerir:'brillo', mesa_libre:'cartas', noa_on:'cerros', noa_off:'cerros'};
 const icEv = e => ic(EV_IC[e] || 'pulso');
 // los valores en cero se ven más claros (celdas de números, indicadores y conteos)
@@ -477,14 +481,17 @@ async function cargar(){
   try { localStorage.setItem('mesa-notrack', '1'); } catch(e){}
   const yo = localStorage.getItem('mesa-vid') || '';
   if (!j.base){ $('#aviso').classList.remove('hidden'); $('#aviso').textContent = j.message || 'La base todavía no está conectada.'; return; }
-  const V = j.visitantes || [], vuelven = V.filter(v => v.sesiones > 1 || v.tiradas > 1);
+  // v2026.12.18·4 (pedido del usuario): quienes solo entraron (sin tirada, explorar ni mesa libre) van aparte; muchos son robots o
+  // vistas previas, así que no cuentan para los porcentajes de personas. V = quienes usaron la mesa; V0 = los que solo entraron
+  const VT = j.visitantes || [], usa = v => (v.tiradas || 0) + (v.explorar || 0) + (v.mesa || 0) + (v.preguntas || 0) > 0;
+  const V = VT.filter(usa), V0 = VT.filter(v => !usa(v)), vuelven = V.filter(v => v.sesiones > 1 || v.tiradas > 1);
   const sum = k => V.reduce((n, v) => n + (v[k] || 0), 0);
   const T = j.tot || {}, pct = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—', conT = V.filter(v => v.tiradas > 0);
-  const kp = [[j.total, 'personas distintas'], [vuelven.length, 'volvieron o repitieron'], [V.filter(v => v.tiradas > 1).length, 'hicieron 2 o más tiradas'],
+  const kp = [[V.length, `personas usaron la mesa (y ${V0.length} solo entraron, sin tirada; no cuentan en los porcentajes)`], [vuelven.length, 'volvieron o repitieron'], [V.filter(v => v.tiradas > 1).length, 'hicieron 2 o más tiradas'],
     [T.tirada || 0, 'tiradas empezadas'], [pct(T.lectura_final || 0, T.tirada || 0), 'de las tiradas se completan'],
     [pct(conT.filter(v => v.ampliadas > 0).length, conT.length), 'de quienes tiraron profundizaron'], [pct(conT.filter(v => v.compartidas > 0).length, conT.length), 'de quienes tiraron compartieron'],
     [T.lectura_final ? Math.round((T.seg_final || 0) / T.lectura_final / 60) + ' min' : '—', 'dura en promedio una tirada completa'],
-    [pct(T.resp_voz || 0, (T.resp_voz || 0) + (T.resp_texto || 0)), 'de las respuestas son por voz'],
+    [pct(T.resp_voz || 0, (T.resp_voz || 0) + (T.resp_texto || 0) + (T.resp_opcion || 0)), 'de las respuestas son por voz'],
     [logoDev('celular') + pct(V.filter(v => v.dev === 'celular').length, V.length), `en celular (${V.filter(v => v.dev === 'celular').length}) · ${V.filter(v => v.dev !== 'celular').length} en compu`],
     [(() => { const c = {}; V.forEach(v => { if (v.so) c[v.so] = (c[v.so] || 0) + 1; }); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return t ? logoSO(t[0]) + esc(t[0]) : '—'; })(), 'el sistema más usado'],
     [`<img src="ui/llama.png" alt="" style="width:24px; height:24px; vertical-align:-3px; margin-right:8px">${V.filter(v => v.noa > 0).length}`, `activaron el modo NOA (${T.noa_on || 0} veces, ${T.noa_off || 0} lo apagaron)`],
@@ -502,7 +509,8 @@ async function cargar(){
   $('#chart').innerHTML = D.map(d => `<div class="d" title="${d.dia}: ${d.unicos || 0} personas, ${d.tirada || 0} tiradas"><div class="row" style="width:100%; gap:2px; align-items:flex-end; flex:1">
     <div class="b u" style="height:${(d.unicos || 0)/mx*100}%; flex:1"></div><div class="b t" style="height:${(d.tirada || 0)/mx*100}%; flex:1"></div></div><small>${d.dia.slice(8)}</small></div>`).join('');
   $('#vis').innerHTML = `<tr><th>Persona</th><th>Primera vez</th><th>Última vez</th><th>Sesiones</th><th>Tiradas</th><th>Cartas</th><th>Lecturas finales</th><th>Profundizó</th><th>Abrió cartas</th><th>Compartió</th><th>Explorar</th><th>Mesa libre</th><th>NOA</th><th>Dispositivo</th><th>Lugar</th><th></th></tr>`
-    + V.map(v => `<tr class="${v.sesiones > 1 || v.tiradas > 1 ? 'vuelve' : ''}"><td class="lgs">${ic('persona')}${esc(v.id.slice(0, 8))}${v.nombre ? ` <b>${esc(v.nombre)}</b>` : ''}</td><td>${fecha(v.first)}</td><td>${fecha(v.last)}</td><td class="n">${v.sesiones}</td><td class="n">${v.tiradas}</td><td class="n">${v.cartas}</td><td class="n">${v.finales}</td><td class="n">${v.ampliadas || 0}</td><td class="n">${v.abiertas || 0}</td><td class="n">${v.compartidas}</td><td class="n">${v.explorar}</td><td class="n">${v.mesa}</td><td class="n">${v.noa || 0}</td><td class="lgs">${logoDev(v.dev)}${logoSO(v.so)}${esc((v.so ? v.so + ' · ' : '') + v.dev)}</td><td>${flag(v.pais)}${esc(lugar(v.pais, v.ciudad))}</td><td>${v.id === yo ? '<span class="tag">este navegador</span> ' : ''}<button class="yo" data-x="${esc(v.id)}" title="Sacar a esta persona del registro (vos, tus dispositivos o pruebas)">Soy yo</button></td></tr>`).join('');
+    + [...V, ...V0].map((v, i) => (i === V.length && V0.length ? `<tr class="sinuso-h" tabindex="0" title="Mostrar u ocultar"><td colspan="16">${ic('persona')}${V0.length} solo entraron, sin tirada, explorar ni mesa libre (muchos son robots o vistas previas) · tocá para verlos u ocultarlos</td></tr>` : '') + `<tr class="${v.sesiones > 1 || v.tiradas > 1 ? 'vuelve' : ''}${usa(v) ? '' : ' sinuso'}"><td class="lgs">${ic('persona')}${esc(v.id.slice(0, 8))}${v.nombre ? ` <b>${esc(v.nombre)}</b>` : ''}</td><td>${fecha(v.first)}</td><td>${fecha(v.last)}</td><td class="n">${v.sesiones}</td><td class="n">${v.tiradas}</td><td class="n">${v.cartas}</td><td class="n">${v.finales}</td><td class="n">${v.ampliadas || 0}</td><td class="n">${v.abiertas || 0}</td><td class="n">${v.compartidas}</td><td class="n">${v.explorar}</td><td class="n">${v.mesa}</td><td class="n">${v.noa || 0}</td><td class="lgs">${logoDev(v.dev)}${logoSO(v.so)}${esc((v.so ? v.so + ' · ' : '') + v.dev)}</td><td>${flag(v.pais)}${esc(lugar(v.pais, v.ciudad))}</td><td>${v.id === yo ? '<span class="tag">este navegador</span> ' : ''}<button class="yo" data-x="${esc(v.id)}" title="Sacar a esta persona del registro (vos, tus dispositivos o pruebas)">Soy yo</button></td></tr>`).join('');
+  $('#vis').onclick = $('#vis').onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; if (e.target.closest('.sinuso-h')) $('#vis').classList.toggle('ver0'); };
   // últimos eventos: agrupados por día (el más reciente abierto), con cuántos hubo de cada tipo y cuántas personas
   const EV = j.eventos || [];
   $('#evN').textContent = EV.length ? `· ${EV.length}` : '';
@@ -1009,8 +1017,8 @@ function pintarResp(j){
   $('#rpN').textContent = R.length ? `· ${R.length} guardadas` : '';
   const G = j.guardadas || {};
   $('#pyrN').textContent = G.preguntas != null ? `· ${G.preguntas} preguntas y ${G.respuestas} respuestas guardadas con texto` : '';
-  const tv = +T.resp_voz || 0, tx = +T.resp_texto || 0;
-  $('#rpKpis').innerHTML = [[String(tv + tx), 'respuestas desde el principio (el texto, recién desde v2026.12.02·22)'], [pc(tv, tv + tx), 'respondieron con la voz'], [te ? (EMO[te[0]] ? EMO[te[0]] + ' ' : '') + te[0] : '—', 'la emoción más común'], [pc((A.concreta || 0) + (A.profunda || 0), totA), 'se abren (concreta o profunda)'],
+  const tv = +T.resp_voz || 0, tx = +T.resp_texto || 0, to = +T.resp_opcion || 0;
+  $('#rpKpis').innerHTML = [[String(tv + tx + to), 'respuestas desde el principio (el texto, recién desde v2026.12.02·22)'], [pc(tv, tv + tx + to), 'respondieron con la voz'], [pc(to, tv + tx + to), 'tocaron una opción (desde v2026.12.18·4)'], [te ? (EMO[te[0]] ? EMO[te[0]] + ' ' : '') + te[0] : '—', 'la emoción más común'], [pc((A.concreta || 0) + (A.profunda || 0), totA), 'se abren (concreta o profunda)'],
     [pc(A.evita || 0, totA), 'esquivan o dicen «no sé»'], [tt ? tt[0] : '—', tt ? `la categoría de la que más hablan (${pc(tt[1], R.length)})` : 'la categoría de la que más hablan'],
     [pal ? pal + ' palabras' : '—', 'largo promedio de una respuesta'], [String(T.resp_grave || 0), 'respuestas delicadas']]
     .map(([b, t]) => `<div class="card"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join('');
