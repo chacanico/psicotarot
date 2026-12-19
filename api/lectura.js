@@ -33,8 +33,9 @@ export default async function handler(req, res) {
   const pedido = body && body.model, libre = pedido === POR_DEFECTO || pedido === 'claude-haiku-5-5' || esAdmin(req);
   const model = libre && MODELOS.some(m => m.id === pedido) ? pedido : POR_DEFECTO;
   // esfuerzo (v2026.12.19·7): Sonnet 5.5 y Haiku 5.5 piensan solos (adaptive) si no se dice nada; el pensamiento se cobra como salida y
-  // en algunas cartas sumaba ~9 s. La mesa puede pedir «low» o «medium»; sin eso, queda el de la API
-  const effort = ['low', 'medium', 'high'].includes(body && body.effort) ? body.effort : null;
+  // en algunas cartas sumaba ~9 s y 5 veces más tokens de salida (1391 contra ~270, medido en la vista previa). Por defecto «medium»:
+  // misma calidad en las pruebas, ~3 s. Se puede pedir otro en `effort`
+  const effort = ['low', 'medium', 'high'].includes(body && body.effort) ? body.effort : 'medium';
 
   // pide la respuesta; si no llega como JSON válido, intenta repararla y, si no alcanza, le pide a la IA que la corrija
   const ask = messages => fetch('https://api.anthropic.com/v1/messages', {
