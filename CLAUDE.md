@@ -846,6 +846,24 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   (`tr.np-h` → `tr.np-d`, `npToggle`). `api/evento` guarda el navegador (`nav`) en `pt:v:<id>` y `dev`/`so`/`nav` en cada entrada de `pt:noa`;
   `api/admin` devuelve `nav` por visitante. Lo desplegado va sin encabezado propio (v·4: el de la tabla alcanza). Cada fila es un navegador: «Sin nombre» no garantiza personas distintas.
 
+### Mejoras por métricas (v2026.12.18·4, rama de desarrollo, pedido del usuario)
+
+Primera vuelta del «círculo virtuoso»: un chequeo diario lee el panel y cada 10 tiradas nuevas le cuenta al usuario qué se aprendió.
+Probado en la vista previa de la rama (`psicotarot-git-claude-project-d8bede-nico-luntestudios-projects.vercel.app`, pide entrar a Vercel), no en producción.
+- Opciones tocables: fuera de las beta, los `ejemplos` de la pregunta de la mesa son botones (`.ex-ops` en `immAskNext`); tocarlos responde
+  con ese texto. La respuesta va con `modo:'opcion'` (`api/evento` suma `resp_opcion`; el panel lo muestra).
+- Menos espera: si la carta no estaba precalculada (`RD.espPre`), el texto espera a la voz como mucho 1,5 s (antes 6 s).
+- Preguntas de futuro: `rdQuipFor` devuelve también `reencuadre` (`RD.qRe`): el oráculo dice «Lo miramos así: …» y el prompt lo usa.
+- Tirada de 3: `RD_DECIDE` pide `suficiente: true` por defecto (una de cada tres tiradas se alargaba).
+- Prácticas: van todas juntas a la mesa, desenfocadas (`IMM.pracBlur`: quedan en la capa del desenfoque) y cada una se vuelve nítida
+  cuando el oráculo empieza a leerla; las desenfocadas no se abren.
+- Escala de conciencia para todos (tirada estándar; el admin la puede apagar, `mesa-escala` = 0), con escalones y textos más grandes;
+  evento `escala` `{id}`.
+- Final: «¿Cómo te resultó esta lectura?» es el botón principal (`.fb-main`, dorado; abre `fbSheet` en celular y compu) y «Compartir»
+  pasa a secundario (contorno).
+- Panel: quienes solo entraron (sin tirada, explorar ni mesa libre) no cuentan en los porcentajes de personas y van plegados al final
+  de la tabla de personas (`.sinuso`).
+
 ### Tirada especial (beta) — motor experimental, solo admin
 
 Sección `/* ---------- tirada especial (beta) ---------- */` de `index.html`; informe y resultados en `docs/auditoria-motor.md`.
