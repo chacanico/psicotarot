@@ -881,6 +881,10 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
   arma una lista fija de todas las cartas (por id, sin vínculos de la tirada) que viaja en `cache` y `api/lectura` pone en el `system` con
   `cache_control` (Anthropic la cobra ~10 % mientras siga en caché, 5 min); `rdMazoRef` dice cuáles no están disponibles, las vinculadas
   y las más cercanas por palabras. El prompt baja de ~28 000 a ~7 000 caracteres. Ollama recibe el mazo adentro del prompt.
+- v2026.12.19·4 (pedido del usuario: que el oráculo no suene artificial, repetitivo ni superficial; auditoría con tres tiradas reales):
+  `rdTicsLine` en `rdPrompt` pide que cada lectura sume algo que la persona no dijo (sin devolverle sus palabras), sin arrancar con el nombre
+  de la posición ni cerrar con «Quizás…», y le pasa los arranques ya usados; el nombre va como mucho una vez por tirada; el cierre no repite
+  frases de las lecturas; el aviso de preguntas de futuro (`rdQuipFor`) ya no copia una fórmula fija; `rdPreQ` no pregunta siempre «¿con quién?».
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
