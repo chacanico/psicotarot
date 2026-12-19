@@ -11,6 +11,8 @@ const MODELOS = [
 // modelo por defecto: se puede cambiar con la variable MODELO_IA en Vercel
 const POR_DEFECTO = MODELOS.some(m => m.id === process.env.MODELO_IA) ? process.env.MODELO_IA : 'claude-sonnet-5-5';
 
+const SISTEMA = 'Respondé únicamente con un objeto JSON válido, sin texto antes ni después y sin bloques de código. Dentro de los textos no uses comillas dobles: si citás algo, usá «comillas latinas».';
+
 export default async function handler(req, res) {
   const key = process.env.ANTHROPIC_API_KEY;
 
@@ -24,6 +26,9 @@ export default async function handler(req, res) {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const prompt = String((body && body.prompt) || '').slice(0, 60000);
   if (!prompt) return res.status(400).json({ message: 'falta el prompt' });
+  // caché del mazo (v2026.12.19·3): la lista de todas las cartas llega aparte y siempre igual; va en el system con cache_control,
+  // así Anthropic la cobra ~10 % (y la lee más rápido) mientras siga en caché (5 min desde el último uso)
+  const mazo = typeof (body && body.cache) === 'string' ? body.cache.slice(0, 40000) : '';
   // solo se aceptan los modelos de la lista; sin la clave de admin, solo el de por defecto o Haiku
   const pedido = body && body.model, libre = pedido === POR_DEFECTO || pedido === 'claude-haiku-5-5' || esAdmin(req);
   const model = libre && MODELOS.some(m => m.id === pedido) ? pedido : POR_DEFECTO;
@@ -35,7 +40,7 @@ export default async function handler(req, res) {
     body: JSON.stringify({
       model,
       max_tokens: 4000,   // la tirada profunda devuelve un estado más largo; solo se cobra lo que se usa
-      system: 'Respondé únicamente con un objeto JSON válido, sin texto antes ni después y sin bloques de código. Dentro de los textos no uses comillas dobles: si citás algo, usá «comillas latinas».',
+      system: mazo ? [{ type: 'text', text: SISTEMA }, { type: 'text', text: mazo, cache_control: { type: 'ephemeral' } }] : SISTEMA,
       messages,
     }),
   }).then(async r => ({ r, j: await r.json().catch(() => ({})) }));
@@ -58,6 +63,7 @@ export default async function handler(req, res) {
     }
     const tok = j => uso('lectura', model, { in: ((j.usage || {}).input_tokens || 0) + ((j.usage || {}).cache_read_input_tokens || 0) + ((j.usage || {}).cache_creation_input_tokens || 0), out: (j.usage || {}).output_tokens });
     await tok(first.j);
+    if (mazo) console.log('lectura: caché del mazo', JSON.stringify({ leido: (first.j.usage || {}).cache_read_input_tokens || 0, escrito: (first.j.usage || {}).cache_creation_input_tokens || 0 }));
     const text = textOf(first.j);
     let out = parse(text), corrigio = false;
     if (!out) {

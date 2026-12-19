@@ -877,6 +877,10 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
 - «Escribir respuesta» (`#immTypeBtn`) debajo de la onda, como «Volver a hablar»: pasa a escribir (`immTypeNow`).
 - Transcripción en vivo (`#immLive`, `liveStart`/`liveClear`): mientras hablás, el dictado del navegador (gratis) muestra en grande lo
   que va entendiendo; lo que vale sigue siendo la transcripción de OpenAI. No en iPhone/iPad ni en nombre/confirmaciones.
+- v2026.12.19·3 (pedido del usuario): caché del mazo. Con `api/lectura`, el prompt de cada carta ya no lleva el mazo entero: `rdMazoText`
+  arma una lista fija de todas las cartas (por id, sin vínculos de la tirada) que viaja en `cache` y `api/lectura` pone en el `system` con
+  `cache_control` (Anthropic la cobra ~10 % mientras siga en caché, 5 min); `rdMazoRef` dice cuáles no están disponibles, las vinculadas
+  y las más cercanas por palabras. El prompt baja de ~28 000 a ~7 000 caracteres. Ollama recibe el mazo adentro del prompt.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
