@@ -2086,10 +2086,12 @@ button.ex2-foot{width:100%}
   .ex2-cshare{display:inline-flex !important; align-self:center; margin-top:14px}
   .ex2-cshare[hidden]{display:none !important}
   .ex2.det #ex2Main, .ex2.det #ex2Lib{visibility:hidden}
-  .ex2-lib{position:fixed; top:calc(var(--nav) + 64px); left:0; right:0; bottom:0; padding:12px max(24px, calc((100% - 1180px)/2)) 60px}
-  .ex2-shh, .ex2-shs{padding-left:0; padding-right:0}
-  .ex2-row{padding-left:0; padding-right:0; scroll-padding:0; gap:16px}
-  .ex2 .ex2-lc{width:118px}
+  /* v2026.12.20·6 (pedido del usuario): cartas más grandes y la fila llega hasta el borde de la ventana (los títulos siguen alineados) */
+  .ex2-lib{--L:max(32px, calc((100vw - 1280px)/2)); position:fixed; top:calc(var(--nav) + 64px); left:0; right:0; bottom:0; padding:12px 0 60px}
+  .ex2-shh, .ex2-shs{padding-left:var(--L); padding-right:var(--L)}
+  .ex2-row{padding:14px var(--L) 14px; scroll-padding:0 var(--L); gap:20px}
+  .ex2 .ex2-lc{width:clamp(150px, 12.5vw, 210px)}
+  .ex2 .ex2-ra.l{left:14px} .ex2 .ex2-ra.r{right:14px}
   .ex2-shh h3{font-size:27px}
   .ex2-shelf{margin-bottom:28px}
   #ex2Det{inset:calc(var(--nav) + 64px) 0 0 0; padding:0; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; transform:translateY(26px); opacity:0; touch-action:auto}
@@ -2407,7 +2409,7 @@ body.janet #immLead b.kw{color:#ffc27a}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·5</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·6</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">

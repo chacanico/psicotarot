@@ -299,6 +299,8 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   con `ex2Sub`, «N cartas» → pestaña Cartas de esa categoría, `data-x="libcat"`) con sus cartas en una fila que se desliza (`.ex2-row`,
   imágenes `loading="lazy"`; en compu, flechas al pasar el mouse solo si la fila no entra, `.ov`). Tocar una carta (`.ex2-lc`) abre el
   detalle de siempre sin salir de la biblioteca (`ex2OpenCard` deja `tab` en `lib`), así cerrarlo vuelve al mismo lugar del scroll.
+  v2026.12.20·6 (pedido del usuario): en compu cartas más grandes (`clamp(150px, 12.5vw, 210px)`) y cada fila llega hasta el borde de la
+  ventana; los títulos quedan alineados con el margen `--L`.
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
   - Vista cenital (v2026.12.05·5, pedido del usuario): las cartas aparecen ya ubicadas, sin vuelo de entrada ni sonido, y la cámara
     mira derecho hacia abajo casi sin perspectiva: `expLens(on)` cierra el ángulo a `EXP_FOV` (2°) y todas las distancias de
