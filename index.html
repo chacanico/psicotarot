@@ -124,7 +124,7 @@ body.janet .imm-end .fin-share:not(:first-child){background:rgba(40,16,6,.35); c
 #immEnd .fin-full:hover, #immEnd .fin-full:focus-visible{transform:translateY(-1px); filter:brightness(1.05); outline:none}
 body.janet #immEnd .fin-full{background:linear-gradient(180deg, #F0A65A, #D9782F); color:#2a1206}
 @media (max-width:759px){ #immEnd .fin-full{font-size:1.04rem; padding:.72em 1.4em; min-width:0; width:calc(100vw - 136px)} }
-.imm-full{position:fixed; inset:0; z-index:11; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:rgba(8,5,16,.5); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+.imm-full{position:fixed; inset:0; z-index:11; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:#07050d;
   opacity:0; pointer-events:none; transition:opacity .35s; color:#fff; font-family:'IM Fell DW Pica', serif; scrollbar-width:none}
 .imm-full::-webkit-scrollbar{display:none}
 .imm-full.on{opacity:1; pointer-events:auto}
@@ -177,14 +177,15 @@ body.janet .if-fb{background:linear-gradient(180deg, #F0A65A, #D9782F); color:#2
 .ifd-deep{margin-top:1.5em}
 .ifd-in .if-txt{margin-top:1.1em}
 @media (min-width:900px){
-  .if-in{display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, .95fr); column-gap:clamp(40px, 5vw, 90px); width:min(100%, 1240px); padding-inline:clamp(40px, 5vw, 90px)}
+  .if-in{display:grid; grid-template-columns:minmax(0, 1.45fr) minmax(300px, .75fr); column-gap:clamp(40px, 5vw, 90px); width:min(100%, 1500px); padding-inline:clamp(40px, 5vw, 90px)}
   .if-q{grid-column:1 / -1; margin-bottom:1.1em}
   .if-a{grid-column:1; grid-row:2; order:0; align-self:start}
   .if-b{display:block; grid-column:2; grid-row:2; align-self:start}
   .if-lect{margin-top:0}
   .if-lect{text-align:left}
   .if-acts{align-items:flex-start}
-  .if-grid{grid-template-columns:repeat(4, 1fr); gap:14px}
+  .if-grid{grid-template-columns:repeat(3, 1fr); gap:clamp(14px, 1.6vw, 24px)}
+  .if-p .if-c{flex-basis:84px}
 }
 body.deep-pick #immPr{opacity:0 !important; pointer-events:none}
 #deepBg{position:fixed; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; transition:opacity .9s}
@@ -2349,7 +2350,7 @@ body.janet #immLead b.kw{color:#ffc27a}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·1</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·2</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">

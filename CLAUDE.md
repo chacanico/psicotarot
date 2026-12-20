@@ -930,6 +930,8 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
 - v2026.12.20·1 (pedido del usuario): ninguna carta de Prácticas sale antes de la conclusión de la tirada, tampoco al profundizar ni en las beta:
   `rdDeckCands(pool, prac)` las saca siempre de las candidatas (y `rdMazoRef` las marca como no disponibles); solo la consulta del cierre
   (`rdFinStart`, `prac` = true) las ofrece como prácticas recomendadas.
+- v2026.12.20·2 (pedido del usuario): «Ver lectura completa» (`#immFull`) es una pantalla limpia: fondo liso oscuro, sin desenfoque de lo de atrás.
+  En compu la columna de cartas es más ancha y van 3 por fila (antes 4 chicas).
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
