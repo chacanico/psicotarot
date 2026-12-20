@@ -10103,9 +10103,15 @@ function rdPrefetch(){
 // v2026.12.19·13 (pedido del usuario): la lectura final va en dos párrafos (lo que se ve | cómo seguir) y con 2 a 4 palabras clave
 // resaltadas (síntomas, sesgos o acciones). La IA las marca con **…** en el mismo cierre (sin llamadas extra); la voz, compartir y las
 // analíticas usan el texto sin marcas (finPlain) y la pantalla las muestra resaltadas (finHTML)
-const RD_FIN_FORMA = 'Escribí el cierre en dos partes separadas por un párrafo aparte (\\n\\n dentro del texto): primero lo que se ve (el patrón, el análisis) y después cómo seguir (qué mirar o hacer ahora). Marcá con **doble asterisco** entre 2 y 4 palabras o frases cortas clave (hasta 4 palabras cada una, sin cambiar el texto): un síntoma o algo del cuerpo, un sesgo o creencia que se repite, o la acción clave para seguir.';
+const RD_FIN_FORMA = 'Es obligatorio: escribí el cierre en dos partes separadas por un párrafo aparte (\\n\\n dentro del texto): primero lo que se ve (el patrón, el análisis) y después cómo seguir (qué mirar o hacer ahora). Marcá con **doble asterisco** entre 2 y 4 palabras o frases cortas clave (hasta 4 palabras cada una, sin cambiar el texto): un síntoma o algo del cuerpo, un sesgo o creencia que se repite, o la acción clave para seguir.';
 const finPlain = t => String(t || '').replace(/\*\*/g, '');
-const finHTML = t => String(t || '').trim().split(/\n\s*\n|\\n\\n/).map(p => p.trim()).filter(Boolean)
+// si la IA no separó los párrafos, se corta antes de la primera frase que propone cómo seguir (o antes de la última)
+const FIN_SIGUE = /^(\*\*)?(el pr[oó]ximo paso|lo que sigue|para seguir|un paso|antes de|prob[aá]|te propongo|pod[eé]s|anim[aá]te|mir[aá]|fijate|separ[aá]|empez[aá]|hoy|esta semana|la pr[oó]xima vez|cuando vuelva|cuando aparezca|tom[aá]|anot[aá]|escrib[ií]|pregunt[aá]te|intent[aá]|dej[aá]|permit[ií]te|eleg[ií]|busc[aá]|registr[aá]|not[aá]|volv[eé])/i;
+const finParts = t => { const s = String(t || '').trim(), ps = s.split(/\n\s*\n|\\n\\n/).map(p => p.trim()).filter(Boolean); if (ps.length > 1) return ps;
+  const f = s.match(/[^.!?]+[.!?]+[»"]?\s*/g) || [s]; if (f.length < 3) return [s];
+  let i = f.findIndex((x, j) => j >= Math.ceil(f.length / 3) && FIN_SIGUE.test(x.trim())); if (i < 0) i = f.length - 1;
+  return [f.slice(0, i).join('').trim(), f.slice(i).join('').trim()]; };
+const finHTML = t => finParts(t)
   .map(p => '<span class="fin-par">' + esc(p).replace(/\*\*([^*\n]{1,60}?)\*\*/g, '<b class="kw">$1</b>').replace(/\*\*/g, '') + '</span>').join('');
 // v2026.12.19·9: filtro de muletillas. Si una lectura o un cierre trae una construcción prohibida que el prompt no logró evitar
 // («no X, sino Y», «no es X, es Y», arrancar con «Debajo…» o el nombre de la posición, cerrar con «Quizás…»), Haiku reescribe solo
@@ -10702,7 +10708,7 @@ function immText(el, html, words, big, say){
 // opciones del final según lo que se está viendo (lectura o cartas)
 function immFinEnd(){
   const b = (a, t, ico) => `<button class="imm-link" data-a="${a}">${ico || ''}${t}</button>`;
-  if (!RD.beta && IMM.on) return '<button class="imm-link fin-full" data-a="full">Ver lectura completa</button>';   // v2026.12.19·14: todo junto en #immFull
+  if (!RD.beta && IMM.on) return '<button class="imm-link fin-full" data-a="full">Ver lectura completa</button>';   // v2026.12.19·15: todo junto en #immFull
   // v2026.12.19·2 (pedido del usuario): la devolución es el CTA grande; «Profundizar» (si quedan) y «Compartir», secundarios y más
   // chicos, uno al lado del otro; «Nueva tirada», terciario, como texto
   const deep = rdDeepOk() ? `<button class="imm-link fin-sec2 fin-deep" data-a="deep">${IMM_ICO.ampliar}Profundizar</button>` : '';
