@@ -2369,7 +2369,7 @@ body.janet #immLead b.kw{color:#ffc27a}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·3</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·4</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -8222,14 +8222,23 @@ function tirLayout(n){
 }
 const TIR_X = n => tirLayout(n).xs;
 // en la tirada inmersiva el grupo de cartas queda siempre centrado: 1, 2 o 3 cartas (más el lugar de la próxima mientras elegís)
-function tirXs(){
+// v2026.12.20·4 (pedido del usuario): al profundizar, las cartas de las capas anteriores (IMM.pre) siguen en la mesa, del mismo tamaño,
+// y las nuevas se suman a su derecha: tirAll() da todos los lugares (primero los de IMM.pre) y tirXs() solo los de la capa actual
+function tirAll(){
   const xs = TIR_X(RD.n); if (typeof IMM === 'undefined' || !IMM.on) return xs;
-  const m = Math.max(1, IMM.cnt || RD.cards.length), c = (xs[0] + xs[xs.length - 1])/2, st = xs.length > 1 ? xs[1] - xs[0] : tirStep();
-  return Array.from({length:m}, (_, i) => c + (i - (m - 1)/2)*st);
+  const P = (IMM.pre || []).length, k = IMM.cnt || RD.cards.length, m = P + Math.max(P ? 0 : 1, k), c = (xs[0] + xs[xs.length - 1])/2, st = xs.length > 1 ? xs[1] - xs[0] : tirStep();
+  return Array.from({length:Math.max(1, m)}, (_, i) => c + (i - (Math.max(1, m) - 1)/2)*st);
+}
+function tirXs(){
+  const a = tirAll(); if (typeof IMM === 'undefined' || !IMM.on) return a;
+  return a.slice((IMM.pre || []).length);
 }
 // cuando cambia cuántos lugares hay, las cartas apoyadas (y sus ampliaciones) se corren para seguir centradas
 function immRelayout(){
   const xs = tirXs(), old = IMM.xs || [];
+  const pa = tirAll(), po = IMM.preXs || [];
+  (IMM.pre || []).forEach((c, i) => { const dx = pa[i] - (po[i] === undefined ? pa[i] : po[i]); if (Math.abs(dx) > 1e-4) moveTo(c, c.g.position.clone().add(V(dx, 0, 0)), c.g.rotation.clone(), {dur:700}); });
+  IMM.preXs = pa;
   RD.cards.forEach((c, i) => {
     const dx = xs[i] - (old[i] === undefined ? xs[i] : old[i]); if (Math.abs(dx) < 1e-4) return;
     [c, ...((RD.ext || {})[i] || []).map(x => x.c)].forEach(k => moveTo(k, k.g.position.clone().add(V(dx, 0, 0)), k.g.rotation.clone(), {dur:700}));
@@ -9463,7 +9472,8 @@ const rdDeepAll = () => [...RD.cards, ...(IMM.prac || []).filter(c => !RD.cards.
 function immDeepRow(on){
   if (!on){ const R = IMM.deepRow; IMM.deepRow = null; if (!R) return;
     R.forEach(({c, p, r, s}, j) => { c.anim = null; c.g.scale.setScalar(s); moveTo(c, p, r, {dur:520, delay:j*40}); }); Sfx.group(R.length, 40, 520); return; }
-  const all = rdDeepAll(); IMM.deepRow = all.map(c => ({c, p:c.g.position.clone(), r:c.g.rotation.clone(), s:c.g.scale.x}));
+  const all = rdDeepAll(), pre = (IMM.pre || []).filter(c => !all.includes(c)); IMM.deepRow = [...all, ...pre].map(c => ({c, p:c.g.position.clone(), r:c.g.rotation.clone(), s:c.g.scale.x}));
+  pre.forEach((c, j) => moveTo(c, c.g.position.clone().add(V(0, 0, 12)), c.g.rotation.clone(), {dur:520, delay:j*30}));   // las capas anteriores esperan en «Tus capas anteriores»
   const row = immFrontGrid(all.length); IMM.frontY = finY(); $('#imm').classList.remove('prl');
   all.forEach((c, j) => { c.anim = null; c.hideAt = 0; c.g.visible = true; c.g.scale.setScalar(row.S); moveTo(c, row.pts[j], V(Math.PI, (Math.random() - .5)*.04, 0), {dur:620, delay:j*50}); });
   Sfx.group(all.length, 50, 620);
@@ -9583,7 +9593,7 @@ function deepBgSync(){
 // tu tirada anterior, a la vista mientras profundizás, con la carta elegida destacada
 function deepStripSync(){
   let b = document.getElementById('deepStrip'); const H = (RD.deep && RD.deep.hist) || [];
-  const on = !!(IMM.on && H.length && RD.cards.length && !IMM.fin && !IMM.focus && (IMM.l === 's' || IMM.l === 't') && !document.body.classList.contains('full-on'));
+  const on = !!(IMM.on && H.length && RD.cards.length && !(IMM.pre || []).length && !IMM.fin && !IMM.focus && (IMM.l === 's' || IMM.l === 't') && !document.body.classList.contains('full-on'));
   if (on && !b){ b = document.createElement('div'); b.id = 'deepStrip'; b.setAttribute('aria-label', 'Tu tirada anterior'); document.body.appendChild(b); }
   if (!b) return;
   const last = H[H.length - 1], key = H.length + ':' + (RD.deep.foco ? RD.deep.foco.carta : '');
@@ -9702,7 +9712,7 @@ ${conv ? 'Conversación hasta ahora:\n' + conv : ''}
 ${rdPuntasLine()}
 ${rdPrevLine(cands)}
 ${rdDeepLine()}
-${fin ? `\n${mz ? `Para las prácticas elegí entre las cartas de la ${RD_MAZO_TAG} del principio que no salieron.` : full ? `Cartas que quedan en el mazo, para las prácticas:\n${candList}` : ''}\n\n${choose}` : cands ? `\n${mz ? rdMazoRef(cands, idx, role) : `${full ? `Mazo completo: las ${cands.length} cartas que quedan (id: nombre (categoría) — de qué se trata). Para la carta ${idx+1} (posición «${role}») considerá TODAS, no solo las primeras` : `Candidatas para la carta ${idx+1} (posición «${role}»)`}:\n${candList}`}\n\n${choose}\n${two ? 'Después interpretá las dos cartas juntas, en una sola lectura que las relacione entre sí.' : 'Después interpretá la carta elegida en su posición.'}` : two ? `\nInterpretá juntas las cartas ${idx+1} y ${idx+2}, en una sola lectura que las relacione entre sí.` : `\nInterpretá la carta ${idx+1} en su posición.`}${fin ? '' : ' Relacionala con la pregunta, con lo que respondió la persona y con las cartas anteriores (usá los vínculos si los hay).'}
+${fin ? `\n${mz ? `Para las prácticas elegí entre las cartas de la ${RD_MAZO_TAG} del principio que no salieron.${rdDeepUsed().size ? ` Tampoco elijas ninguna de las capas anteriores (ya salieron o ya se recomendaron): ${[...rdDeepUsed()].join(', ')}.` : ''}` : full ? `Cartas que quedan en el mazo, para las prácticas:\n${candList}` : ''}\n\n${choose}` : cands ? `\n${mz ? rdMazoRef(cands, idx, role) : `${full ? `Mazo completo: las ${cands.length} cartas que quedan (id: nombre (categoría) — de qué se trata). Para la carta ${idx+1} (posición «${role}») considerá TODAS, no solo las primeras` : `Candidatas para la carta ${idx+1} (posición «${role}»)`}:\n${candList}`}\n\n${choose}\n${two ? 'Después interpretá las dos cartas juntas, en una sola lectura que las relacione entre sí.' : 'Después interpretá la carta elegida en su posición.'}` : two ? `\nInterpretá juntas las cartas ${idx+1} y ${idx+2}, en una sola lectura que las relacione entre sí.` : `\nInterpretá la carta ${idx+1} en su posición.`}${fin ? '' : ' Relacionala con la pregunta, con lo que respondió la persona y con las cartas anteriores (usá los vínculos si los hay).'}
 ${last && lite ? (dec ? RD_DECIDE + '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : last ? (dec ? RD_DECIDE + '\n' : '') + (RD.n > 3 ? `La tirada se amplió a ${RD.n} cartas: el cierre puede ser un poco más rico e integrar todas. ` : '') + (dec ? 'Si es suficiente, escribí un cierre' : fin ? 'Escribí el cierre' : 'Es la última carta: además escribí un cierre') + ': un resumen final de toda la tirada, que integre las cartas y lo que la persona contó, y la deje con un panorama claro. El cierre no repite frases ni imágenes de las lecturas (tampoco de la de esta carta): antes de escribirlo, repasá cada metáfora, comparación y verbo fuerte que ya usaste y no vuelvas a ninguno, ni reformulado ni vuelve a contar lo que dijo la persona: con palabras nuevas, nombra el patrón que se ve al juntar todo y suma una idea que todavía no se dijo. Si mencionás a alguien que la persona nombró, decí quién es con sus mismas palabras y no «él» o «ella». Decidí si el cierre es «cerrado» (una síntesis con una sugerencia concreta) o «abierto» (una pregunta o invitación para seguir explorando), según lo que pida la pregunta. ' + RD_FIN_FORMA + ((RD.puntas || []).length ? ' Integrá en el cierre las puntas que abrió la persona, con sus palabras; lo que dijo que no le resonó no lo afirmes.' : '') + (dec ? '\nSi no es suficiente, ' + RD_PREG_PROF.replace(/^Después h/, 'h') : '') : RD_PREG_PROF}${last && !lite && full ? `\nAdemás, para cerrar, elegí del mazo cartas que la persona pueda llevar a la práctica (preferí las de ${RD_PRACT_CATS.join(', ')}), que no hayan salido y que respondan a lo que apareció en la tirada: entre 1 y 3. Lo normal es 1 o 2; 3 solo si cada una responde a algo distinto y relevante de toda la tirada.${dec ? ' Solo si es suficiente; si no, practicas va vacío.' : ''}` : ''}${last && !lite && escOn() ? escPrompt(dec) : ''}${last && !lite && rdDeepCan() ? '\n' + RD_DEEP_P + (dec ? ' Solo si es suficiente; si no, profundizar va null.' : '') : ''}
 
 Respondé SOLO con JSON válido, sin texto antes ni después. Dentro de los textos no uses comillas dobles: si citás algo, usá «comillas latinas».
@@ -10594,7 +10604,7 @@ $('#rdShowRes').addEventListener('click', rdShowResult);
 $('#rsClose').addEventListener('click', () => rdClose());
 $('#rsX').addEventListener('click', () => rdClose());
 $('#rsNew').addEventListener('click', () => { $('#rdResult').hidden = true; rdShowPanel(); rdNewTirada(); });
-function rdNewTirada(deep){ immFullClose(true); IMM.deepPick = false; IMM.deepSug = null; RD.deep = deep && deep.hist ? deep : null; track('nueva_tirada', {...(document.body.classList.contains('janet') ? {noa:1} : {}), ...(RD.deep ? {deep:RD.deep.hist.length} : {})}); TRK.t0 = Date.now(); musNext(); if (IMM.on){ immBlur(false); IMM.seq++; const fs = document.getElementById('fbSheet'); if (fs) fs.remove(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; IMM.yn = null; rdStopVoice(); RD.ext = {}; RD.cards = []; RD.answers = []; RD.puntas = []; RD.noaPre = null; RD.final = null; RD.esc = null; escShow(false); collect(); drawTiradaFelt(RD.n); setTirLayout(RD.n, false); return immQuestion(undefined, RD.deep ? IMM_DEEP_Q : undefined, !!RD.deep); } rdStopVoice(); rdRelatedClear(); RD.ext = {}; $('#rdSub').hidden = false; $('#rdTitle').hidden = false; drawTiradaFelt(RD.n); setTirLayout(RD.n, false); RD.cards = []; rdLog.innerHTML = ''; $('#rdEnd').hidden = true; $('#rdSetup').hidden = false; $('#rdQ').value = ''; $('#rdQ').focus(); collect(); rdGreet(); autoListen($('#rdQ')); }
+function rdNewTirada(deep){ immFullClose(true); IMM.deepPick = false; IMM.deepSug = null; RD.deep = deep && deep.hist ? deep : null; track('nueva_tirada', {...(document.body.classList.contains('janet') ? {noa:1} : {}), ...(RD.deep ? {deep:RD.deep.hist.length} : {})}); TRK.t0 = Date.now(); musNext(); if (IMM.on){ immBlur(false); IMM.seq++; const fs = document.getElementById('fbSheet'); if (fs) fs.remove(); RD.gen = (RD.gen || 0) + 1; RD.busy = false; IMM.yn = null; rdStopVoice(); RD.ext = {}; RD.cards = []; RD.answers = []; RD.puntas = []; RD.noaPre = null; RD.final = null; RD.esc = null; escShow(false); immPreKeep(); collect(); immPrePlace(); drawTiradaFelt(RD.n); setTirLayout(RD.n, false); return immQuestion(undefined, RD.deep ? IMM_DEEP_Q : undefined, !!RD.deep); } rdStopVoice(); rdRelatedClear(); RD.ext = {}; $('#rdSub').hidden = false; $('#rdTitle').hidden = false; drawTiradaFelt(RD.n); setTirLayout(RD.n, false); RD.cards = []; rdLog.innerHTML = ''; $('#rdEnd').hidden = true; $('#rdSetup').hidden = false; $('#rdQ').value = ''; $('#rdQ').focus(); collect(); rdGreet(); autoListen($('#rdQ')); }
 
 /* ---------- tirada inmersiva: el texto flota sobre las estrellas, sin ventanas ni botones ---------- */
 // los campos de nombre, pregunta y respuesta pasan a flotar en la escena: conservan su dictado y sus atajos (Enter envía)
@@ -11175,6 +11185,7 @@ function immFanSpots(K){
 const fanRot = (t, up) => up ? V(Math.PI, t*.18, 0) : V(0, -t*.18, 0);
 function immFanCount(pool){ return Math.min(pool.length, innerWidth < 760 ? 9 : 13); }
 function immRandomCards(pool, K, keep = []){
+  if ((IMM.pre || []).length) pool = pool.filter(c => !IMM.pre.includes(c));
   const out = keep.slice(0, K);
   while (out.length < K && out.length < pool.length){ const c = pool[Math.floor(Math.random()*pool.length)]; if (!out.includes(c)) out.push(c); }
   for (let j = out.length - 1; j > 0; j--){ const r = Math.floor(Math.random()*(j + 1)); [out[j], out[r]] = [out[r], out[j]]; }
@@ -11696,7 +11707,7 @@ function immHome(){
     allCards.forEach(c => { if (c.hideAt){ c.hideAt = 0; c.g.visible = true; } });
     (IMM.prac || []).forEach(c => { c.g.scale.set(1, 1, 1); c.hideAt = 0; c.g.visible = true; }); IMM.prac = []; IMM.pracBlur = null; IMM.pracFade = null; IMM.pracView = null; immPrClear();
     allCards.forEach(c => { if (c.secS){ c.secS = 0; c.g.scale.set(1, 1, 1); } c.secIn = undefined; }); IMM.secCards = null; IMM.slides = null;
-    if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; IMM.cnt = 0; IMM.xs = null; immBlur(false);
+    if (IMM.fan && IMM.fan.length) immFanSwap([]); IMM.fan = []; IMM.stack = false; IMM.cnt = 0; IMM.xs = null; IMM.pre = []; IMM.preXs = null; immBlur(false);
     RD.cards = []; RD.answers = []; RD.puntas = []; RD.noaPre = null; RD.ext = {}; RD.final = null; collect();
     if (!IMM.on){ $('#btnReading').setAttribute('aria-expanded', 'true'); immOn(); enterTirada(); }
     IMM.mode = 'boot'; IMM.seq++; immInput(null); immLayout('h'); defaultCam(); musIntro();
@@ -12462,6 +12473,24 @@ function immFocusFx(dt){
   }
   const dim = 1 - (IMM.deepPick ? .38 : .2)*IMM.hovK, list = [...RD.cards, ...(IMM.prac || []), ...Object.values(RD.ext || {}).flat().map(x => x && x.c).filter(Boolean)];
   for (const c of list){ const m = c.front.material; if (!m || !m.color) continue; m.color.setScalar((m.userData.k0 || 1)*(c === IMM.beamC && hc ? 1 : dim)); }
+  // capas anteriores: la carta en la que profundizaste queda destacada; las demás, un poco más apagadas
+  const fz = RD.deep && RD.deep.foco && RD.deep.foco.c;
+  for (const c of IMM.pre || []){ const m = c.front.material; if (!m || !m.color) continue; m.color.setScalar((m.userData.k0 || 1)*(c === IMM.beamC && hc ? 1 : (c === fz ? 1 : .55)*dim)); }
+}
+// arma IMM.pre con las cartas de todas las capas anteriores (tirada y prácticas) y las saca de la mesa un momento para que collect()
+// no las devuelva al mazo; immPrePlace las vuelve a apoyar en fila, a la izquierda de donde van a ir las nuevas
+function immPreKeep(){
+  const H = (RD.deep && RD.deep.hist) || [], seen = new Set();
+  IMM.pre = H.flatMap(h => [...(h.cs || []).map(x => x.c), ...(h.pr || []).map(x => x.c)]).filter(c => c && !seen.has(c) && seen.add(c));
+  IMM.preXs = null;
+  if (IMM.pre.length){ table = table.filter(c => !IMM.pre.includes(c)); hand = hand.filter(c => !IMM.pre.includes(c)); }
+}
+function immPrePlace(){
+  const P = IMM.pre || []; if (!P.length) return;
+  IMM.prac = []; IMM.cnt = 0; const xs = tirAll(); IMM.preXs = xs;
+  P.forEach((c, i) => { c.anim = null; c.hideAt = 0; c.g.visible = true; c.faceUp = true; c.g.scale.setScalar(1); c.tablePos = null; ensureFront(c);
+    placeTable(c, xs[i], TIR_ROWZ, {dur:760, delay:120 + i*70}); });
+  Sfx.group(P.length, 70, 760, 120);
 }
 // en el final, alternar entre las prácticas (al frente, con la tirada desenfocada) y las cartas de la tirada
 // las cartas que están al frente en el final: las prácticas o (al alternar) las de la tirada
@@ -12645,7 +12674,9 @@ function immNoPractices(){
 }
 // de 1 a 3 cartas prácticas (las elige la IA con la última carta; sin IA, las más cercanas a la tirada)
 function immPracticeList(){
-  const pool = allDecks().flatMap(d => d.cards), f = RD.final || {};
+  let pool = allDecks().flatMap(d => d.cards); const f = RD.final || {};
+  // v2026.12.20·4 (pedido del usuario): al profundizar no se repiten prácticas (ni cartas) de las capas anteriores
+  const usedP = rdDeepUsed(); pool = pool.filter(c => !usedP.has(c.data.uid) && !(IMM.pre || []).includes(c));
   let list = (Array.isArray(f.practicas) ? f.practicas : []).map(p => ({c:pool.find(c => c.data.uid === String((p && p.id) || p).trim()), why:String((p && p.por_que) || '').trim()}))
     .filter((x, i, a) => x.c && a.findIndex(y => y.c === x.c) === i).slice(0, 3);
   if (!list.length){
@@ -13028,7 +13059,7 @@ function immCam(){
   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), narrow = innerWidth < 760;
   // celular: la cámara sigue a la última carta (o al lugar de la próxima); las anteriores pueden quedar a medias a la izquierda
   // v·34 (pedido del usuario): en celular se puede deslizar la mesa a los costados para ver las cartas que quedaron fuera (IMM.panX)
-  const xs = tirXs(); if (narrow) IMM.panX = Math.max(xs[0] - xs[xs.length - 1], Math.min(0, IMM.panX || 0)); else IMM.panX = 0;
+  const xs = tirAll(); if (narrow) IMM.panX = Math.max(xs[0] - xs[xs.length - 1], Math.min(0, IMM.panX || 0)); else IMM.panX = 0;
   const cx = narrow ? xs[xs.length - 1] + IMM.panX : (xs[0] + xs[xs.length - 1])/2, rowW = narrow ? CW : xs[xs.length - 1] - xs[0] + CW;
   // con ampliaciones (cartas apoyadas debajo) la cámara se aleja para que todo entre en la franja media
   const ext = Math.max(0, ...Object.values(RD.ext || {}).map(l => l.length)), D = CH + ext*EXT_SHIFT;

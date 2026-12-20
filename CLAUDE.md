@@ -936,6 +936,11 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
   grilla; las capas anteriores quedan plegadas en «Tu tirada original» / «Tus capas anteriores» (`#deepPrev`, `deepPrevSync`, arriba a la
   izquierda), con «Ya profundizaste acá» en la carta de la rama ya seguida. Tocar una de esas cartas también profundiza en ella
   (`rdDeepPrevCard` da su lectura a `rdDeepen`).
+- v2026.12.20·4 (pedidos del usuario): al profundizar, las cartas de las capas anteriores (tirada y prácticas) no se pierden: quedan en la mesa,
+  del mismo tamaño, y las nuevas se suman a su derecha (`IMM.pre`: `immPreKeep` las saca de `table`/`hand` antes de `collect()` en
+  `rdNewTirada` e `immPrePlace` las vuelve a apoyar; `tirAll()` da todos los lugares, `tirXs()` solo los de la capa actual; `immRelayout`
+  e `immCam` las tienen en cuenta). Quedan un poco más oscuras salvo la carta en la que profundizaste (`immFocusFx`). Con `IMM.pre`, «Venís de»
+  (`#deepStrip`) no se muestra. Las prácticas no se repiten entre capas: `immPracticeList` saca las ya usadas y el prompt del cierre las nombra.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
