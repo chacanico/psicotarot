@@ -2048,6 +2048,36 @@ button.ex2-foot{width:100%}
 .ex2-res{flex:1; min-height:0; overflow:auto; padding:24px 20px; scrollbar-width:none}
 .ex2-res p{text-align:center; color:rgba(255,255,255,.55); font-size:15px}
 .ex2-dk, .ex2-cshare{display:none !important}
+/* v2026.12.20·4 (pedido del usuario; Figma «Rediseño · momentos clave», «Explorar como biblioteca», nodos 288:4476 y 288:5134):
+   la biblioteca: un estante por categoría (nombre, una línea de descripción, «N cartas») con sus cartas en una fila que se desliza */
+.ex2-lib{flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:8px 0 48px; scrollbar-width:none; overscroll-behavior:contain;
+  -webkit-mask:linear-gradient(transparent, #000 16px, #000 calc(100% - 36px), transparent); mask:linear-gradient(transparent, #000 16px, #000 calc(100% - 36px), transparent)}
+.ex2-lib::-webkit-scrollbar, .ex2-row::-webkit-scrollbar{display:none}
+.ex2-shelf{margin:0 0 22px; opacity:0; transform:translateY(16px); animation:ex2ShIn .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:var(--d)}
+@keyframes ex2ShIn{to{opacity:1; transform:none}}
+.ex2-shh{display:flex; align-items:baseline; gap:12px; padding:0 20px}
+.ex2-shh h3{margin:0; font-size:23px; font-weight:400; line-height:1.15; flex:1; min-width:0}
+.ex2 .ex2-shn{font:400 13px/1 Inter, system-ui, sans-serif; opacity:.72; display:inline-flex; align-items:center; gap:2px; white-space:nowrap}
+.ex2 .ex2-shn svg{width:11px; height:11px; fill:currentColor; stroke:none}
+.ex2-shs{margin:0; padding:4px 20px 0; font:400 13px/1.4 Inter, system-ui, sans-serif; opacity:.58; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ex2-roww{position:relative}
+.ex2-row{display:flex; gap:12px; overflow-x:auto; padding:12px 20px 10px; scroll-snap-type:x proximity; scroll-padding:0 20px; scrollbar-width:none; overscroll-behavior-x:contain}
+.ex2 .ex2-lc{flex:none; width:clamp(96px, 27vw, 128px); aspect-ratio:9/16; border-radius:12%/6.75%; overflow:hidden; scroll-snap-align:start; position:relative;
+  background:rgba(255,255,255,.05); box-shadow:0 8px 22px rgba(0,0,0,.45); transition:transform .3s cubic-bezier(.2,.8,.2,1), filter .3s ease}
+.ex2-lc img{width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .45s ease}
+.ex2-lc img.ok{opacity:1}
+.ex2-lc span{position:absolute; inset:0; display:grid; place-items:center; padding:8px; font-size:14px; text-align:center}
+.ex2 .ex2-lc:active{transform:scale(.97)}
+.ex2 .ex2-ra{display:none}
+@media (hover:hover){
+  .ex2 .ex2-lc:hover{transform:translateY(-5px) scale(1.03); filter:brightness(1.08)}
+  .ex2 .ex2-ra{display:grid; place-items:center; position:absolute; top:50%; width:38px; height:38px; margin-top:-19px; border-radius:50%; z-index:2;
+    background:rgba(10,8,22,.55) !important; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); opacity:0; transition:opacity .25s ease}
+  .ex2 .ex2-ra.l{left:4px} .ex2 .ex2-ra.r{right:4px}
+  .ex2 .ex2-ra svg{width:12px; height:12px; fill:currentColor; stroke:none}
+  .ex2-roww.ov:hover .ex2-ra{opacity:.9}
+  .ex2-roww:not(.ov) .ex2-ra{pointer-events:none}
+}
 /* v2026.12.09·6 (pedido del usuario, Figma «Explore mode» 269:13741 y 269:15044): en compu, las categorías en una tira ancha y el detalle
    en tres columnas (la carta con «Compartir», el texto entero por secciones y las relacionadas), sin capa encima: las pestañas siguen a mano */
 @media (min-width:761px){
@@ -2055,7 +2085,13 @@ button.ex2-foot{width:100%}
   .ex2-stage.wide .ex2-arr{display:none}
   .ex2-cshare{display:inline-flex !important; align-self:center; margin-top:14px}
   .ex2-cshare[hidden]{display:none !important}
-  .ex2.det #ex2Main{visibility:hidden}
+  .ex2.det #ex2Main, .ex2.det #ex2Lib{visibility:hidden}
+  .ex2-lib{position:fixed; top:calc(var(--nav) + 64px); left:0; right:0; bottom:0; padding:12px max(24px, calc((100% - 1180px)/2)) 60px}
+  .ex2-shh, .ex2-shs{padding-left:0; padding-right:0}
+  .ex2-row{padding-left:0; padding-right:0; scroll-padding:0; gap:16px}
+  .ex2 .ex2-lc{width:118px}
+  .ex2-shh h3{font-size:27px}
+  .ex2-shelf{margin-bottom:28px}
   #ex2Det{inset:calc(var(--nav) + 64px) 0 0 0; padding:0; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; transform:translateY(26px); opacity:0; touch-action:auto}
   #ex2Det.up{transform:none; opacity:1}
   #ex2Det .ex2-dh, #ex2Det .ex2-chips, #ex2Det .ex2-body, #ex2Det > .ex2-foot, #ex2Det .ex2-bg{display:none !important}
@@ -2215,7 +2251,8 @@ body.janet #immLead b.kw{color:#ffc27a}
 <div class="ex2" id="ex2" hidden>
   <div class="ex2-col">
     <div class="ex2-top">
-      <button type="button" class="ex2-tab" data-x="cats" role="tab" aria-selected="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5.6" height="5.6" rx=".8"/><rect x="11.4" y="3" width="5.6" height="5.6" rx=".8"/><rect x="3" y="11.4" width="5.6" height="5.6" rx=".8"/><rect x="11.4" y="11.4" width="5.6" height="5.6" rx=".8"/></svg><span>Categorías</span></button>
+      <button type="button" class="ex2-tab" data-x="lib" role="tab" aria-selected="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 16.5h15M2.5 9.6h15"/><rect x="4" y="3" width="3" height="6" rx=".6"/><rect x="8.5" y="3" width="3" height="6" rx=".6"/><rect x="4" y="10.1" width="3" height="6" rx=".6"/><rect x="8.5" y="10.1" width="3" height="6" rx=".6"/></svg><span>Biblioteca</span></button>
+      <button type="button" class="ex2-tab" data-x="cats" role="tab" aria-selected="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5.6" height="5.6" rx=".8"/><rect x="11.4" y="3" width="5.6" height="5.6" rx=".8"/><rect x="3" y="11.4" width="5.6" height="5.6" rx=".8"/><rect x="11.4" y="11.4" width="5.6" height="5.6" rx=".8"/></svg><span>Categorías</span></button>
       <button type="button" class="ex2-tab" data-x="cards" role="tab" aria-selected="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="3" width="9" height="14" rx="1.2"/><path d="M3 5.2v9.6M17 5.2v9.6"/></svg><span>Cartas</span></button>
       <button type="button" class="ex2-sbtn" data-x="search" aria-label="Buscar carta" title="Buscar carta"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.6"/><path d="M13.2 13.2 17 17"/></svg></button>
       <label class="ex2-sf"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.6"/><path d="M13.2 13.2 17 17"/></svg><input id="ex2Q" type="search" placeholder="Buscar carta" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar carta"></label>
@@ -2235,6 +2272,7 @@ body.janet #immLead b.kw{color:#ffc27a}
       <button type="button" class="ex2-share ex2-mshare" id="ex2KShare" data-x="kshare" aria-label="Compartir esta carta" hidden>Compartir <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 16.5 10 4 15.5l2.2-5.5z"/></svg></button>
       <button type="button" class="ex2-foot" id="ex2More" data-x="open" hidden>Ver detalles <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 7 5 3l3.5 4z"/></svg></button>
     </div>
+    <div class="ex2-lib" id="ex2Lib" hidden></div>
     <div class="ex2-v" id="ex2Det" hidden>
       <div class="ex2-bg" id="ex2Bg"></div>
       <button type="button" class="ex2-x" data-x="close" aria-label="Cerrar detalle" title="Cerrar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
@@ -2369,7 +2407,7 @@ body.janet #immLead b.kw{color:#ffc27a}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·3</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·4</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -7523,11 +7561,11 @@ function ex2Rel(c){
 function ex2Open(o = {}){
   if (!allCards.length) return toast('Todavía no hay cartas para explorar.');
   const el = $('#ex2'); EX2.on = true; el.hidden = false; document.body.classList.add('ex2-on'); extNew();
-  const ks = ex2Cats(); EX2.tab = 'cats'; EX2.det = null; EX2.srch = false; EX2.q = ''; $('#ex2Q').value = '';
+  const ks = ex2Cats(); EX2.tab = 'lib'; EX2.det = null; EX2.srch = false; EX2.q = ''; $('#ex2Q').value = '';
   if (EX2.ci >= ks.length) EX2.ci = 0;
   if (!o.uid && EX2.uid0){ o.uid = EX2.uid0; EX2.uid0 = ''; }
   if (!o.uid && !o.cat && EX2.cat0){ o.cat = EX2.cat0; EX2.cat0 = ''; }
-  if (o.cat){ const i = ks.findIndex(k => k.id === o.cat); if (i >= 0) EX2.ci = i; }   // v2026.12.09·6: #categoria=<id>
+  if (o.cat){ const i = ks.findIndex(k => k.id === o.cat); if (i >= 0){ EX2.ci = i; EX2.tab = 'cats'; } }   // v2026.12.09·6: #categoria=<id>
   const fc = o.uid ? cardByUid(o.uid) : null;
   if (fc){ const i = ks.findIndex(k => k.id === fc.data.cat); if (i >= 0){ EX2.ci = i; EX2.tab = 'cards'; EX2.ki = Math.max(0, ex2Cards(ks[i].id).indexOf(fc)); } }
   ex2Render(true); requestAnimationFrame(() => el.classList.add('on'));
@@ -7635,7 +7673,7 @@ function extStop(){ if (EXT.cur && EXT.s){ const o = extCard(EXT.cur); if (o) o.
 function extSeen(){
   if (!EXT.s || document.visibilityState !== 'visible') return;
   const k = ex2Cats()[EX2.ci]; let c = null;
-  if (!EX2.srch){ if (k) EXT.s.cats.add(k.name); c = EX2.det || (EX2.tab === 'cards' && k ? ex2Cards(k.id)[EX2.ki] : null) || null; }
+  if (!EX2.srch){ if (k && EX2.tab !== 'lib') EXT.s.cats.add(k.name); c = EX2.det || (EX2.tab === 'cards' && k ? ex2Cards(k.id)[EX2.ki] : null) || null; }
   if (c === EXT.cur) return; extStop();
   if (c){ const o = extCard(c); if (o){ o.v++; EXT.cur = c; EXT.curT = performance.now(); } }
 }
@@ -7660,7 +7698,7 @@ function ex2Render(fresh){
   const el = $('#ex2'), ks = ex2Cats(), k = ks[EX2.ci] || ks[0];
   el.classList.toggle('srch', EX2.srch); el.classList.toggle('det', !!EX2.det); el.classList.toggle('tcats', EX2.tab === 'cats');
   el.querySelectorAll('.ex2-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.x === EX2.tab)));
-  $('#ex2Main').hidden = EX2.srch; $('#ex2Res').hidden = !EX2.srch;
+  $('#ex2Main').hidden = EX2.srch || EX2.tab === 'lib'; $('#ex2Lib').hidden = EX2.srch || EX2.tab !== 'lib'; $('#ex2Res').hidden = !EX2.srch;
   // v2026.12.08·20 (pedido del usuario): el detalle es una capa oscura y desenfocada que sube desde abajo y baja al cerrarse
   const dt = $('#ex2Det'), dOn = !!EX2.det && !EX2.srch;
   clearTimeout(EX2.dT);
@@ -7668,6 +7706,7 @@ function ex2Render(fresh){
   else if (!dt.hidden){ if (EX2.srch) dt.hidden = true; else { dt.classList.remove('up'); EX2.dT = setTimeout(() => { if (!EX2.det) dt.hidden = true; }, 480); } }
   if (EX2.srch) return ex2Results();
   if (EX2.det) return ex2Detail();
+  if (EX2.tab === 'lib') return ex2Lib();
   const cs = EX2.tab === 'cards' && k ? ex2Cards(k.id) : [];
   if (EX2.ki >= cs.length) EX2.ki = 0;
   $('#ex2Cbar').hidden = EX2.tab === 'cats'; ex2CTabs();
@@ -7709,6 +7748,22 @@ function ex2Deal(){ try { const dk = innerWidth > 760, n = Math.min(dk ? 9 : 3, 
 function ex2Cat(d){ const n = ex2Cats().length; EX2.ci = ((EX2.ci + d)%n + n)%n; EX2.ki = 0; try { Sfx.menu('cat'); } catch (e){} haptic('tap'); ex2Render(d < 0 ? -1 : 1); ex2Deal(); }
 function ex2Tab(t){ if (EX2.det && innerWidth > 760){ const was = EX2.tab; EX2.det = null; EX2.tab = t; try { Sfx.menu('close'); } catch (e){} haptic('tap'); return ex2Render(was === t ? undefined : (t === 'cards' ? 1 : -1)); }   // v2026.12.09·6: en compu las pestañas siguen a la vista con el detalle abierto
   if (EX2.tab === t) return; EX2.tab = t; if (t === 'cards') EX2.ki = 0; try { Sfx.menu('cat'); } catch (e){} haptic('tap'); ex2Render(t === 'cards' ? 1 : -1); ex2Deal(); }
+// v2026.12.20·4 (pedido del usuario; Figma, «Explorar como biblioteca»): la biblioteca, primera pestaña y la que abre el explorar.
+// Un estante por categoría; tocar una carta abre su detalle (cerrarlo vuelve a la biblioteca); «N cartas» lleva a la pestaña Cartas.
+// Las imágenes cargan perezosas (loading=lazy): solo las que se ven.
+const ex2Sub = k => { const t = (String(k.desc || '').trim().match(/^[^.!?]*[.!?]?/) || [''])[0].trim(); return t.length > 110 ? t.slice(0, 108).replace(/\s+\S*$/, '') + '…' : t; };
+function ex2Lib(){
+  const el = $('#ex2Lib'), ks = ex2Cats(), sig = ks.map(k => k.id + ':' + ex2Cards(k.id).map(c => c.data.uid + (c.data.src && c.data.src.imagen || '')).join(',')).join('|');
+  if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  el.innerHTML = ks.map((k, i) => { const cs = ex2Cards(k.id), sub = ex2Sub(k);
+    return `<section class="ex2-shelf" style="--d:${Math.min(i, 6)*70}ms"><div class="ex2-shh"><h3>${esc(k.name)}</h3><button type="button" class="ex2-shn" data-x="libcat" data-li="${i}">${cs.length} cartas ${EX2_AR.r}</button></div>`
+      + (sub ? `<p class="ex2-shs">${esc(sub)}</p>` : '')
+      + `<div class="ex2-roww"><button type="button" class="ex2-ra l" data-x="rl" aria-label="Anteriores">${EX2_AR.l}</button><div class="ex2-row">`
+      + cs.map(c => { const id = c.data.src && c.data.src.imagen; return `<button type="button" class="ex2-lc" data-luid="${esc(c.data.uid)}" aria-label="${esc(cardName(c))}">${id ? `<img alt="" loading="lazy" decoding="async" draggable="false" src="${esc(blobURL(id))}">` : `<span>${esc(cardName(c))}</span>`}</button>`; }).join('')
+      + `</div><button type="button" class="ex2-ra r" data-x="rr" aria-label="Siguientes">${EX2_AR.r}</button></div></section>`; }).join('');
+  if (!el.dataset.ov){ el.dataset.ov = 1; el.addEventListener('pointerover', e => { const w = e.target.closest('.ex2-roww'); if (w) w.classList.toggle('ov', w.querySelector('.ex2-row').scrollWidth > w.clientWidth + 4); }); }   // flechas solo si la fila no entra
+  el.querySelectorAll('img').forEach(im => { const ok = () => im.classList.add('ok'); if (im.complete && im.naturalWidth) ok(); else { im.addEventListener('load', ok, {once:true}); im.addEventListener('error', ok, {once:true}); } });
+}
 // detalle: secciones de la carta, «Para preguntarte» (su pregunta) y relacionadas
 function ex2Chips(c){
   const k = c.data.src || {}, out = [];
@@ -7723,7 +7778,7 @@ function ex2OpenCard(c, chip){
   const ks = ex2Cats(), i = ks.findIndex(k => k.id === c.data.cat);
   if (i >= 0){ EX2.ci = i; EX2.ki = Math.max(0, ex2Cards(ks[i].id).indexOf(c)); }
   const was = !!EX2.det; if (EXT.s && EX2.det !== c){ EXT.s.det++; const o = extCard(c); if (o) o.det = 1; }
-  EX2.tab = 'cards'; EX2.det = c; EX2.chip = chip || ''; EX2.srch = false; $('#ex2Q').blur();
+  EX2.tab = EX2.tab === 'lib' ? 'lib' : 'cards'; EX2.det = c; EX2.chip = chip || ''; EX2.srch = false; $('#ex2Q').blur();
   try { Sfx.menu(was ? 'step' : 'open'); } catch (e){} haptic('pick'); ex2Render(); $('#ex2Body').scrollTop = 0; $('#ex2DkM').scrollTop = 0; $('#ex2DkR').scrollTop = 0;
 }
 // v2026.12.08·20 (pedido del usuario): un resultado del buscador lleva a la imagen de la carta en el carrusel, no al detalle
@@ -7784,6 +7839,7 @@ function ex2Search(on){
 }
 $('#ex2').addEventListener('click', e => {
   if (!EX2.on) return;
+  const lc = e.target.closest('.ex2-lc'); if (lc){ const c = cardByUid(lc.dataset.luid); if (c) ex2OpenCard(c); return; }
   const it = e.target.closest('.ex2-it'); if (it){ if (!it.dataset.uid) return; const to = cardByUid(it.dataset.uid);
     if (EX2.srch) ex2GoCard(to); else { if (EXT.s && EX2.det && to){ const ch = ex2Chips(EX2.det).find(x => x.id === EX2.chip); EXT.s.links.push([cardName(EX2.det), cardName(to), (EX2.chip === 'r' || it.closest('.ex2-dkr')) ? 'rel' : 'sec', ch ? ch.t.slice(0, 30) : '']); } ex2OpenCard(to); } return; }
   const chip = e.target.closest('[data-chip]'); if (chip){ EX2.chip = chip.dataset.chip; if (EXT.s && EX2.det){ const ch = ex2Chips(EX2.det).find(x => x.id === EX2.chip); if (ch){ const t = ch.t.slice(0, 30); EXT.s.chips[t] = (EXT.s.chips[t] || 0) + 1; } } haptic('tap'); ex2Detail(); $('#ex2Body').scrollTop = 0; return; }
@@ -7795,7 +7851,9 @@ $('#ex2').addEventListener('click', e => {
   const ct = e.target.closest('[data-ci]'); if (ct){ const i = +ct.dataset.ci; if (i !== EX2.ci){ EX2.ci = i; EX2.ki = 0; try { Sfx.menu('cat'); } catch (er){} haptic('tap'); ex2Render(1); ex2Deal(); } return; }
   const b = e.target.closest('[data-x]'); if (!b){ if (EX2.srch && !EX2.q.trim() && !e.target.closest('.ex2-sf')) ex2Search(false); return; }
   const x = b.dataset.x;
-  if (x === 'cats' || x === 'cards') ex2Tab(x);
+  if (x === 'cats' || x === 'cards' || x === 'lib') ex2Tab(x);
+  else if (x === 'libcat'){ EX2.ci = +b.dataset.li || 0; EX2.ki = 0; EX2.tab = 'cards'; try { Sfx.menu('open'); } catch (er){} haptic('pick'); ex2Render(1); ex2Deal(); }
+  else if (x === 'rl' || x === 'rr'){ const r = b.parentElement.querySelector('.ex2-row'); if (r) r.scrollBy({left:(x === 'rl' ? -1 : 1)*r.clientWidth*.8, behavior:'smooth'}); }
   else if (x === 'search') ex2Search(true);
   else if (x === 'prev' || x === 'next') ex2Step(x === 'prev' ? -1 : 1);
   else if (x === 'cprev' || x === 'cnext') ex2Cat(x === 'cprev' ? -1 : 1);
@@ -7907,7 +7965,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape'){ e.stopImmediatePropagation(); if (EX2.srch) ex2Search(false); else if (EX2.det){ EX2.det = null; try { Sfx.menu('close'); } catch (er){} ex2Render(); } return; }
   if (e.target.closest && e.target.closest('input, textarea')) return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.stopImmediatePropagation(); e.preventDefault(); const d = e.key === 'ArrowLeft' ? -1 : 1;
-    if (EX2.det){ const l = ex2Cards(EX2.det.data.cat), i = l.indexOf(EX2.det), n = l.length; if (n > 1) ex2OpenCard(l[((i + d)%n + n)%n], EX2.chip); } else if (!EX2.srch) ex2Step(d); }
+    if (EX2.det){ const l = ex2Cards(EX2.det.data.cat), i = l.indexOf(EX2.det), n = l.length; if (n > 1) ex2OpenCard(l[((i + d)%n + n)%n], EX2.chip); } else if (!EX2.srch && EX2.tab !== 'lib') ex2Step(d); }
   else if (e.key === ' ' || e.key === 'Enter'){ if (e.target.closest && e.target.closest('button')) return; }
 }, true);
 addEventListener('resize', () => { if (EX2.on && !EX2.det && !EX2.srch) ex2Stage(); });

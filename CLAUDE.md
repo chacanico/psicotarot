@@ -293,6 +293,12 @@ Referencia de diseño: Figma «Psicotarot», sección con las pantallas 01–07 
   del mazo con el ancho actual (120–240 px) y `ex2Stage` calcula con ese alto el tamaño de la carta y el espacio de arriba (`.ex2-sp` con
   flex fijo), así la carta no se mueve con el largo del texto. En pantallas bajas la carta no baja del 28 % del alto y ahí la descripción
   más larga puede necesitar scroll.
+- Biblioteca (v2026.12.20·4, pedido del usuario; Figma «Rediseño · momentos clave», «Explorar como biblioteca», nodos 288:4476 y 288:5134;
+  por ahora solo en la rama de desarrollo): primera pestaña del explorar y la que abre (`EX2.tab = 'lib'`; `#categoria=` sigue abriendo
+  Categorías y `#carta=`, Cartas). `#ex2Lib`, `ex2Lib()`: un estante por categoría (`.ex2-shelf`: nombre, primera frase de la descripción
+  con `ex2Sub`, «N cartas» → pestaña Cartas de esa categoría, `data-x="libcat"`) con sus cartas en una fila que se desliza (`.ex2-row`,
+  imágenes `loading="lazy"`; en compu, flechas al pasar el mouse solo si la fila no entra, `.ov`). Tocar una carta (`.ex2-lc`) abre el
+  detalle de siempre sin salir de la biblioteca (`ex2OpenCard` deja `tab` en `lib`), así cerrarlo vuelve al mismo lugar del scroll.
 - Explorar rediseñado (v2026.12.02·30, auditoría en `docs/explorar-auditoria.md`; sigue deshabilitado para el público):
   - Vista cenital (v2026.12.05·5, pedido del usuario): las cartas aparecen ya ubicadas, sin vuelo de entrada ni sonido, y la cámara
     mira derecho hacia abajo casi sin perspectiva: `expLens(on)` cierra el ángulo a `EXP_FOV` (2°) y todas las distancias de
