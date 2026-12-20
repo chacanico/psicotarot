@@ -2407,7 +2407,7 @@ body.janet #immLead b.kw{color:#ffc27a}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·4</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·5</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -12733,7 +12733,7 @@ function immNoPractices(){
 // de 1 a 3 cartas prácticas (las elige la IA con la última carta; sin IA, las más cercanas a la tirada)
 function immPracticeList(){
   let pool = allDecks().flatMap(d => d.cards); const f = RD.final || {};
-  // v2026.12.20·4 (pedido del usuario): al profundizar no se repiten prácticas (ni cartas) de las capas anteriores
+  // v2026.12.20·5 (pedido del usuario): al profundizar no se repiten prácticas (ni cartas) de las capas anteriores
   const usedP = rdDeepUsed(); pool = pool.filter(c => !usedP.has(c.data.uid) && !(IMM.pre || []).includes(c));
   let list = (Array.isArray(f.practicas) ? f.practicas : []).map(p => ({c:pool.find(c => c.data.uid === String((p && p.id) || p).trim()), why:String((p && p.por_que) || '').trim()}))
     .filter((x, i, a) => x.c && a.findIndex(y => y.c === x.c) === i).slice(0, 3);
