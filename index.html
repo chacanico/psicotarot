@@ -2349,7 +2349,7 @@ body.janet #immLead b.kw{color:#ffc27a}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.19·15</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·1</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9384,10 +9384,12 @@ function proMapSel(id){
     body = `${rd ? `<p>${esc(rd)}</p>` : ''}${ans.map(a => `<p class="pm-a">${esc(a.q)}<br><q>${esc(a.a)}</q></p>`).join('')}<button class="pm-ver" data-ver="${esc(n.id)}">Ver la carta</button>`; }
   info.innerHTML = `<b>${esc(n.c ? cardName(n.c) : n.t)}</b>${n.dim ? ` <small>${esc(n.dim)}</small>` : ''}${body}${rels ? `<ul>${rels}</ul>` : ''}`;
 }
-function rdDeckCands(pool){
+// v2026.12.20·1 (pedido del usuario): ninguna carta de Prácticas sale antes de la conclusión de la tirada (ni al profundizar):
+// solo van en el cierre, como prácticas recomendadas. Fuera de las candidatas, rdMazoRef las marca como no disponibles.
+function rdDeckCands(pool, prac){
+  if (!prac) pool = pool.filter(c => betaCat(c) !== 'Prácticas');   // prac: la consulta del cierre, que sí elige prácticas
   if (RD.beta) return betaCands(pool);
   const used = rdDeepUsed(); pool = pool.filter(c => !rdRedundant(c) && !used.has(c.data.uid));
-  if (!RD.cards.length) pool = pool.filter(c => betaCat(c) !== 'Prácticas');   // la tirada no arranca con una práctica: son para el cierre
   const top = rdCandidates(pool), seen = new Set(top.map(t => t.c));
   return [...top, ...pool.filter(c => !seen.has(c)).map(c => ({c, s:0}))];
 }
@@ -10154,7 +10156,7 @@ function rdFinStart(c, lectura){
   const g = RD.gen || 0; if (RD.finP && RD.finP.uid === c.data.uid && RD.finP.gen === g && !RD.finP.fail) return RD.finP;
   const pushed = !RD.cards.includes(c); let prompt;
   if (pushed){ RD.cards.push(c); RD.reads = RD.reads || []; RD.reads.push({c, role:rdRoles()[RD.cards.length - 1], lectura}); }
-  try { prompt = rdPrompt(true, rdDeckCands(allDecks().flatMap(d => d.cards).filter(x => x !== c)), false, 'fin'); }
+  try { prompt = rdPrompt(true, rdDeckCands(allDecks().flatMap(d => d.cards).filter(x => x !== c), true), false, 'fin'); }
   finally { if (pushed){ RD.cards.pop(); RD.reads.pop(); } }
   const f = RD.finP = {uid:c.data.uid, gen:g, p:rdAskFix(prompt).catch(() => null)};
   f.p.then(r => { f.done = true; f.res = r; f.fail = !(r && typeof r.cierre === 'string' && r.cierre.trim()); if (RD.finP === f && !f.fail) oaiPrefetch(finPlain(r.cierre)); });
@@ -13115,9 +13117,9 @@ function chatCandInfo(pool, cands){
   const out = [], k = RD.cards.length + 1, lastA = (RD.answers || []).slice(-1)[0];
   if (lastA && lastA.n === RD.cards.length && RD.cards.length) out.push(lastA.exp ? 'Elegiste «Expandir»: le pido una carta aledaña (vinculada con las que salieron o con tu pregunta) sin hacerte otra pregunta.'
     : lastA.a ? `Tomo tu respuesta «${esc(lastA.a.slice(0, 120))}»${RD.beta ? '' : ' para ir más hondo en la carta anterior'}.` : 'No respondiste: sigo con lo que ya sé.');
-  const prac = k === 1 ? pool.filter(c => betaCat(c) === 'Prácticas').length : 0, quit = RD.beta ? 0 : pool.length - prac - cands.length;
+  const prac = pool.filter(c => betaCat(c) === 'Prácticas').length, quit = RD.beta ? 0 : pool.length - prac - cands.length;
   if (!RD.beta){
-    if (prac) out.push(`Primera carta: saco las ${prac} de Prácticas (quedan para el cierre).`);
+    if (prac) out.push(`Saco las ${prac} de Prácticas: quedan para el cierre.`);
     if (quit > 0) out.push(`Saco ${quit} ${quit === 1 ? 'carta que repite' : 'cartas que repiten'} (o engloban) a las que ya salieron.`);
     const top = cands.filter(t => t.s > 0).slice(0, 6).map(t => t.c);
     out.push(`Le paso a la IA las ${cands.length} cartas que quedan, una línea cada una, para que elija entre todas.${top.length ? ` Por palabras, las más cercanas a lo que dijiste son: ${chatNames(top)}.` : ''}`);

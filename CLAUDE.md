@@ -927,6 +927,9 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
     todas las cartas por capa («Tu pregunta» / «Profundizaste en X»; tocar una abre su detalle con «Profundizar en esta carta»), las
     prácticas de todas las capas y recién ahí «¿Cómo te resultó esta lectura?», Profundizar y Compartir (secundarios) y Nueva tirada.
     En compu, dos columnas. Evento `lectura_completa {capas}`.
+- v2026.12.20·1 (pedido del usuario): ninguna carta de Prácticas sale antes de la conclusión de la tirada, tampoco al profundizar ni en las beta:
+  `rdDeckCands(pool, prac)` las saca siempre de las candidatas (y `rdMazoRef` las marca como no disponibles); solo la consulta del cierre
+  (`rdFinStart`, `prac` = true) las ofrece como prácticas recomendadas.
 
 ### Tirada especial (beta) — motor experimental, solo admin
 
