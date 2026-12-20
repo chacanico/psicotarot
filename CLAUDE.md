@@ -932,6 +932,10 @@ v2026.12.19·2 (segunda tanda, misma rama, pedidos del usuario):
   (`rdFinStart`, `prac` = true) las ofrece como prácticas recomendadas.
 - v2026.12.20·2 (pedido del usuario): «Ver lectura completa» (`#immFull`) es una pantalla limpia: fondo liso oscuro, sin desenfoque de lo de atrás.
   En compu la columna de cartas es más ancha y van 3 por fila (antes 4 chicas).
+- v2026.12.20·3 (pedido del usuario): al profundizar por segunda vez se ven todas las cartas acumuladas. Las de la capa actual van en la
+  grilla; las capas anteriores quedan plegadas en «Tu tirada original» / «Tus capas anteriores» (`#deepPrev`, `deepPrevSync`, arriba a la
+  izquierda), con «Ya profundizaste acá» en la carta de la rama ya seguida. Tocar una de esas cartas también profundiza en ella
+  (`rdDeepPrevCard` da su lectura a `rdDeepen`).
 
 ### Tirada especial (beta) — motor experimental, solo admin
 

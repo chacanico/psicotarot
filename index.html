@@ -193,6 +193,25 @@ body.deep-pick #immPr{opacity:0 !important; pointer-events:none}
 #deepBg img{height:min(62dvh, 640px); aspect-ratio:9/16; border-radius:9%/5%; filter:blur(5px) brightness(.4) saturate(.8); transform:translateY(-4dvh)}
 #deepStrip{position:fixed; z-index:6; left:clamp(10px, 1.6vw, 26px); top:50%; translate:0 -50%; display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:none; opacity:0; transition:opacity .6s}
 #deepStrip.on{opacity:1}
+#deepPrev{position:fixed; z-index:9; left:clamp(10px, 1.6vw, 26px); top:calc(env(safe-area-inset-top,0px) + 64px); max-width:min(360px, calc(100vw - 20px)); font-family:Inter, system-ui, sans-serif; color:#fff; opacity:0; pointer-events:none; transition:opacity .5s}
+#deepPrev.on{opacity:1; pointer-events:auto}
+#deepPrev button{all:unset; cursor:pointer; -webkit-tap-highlight-color:transparent}
+#deepPrev .dp-tog{display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.28); background:rgba(10,7,20,.55); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); font-size:13px}
+#deepPrev .dp-tog small{color:rgba(255,255,255,.55); font-size:12px}
+#deepPrev .dp-tog b{font-weight:400; transition:rotate .25s}
+#deepPrev.open .dp-tog b{rotate:90deg}
+#deepPrev .dp-in{display:none; margin-top:8px; padding:12px 14px 14px; border-radius:16px; background:rgba(10,7,20,.82); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); max-height:calc(100dvh - 200px); overflow-y:auto; scrollbar-width:none}
+#deepPrev.open .dp-in{display:block}
+#deepPrev .dp-l p{margin:0 0 6px; font-size:12px; color:#D6B46E}
+#deepPrev .dp-l + .dp-l{margin-top:12px}
+#deepPrev .dp-row{display:flex; flex-wrap:wrap; gap:8px}
+#deepPrev .dp-c{position:relative; width:64px}
+#deepPrev .dp-c img{display:block; width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:9%/5%; opacity:.75; transition:opacity .2s, transform .2s}
+#deepPrev .dp-c:hover img{opacity:1; transform:translateY(-2px)}
+#deepPrev .dp-c.hi img{opacity:1; outline:2px solid #D6B46E; outline-offset:2px}
+#deepPrev .dp-c i{display:block; margin-top:5px; font:italic 10px/1.2 Inter, system-ui, sans-serif; color:#D6B46E}
+#deepPrev .dp-h{margin:12px 0 0; font-size:11px; color:rgba(255,255,255,.5)}
+@media (max-width:759px){ #deepPrev{left:10px; top:calc(env(safe-area-inset-top,0px) + 56px)} #deepPrev .dp-c{width:58px} }
 #deepStrip .ds-t{font:11px/1.2 Inter, system-ui, sans-serif; color:rgba(255,255,255,.5)}
 #deepStrip .ds-row{display:flex; flex-direction:column; gap:6px}
 #deepStrip img{width:clamp(26px, 3.2vw, 48px); aspect-ratio:9/16; border-radius:9%/5%; opacity:.5; box-shadow:0 4px 12px rgba(0,0,0,.4)}
@@ -2350,7 +2369,7 @@ body.janet #immLead b.kw{color:#ffc27a}
 <div class="fps adm-only" id="fps" aria-hidden="true"></div>
 <div class="diag adm-only" id="diag"><button type="button" id="dgAI" aria-haspopup="true"><i></i><b>IA</b> <em></em></button><button type="button" id="dgVoz" aria-haspopup="true"><i></i><b>Voz</b> <em></em></button><div class="dgmenu" id="dgMenu" role="menu" hidden></div></div>
 <!-- número de versión: subilo con cada cambio para comparar la mesa de Claude con la de Vercel -->
-<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·2</div>
+<div class="appver" id="appVer" title="Versión de la mesa">v2026.12.20·3</div>
 <section class="reading" id="reading" hidden aria-labelledby="rdTitle">
   
   <div class="rd-tools">
@@ -9476,10 +9495,11 @@ function immDeepPick(){
 function immDeepBack(){ IMM.deepPick = false; IMM.deepSug = null; rdStopVoice(); immDeepRow(false); if (!(IMM.prac || []).length){ immLayout('s'); defaultCam(); } immSet({end:(IMM.prac || []).length ? 'pfin' : 'fin'}); }
 function rdDeepen(c){
   if (!rdDeepOk()) return;
-  if (!c || !rdDeepAll().includes(c)) return immDeepPick();
+  const prevL = rdDeepPrevCard(c);
+  if (!c || (!rdDeepAll().includes(c) && !prevL)) return immDeepPick();
   IMM.deepRow = null;
   const s = IMM.deepSug && IMM.deepSug.c === c ? IMM.deepSug : null; IMM.deepPick = false; IMM.deepSug = null;
-  const D = RD.deep || {hist:[]}, cl = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 260), i = RD.cards.indexOf(c), prx = i < 0 ? (IMM.pr || []).find(x => x.c === c) : null, rd = i >= 0 ? (RD.reads || [])[i] : {lectura:prx && prx.why ? `Práctica que la mesa le recomendó: ${prx.why}` : 'Práctica que la mesa le recomendó.'};
+  const D = RD.deep || {hist:[]}, cl = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 260), i = RD.cards.indexOf(c), prx = i < 0 ? (IMM.pr || []).find(x => x.c === c) : null, rd = i >= 0 ? (RD.reads || [])[i] : prevL ? {lectura:prevL.l} : {lectura:prx && prx.why ? `Práctica que la mesa le recomendó: ${prx.why}` : 'Práctica que la mesa le recomendó.'};
   D.hist.push({q:cl(RD.q), cartas:RD.cards.map(cardName), ids:rdDeepAll().map(c => c.data.uid), prac:(IMM.pr || []).map(x => cardName(x.c)), cs:RD.cards.map((x, j) => ({c:x, l:cl((RD.reads || [])[j] && RD.reads[j].lectura)})), pr:(IMM.pr || []).map(x => ({c:x.c, w:cl(x.why)})), fz:D.foco ? {carta:D.foco.carta, q:D.foco.q} : null, resp:(RD.answers || []).map(a => cl(a.a)).filter(Boolean).slice(-5),
     cierre:cl(finPlain(RD.final && (RD.final.cierre || RD.final.lectura)))});
   D.foco = {c, carta:cardName(c), why:s ? s.why : '', lect:cl(rd && rd.lectura), q:s && s.q ? s.q : `Volvamos a ${cardName(c)}. ¿Qué parte de eso querés entender mejor?`};
@@ -9570,6 +9590,38 @@ function deepStripSync(){
   if (on && b.dataset.k !== key){ b.dataset.k = key; const fc = RD.deep.foco ? RD.deep.foco.carta : '';
     b.innerHTML = `<span class="ds-t">Venís de</span><div class="ds-row">${[...(last.cs || []).map(x => x.c), ...(last.pr || []).map(x => x.c)].map(c => `<img class="${cardName(c) === fc ? 'hi' : ''}" src="${esc(thumbFor(c))}" alt="${esc(cardName(c))}" title="${esc(cardName(c))}">`).join('')}</div>`; }
   b.classList.toggle('on', on);
+}
+// v2026.12.20·3 (pedido del usuario): al profundizar por segunda vez se ven todas las cartas acumuladas. Las de la capa actual
+// van en la grilla de la mesa; las capas anteriores quedan plegadas en #deepPrev («Tus capas anteriores»), accesibles con un toque,
+// con la carta en la que ya profundizaste marcada. Tocar una de esas cartas también profundiza en ella.
+function rdDeepPrevCard(c){
+  const H = (RD.deep && RD.deep.hist) || [];
+  for (const h of H){ const x = (h.cs || []).find(y => y.c === c); if (x) return {l:x.l}; const p = (h.pr || []).find(y => y.c === c); if (p) return {l:p.w ? `Práctica que la mesa le recomendó: ${p.w}` : 'Práctica que la mesa le recomendó.'}; }
+  return null;
+}
+const DPV = {k:{}, open:false};
+function deepPrevSync(){
+  let b = document.getElementById('deepPrev'); const H = (RD.deep && RD.deep.hist) || [];
+  const on = !!(IMM.on && IMM.deepPick && H.length && !document.body.classList.contains('full-on'));
+  if (on && !b){ b = document.createElement('div'); b.id = 'deepPrev'; document.body.appendChild(b);
+    b.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; e.stopPropagation(); haptic('tap');
+      if (t.dataset.dp === 'tog'){ DPV.open = !DPV.open; b.classList.toggle('open', DPV.open); return; }
+      const c = DPV.k[t.dataset.k]; if (c){ DPV.open = false; b.classList.remove('open', 'on'); rdDeepen(c); } });
+    b.addEventListener('pointerdown', e => e.stopPropagation()); }
+  if (!b) return;
+  if (!on){ if (b.classList.contains('on')){ b.classList.remove('on', 'open'); DPV.open = false; } return; }
+  const key = H.length + ':' + H.map(h => (h.fz && h.fz.carta) || '').join('|') + ':' + (H[H.length - 1].q || '');
+  if (b.dataset.k !== key){ b.dataset.k = key; DPV.k = {}; let n = 0;
+    const deepIn = H.slice(1).map(h => h.fz && h.fz.carta).filter(Boolean).concat(RD.deep.foco ? [RD.deep.foco.carta] : []);
+    const card = (c, j) => { const k = 'p' + (n++); DPV.k[k] = c; const hi = deepIn.includes(cardName(c));
+      return `<button class="dp-c${hi ? ' hi' : ''}" data-k="${k}" title="${esc(cardName(c))}"><img src="${esc(thumbFor(c))}" alt="${esc(cardName(c))}" loading="lazy">${hi ? '<i>Ya profundizaste acá</i>' : ''}</button>`; };
+    const tot = H.reduce((a, h) => a + (h.cs || []).length + (h.pr || []).length, 0);
+    b.innerHTML = `<button class="dp-tog" data-dp="tog"><span>${H.length === 1 ? 'Tu tirada original' : 'Tus capas anteriores'}</span> <small>${tot} cartas</small><b aria-hidden="true">›</b></button>
+      <div class="dp-in">${H.map((h, i) => `<div class="dp-l"><p>${i === 0 ? 'Tu pregunta' : `Profundizaste en ${esc((h.fz && h.fz.carta) || '')}`}</p>
+      <div class="dp-row">${[...(h.cs || []).map(x => x.c), ...(h.pr || []).map(x => x.c)].map(card).join('')}</div></div>`).join('')}
+      <p class="dp-h">Tocá una carta para profundizar en ella</p></div>`;
+    b.classList.toggle('open', DPV.open); }
+  b.classList.add('on');
 }
 function rdPrevLine(cands){
   if (!cands || RD.beta) return '';
@@ -12654,7 +12706,7 @@ $('#immWave').addEventListener('click', () => {
 function immWaveLoop(){
   if (!IMM.on){ IMM.waveRaf = 0; return; }
   IMM.waveRaf = requestAnimationFrame(immWaveLoop);
-  deepBgSync(); deepStripSync();
+  deepBgSync(); deepStripSync(); deepPrevSync();
   // si la mesa espera tu voz y la escucha se cortó (o no arrancó), se vuelve a encender
   const nw = performance.now();
   if (IMM.input && AUTO.target && !rdRec && MIC.stream && !RD.speaking && !RD.speakPending && nw - (IMM.kickAt || 0) > 1600){ IMM.kickAt = nw; autoKick(); }
